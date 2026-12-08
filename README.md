@@ -13,3 +13,7 @@ This work includes material from the System Reference Document 5.2 ("SRD 5.2") b
 This app is unofficial and is not affiliated with or endorsed by Wizards of the Coast.
 
 Bundled third-party library: pdf.js by the Mozilla Foundation (Apache License 2.0), used for adventure PDF import on the device.
+
+## Fonts
+
+Embedded fonts: Cinzel (© The Cinzel Project Authors) and Inter (© The Inter Project Authors), both under the SIL Open Font License 1.1, bundled via @fontsource.
