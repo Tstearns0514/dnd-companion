@@ -17,3 +17,7 @@ Bundled third-party library: pdf.js by the Mozilla Foundation (Apache License 2.
 ## Fonts
 
 Embedded fonts: Cinzel (© The Cinzel Project Authors) and Inter (© The Inter Project Authors), both under the SIL Open Font License 1.1, bundled via @fontsource.
+
+## Attribution
+
+Magic item text is from the System Reference Document 5.2.1 (c) Wizards of the Coast LLC, licensed under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/).
