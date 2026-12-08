@@ -367,6 +367,28 @@ body[data-theme=classic] .coin{color:var(--mut)!important}
 .inv.eq{padding-left:6px}
 .mixt em{font-size:0;width:8px;height:8px;border-radius:50%;background:var(--mut);opacity:.6;flex:none}.mixr.on .mixt em{background:#a7f3d0;opacity:1;box-shadow:0 0 6px #6ee7b7}
 .line .iic,.slotopt .iic{flex:0 0 38px;width:38px}
+/* gear: Equipped | Inventory tabs */
+.gtabs{padding-top:10px}
+.gtseg{margin-bottom:4px}.gtseg button{gap:7px;min-height:46px;font-size:15px}
+.cnt2{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 7px;border-radius:12px;font:700 12.5px var(--fu);background:var(--inp);color:var(--tx);border:1px solid var(--line)}
+.gtseg button.on .cnt2{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.35);color:#fff}
+body[data-theme=classic] .gtseg button.on .cnt2{color:#fff}
+.gsub{justify-content:flex-end;margin:2px 2px 0}
+.glist{animation:rise .25s ease both}
+.inv.gq{grid-template-columns:38px 1fr auto;grid-template-areas:"ic nm st" "ic tg tg";row-gap:6px;padding:10px 0}
+.inv.gq .inm{cursor:pointer}
+.slotline{display:flex;gap:6px;align-items:center;margin:2px 0 1px}
+.inv.gq .slt{display:inline-block;white-space:nowrap}
+.btn.gx{min-height:44px;padding:6px 16px;border-radius:12px;font-size:14.5px;display:inline-flex;align-items:center;gap:6px}
+.btn.gx.un{background:var(--card2);border-color:color-mix(in srgb,var(--gold) 45%,transparent)}
+.tg .mini{min-height:44px}
+.inv.gq{grid-template-areas:"ic nm nm" "ic st tg";align-items:start}
+.inv.gq .stp{justify-self:start;margin-top:2px}
+.inv.gq .tg{align-self:center}
+.inv.gq .stp{align-self:center}
+.inv.gq{row-gap:2px}
+.gtabs .gsub{margin-top:0}
+.nw{white-space:nowrap}
 </style></head>
 <body><div id="app"></div><div id="modal"></div><div id="rollcard"></div><div id="toast"></div>
 <script type="text/plain" id="pdfjs-main">/**
@@ -2648,16 +2670,15 @@ function dollWidget(ch){ migrateSlots(ch); const {A}=dollAnchors(ch); const two=
    return `<button class="dslot ${side} ${it?'full':'empty'} ${fresh?'fresh':''}" style="top:${tops[i]}%" data-a="slotpick" data-v="${slot}" aria-label="${SLOTS[slot]}: ${it?esc(it.name):'empty'}">${it?itemIcon(it,'sm'):`<span class="iic sm ghost">${ic(slotGhost(slot))}</span>`}<span class="dsl"><small>${SLOTS[slot]}</small><b class="${it&&Math.max(...it.name.split(/\s+/).map(w=>w.length))>8?'lw':''}">${it?esc(it.name)+(note?' <i>('+note+')</i>':''):'empty'}</b></span></button>`; };
   const lines=[...SLOT_L.map((s,i)=>[s,i,'L']),...SLOT_R.map((s,i)=>[s,i,'R'])].map(([s,i,side])=>{ const a=A[s]; const x2=fx(a[0]),y2=fy(a[1]); const x1=side==='L'?30.5:69.5; const y1=tops[i]+6.2; const full=!!slotOf(ch,s)||(s==='off'&&two); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${full?'on':''}" vector-effect="non-scaling-stroke"/>`; }).join('');
   const dots=Object.keys(A).map(s=>{ const full=!!slotOf(ch,s)||(s==='off'&&two); return `<span class="ddot ${full?'on':''}" style="left:${fx(A[s][0])}%;top:${fy(A[s][1])}%" data-a="slotpick" data-v="${s}"></span>`; }).join('');
-  const ready=(ch.inventory||[]).filter(i=>i.eq&&(i.slot==='ready'||i.slot==='worn'));
-  return `<div class="dollw"><div class="dollfig">${dollSvg(ch)}</div><svg class="dlines" viewBox="0 0 100 100" preserveAspectRatio="none">${lines}</svg>${dots}${SLOT_L.map((s,i)=>lab(s,i,'L')).join('')}${SLOT_R.map((s,i)=>lab(s,i,'R')).join('')}</div>
-   ${ready.length?`<div class="ready"><span class="mut sm">Also equipped:</span>${ready.map(i=>`<button class="chip" data-a="itemedit" data-id="${i.id}">${itemIcon(i,'sm')}${esc(i.name)}</button>`).join('')}</div>`:''}`; }
+  return `<div class="dollw"><div class="dollfig">${dollSvg(ch)}</div><svg class="dlines" viewBox="0 0 100 100" preserveAspectRatio="none">${lines}</svg>${dots}${SLOT_L.map((s,i)=>lab(s,i,'L')).join('')}${SLOT_R.map((s,i)=>lab(s,i,'R')).join('')}</div>`
+; }
 function slotGhost(s){ return {head:'helm',neck:'amulet',cloak:'cloak',body:'armorL',main:'sword',off:'shield',hands:'gloves',waist:'belt',feet:'boots',ring1:'ring',ring2:'ring',back:'pack'}[s]||'dot'; }
 ACT.slotpick=(el)=>{ const ch=cur(); migrateSlots(ch); const slot=el.dataset.v; const curI=slotOf(ch,slot)||(slot==='off'&&mainTwoHanded(ch)?slotOf(ch,'main'):null);
   const opts=ch.inventory.filter(i=>slotFits(i,slot)&&i!==curI);
   modal(SLOTS[slot],`${curI?`<div class="slotcur">${itemIcon(curI,'lg')}<div><small class="mut">Equipped</small><b>${esc(curI.name)}</b>${slot==='off'&&isTwoH(curI)?'<div class="mut sm">Two-handed — uses both hands</div>':''}</div><button class="btn" data-a="slotoff" data-id="${curI.id}">Unequip</button></div>`:`<p class="mut">Nothing equipped here.</p>`}
    <h3>${opts.length?'Equip from your pack':'No matching items'}</h3><div class="slotlist">${opts.map(i=>`<button class="slotopt" data-a="sloteq" data-id="${i.id}" data-v="${slot}">${itemIcon(i)}<span><b>${esc(i.name)}</b>${i.qty>1?' ×'+i.qty:''}<small class="mut">${isTwoH(i)?'Two-handed · ':''}${i.eq?'equipped elsewhere · ':''}${fmtW(i.w)}</small></span>${ic('arrowr')}</button>`).join('')}</div>
    ${opts.length?'':`<p class="mut sm">Add one under Inventory → Add item. ${slot==='main'||slot==='off'?'Weapons, shields, wands, staffs, orbs, torches and holy symbols fit hands.':''}</p>`}`,{kind:'slot'}); };
-ACT.sloteq=(el)=>{ closeModal(); const r=fire({type:'equip',id:el.dataset.id,on:true,slot:el.dataset.v},{src:'manual'}); if(r&&r.ok){ S.ui.newItem={id:el.dataset.id,ts:now()}; } };
+ACT.sloteq=(el)=>{ closeModal(); S.ui.gearTab='equipped'; const r=fire({type:'equip',id:el.dataset.id,on:true,slot:el.dataset.v},{src:'manual'}); if(r&&r.ok){ S.ui.newItem={id:el.dataset.id,ts:now()}; save(); } };
 ACT.slotoff=(el)=>{ closeModal(); fire({type:'equip',id:el.dataset.id,on:false},{src:'manual'}); };
 /* new items (DM loot, manual adds) fly into the pack */
 const _addItem=APPLY.add_item; APPLY.add_item=(ev,ch,camp,o)=>{ const before=new Set(ch.inventory.map(i=>i.id+':'+i.qty)); const r=_addItem(ev,ch,camp,o); if(r&&r.ok){ const it=ch.inventory.find(i=>!before.has(i.id+':'+i.qty)); if(it){ S.ui.newItem={id:it.id,ts:now()}; r.icon=itemIconInfo(it).icon; } } return r; };
@@ -2667,14 +2688,50 @@ function tabGear(ch){ migrateSlots(ch);
   let h=`<section class="card dollcard"><div class="row" style="justify-content:space-between;margin-top:0"><h3>${ic('shieldi')} Equipped</h3><span class="dstat">${ic('shieldi')} <b>AC ${ac.total}</b> · ${ic('bolt')} ${speedInfo(ch).total} ft</span></div>${dollWidget(ch)}<p class="mut sm dhint">Tap a slot to equip or swap; tap again to unequip. Changes can be undone from the log.</p></section>`;
   h+=`<section class="card"><h3>${ic('pack')} Carrying capacity</h3><div class="wbar ${w>cap?'over':pct>75?'warn':''}"><i style="width:${pct}%"></i></div><div class="row"><b>${fmtW(w)}</b><span>of ${cap} lb (STR ${abilityScore(ch,'str')} × 15${(SIZE_MULT[ch.size]!==1&&SIZE_MULT[ch.size]!=null)?' × size '+SIZE_MULT[ch.size]:''}${ch.species.id==='goliath'?' · Powerful Build':''})</span></div><div class="mut sm">Items ${fmtW(itemsWeight(ch))} · coins ${fmtW(coinWeight(ch))} (50 coins = 1 lb)${w>cap?' <b class="bad">over capacity</b>':''}</div></section>`;
   h+=`<section class="card"><h3>${ic('coin')} Currency</h3><div class="coins">${['cp','sp','ep','gp','pp'].map(k=>`<label class="coin c-${k}">${k.toUpperCase()}<input type="number" inputmode="numeric" data-b="coins.${k}" data-t="int" value="${ch.coins[k]||0}"></label>`).join('')}</div></section>`;
-  h+=`<section class="card"><div class="row" style="justify-content:space-between"><h3>${ic('box')} Inventory</h3><span class="mut sm">Attuned ${att}/3</span></div>${ch.inventory.length?ch.inventory.map(i=>invRow(ch,i)).join(''):'<p class="mut">Nothing carried yet.</p>'}<button class="btn" data-a="itemadd" style="width:100%;margin-top:8px">${ic('plus')} Add item…</button></section>`;
+  const tab=S.ui.gearTab==='inventory'?'inventory':'equipped'; const eqd=equippedList(ch), inv=(ch.inventory||[]).filter(i=>!i.eq);
+  
+  h+=`<section class="card gtabs"><div class="seg gtseg" role="tablist"><button role="tab" aria-selected="${tab==='equipped'}" class="${tab==='equipped'?'on':''}" data-a="geartab" data-v="equipped">${ic('shieldi')} Equipped <span class="cnt2">${eqd.length}</span></button><button role="tab" aria-selected="${tab==='inventory'}" class="${tab==='inventory'?'on':''}" data-a="geartab" data-v="inventory">${ic('pack')} Inventory <span class="cnt2">${inv.length}</span></button></div>
+   <div class="row gsub"><span class="mut sm">Attuned ${att}/3</span></div>
+   <div class="glist" role="tabpanel">${tab==='equipped'?(eqd.length?eqd.map(i=>gearRow(ch,i,'equipped')).join(''):`<p class="mut">Nothing equipped. Equip something from the Inventory tab or tap a slot on your character.</p>`):(inv.length?inv.map(i=>gearRow(ch,i,'inventory')).join(''):`<p class="mut">Your pack is empty — everything you carry is equipped.</p>`)}</div>
+   <button class="btn" data-a="itemadd" style="width:100%;margin-top:8px">${ic('plus')} Add item…</button></section>`;
   return h; }
-function invRow(ch,i){ const wd=i.kind==='weapon'?weaponByName(i.ref||i.name):null; const ad=(i.kind==='armor'||i.kind==='shield')?armorByName(i.ref||i.name):null;
-  const info=wd?weaponLine(wd):ad?('AC '+ad.b+(ad.dex?' + DEX'+(ad.mx!=null&&ad.ty==='M'?' (max 2)':''):'')+(ad.s?' · STR '+ad.s:'')+(ad.st?' · Stealth disadv.':'')):(i.notes||'');
-  const eqable=!!itemSlotKind(i)||['weapon','armor','shield','magic'].includes(i.kind); const fresh=S.ui.newItem&&S.ui.newItem.id===i.id&&now()-S.ui.newItem.ts<6000;
-  return `<div class="inv ${i.eq?'eq':''} ${fresh?'fresh':''}">${itemIcon(i)}<div class="inm" data-a="itemedit" data-id="${i.id}"><b>${esc(i.name)}</b>${i.bonus?' <em>+'+i.bonus+'</em>':''}${i.eq&&i.slot&&SLOTS[i.slot]?` <span class="slt">${SLOTS[i.slot]}</span>`:''}<div class="mut sm">${esc(info)}${info?' · ':''}${fmtW(i.w)} ea · ${fmtW(i.w*i.qty)}</div></div>
+const SLOT_ORDER=['head','neck','cloak','body','main','off','hands','waist','feet','ring1','ring2','back','worn','ready'];
+function slotLabel(ch,i){ if(i.slot==='ready') return 'Stowed'; if(i.slot==='worn'||!i.slot) return 'Worn'; if(i.slot==='main'&&isTwoH(i)) return 'Both hands'; return SLOTS[i.slot]||cap(i.slot); }
+function equippedList(ch){ migrateSlots(ch); return (ch.inventory||[]).filter(i=>i.eq).sort((a,b)=>SLOT_ORDER.indexOf(a.slot||'worn')-SLOT_ORDER.indexOf(b.slot||'worn')); }
+function isEqable(i){ return !!itemSlotKind(i)||['weapon','armor','shield','magic'].includes(i.kind); }
+function isConsumable(i){ return /potion|elixir|philter|ration|antitoxin|potion|holy water|flask of|vial of|acid|alchemist|oil\b|poison|food|scroll/i.test(i.name||''); }
+function gearRow(ch,i,mode){ const wd=i.kind==='weapon'?weaponByName(i.ref||i.name):null; const ad=(i.kind==='armor'||i.kind==='shield')?armorByName(i.ref||i.name):null;
+  const info0=wd?weaponLine(wd):ad?('AC '+ad.b+(ad.dex?' + DEX'+(ad.mx!=null&&ad.ty==='M'?' (max 2)':''):'')+(ad.s?' · STR '+ad.s:'')+(ad.st?' · Stealth disadv.':'')):(i.notes||'');
+  const wt=i.qty>1?`<span class="nw">${i.qty} × ${fmtW(i.w)} = ${fmtW(i.w*i.qty)}</span>`:`<span class="nw">${fmtW(i.w)}</span>`;
+  const info=(info0?esc(info0)+' · ':'')+wt;
+  const fresh=S.ui.newItem&&S.ui.newItem.id===i.id&&now()-S.ui.newItem.ts<6000;
+  const att=`<button class="mini ${i.att?'on':''}" data-a="iatt" data-id="${i.id}">${i.att?'Attuned':'Attune'}</button>`;
+  if(mode==='equipped') return `<div class="inv eq gq ${fresh?'fresh':''}">${itemIcon(i)}<div class="inm" data-a="itemedit" data-id="${i.id}"><b>${esc(i.name)}</b>${i.bonus?' <em>+'+i.bonus+'</em>':''}<div class="slotline"><span class="slt">${esc(slotLabel(ch,i))}</span>${i.qty>1?`<span class="mut sm">×${i.qty}</span>`:''}</div><div class="mut sm">${info}</div></div>
+    <div class="tg">${att}<button class="btn gx un" data-a="itemuneq" data-id="${i.id}">Unequip</button></div></div>`;
+  const act=isEqable(i)?`<button class="btn gx pri" data-a="itemeq" data-id="${i.id}">Equip</button>`:isConsumable(i)?`<button class="btn gx" data-a="itemuse" data-id="${i.id}">Use</button>`:`<button class="btn gx" data-a="itemdrop" data-id="${i.id}">Drop</button>`;
+  return `<div class="inv gq ${fresh?'fresh':''}">${itemIcon(i)}<div class="inm" data-a="itemedit" data-id="${i.id}"><b>${esc(i.name)}</b>${i.bonus?' <em>+'+i.bonus+'</em>':''}<div class="mut sm">${info}</div></div>
    <div class="stp"><button data-a="iqty" data-id="${i.id}" data-v="-1" aria-label="Less">−</button><b>${i.qty}</b><button data-a="iqty" data-id="${i.id}" data-v="1" aria-label="More">+</button></div>
-   <div class="tg">${eqable?`<button class="mini ${i.eq?'on':''}" data-a="ieq" data-id="${i.id}">${i.eq?'Equipped':'Equip'}</button>`:''}<button class="mini ${i.att?'on':''}" data-a="iatt" data-id="${i.id}">Attune</button></div></div>`; }
+   <div class="tg">${att}${act}</div></div>`; }
+function invRow(ch,i){ return gearRow(ch,i,i.eq?'equipped':'inventory'); }
+ACT.geartab=(el)=>{ S.ui.gearTab=el.dataset.v; save(); render(); };
+/* which slots can this item use, and which are free? */
+function slotChoices(ch,it){ const k=itemSlotKind(it); if(!k) return it.kind==='magic'?['worn']:[];
+  if(k==='hand'||k==='held'){ if(isTwoH(it)) return ['main']; return ['main','off']; }
+  if(k==='ring') return ['ring1','ring2']; if(k==='off') return ['off']; return [k]; }
+function slotTaken(ch,slot,it){ const o=slotOf(ch,slot); if(o&&o!==it) return o; if(slot==='off'&&mainTwoHanded(ch)&&slotOf(ch,'main')!==it) return slotOf(ch,'main'); return null; }
+function equipTo(it,slot){ S.ui.gearTab='equipped'; save(); const r=fire({type:'equip',id:it.id,item:it.name,on:true,slot:slot||undefined},{src:'manual'}); if(r&&r.ok){ S.ui.newItem={id:it.id,ts:now()}; save(); if(!isModal()) render(); } return r; }
+ACT.itemeq=(el)=>{ const ch=cur(); migrateSlots(ch); const it=ch.inventory.find(x=>x.id===el.dataset.id); if(!it) return; const ch_=slotChoices(ch,it);
+  if(!ch_.length||ch_[0]==='worn') return equipTo(it,ch_.length?'worn':null);
+  if(it.qty>1&&ch_.some(s=>slotTaken(ch,s,it))){ // stack: ask which of the qty to equip / whether to replace
+   modal('Equip '+esc(it.name),`<p class="mut sm">You have ${it.qty}. Equip one — if the slot is taken, the item already there goes back to Inventory.</p><div class="slotlist">${ch_.map(s=>{ const o=slotTaken(ch,s,it); return `<button class="slotopt" data-a="itemeqto" data-id="${it.id}" data-v="${s}">${itemIcon({name:slotGhost(s)})}<span><b>${SLOTS[s]}${s==='ring1'?' 1':s==='ring2'?' 2':''}</b><small class="mut">${o?'Replaces '+esc(o.name)+(s==='off'&&isTwoH(o)?' (two-handed, both hands)':''):'Empty'}</small></span>${ic('arrowr')}</button>`; }).join('')}</div>`,{kind:'eqpick'}); return; }
+  const free=ch_.filter(s=>!slotTaken(ch,s,it));
+  if(ch_.length===1||free.length) return equipTo(it,free.length?free[0]:ch_[0]);
+  // every possible slot is taken -> ask which one to replace
+  modal('Equip '+esc(it.name),`<p class="mut sm">Choose where to put it. The item already there goes back to Inventory.</p><div class="slotlist">${ch_.map(s=>{ const o=slotTaken(ch,s,it); return `<button class="slotopt" data-a="itemeqto" data-id="${it.id}" data-v="${s}">${itemIcon({name:slotGhost(s).replace(/^doll/,'')})}<span><b>${SLOTS[s]}${s==='ring1'?' 1':s==='ring2'?' 2':''}</b><small class="mut">${o?'Replaces '+esc(o.name)+(s==='off'&&isTwoH(o)?' (two-handed, both hands)':''):'Empty'}</small></span>${ic('arrowr')}</button>`; }).join('')}</div>`,{kind:'eqpick'}); };
+ACT.itemeqto=(el)=>{ closeModal(); const it=cur().inventory.find(x=>x.id===el.dataset.id); if(it) equipTo(it,el.dataset.v); };
+ACT.itemuneq=(el)=>{ const it=cur().inventory.find(x=>x.id===el.dataset.id); if(it) fire({type:'equip',id:it.id,item:it.name,on:false},{src:'manual'}); };
+ACT.itemuse=(el)=>{ const it=cur().inventory.find(x=>x.id===el.dataset.id); if(it) fire({type:'remove_item',item:it.name,qty:1,reason:'used'},{src:'manual'}); };
+ACT.itemdrop=(el)=>{ const it=cur().inventory.find(x=>x.id===el.dataset.id); if(it) fire({type:'remove_item',item:it.name,qty:1,reason:'dropped'},{src:'manual'}); };
 
 /* ===== Edit sheet, custom content, settings, sample, init ===== */
 function opts(list,sel,fn){ return list.map(x=>{const v=Array.isArray(x)?x[0]:x,l=Array.isArray(x)?x[1]:x;return `<option value="${esc(v)}" ${String(sel)===String(v)?'selected':''}>${esc(l)}</option>`;}).join(''); }
