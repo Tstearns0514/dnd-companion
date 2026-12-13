@@ -1,23 +1,18 @@
-# D&D Companion — 2024 rules (5.5e)
+# D&D Companion Sheet (2024 rules, SRD 5.2.1) — single file app
 
-An offline-first, single-file web app: a character sheet, a rules-guided character builder and level-up wizard, and a solo Dungeon Master (offline engine, with an optional AI DM). Open the live site and add it to your home screen if you like.
+Open `index.html` in any modern browser (iPhone Safari works; "Add to Home Screen" for an app feel). No server, no build step, no internet needed.
 
-Live: https://tstearns0514.github.io/dnd-companion/
+* **Sheet:** Play, Skills, Combat (Actions / Defenses / Speed & Senses), Spells, Gear (carrying capacity, paper-doll equip → AC & attacks), Notes.
+* **Tap anything for info:** ⓘ buttons and tappable stats, skills, saves, conditions, spell tags, features and rules terms open an info sheet with a plain-language explanation, how your number is worked out, and the SRD 5.2.1 rule it comes from.
+* **Character builder:** 8 steps in Player's Handbook order (Class → Origin → Abilities → Skills & Details → Equipment → Spells → Look & Name → Review) with a progress bar, always-visible Back/Next, tap-to-jump-back, short "why" notes, Recommended badges, exact "Choose N more …" messages, a live summary, Edit links on Review, Quick Build, and draft autosave.
+* **Level Up wizard:** checked against the SRD 5.2.1 class tables.
+* **"From your book" options:** the free SRD includes 12 classes, 12 subclasses, 9 species and 4 backgrounds. Other 2024 Player's Handbook names appear as "enter details from your book" placeholders (names only, no rules text), plus Custom options.
+* **Spell detail sheet:** full SRD spell text, upcast/slot choices, rituals, Concentration swap and prepare toggles. Casting plays the Option A spell effect (dimmed, blurred backdrop, title card).
+* **Dice rail:** a collapsible rail on the right edge (d4–d100 + Log). Tap dice to build a pool (e.g. 2d20), then add a modifier or Advantage/Disadvantage and roll. Rolls use the browser's cryptographic random numbers.
+* **Update from file:** Menu → 📄 Update from file reads a JSON export, a fillable or printed PDF sheet, or a .txt/.md session note, shows the changes as a checklist, backs up first, and applies the ticked changes as one undoable step.
+* **History, undo & backups:** Menu → ↶ History, undo & backups.
+* **Data:** autosaved to localStorage; Menu → Export/Import JSON. Deleted items and characters go to Recently Deleted and can be restored.
 
-## Privacy
-Everything is stored in your browser on your own device. There is no server, account or analytics. Optional AI / voice / image features are off by default and, if you turn them on, use an API key that you enter and that stays in your browser's local storage. Use Export to back up your data.
+Rules content comes from the System Reference Document 5.2.1 ("SRD 5.2.1") © Wizards of the Coast LLC, available under CC-BY-4.0 — attribution in Menu → About. The reference PDFs are not included.
 
-## Attribution
-This work includes material from the System Reference Document 5.2 ("SRD 5.2") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd or https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.2 is licensed under the Creative Commons Attribution 4.0 International License (CC-BY-4.0): https://creativecommons.org/licenses/by/4.0/legalcode. Built-in rules data (classes, species, backgrounds, feats, spells, equipment, monsters) comes from SRD 5.2. Feature and trait descriptions in this app are short original paraphrases, not rulebook text.
-
-This app is unofficial and is not affiliated with or endorsed by Wizards of the Coast.
-
-Bundled third-party library: pdf.js by the Mozilla Foundation (Apache License 2.0), used for adventure PDF import on the device.
-
-## Fonts
-
-Embedded fonts: Cinzel (© The Cinzel Project Authors) and Inter (© The Inter Project Authors), both under the SIL Open Font License 1.1, bundled via @fontsource.
-
-## Attribution
-
-Magic item text is from the System Reference Document 5.2.1 (c) Wizards of the Coast LLC, licensed under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/).
+Rebuild after editing `src/`: `python3 src/build.py` (writes `index.html`). Tests: `test/runall.sh` (needs playwright-core + Chrome; WebKit for the sound test). Event reference: `EVENTS.md`.
