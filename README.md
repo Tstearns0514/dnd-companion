@@ -13,6 +13,8 @@ Open `index.html` in any modern browser (iPhone Safari works; "Add to Home Scree
 * **History, undo & backups:** Menu → ↶ History, undo & backups.
 * **Data:** autosaved to localStorage; Menu → Export/Import JSON. Deleted items and characters go to Recently Deleted and can be restored.
 
+* **v16:** swipe left/right between bottom tabs is an interactive pager (the current tab follows your finger, the next slides in beside it). Combat rows are card-style: bold name, meta line, chips for uses / recharge / properties, description clamped to 3 lines (tap to expand), and one right-aligned column of same-size Roll / Use / Cast buttons. The header character name is solid gold for crisp rendering on iPhone. Combat sub-tabs stay on one line and clear of the dice button. Custom gear items get a Rarity picker (Mundane → Artifact, with colour swatches) and a "Requires attunement" checkbox; editing a custom item can change its rarity.
+
 Rules content comes from the System Reference Document 5.2.1 ("SRD 5.2.1") © Wizards of the Coast LLC, available under CC-BY-4.0 — attribution in Menu → About. The reference PDFs are not included.
 
 Rebuild after editing `src/`: `python3 src/build.py` (writes `index.html`). Tests: `test/runall.sh` (needs playwright-core + Chrome; WebKit for the sound test). Event reference: `EVENTS.md`.

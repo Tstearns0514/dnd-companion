@@ -872,6 +872,69 @@ label.sw{align-items:center}
 html,body{overscroll-behavior-x:none}
 .ds > div{align-items:center}
 .ds > div > span{align-self:center}
+
+/* ===== v16: interactive tab pager ===== */
+main{touch-action:pan-y}
+#pager{position:fixed;z-index:5;overflow:hidden;pointer-events:none}
+#pager .pgpane{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;will-change:transform;backface-visibility:hidden;background:var(--bg);background-image:var(--bgimg,none);box-sizing:border-box}
+nav.tabs{position:relative}
+nav.tabs .pgind{position:absolute;top:0;left:0;height:2px;background:var(--gold);box-shadow:0 0 8px var(--glow);pointer-events:none;will-change:transform}
+
+/* ===== v16: Combat tab rows redesigned (card rows, chips, clamped descriptions, one right-hand button column) ===== */
+main .card .crow{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:center;padding:12px 12px;margin:10px 0 0;border:1px solid var(--line2);border-radius:14px;background:color-mix(in srgb,var(--inp) 55%,transparent);box-sizing:border-box}
+main .card .crow .cmain{min-width:0;display:flex;flex-direction:column;gap:4px;cursor:pointer}
+main .card .crow .cname{display:block;font-weight:800;font-size:16.5px;line-height:1.25;color:var(--tx);overflow-wrap:anywhere}
+main .card .crow .cmeta{font-size:12.5px;line-height:1.35;color:var(--mut)}
+main .card .crow .mchips{display:flex;flex-wrap:wrap;gap:5px 6px;margin-top:2px}
+main .card .crow .mchip{display:inline-flex;align-items:center;max-width:100%;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 45%,transparent);font-size:12px;line-height:1.45;color:var(--tx);white-space:normal}
+main .card .crow .mchip.atype{border-color:color-mix(in srgb,var(--gold) 45%,transparent);color:var(--gold2)}
+main .card .crow .mchip.uses{font-weight:700}
+main .card .crow .mchip.uses.none{opacity:.6;text-decoration:line-through}
+main .card .crow .mchip.mast.on{border-color:var(--gold);color:var(--gold2)}
+main .card .crow .mchip.bad{color:var(--red2)}
+main .card .crow .cdesc{margin-top:4px;font-size:14px;line-height:1.5;color:color-mix(in srgb,var(--tx) 82%,var(--mut));display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;cursor:pointer}
+main .card .crow .cdesc.open{display:block;-webkit-line-clamp:unset;overflow:visible}
+main .card .crow .atkinfo{display:flex;flex-wrap:wrap;gap:3px 8px;align-items:center;padding:4px 0 0;font-size:12.5px}
+main .card .crow .cside{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:6px;align-self:center}
+main .card .crow .cside .cbtn{display:inline-flex;align-items:center;justify-content:center;width:74px;min-width:74px;height:44px;min-height:44px;padding:0;box-sizing:border-box;text-align:center}
+main .card .crow .cside .cbtn:disabled{opacity:.45}
+main .card .crow .cside .mini{min-height:32px;min-width:44px}
+main .card .crow .cph{display:block;width:74px;height:0}
+main .card .sa{padding:10px 0;gap:3px}
+main .card .sa span{line-height:1.5}
+main .card .crow button.mchip{font:inherit;font-size:12px;line-height:1.45;min-height:0;cursor:pointer;text-decoration:none;border-bottom-style:dashed}
+main .card .crow .mchips{align-items:center}
+
+/* ===== v16: crisp header on iOS Safari =====
+   The name used background-clip:text with transparent fill, and the header used a translucent bar + backdrop-filter.
+   On iOS (black-translucent status bar / standalone) clipped text inside a backdrop-filtered element can render soft/smeared,
+   and the status-bar strip above showed the blurred backdrop. Solid gold text and an opaque header (per theme) instead. */
+header.top{background:var(--bg2);backdrop-filter:none;-webkit-backdrop-filter:none}
+.who .nm{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--head1);-webkit-text-fill-color:var(--head1);text-shadow:none;filter:none}
+
+/* ===== v16: Combat sub-tabs never wrap and never sit under the floating dice button (closed rail) ===== */
+main .seg.cseg{margin-right:46px}
+body.railon main .seg.cseg{margin-right:0}
+main .seg button{white-space:nowrap}
+main .seg:not(.rm){overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+main .seg:not(.rm)::-webkit-scrollbar{display:none}
+main .seg:not(.rm) button{flex:1 0 auto;padding-left:10px;padding-right:10px}
+
+/* ===== v16: rarity picker for custom items ===== */
+.cadd{margin:8px 0 4px;padding:10px;border:1px dashed var(--line);border-radius:14px}
+.caddh{margin-bottom:6px}
+.rpick{margin:8px 0 4px}
+.rpick .rpl{display:block;margin-bottom:4px}
+.rpopts{display:flex;flex-wrap:wrap;gap:6px}
+.rpopt{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:4px 12px 4px 9px;border-radius:999px;border:1px solid var(--line);background:var(--inp);color:var(--tx);font-size:13.5px;font-weight:600}
+.rpopt .rsw{display:inline-block;width:16px;height:16px;border-radius:50%;flex:none;background:var(--rc,#9aa0b4);border:1.5px solid color-mix(in srgb,var(--rc,#9aa0b4) 60%,white 20%);box-shadow:0 0 8px var(--rcg,transparent);box-sizing:border-box}
+.rpopt.rc-mundane{--rc:#6b6f85;--rcg:transparent}
+.rpopt.rc-mundane .rsw{background:transparent;border-color:#8b8fa6}
+.rpopt.on{border-color:var(--rc,var(--gold));box-shadow:0 0 0 1.5px var(--rc,var(--gold)),0 0 14px -3px var(--rcg,transparent);background:color-mix(in srgb,var(--rc,var(--gold)) 16%,var(--inp))}
+.attchk{margin:6px 0}
+/* tappable info chips on Combat rows: invisible hit-area extension to ≥44 px tall without changing the chip's look */
+main .card .crow button.mchip{position:relative}
+main .card .crow button.mchip::after{content:'';position:absolute;left:0;right:0;top:-11px;bottom:-11px}
 </style></head>
 <body><div id="app"></div><div id="modal"></div><div id="rollcard"></div><div id="toast"></div>
 <script type="text/plain" id="pdfjs-main">/**
@@ -1366,6 +1429,7 @@ function levelRequirements(ch,classId){ // what the next level in classId grants
 }
 function casterMaxFor(d,nl){ if(d.cast==='none') return 0; const sl=d.table[nl-1].sl; return sl.reduce((a,x,i)=>x>0?i+1:a,0); }
 
+const RKEY_OK=(r)=>['Common','Uncommon','Rare','Very Rare','Legendary','Artifact'].includes(r);
 /* ===== per-character event log + event engine (apply/undo) ===== */
 const HOOKS={sfx:()=>{},levelPrompt:()=>{}};
 const APPLY={};
@@ -1427,7 +1491,7 @@ APPLY.add_item=(ev,ch,camp,o)=>{
   if(!ev.force&&curW+addW>max+1e-9) return {pending:{kind:'overweight',ev:Object.assign({},ev),name:def?def.n:name,qty,add:addW,cur:curW,max,msg:'Not enough room'}};
   const nm=def?def.n:name;
   const ex=ch.inventory.find(i=>lc(i.name)===lc(nm)&&!i.eq&&!(+i.bonus));
-  if(ex){ ex.qty+=qty; } else ch.inventory.push(makeItem(nm,qty,w,Object.assign({},ev.magic?{kind:'magic'}:{},ev.bonus?{bonus:+ev.bonus}:{},ev.notes?{notes:ev.notes}:{})));
+  if(ex){ ex.qty+=qty; } else ch.inventory.push(makeItem(nm,qty,w,Object.assign({},ev.magic?{kind:'magic'}:{},ev.bonus?{bonus:+ev.bonus}:{},ev.notes?{notes:ev.notes}:{},ev.custom?{custom:true}:{},ev.rarity&&RKEY_OK(ev.rarity)?{rarity:ev.rarity}:{},ev.attReq?{attReq:true}:{})));
   if(camp&&!camp.state.found.includes(nm)) camp.state.found.push(nm);
   return {ok:true,msg:'+ '+(qty>1?qty+' × ':'')+nm+' added ('+fmtW(totalWeight(ch))+' / '+max+' lb)'+(ev.force&&curW+addW>max?' — over capacity':''),detail:def&&def.kind==='weapon'?weaponLine(def.ref):''};
 };
@@ -1762,7 +1826,7 @@ ACT.rollinit=()=>rollD20('Initiative',initBonus(cur()));
 /* ---- Combat tab ---- */
 function tabCombat(ch){
   const seg=S.ui.cseg||'actions';
-  let h=`<div class="seg">${[['actions','Actions'],['defenses','Defenses'],['move','Speed & Senses']].map(([k,l])=>`<button class="${seg===k?'on':''}" data-a="cseg" data-v="${k}">${l}</button>`).join('')}</div>`;
+  let h=`<div class="seg cseg">${[['actions','Actions'],['defenses','Defenses'],['move','Speed & Senses']].map(([k,l])=>`<button class="${seg===k?'on':''}" data-a="cseg" data-v="${k}">${l}</button>`).join('')}</div>`;
   h+=seg==='actions'?combatActions(ch):seg==='defenses'?combatDefenses(ch):combatMove(ch);
   return h;
 }
@@ -1779,17 +1843,35 @@ function combatActions(ch){
   groups.forEach(([k,label])=>{
     let items='';
     if(k==='A') items+=atk.map((a,i)=>attackRow(a,i)).join('');
-    items+=feats.filter(f=>f.act===k).map(f=>`<div class="act"><div><b>${esc(f.name)}</b><div class="mut sm">${esc(f.sum)} <i>${esc(f.src)}</i></div></div></div>`).join('');
-    items+=spells.filter(x=>actionTag(x.s)===k).map(x=>`<button class="act sp" data-a="castopen" data-n="${esc(x.s.n)}"><div><b>${esc(x.s.n)}</b><div class="mut sm">${x.s.l?'Level '+x.s.l:'Cantrip'} · ${esc(x.s.r)}${x.s.cc?' · Conc.':''}</div></div><span class="go">Cast</span></button>`).join('');
+    items+=feats.filter(f=>f.act===k).map(f=>featureRow(ch,f,label)).join('');
+    items+=spells.filter(x=>actionTag(x.s)===k).map(x=>combatSpellRow(x,label)).join('');
     h+=`<section class="card"><h3>${label}</h3>${items||'<p class="mut">Nothing tagged for this action type.</p>'}</section>`;
   });
   const oth=spells.filter(x=>actionTag(x.s)==='O');
-  if(oth.length) h+=`<section class="card"><h3>Longer casting times</h3>${oth.map(x=>`<button class="act sp" data-a="castopen" data-n="${esc(x.s.n)}"><div><b>${esc(x.s.n)}</b><div class="mut sm">${esc(x.s.t)}</div></div><span class="go">Cast</span></button>`).join('')}</section>`;
+  if(oth.length) h+=`<section class="card"><h3>Longer casting times</h3>${oth.map(x=>combatSpellRow(x,'Longer casting time')).join('')}</section>`;
   h+=`<section class="card"><h3>Standard actions (2024)</h3><div class="list">${STD_ACTIONS.map(a=>`<div class="sa"><b>${a[0]}</b><span>${a[1]}</span></div>`).join('')}</div></section>`;
   return h;
 }
+/* v16: Combat rows — card-style rows: bold name, muted meta line + chips (uses / recharge / action type), 2–3 line clamped description
+   (tap to expand), and one right-hand column of same-size Roll / Use / Cast buttons, matching the Spells tab Cast buttons. */
+function cdesc(txt,key){ txt=String(txt||'').trim(); if(!txt) return ''; const open=!!(S.ui.cxp&&S.ui.cxp[key]);
+  return `<div class="cdesc ${open?'open':''}" data-a="cxp" data-k="${esc(key)}" role="button" tabindex="0" aria-expanded="${open}">${esc(txt)}</div>`; }
+ACT.cxp=(el)=>{ S.ui.cxp=S.ui.cxp||{}; const k=el.dataset.k; S.ui.cxp[k]=!S.ui.cxp[k]; render(); };
+function resFor(ch,name){ const n=lc(name).replace(/\s*\(.*\)$/,''); return (ch.resources||[]).find(r=>{ const rn=lc(r.name); return rn===n||n.startsWith(rn)||rn.startsWith(n); })||null; }
+function rechargeLabel(r){ if(!r) return ''; const base=r.r==='short'?'Short or Long Rest':r.r==='long'?'Long Rest':r.r==='dawn'?'Dawn':cap(String(r.r||'')); return 'Recharges: '+base+(r.sr?' (+'+r.sr+' on Short Rest)':''); }
+function featureRow(ch,f,label){ const r=resFor(ch,f.name); const txt=(typeof isFeatText==='function'&&isFeatText(f))?isFeatText(f).filter(t=>!/^\*\*\*/.test(t)).join(' '):(f.sum||'');
+  const chips=[`<span class="mchip atype">${esc(label)}</span>`];
+  if(r){ chips.push(`<span class="mchip uses ${r.max-r.used<=0?'none':''}">${r.max-r.used}/${r.max} uses</span>`); chips.push(`<span class="mchip rest">${esc(rechargeLabel(r))}</span>`); }
+  const side=r?`<button class="go cbtn" data-a="cuse" data-id="${esc(r.id)}" ${r.max-r.used<=0?'disabled':''} aria-label="Use ${esc(f.name)}">Use</button>`:`<span class="cph" aria-hidden="true"></span>`;
+  return `<div class="crow feat"><div class="cmain"><b class="cname">${esc(f.name)}</b><div class="cmeta"><span class="csrc">${esc(f.src)}</span></div><div class="mchips">${chips.join('')}</div>${cdesc(txt||f.sum,'f:'+f.name)}</div><div class="cside">${side}</div></div>`; }
+ACT.cuse=(el)=>{ const ch=cur(); const r=ch.resources.find(x=>x.id===el.dataset.id); if(!r||r.used>=r.max) return; r.used++; commit(); toast(r.name+': '+(r.max-r.used)+'/'+r.max+' uses left'); };
+function combatSpellRow(x,label){ const s=x.s; return `<div class="crow sp"><div class="cmain" data-a="castopen" data-n="${esc(s.n)}"><b class="cname">${esc(s.n)}</b><div class="cmeta">${s.l?'Level '+s.l:'Cantrip'} · ${esc(s.r||s.t)}${s.cc?' · Concentration':''}</div><div class="mchips"><span class="mchip atype">${esc(label)}</span>${s.cc?'<span class="mchip">Concentration</span>':''}${s.ri?'<span class="mchip">Ritual</span>':''}</div></div><div class="cside"><button class="go cbtn" data-a="castopen" data-n="${esc(s.n)}">Cast</button></div></div>`; }
 function attackRow(a,i){ const dm=a.dice+(a.dmgBonus?sgn(a.dmgBonus):'');
-  return `<div class="act atk"><button class="atkbtn" data-a="atkroll" data-i="${i}"><div><b>${esc(a.name)}</b><div class="mut sm">${sgn(a.atk)} to hit · ${esc(dm)} ${esc(a.type||'')}${a.range&&a.range!=='5'?' · '+esc(a.range)+' ft':''}${a.prof===false?' · <span class="bad">not proficient</span>':''}</div>${a.props&&a.props.length?`<div class="mut sm">${esc(a.props.join(', '))}</div>`:''}${a.mastery?`<div class="sm"><span class="mast ${a.mastered?'on':''}">${a.mastered?'Mastery':'Mastery (not chosen)'}: ${esc(a.mastery)}</span></div>`:''}</div><span class="go">Roll</span></button>${a.versatile?`<button class="mini ${a.two?'on':''}" data-a="vers" data-id="${a.src}">2H</button>`:''}</div>`; }
+  const chips=[`<span class="mchip">${sgn(a.atk)} to hit</span>`,a.type?`<button type="button" class="mchip tlink" data-a="pvx" data-kind="info" data-v="dmg:${esc(cap(lc(a.type)))}">${esc(dm)} ${esc(a.type)} ⓘ</button>`:`<span class="mchip">${esc(dm)}</span>`];
+  if(a.range&&a.range!=='5') chips.push(`<span class="mchip">${esc(a.range)} ft</span>`); if(a.prof===false) chips.push(`<span class="mchip bad">not proficient</span>`);
+  (a.props||[]).forEach(p=>chips.push(`<button type="button" class="mchip prop tlink" data-a="pvx" data-kind="prop" data-v="${esc(p.replace(/\s*\(.*$/,''))}">${esc(p)}</button>`));
+  if(a.mastery) chips.push(`<button type="button" class="mchip mast tlink ${a.mastered?'on':''}" data-a="pvx" data-kind="prop" data-v="${esc(a.mastery)}">${a.mastered?'Mastery':'Mastery (not chosen)'}: ${esc(a.mastery)}</button>`);
+  return `<div class="crow atk"><div class="cmain" data-a="atkroll" data-i="${i}"><b class="cname">${esc(a.name)}</b><div class="cmeta">Weapon attack</div><div class="mchips">${chips.join('')}</div></div><div class="cside">${a.versatile?`<button class="mini ${a.two?'on':''}" data-a="vers" data-id="${a.src}" aria-label="Two-handed grip">2H</button>`:''}<button class="go cbtn" data-a="atkroll" data-i="${i}">Roll</button></div></div>`; }
 ACT.atkroll=(el)=>{ const ch=cur(); const a=allAttacks(ch)[+el.dataset.i]; const it=a.src&&ch.inventory.find(x=>x.id===a.src); let aa=a; if(it&&it.two){ aa=weaponAttack(ch,it,true); } rollAttack(aa); };
 ACT.vers=(el)=>{ const ch=cur(); const it=ch.inventory.find(x=>x.id===el.dataset.id); it.two=!it.two; commit(); };
 ACT.tt=(el)=>{ const ch=cur(); const t=turnState(ch); t[el.dataset.k]=!t[el.dataset.k]; commit(); };
@@ -1917,8 +1999,8 @@ function invRow(ch,i){ const wd=i.kind==='weapon'?weaponByName(i.ref||i.name):nu
    <div class="tg">${eqable?`<button class="mini ${i.eq?'on':''}" data-a="ieq" data-id="${i.id}">Equip</button>`:''}<button class="mini ${i.att?'on':''}" data-a="iatt" data-id="${i.id}">Attune</button></div></div>`; }
 ACT.iqty=(el)=>{ const ch=cur(); const i=ch.inventory.find(x=>x.id===el.dataset.id); const v=+el.dataset.v; if(v>0){ fire({type:'add_item',item:i.name,qty:1,weight:i.w},{src:'manual'}); return; } i.qty+=v; if(i.qty<=0) ch.inventory=ch.inventory.filter(x=>x!==i); commit(); };
 ACT.ieq=(el)=>{ const ch=cur(); const i=ch.inventory.find(x=>x.id===el.dataset.id); i.eq=!i.eq; if(i.eq&&(i.kind==='armor'||i.kind==='shield')) ch.inventory.forEach(o=>{ if(o!==i&&o.eq&&o.kind===i.kind) o.eq=false; }); commit(); };
-ACT.itemedit=(el)=>{ const ch=cur(); const i=ch.inventory.find(x=>x.id===el.dataset.id); modal('Edit item',`<label>Name<input data-b="__tmp" id="ie_n" value="${esc(i.name)}"></label><div class="grid2"><label>Weight (lb, each)<input id="ie_w" type="number" step="0.1" value="${i.w}"></label><label>Magic bonus (+N)<input id="ie_b" type="number" value="${i.bonus||0}"></label></div><label>Kind<select id="ie_k">${['gear','weapon','armor','shield','magic','tool'].map(k=>`<option ${i.kind===k?'selected':''}>${k}</option>`).join('')}</select></label><label>Notes<textarea id="ie_t">${esc(i.notes||'')}</textarea></label><div class="row"><button class="btn bad" data-a="idel" data-id="${i.id}">Delete</button><button class="btn pri" data-a="isave" data-id="${i.id}">Save</button></div>`,{kind:'item'}); };
-ACT.isave=(el)=>{ const ch=cur(); const i=ch.inventory.find(x=>x.id===el.dataset.id); i.name=$('#ie_n').value||i.name; i.w=+$('#ie_w').value||0; i.bonus=+$('#ie_b').value||0; i.kind=$('#ie_k').value; i.notes=$('#ie_t').value; const d=findItemDef(i.name); if(d&&(d.kind==='weapon'||d.kind==='armor'||d.kind==='shield')) i.ref=d.n; closeModal(); commit(); };
+ACT.itemedit=(el)=>{ const ch=cur(); const i=ch.inventory.find(x=>x.id===el.dataset.id); modal('Edit item',`<label>Name<input data-b="__tmp" id="ie_n" value="${esc(i.name)}"></label><div class="grid2"><label>Weight (lb, each)<input id="ie_w" type="number" step="0.1" value="${i.w}"></label><label>Magic bonus (+N)<input id="ie_b" type="number" value="${i.bonus||0}"></label></div><label>Kind<select id="ie_k">${['gear','weapon','armor','shield','magic','tool'].map(k=>`<option ${i.kind===k?'selected':''}>${k}</option>`).join('')}</select></label>${typeof isCustomItem==='function'&&isCustomItem(i)&&typeof rarityPickerHTML==='function'?rarityPickerHTML('ie',i.rarity||'',i.id)+`<label class="sw attchk"><input type="checkbox" id="ie_att" ${i.attReq?'checked':''}> Requires attunement</label>`:''}<label>Notes<textarea id="ie_t">${esc(i.notes||'')}</textarea></label><div class="row"><button class="btn bad" data-a="idel" data-id="${i.id}">Delete</button><button class="btn pri" data-a="isave" data-id="${i.id}">Save</button></div>`,{kind:'item'}); };
+ACT.isave=(el)=>{ const ch=cur(); const i=ch.inventory.find(x=>x.id===el.dataset.id); i.name=$('#ie_n').value||i.name; i.w=+$('#ie_w').value||0; i.bonus=+$('#ie_b').value||0; i.kind=$('#ie_k').value; i.notes=$('#ie_t').value; { const r=$('#ie_rar'), a=$('#ie_att'); if(r){ const v=r.value||''; if(v) i.rarity=v; else if(i.rarity) i.rarity='Mundane'; } if(a){ if(a.checked) i.attReq=true; else delete i.attReq; } } const d=findItemDef(i.name); if(d&&(d.kind==='weapon'||d.kind==='armor'||d.kind==='shield')) i.ref=d.n; closeModal(); commit(); };
 ACT.idel=(el)=>{ const ch=cur(); ch.inventory=ch.inventory.filter(x=>x.id!==el.dataset.id); closeModal(); commit(); };
 /* ---- Notes ---- */
 function tabNotes(ch){
@@ -2695,7 +2777,7 @@ function itemDetailHTML(ch,i){ migrateSlots(ch); const pv=!!i._pv; const t=itemT
   const typeLbl={weapon:md?'Magic weapon':'Weapon',armor:md?'Magic armor':'Armor',shield:md?'Magic shield':'Shield',magic:'Magic item',gear:'Adventuring gear'}[t];
   const status=pv?'Preview':i.eq?`Equipped · ${esc(slotLabel(ch,i))}`:'In inventory';
   h+=`<div class="dhero${rcl(i)}">${itemIcon(i,'xl')}<div><h3 class="dname">${esc(i.name)}${i.bonus&&!/\+\d/.test(i.name)?' <em>+'+i.bonus+'</em>':''}</h3><div class="dmeta"><span class="pill">${typeLbl}</span>${rlab(rarityOf(i))}<span class="pill ${i.eq?'on':''}">${status}</span>${i.qty>1&&!pv?`<span class="pill">×${i.qty}</span>`:''}</div></div></div>`;
-   { const rr=rarityOf(i); const att=md&&md.a; h+=`<div class="drar${rcl(i)}"><span><b>Rarity:</b> <em class="drv">${rr?esc(rr):'Common (mundane)'}</em></span>${att?`<span class="datt">&nbsp;·&nbsp; Requires attunement${md.q?' '+esc(md.q):''}</span>`:''}</div>`; }
+   { const rr=rarityOf(i); const att=(md&&md.a)||i.attReq; h+=`<div class="drar${rcl(i)}"><span><b>Rarity:</b> <em class="drv">${rr?esc(rr):'Common (mundane)'}</em></span>${att?`<span class="datt">&nbsp;·&nbsp; Requires attunement${md&&md.q?' '+esc(md.q):''}</span>`:''}</div>`; }
   if(warns.length) h+=`<div class="gwarn">${warns.map(w=>`<div>⚠ ${esc(w)}</div>`).join('')}</div>`;
   if(t==='weapon'){ const w=weaponByName(i.ref||i.name)||weaponByName(baseName(i.name)); const a=weaponAttack(ch,Object.assign({},i,{ref:w.n}),false);
     const a2=w.v?weaponAttack(ch,Object.assign({},i,{ref:w.n}),true):null;
@@ -2725,7 +2807,7 @@ function itemDetailHTML(ch,i){ migrateSlots(ch); const pv=!!i._pv; const t=itemT
   }
   if((t==='weapon'||t==='armor'||t==='shield')&&i.notes) h+=`<section class="dsec"><h4>Notes</h4><p class="dfx">${esc(i.notes)}</p></section>`;
   if(pv) return h;
-  h+=`<details class="dedit"><summary>Edit name, weight, bonus, notes</summary><div class="deditb"><label>Name<input data-b="__tmp" id="ie_n" value="${esc(i.name)}"></label><div class="grid2"><label>Weight (lb, each)<input id="ie_w" type="number" step="0.1" value="${i.w}"></label><label>Magic bonus (+N)<input id="ie_b" type="number" value="${i.bonus||0}"></label></div><label>Kind<select id="ie_k">${['gear','weapon','armor','shield','magic','tool'].map(k=>`<option ${i.kind===k?'selected':''}>${k}</option>`).join('')}</select></label><label>Notes<textarea id="ie_t">${esc(i.notes||'')}</textarea></label><div class="row"><button class="btn bad" data-a="idel" data-id="${i.id}">Delete</button><button class="btn pri" data-a="isave" data-id="${i.id}">Save</button></div></div></details>`;
+  h+=`<details class="dedit"><summary>Edit name, weight, bonus, notes</summary><div class="deditb"><label>Name<input data-b="__tmp" id="ie_n" value="${esc(i.name)}"></label><div class="grid2"><label>Weight (lb, each)<input id="ie_w" type="number" step="0.1" value="${i.w}"></label><label>Magic bonus (+N)<input id="ie_b" type="number" value="${i.bonus||0}"></label></div><label>Kind<select id="ie_k">${['gear','weapon','armor','shield','magic','tool'].map(k=>`<option ${i.kind===k?'selected':''}>${k}</option>`).join('')}</select></label>${isCustomItem(i)?rarityPickerHTML('ie',i.rarity||'',i.id)+`<label class="sw attchk"><input type="checkbox" id="ie_att" ${i.attReq?'checked':''}> Requires attunement</label>`:''}<label>Notes<textarea id="ie_t">${esc(i.notes||'')}</textarea></label><div class="row"><button class="btn bad" data-a="idel" data-id="${i.id}">Delete</button><button class="btn pri" data-a="isave" data-id="${i.id}">Save</button></div></div></details>`;
   const acts=[];
   if(i.eq) acts.push(`<button class="btn" data-a="duneq" data-id="${i.id}">Unequip</button>`);
   else if(isEqable(i)) acts.push(`<button class="btn pri" data-a="deq" data-id="${i.id}">Equip</button>`);
@@ -2740,6 +2822,13 @@ ACT.duneq=(el)=>{ const it=cur().inventory.find(x=>x.id===el.dataset.id); if(!it
 ACT.deq=(el)=>{ const it=cur().inventory.find(x=>x.id===el.dataset.id); if(!it) return; closeModal(); ACT.itemeq({dataset:{id:it.id}}); };
 ACT.duse=(el)=>{ const it=cur().inventory.find(x=>x.id===el.dataset.id); if(!it) return; ITEM_BACK=null; closeModal(); fire({type:'remove_item',item:it.name,qty:1,reason:'used'},{src:'manual'}); };
 ACT.ddrop=(el)=>{ const it=cur().inventory.find(x=>x.id===el.dataset.id); if(!it) return; ITEM_BACK=null; closeModal(); fire({type:'remove_item',item:it.name,qty:1,reason:'dropped'},{src:'manual'}); };
+
+/* v16: custom items = added through "Add custom", or not recognised in any catalog (old custom items have no flag) */
+function isCustomItem(i){ if(!i) return false; if(i.custom) return true; if(i.mag) return false; const n=i.name||''; try{ if(typeof magicDef==='function'&&magicDef(i)) return false; }catch(e){} try{ if(findItemDef(n)) return false; }catch(e){} return true; }
+const _isaveR=ACT.isave; ACT.isave=(el)=>{ const r=$('#ie_rar'), a=$('#ie_att'); const ch=cur(); const i=ch.inventory.find(x=>x.id===el.dataset.id);
+  if(i&&r){ const v=r.value||''; if(v) i.rarity=v; else if(i.rarity) i.rarity='Mundane'; }
+  if(i&&a){ if(a.checked) i.attReq=true; else delete i.attReq; }
+  _isaveR(el); };
 
 /* Generated by srcdata/build_magic_db.py + finalize_magic_db.py from the SRD 5.2.1 (CC-BY-4.0). */
 const MAGIC_STATS={"src":"SRD 5.2.1 (CC-BY-4.0), Magic Items chapter, official PDF","base":243,"pick":302,"variants":72,"rarity":{"Common":4,"Uncommon":82,"Rare":107,"Very Rare":69,"Legendary":39,"Artifact":1},"cat":{"Armor":21,"Weapon":34,"Wondrous Item":155,"Rod":6,"Potion":27,"Ring":22,"Staff":12,"Wand":15,"Scroll":10}};
@@ -2772,7 +2861,7 @@ function magicDef(it){ if(!it) return null; const key=(it.mag||'')+'|'+(it.name|
   if(!d){ const pn=magicPlusName(it); if(pn) d=MAGIC_BY_NAME[pn.toLowerCase()]||null; }
   if(!d&&typeof MAGIC_ITEMS!=='undefined'){ const m=MAGIC_ITEMS.find(x=>x.re.test(it.name||'')); if(m){ d=legacyDef(m,it.name); if(d.fx){ if(d.fx.ac==null) delete d.fx.ac; if(d.fx.save==null) delete d.fx.save; if(d.fx.acNoArmor==null) delete d.fx.acNoArmor; if(d.fx.ac&&m.noArmor){ d.fx.acNoArmor=d.fx.ac; delete d.fx.ac; } } } }
   _MC.set(it,{k:key,d}); return d; }
-function rarityOf(it){ if(!it) return ''; const d=magicDef(it); if(d&&RKEY[d.r]) return d.r; const b=+it.bonus||0;
+function rarityOf(it){ if(!it) return ''; if(it.rarity!=null&&it.rarity!==''){ return RKEY[it.rarity]?it.rarity:''; } const d=magicDef(it); if(d&&RKEY[d.r]) return d.r; const b=+it.bonus||0;
   if(b>0&&(it.kind==='weapon'||it.kind==='armor'||it.kind==='shield')) return it.kind==='weapon'||it.kind==='shield'?['','Uncommon','Rare','Very Rare'][Math.min(3,b)]:['','Rare','Very Rare','Legendary'][Math.min(3,b)]; return ''; }
 function rarityOfName(n){ const d=magicDefByName(n); if(d) return d.r; const m=/^\+(\d)\s/.exec(n||''); if(m) return ['','Uncommon','Rare','Very Rare'][Math.min(3,+m[1])]; return ''; }
 function magicText(d){ if(!d) return ''; if(d.t) return d.t; const p=d.of&&MAGIC_BY_ID[d.of]; return p?p.t:''; }
@@ -2934,7 +3023,9 @@ function itemPicker(){ const f=S.ui.ia; if(f.pv) return renderPreview();
   const rc=f.cat==='magic'?`<div class="rfil" role="group" aria-label="Rarity">${['all'].concat(RARITIES).map(r=>`<button class="rf${r==='all'?'':rcl(r)} ${(f.r||'all')===r?'on':''}" data-a="iarar" data-v="${r}">${r==='all'?'Any rarity':r}</button>`).join('')}</div>
      <div class="row"><select data-s="ui.ia.mt" data-fn="iaf2" aria-label="Item type"><option value="all">All types</option>${MAGIC_CATS.map(c=>`<option value="${c}" ${f.mt===c?'selected':''}>${c==='Wondrous Item'?'Wondrous items':c+'s'}</option>`).join('')}</select><span class="mut sm cnt">${mrows.length} of ${magicPool().length} magic items</span></div>`:'';
   modal('Add item',`<div class="row"><input id="iaq" class="live" placeholder="Search gear, weapons, armor, magic items" value="${esc(f.q)}" data-s="ui.ia.q" data-fn="iaf"></div><div class="seg">${[['all','All'],['weapon','Weapon'],['armor','Armor'],['gear','Gear'],['tool','Tool'],['magic','Magic']].map(([c,l])=>`<button class="${f.cat===c?'on':''}${c==='magic'?' mg':''}" data-a="iacat" data-v="${c}">${l}</button>`).join('')}</div>${rc}
-   <div class="row"><input id="ia_c" placeholder="Custom item name"><input id="ia_w" type="number" step="0.1" placeholder="lb" class="sm"><button class="btn" data-a="iacustom">Add custom</button></div>
+   <div class="cadd"><div class="mut sm caddh"><b>Custom item</b></div><div class="row"><input id="ia_c" placeholder="Custom item name"><input id="ia_w" type="number" step="0.1" placeholder="lb" class="sm"><button class="btn" data-a="iacustom">Add custom</button></div>
+   ${rarityPickerHTML('ia',(S.ui.ia&&S.ui.ia.crar)||'')}
+   <label class="sw attchk"><input type="checkbox" id="ia_att" ${(S.ui.ia&&S.ui.ia.catt)?'checked':''}> Requires attunement</label></div>
    <p class="mut sm">Tap an item to preview its stats and rules before adding it.</p>
    ${list.join('')||'<p class="mut">No matches.</p>'}${total>LIM?`<p class="mut sm">Showing ${LIM} of ${total}. Refine the search or filters.</p>`:''}`,{kind:'itempick',full:true}); }
 window.iaf=function(){ const f=S.ui.ia; if(!f||f.pv||(f.q||'')===f._rq) return; const pos=$('#iaq').selectionStart; itemPicker(); const q=$('#iaq'); q.focus(); q.setSelectionRange(pos,pos); };
@@ -2943,7 +3034,14 @@ ACT.itemadd=()=>{ S.ui.ia={q:'',cat:'all',r:'all',mt:'all',pv:null}; itemPicker(
 ACT.iacat=(el)=>{ S.ui.ia.cat=el.dataset.v; itemPicker(); };
 ACT.iarar=(el)=>{ S.ui.ia.r=el.dataset.v; itemPicker(); };
 ACT.iapick=(el)=>{ closeModal(); fire({type:'add_item',item:el.dataset.n,qty:1},{src:'manual'}); };
-ACT.iacustom=()=>{ const n=$('#ia_c').value.trim(); if(!n) return; const w=$('#ia_w').value; closeModal(); fire({type:'add_item',item:n,qty:1,weight:w===''?undefined:+w},{src:'manual'}); };
+/* v16: rarity picker for custom items */
+function rarityPickerHTML(pfx,val,id){ const opts=[['','Mundane (none)']].concat(RARITIES.map(r=>[r,r])); const v=RKEY[val]?val:'';
+  return `<div class="rpick" role="radiogroup" aria-label="Rarity" data-pfx="${pfx}"${id?` data-id="${esc(id)}"`:''}><span class="mut sm rpl">Rarity</span><div class="rpopts">${opts.map(([r,l])=>`<button type="button" class="rpopt ${r?'rc-'+RKEY[r]:'rc-mundane'} ${v===r?'on':''}" role="radio" aria-checked="${v===r}" data-a="rpick" data-v="${esc(r)}"><i class="rsw"></i><span>${esc(l)}</span></button>`).join('')}</div><input type="hidden" id="${pfx}_rar" value="${esc(v)}"></div>`; }
+ACT.rpick=(el)=>{ const box=el.closest('.rpick'); if(!box) return; const v=el.dataset.v||''; box.querySelectorAll('.rpopt').forEach(b=>{ const on=b===el; b.classList.toggle('on',on); b.setAttribute('aria-checked',on); }); const inp=box.querySelector('input[type=hidden]'); if(inp) inp.value=v;
+  if(box.dataset.pfx==='ia'){ S.ui.ia=S.ui.ia||{}; S.ui.ia.crar=v; const a=$('#ia_att'); if(a) S.ui.ia.catt=a.checked; const c=$('#ia_c'), w=$('#ia_w'); if(c) S.ui.ia.cname=c.value; if(w) S.ui.ia.cw=w.value; } };
+ACT.iacustom=()=>{ const n=$('#ia_c').value.trim(); if(!n) return; const w=$('#ia_w').value; const rar=($('#ia_rar')||{}).value||''; const att=!!($('#ia_att')&&$('#ia_att').checked);
+  if(S.ui.ia){ S.ui.ia.crar=''; S.ui.ia.catt=false; S.ui.ia.cname=''; S.ui.ia.cw=''; }
+  closeModal(); fire({type:'add_item',item:n,qty:1,weight:w===''?undefined:+w,custom:true,rarity:rar||undefined,attReq:att||undefined},{src:'manual'}); };
 /* ---------- rarity mentions in DM narration ---------- */
 let _MM=null;
 function magicMentions(html){ if(!_MM){ const names=magicPool().map(d=>d.n).concat(MAGIC_DB.filter(d=>d.of&&d.pl).map(d=>d.n)); const uniq=Array.from(new Set(names)).sort((a,b)=>b.length-a.length); _MM={re:new RegExp('\\b('+uniq.map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/ /g,'\\s+')).join('|')+')(?![\\w])','gi')}; }
@@ -4501,8 +4599,8 @@ function isDecorate(){ const ch=cur(); const m=document.querySelector('main'); i
    const hs=[...m.querySelectorAll('section.card h3')]; const sv=hs.find(h=>h.textContent.trim()==='Saving throws'); if(sv&&!sv.querySelector('.ibtn')) sv.insertAdjacentHTML('beforeend',' '+isI('gloss:Saving Throw','saving throws')); const sk=hs.find(h=>h.textContent.trim()==='Skills'); if(sk&&!sk.querySelector('.ibtn')) sk.insertAdjacentHTML('beforeend',' '+isI('gloss:Skill','skills'));
    const pr=hs.find(h=>/Proficiencies/.test(h.textContent)); if(pr){ const p=pr.parentElement.querySelector('p'); if(p&&!p.dataset.is){ p.dataset.is=1; const arr=[...profArmor(ch)]; p.innerHTML='<b>Armor:</b> '+(arr.length?arr.map(a=>`<button class="tlink" data-a="pvx" data-kind="info" data-v="armor:${a}">${esc(cap(a))}</button>`).join(', '):'None'); }
      const lp=[...pr.parentElement.querySelectorAll('p')].find(x=>/^Languages:/.test(x.textContent)); if(lp&&!lp.dataset.is){ lp.dataset.is=1; lp.innerHTML='<b>Languages:</b> '+ch.languages.map(l=>`<button class="tlink" data-a="pvx" data-kind="lang" data-v="${esc(l)}">${esc(l)}</button>`).join(', '); } } }
- if(tab==='combat'){ m.querySelectorAll('.act:not(.atk) b').forEach(b=>{ const n=b.textContent.trim(); if(isFeature(ch,n)) isTap(b,'feature:'+n,n); });
-   m.querySelectorAll('.act.atk').forEach(row=>{ if(row.querySelector('.atkinfo')) return; const i=+row.querySelector('[data-a=atkroll]').dataset.i; const a=allAttacks(ch)[i]; if(!a) return; const chips=(a.props||[]).map(p=>`<button class="tlink" data-a="pvx" data-kind="prop" data-v="${esc(p.replace(/\s*\(.*$/,''))}">${esc(p)}</button>`); if(a.mastery) chips.push(`<button class="tlink" data-a="pvx" data-kind="prop" data-v="${esc(a.mastery)}">Mastery: ${esc(a.mastery)}</button>`); if(a.type) chips.push(`<button class="tlink" data-a="pvx" data-kind="info" data-v="dmg:${esc(cap(lc(a.type)))}">${esc(cap(lc(a.type)))}</button>`); if(chips.length) row.insertAdjacentHTML('beforeend',`<div class="atkinfo"><span class="mut sm">What do these mean?</span> ${chips.join(' ')}</div>`); });
+ if(tab==='combat'){ m.querySelectorAll('.act:not(.atk) b, .crow.feat .cname').forEach(b=>{ const n=b.textContent.trim(); if(isFeature(ch,n)) isTap(b,'feature:'+n,n); });
+   m.querySelectorAll('.crow.atk').forEach(row=>{ return; /* v16: property / mastery / damage chips are tappable themselves */ const i=+row.querySelector('[data-a=atkroll]').dataset.i; const a=allAttacks(ch)[i]; if(!a) return; const chips=(a.props||[]).map(p=>`<button class="tlink" data-a="pvx" data-kind="prop" data-v="${esc(p.replace(/\s*\(.*$/,''))}">${esc(p)}</button>`); if(a.mastery) chips.push(`<button class="tlink" data-a="pvx" data-kind="prop" data-v="${esc(a.mastery)}">Mastery: ${esc(a.mastery)}</button>`); if(a.type) chips.push(`<button class="tlink" data-a="pvx" data-kind="info" data-v="dmg:${esc(cap(lc(a.type)))}">${esc(cap(lc(a.type)))}</button>`); if(chips.length) row.querySelector('.cmain').insertAdjacentHTML('beforeend',`<div class="atkinfo"><span class="mut sm">What do these mean?</span> ${chips.join(' ')}</div>`); });
    const acb=m.querySelector('.acbig'); if(acb&&!acb.querySelector('.ibtn')) acb.insertAdjacentHTML('beforeend',isI('ac','Armor Class'));
    m.querySelectorAll('section.card').forEach(sc=>{ const h=sc.querySelector('h3'); if(!h||!/Damage|Vulnerab/.test(h.textContent)) return; sc.querySelectorAll('.chip,.tag').forEach(c=>{ const t=c.textContent.trim().replace(/\s*✕$/,''); if(IS_DMG[t]&&!c.dataset.a) isTap(c,'dmg:'+t,t); }); }); }
  if(tab==='notes'){ m.querySelectorAll('.feat > b').forEach(b=>{ const n=b.textContent.trim(); if(b.dataset.a) return; if(allFeats().some(f=>f.name===n.replace(/\s*\(.*\)/,''))){ b.dataset.a='pvx'; b.dataset.kind='feat'; b.dataset.v=n.replace(/\s*\(.*\)/,''); b.classList.add('tapinfo'); b.setAttribute('role','button'); b.setAttribute('tabindex','0'); } else if(isFeature(ch,n)) isTap(b,'feature:'+n,n); }); }
@@ -4569,38 +4667,109 @@ function levelBurst(n){ try{ sfx('level'); }catch(e){} if(polReduced()) return; 
 // checkbox inputs pop on change
 document.addEventListener('change',e=>{ const t=e.target; if(t&&t.type==='checkbox'&&!polReduced()){ t.classList.remove('cbpop'); void t.offsetWidth; t.classList.add('cbpop'); } },true);
 
-/* ===== v15: swipe left/right between bottom tabs (Play, Skills, Combat, Spells, Gear, Notes) ===== */
+/* ===== v16: interactive pager — swipe left/right between bottom tabs (Play, Skills, Combat, Spells, Gear, Notes).
+   The current tab follows the finger 1:1 and the neighbour slides in beside it; release past ~35% width or a flick completes,
+   otherwise it springs back. Edges rubber-band. Reduced motion: no drag-follow, just switch. ===== */
 (function(){
 const ORDER=['play','skills','combat','spells','gear','notes'];
-const MIN_DX=60, MAX_MS=700, RATIO=1.6;
+const LOCK_PX=10, RATIO=1.4, DIST_FRAC=0.35, FLICK_V=0.3 /* px/ms */, FLICK_MIN=30, DUR=280;
+const SCROLL={};            // per-tab vertical scroll position of main
+const P={active:false,anim:false};
 let g=null;
+function rm(){ try{ return matchMedia('(prefers-reduced-motion: reduce)').matches||(S.ui&&S.ui.reduceMotion); }catch(e){ return false; } }
+function modalOpen(){ const m=document.getElementById('modal'); return !!(m&&m.classList.contains('open'))||!!document.querySelector('.pvx'); }
 function blocked(t){
  if(!t||!t.closest) return true;
- if(t.closest('#drail,#modal,.pvx,.sheet,#fxstage,#rollcard,input,textarea,select,[contenteditable="true"],[contenteditable=""]')) return true;
- if(document.querySelector('.pvx')) return true;
+ if(t.closest('#drail,#modal,.pvx,.sheet,#fxstage,#rollcard,#pager,input,textarea,select,[contenteditable="true"],[contenteditable=""]')) return true;
+ if(modalOpen()) return true;
  const fx=document.getElementById('fxstage'); if(fx&&fx.classList.contains('show')) return true;
- // horizontally scrollable ancestors (carousels, chip rows)
  for(let e=t;e&&e!==document.body;e=e.parentElement){ const ox=getComputedStyle(e).overflowX; if((ox==='auto'||ox==='scroll')&&e.scrollWidth>e.clientWidth+2) return true; }
  return false; }
-function modalOpen(){ const m=document.getElementById('modal'); return !!(m&&getComputedStyle(m).display!=='none'&&m.children.length)||!!document.querySelector('.pvx'); }
-document.addEventListener('touchstart',e=>{ g=null; if(e.touches.length!==1) return; const t=e.touches[0];
- if(blocked(e.target)) return; g={x:t.clientX,y:t.clientY,t:Date.now(),lock:null,main:document.querySelector('main')}; },{passive:true});
-document.addEventListener('touchmove',e=>{ if(!g) return; if(e.touches.length!==1){ g=null; return; } const t=e.touches[0]; const dx=t.clientX-g.x, dy=t.clientY-g.y;
- if(!g.lock&&(Math.abs(dx)>10||Math.abs(dy)>10)) g.lock=Math.abs(dx)>Math.abs(dy)*RATIO?'h':'v';
- if(g.lock==='h'&&e.cancelable) e.preventDefault(); // stop the browser's back/forward swipe
- if(g.lock==='h'&&g.main&&!polRM()){ const i=ORDER.indexOf(S.ui.tab); let d=dx*0.18; const atEnd=(dx<0&&i===ORDER.length-1)||(dx>0&&i===0); if(atEnd) d=dx*0.06; d=Math.max(-28,Math.min(28,d)); g.main.style.transition='none'; g.main.style.transform='translateX('+d.toFixed(1)+'px)'; } },{passive:false});
-function polRM(){ try{ return matchMedia('(prefers-reduced-motion: reduce)').matches||(S.ui&&S.ui.reduceMotion); }catch(e){ return false; } }
-function release(bounce){ if(!g||!g.main) return; const m=g.main; if(!m.style.transform) return; m.style.transition=bounce?'transform .26s cubic-bezier(.3,1.5,.5,1)':'transform .18s ease'; m.style.transform=''; setTimeout(()=>{ m.style.transition=''; },300); }
-document.addEventListener('touchend',e=>{ if(!g) return; const t=e.changedTouches[0]; const dx=t.clientX-g.x, dy=t.clientY-g.y, dt=Date.now()-g.t;
- const ok=Math.abs(dx)>=MIN_DX&&Math.abs(dx)>Math.abs(dy)*RATIO&&dt<=MAX_MS&&g.lock!=='v'&&!modalOpen();
- if(!ok){ release(g.lock==='h'); g=null; return; }
- const i=ORDER.indexOf(S.ui.tab); const ni=dx<0?i+1:i-1; const m=g.main; g=null;
- if(i<0||ni<0||ni>=ORDER.length){ // edge: bounce back
-   if(m&&!polRM()){ m.style.transition='transform .26s cubic-bezier(.3,1.5,.5,1)'; m.style.transform=''; setTimeout(()=>{ m.style.transition=''; },300); } return; }
- if(m){ m.style.transition='none'; m.style.transform=''; }
- S.ui.tab=ORDER[ni]; render();
- try{ if(navigator.vibrate&&S.ui.haptics!==false) navigator.vibrate(6); }catch(e){}
- window.scrollTo({top:0}); },{passive:true});
-document.addEventListener('touchcancel',()=>{ release(false); g=null; },{passive:true});
+const mainEl=()=>document.querySelector('main');
+function tabHTML(tab){ const ch=cur(); let body=''; try{ body=({play:tabPlay,skills:tabSkills,combat:tabCombat,spells:tabSpells,gear:tabGear,notes:tabNotes}[tab]||tabPlay)(ch); }catch(e){ body=''; } return typeof emo==='function'?emo(body):body; }
+
+/* ---------- pager DOM ---------- */
+function buildPager(dir){
+ const main=mainEl(); if(!main) return null;
+ const i=ORDER.indexOf(S.ui.tab); const ni=i+dir; const r=main.getBoundingClientRect();
+ SCROLL[S.ui.tab]=main.scrollTop;
+ const pg=document.createElement('div'); pg.id='pager';
+ pg.style.top=r.top+'px'; pg.style.left=r.left+'px'; pg.style.width=r.width+'px'; pg.style.height=r.height+'px';
+ const mk=(tab,cls)=>{ const pane=document.createElement('div'); pane.className='pgpane '+cls+(main.classList.contains('x')?'':''); pane.dataset.tab=tab||'';
+   // copy main's classes so padding/rail spacing match
+   main.classList.forEach(c=>{ if(!/^tabin|^cardsin/.test(c)) pane.classList.add(c); });
+   pane.innerHTML=tab?tabHTML(tab):main.innerHTML; return pane; };
+ const cur=mk(null,'pgcur'); pg.appendChild(cur);
+ let nb=null;
+ if(ni>=0&&ni<ORDER.length){ nb=mk(ORDER[ni],'pgnb'); pg.appendChild(nb); }
+ document.body.appendChild(pg);
+ cur.scrollTop=main.scrollTop;
+ if(nb) nb.scrollTop=SCROLL[ORDER[ni]]||0;
+ main.style.visibility='hidden';
+ return {pg,cur,nb,w:r.width,i,ni,dir};
+}
+function setX(P0,dx){ const w=P0.w; P0.cur.style.transform='translate3d('+dx.toFixed(1)+'px,0,0)'; if(P0.nb) P0.nb.style.transform='translate3d('+(dx+P0.dir*w).toFixed(1)+'px,0,0)'; moveIndicator(P0,dx); }
+function moveIndicator(P0,dx){ const nav=document.querySelector('nav.tabs'); if(!nav) return; let ind=nav.querySelector('.pgind');
+ if(!ind){ ind=document.createElement('i'); ind.className='pgind'; nav.appendChild(ind); }
+ const btns=nav.querySelectorAll('button'); const b0=btns[P0.i]; if(!b0) return; const nr=nav.getBoundingClientRect();
+ const frac=Math.max(-1,Math.min(1,-dx/P0.w*P0.dir)) * P0.dir; // signed progress toward neighbour in tab order
+ const j=P0.i+ (P0.nb? frac : 0);
+ const lo=Math.floor(j), hi=Math.min(btns.length-1,lo+1), f=j-lo;
+ const a=btns[lo].getBoundingClientRect(), bq=btns[hi].getBoundingClientRect();
+ const left=a.left+(bq.left-a.left)*f-nr.left, width=a.width+(bq.width-a.width)*f;
+ ind.style.width=width+'px'; ind.style.transform='translate3d('+left.toFixed(1)+'px,0,0)'; ind.style.opacity='1'; }
+function clearIndicator(){ const ind=document.querySelector('nav.tabs .pgind'); if(ind) ind.remove(); }
+function destroyPager(P0){ if(!P0) return; if(P0.pg&&P0.pg.parentNode) P0.pg.remove(); const m=mainEl(); if(m) m.style.visibility=''; clearIndicator(); }
+function animateTo(P0,target,done){ const w=P0.w; P0.anim=true;
+ [P0.cur,P0.nb].forEach(p=>{ if(p) p.style.transition='transform '+DUR+'ms cubic-bezier(.22,.8,.3,1)'; });
+ const ind=document.querySelector('nav.tabs .pgind'); if(ind) ind.style.transition='transform '+DUR+'ms cubic-bezier(.22,.8,.3,1),width '+DUR+'ms cubic-bezier(.22,.8,.3,1)';
+ requestAnimationFrame(()=>setX(P0,target));
+ setTimeout(()=>{ P0.anim=false; done(); },DUR+20); }
+
+/* ---------- commit tab change (shared by swipe + tap) ---------- */
+let lastTab=null;
+function rememberScroll(){ const m=mainEl(); if(m&&lastTab) SCROLL[lastTab]=m.scrollTop; }
+function goTab(tab,fromSwipe){ const m=mainEl(); if(m&&lastTab===S.ui.tab) SCROLL[S.ui.tab]=m.scrollTop; if(m&&!lastTab) SCROLL[S.ui.tab]=m.scrollTop;
+ S.ui.tab=tab; window.__pgTap=true; render(); window.__pgTap=false; const m2=mainEl(); if(m2) m2.scrollTop=SCROLL[tab]||0; lastTab=tab; try{ save(); }catch(e){} }
+
+/* tap on bottom tab: slide using existing animation; remember scroll per tab */
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('nav.tabs button[data-a=tab]'); if(!b) return; const m=mainEl(); if(m) SCROLL[S.ui.tab]=m.scrollTop;
+ setTimeout(()=>{ const m2=mainEl(); if(m2&&S.ui.tab===b.dataset.v){ m2.scrollTop=SCROLL[b.dataset.v]||0; } lastTab=S.ui.tab; },0); },true);
+
+/* ---------- touch handling ---------- */
+document.addEventListener('touchstart',e=>{ if(P.anim) { g=null; return; } g=null; if(e.touches.length!==1||!cur()) return; const t=e.touches[0];
+ if(blocked(e.target)) return; g={x:t.clientX,y:t.clientY,t:Date.now(),lock:null,hist:[{x:t.clientX,t:Date.now()}],P0:null,dx:0}; },{passive:true});
+document.addEventListener('touchmove',e=>{ if(!g) return; if(e.touches.length!==1){ cancel(); return; } const t=e.touches[0]; const dx=t.clientX-g.x, dy=t.clientY-g.y;
+ if(!g.lock&&(Math.abs(dx)>LOCK_PX||Math.abs(dy)>LOCK_PX)) g.lock=Math.abs(dx)>Math.abs(dy)*RATIO?'h':'v';
+ if(g.lock!=='h') return;
+ if(e.cancelable) e.preventDefault(); // stop the browser's back/forward swipe
+ if(rm()) return; // reduced motion: no drag-follow
+ if(!g.P0){ const dir=dx<0?1:-1; g.P0=buildPager(dir); g.dir=dir; if(!g.P0){ g=null; return; } }
+ // if the finger reverses past the start, swap neighbour
+ let dir=g.dir; if((dir===1&&dx>0)||(dir===-1&&dx<0)){ const nd=dx<0?1:-1; if(nd!==dir){ destroyPager(g.P0); g.P0=buildPager(nd); g.dir=nd; if(!g.P0){ g=null; return; } } }
+ let d=dx; if(!g.P0.nb) d=dx/3; // rubber band at the ends
+ g.dx=d; g.hist.push({x:t.clientX,t:Date.now()}); if(g.hist.length>6) g.hist.shift();
+ setX(g.P0,d); },{passive:false});
+function velocity(){ if(!g||g.hist.length<2) return 0; const b=g.hist[g.hist.length-1];
+ // recent speed: only samples from the last ~100 ms before release (a pause before lifting cancels the flick)
+ let a=g.hist[0]; for(let k=g.hist.length-2;k>=0;k--){ a=g.hist[k]; if(b.t-a.t>=90) break; } const dt=b.t-a.t; return dt>0?(b.x-a.x)/dt:0; }
+function cancel(){ if(g&&g.P0) destroyPager(g.P0); g=null; }
+document.addEventListener('touchend',e=>{ if(!g) return; const t=e.changedTouches[0]; const dx=t.clientX-g.x, dy=t.clientY-g.y;
+ if(g.lock!=='h'||modalOpen()){ cancel(); return; }
+ const i=ORDER.indexOf(S.ui.tab);
+ if(rm()){ // reduced motion: switch directly on a decisive swipe
+   const ni=dx<0?i+1:i-1; g=null; if(Math.abs(dx)>=60&&Math.abs(dx)>Math.abs(dy)*RATIO&&ni>=0&&ni<ORDER.length) goTab(ORDER[ni],true); return; }
+ const P0=g.P0; if(!P0){ g=null; return; }
+ const v=velocity(); const dir=P0.dir; const dist=Math.abs(g.dx); const toward=(dir===1?dx<0:dx>0);
+ const flick=toward&&Math.abs(v)>FLICK_V&&dist>=FLICK_MIN&&(dir===1?v<0:v>0);
+ const commit=!!P0.nb&&toward&&(dist>=P0.w*DIST_FRAC||flick);
+ g=null;
+ if(commit){ const target=-dir*P0.w; const nbTab=ORDER[P0.ni];
+   animateTo(P0,target,()=>{ SCROLL[S.ui.tab]=P0.cur.scrollTop; goTab(nbTab,true); destroyPager(P0); });
+   try{ if(navigator.vibrate&&S.ui.haptics!==false) navigator.vibrate(6); }catch(e){}
+ } else { animateTo(P0,0,()=>destroyPager(P0)); }
+ },{passive:true});
+document.addEventListener('touchcancel',cancel,{passive:true});
+window.__pager={SCROLL,ORDER};
 })();
 </script></body></html>
