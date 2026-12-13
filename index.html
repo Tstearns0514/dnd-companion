@@ -844,6 +844,34 @@ label.sw{min-height:44px;display:inline-flex;align-items:center;gap:8px}
 html,body{overflow-x:clip}
 .spdcalc small::before{content:"= ";opacity:.8}
 .spdcalc b{margin-right:5px}
+
+/* ===== v15: subtle press/hover highlight on push buttons, chips and dice-rail buttons ===== */
+.HL,button.btn,button.chip,button.mini,button.go,.qk button,.seg button,button.line,button.tbtn,button.padd,.crc-choose,.orc-choose,.dslot,.ib,.stat.tapinfo,nav.tabs button,#drail .rdie,#drail .rhandle,.pchip,.abpick,.pchoice button,.mixt,.audst{transition:filter .14s ease,box-shadow .18s ease,border-color .18s ease,transform .18s cubic-bezier(.3,1.6,.5,1)}
+button:active:not(:disabled):not(.ibtn):not(.pmark),button.btn:active,button.chip:active,button.line:active,#drail .rdie:active,#drail .rhandle:active,nav.tabs button:active,.dslot:active{filter:brightness(1.1) saturate(1.05);box-shadow:0 0 0 1.5px color-mix(in srgb,var(--gold) 55%,transparent),0 0 14px -3px color-mix(in srgb,var(--glow,var(--gold)) 65%,transparent);border-color:color-mix(in srgb,var(--gold) 60%,transparent)}
+@media (hover:hover) and (pointer:fine){
+ button:hover:not(:disabled):not(.ibtn):not(.pmark):not(:active),button.btn:hover:not(:active),button.chip:hover:not(:active),button.line:hover:not(:active),#drail .rdie:hover:not(:active),#drail .rhandle:hover:not(:active),nav.tabs button:hover:not(:active),.dslot:hover:not(:active),.seg button:hover:not(:active),button.mini:hover:not(:active){filter:brightness(1.07);box-shadow:0 0 0 1px color-mix(in srgb,var(--gold) 38%,transparent),0 0 12px -4px color-mix(in srgb,var(--glow,var(--gold)) 55%,transparent);border-color:color-mix(in srgb,var(--gold) 45%,var(--line))}
+}
+
+/* ===== v15: checkbox-style marks centered with flex/grid (no offsets) ===== */
+/* proficiency / expertise dots: drawn with CSS shapes so the font's glyph position can't shift them */
+.line .pmark{display:inline-flex;align-items:center;justify-content:center;align-self:center;font-size:0!important;line-height:0;padding:0}
+.line .pmark::before{content:'';display:block;width:46%;height:46%;border-radius:50%;box-sizing:border-box;border:1.5px solid currentColor;background:transparent;flex:none}
+.line .pmark[data-m="1"]::before,.line .pmark[data-m="2"]::before{background:currentColor}
+.line .pmark[data-m="2"]::before{border-radius:2px;transform:rotate(45deg);width:42%;height:42%}
+.line .pmark[data-m="h"]::before{background:linear-gradient(90deg,currentColor 50%,transparent 50%)}
+/* spell rows: the C/R marker had picked up the party-card (.pm) box; make it a centered round badge */
+.line .pm{flex:none;width:26px;height:26px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;align-self:center;text-align:center;font-size:12px;font-weight:800;line-height:1;box-sizing:border-box}
+.line .pm:empty{border-color:transparent;background:transparent}
+/* native checkboxes: custom box with a centered check drawn by borders */
+input[type=checkbox]{-webkit-appearance:none;appearance:none;width:24px;height:24px;min-width:24px;min-height:24px;margin:0;border-radius:7px;border:1.5px solid color-mix(in srgb,var(--gold) 55%,transparent);background:var(--inp);display:inline-grid;place-content:center;flex:none;align-self:center;cursor:pointer;box-sizing:border-box}
+input[type=checkbox]::before{content:'';width:12px;height:12px;transform:scale(0);transition:transform .15s;background:var(--onpri,#1a1030);clip-path:polygon(14% 44%,0 62%,40% 100%,100% 18%,84% 4%,38% 66%)}
+input[type=checkbox]:checked{background:linear-gradient(135deg,var(--gold2),var(--gold));border-color:var(--gold2)}
+input[type=checkbox]:checked::before{transform:scale(1)}
+input[type=checkbox]:disabled{opacity:.45}
+label.sw{align-items:center}
+html,body{overscroll-behavior-x:none}
+.ds > div{align-items:center}
+.ds > div > span{align-self:center}
 </style></head>
 <body><div id="app"></div><div id="modal"></div><div id="rollcard"></div><div id="toast"></div>
 <script type="text/plain" id="pdfjs-main">/**
@@ -1716,13 +1744,14 @@ ACT.srgo=()=>{ const ch=cur(); let n=0; hdInfo(ch).forEach(h=>{ n+=+($('#sr_'+h.
   Object.assign(ch,before.ch); runEventShort(spend); closeModal(); render(); };
 function runEventShort(spend){ const ch=cur(); const camp=ensureCamp(ch); const b={ch:clone(ch),camp:slimCamp(camp)}; const r=shortRest(ch,spend); const msg='Short Rest'+(r.logs.length?': spent '+r.logs.length+' Hit Point Dice, rolled ['+r.logs.join(', ')+'], healed '+r.healed:'')+'; short-rest resources and pact slots restored'; const undo={ch:diffKeys(b.ch,ch),camp:diffKeys(b.camp,slimCamp(camp))}; const rec={id:uid(),ts:now(),ev:{type:'rest',kind:'short',spend},msg,undo,undone:false,src:'play'}; camp.events.push(rec); logAdd(camp,'event',msg,{evId:rec.id}); save(); toast(msg); }
 /* ---- Skills tab ---- */
+function pmk(v){ return v>=2?"2":v>=1?"1":v>0?"h":"0"; }
 function profMark(v){ return v>=2?'◆':v>=1?'●':v>0?'◐':'○'; }
 function tabSkills(ch){
   const pb=profBonus(ch); const se=sensesInfo(ch);
   let h=rmBar();
   h+=`<section class="abil">${AB.map(k=>`<div class="ab"><button class="abm" data-a="rollcheck" data-t="ab" data-k="${k}"><span class="al" title="${ABN[k]}">${k.toUpperCase()}</span><b>${sgn(abMod(ch,k))}</b><span class="as">${abilityScore(ch,k)}</span></button></div>`).join('')}</section>`;
-  h+=`<section class="card"><h3>Saving throws</h3><div class="grid2">${AB.map(k=>`<button class="line" data-a="rollcheck" data-t="save" data-k="${k}"><span class="pmark">${profMark(hasProfSave(ch,k)?1:0)}</span><span>${ABN[k]}</span><b>${sgn(saveBonus(ch,k))}</b></button>`).join('')}</div></section>`;
-  h+=`<section class="card"><h3>Skills</h3><div class="list">${SKILLS.map(s=>`<button class="line" data-a="rollcheck" data-t="skill" data-k="${s[0]}"><span class="pmark">${profMark(skillMult(ch,s[0]))}</span><span>${s[0]} <small>${s[1].toUpperCase()}</small>${s[0]==='Stealth'&&typeof stealthDisadv==='function'&&stealthDisadv(ch)?' <em class="sdis">Disadv. (armor)</em>':''}</span><b>${sgn(skillBonus(ch,s))}</b></button>`).join('')}</div><p class="mut sm">● proficient · ◆ expertise · ◐ half (Jack of All Trades). Tap to roll.</p></section>`;
+  h+=`<section class="card"><h3>Saving throws</h3><div class="grid2">${AB.map(k=>`<button class="line" data-a="rollcheck" data-t="save" data-k="${k}"><span class="pmark" data-m="${pmk(hasProfSave(ch,k)?1:0)}"></span><span>${ABN[k]}</span><b>${sgn(saveBonus(ch,k))}</b></button>`).join('')}</div></section>`;
+  h+=`<section class="card"><h3>Skills</h3><div class="list">${SKILLS.map(s=>`<button class="line" data-a="rollcheck" data-t="skill" data-k="${s[0]}"><span class="pmark" data-m="${pmk(skillMult(ch,s[0]))}"></span><span>${s[0]} <small>${s[1].toUpperCase()}</small>${s[0]==='Stealth'&&typeof stealthDisadv==='function'&&stealthDisadv(ch)?' <em class="sdis">Disadv. (armor)</em>':''}</span><b>${sgn(skillBonus(ch,s))}</b></button>`).join('')}</div><p class="mut sm">● proficient · ◆ expertise · ◐ half (Jack of All Trades). Tap to roll.</p></section>`;
   h+=`<section class="card"><h3>Senses</h3><div class="stats three"><div class="stat"><b>${se.pp}</b><span>Passive Perception</span></div><div class="stat"><b>${se.pi}</b><span>Passive Insight</span></div><div class="stat"><b>${se.pinv}</b><span>Passive Investigation</span></div></div><p>${se.list.length?se.list.map(esc).join(' · '):'<span class="mut">No special senses</span>'}</p></section>`;
   h+=`<section class="card"><h3>Proficiencies & languages</h3><p><b>Armor:</b> ${[...profArmor(ch)].map(cap).join(', ')||'None'}</p><p><b>Weapons:</b> ${esc(weaponProfText(ch))}</p><p><b>Tools:</b> ${esc(ch.tools.join(', ')||'None')}</p><p><b>Languages:</b> ${esc(ch.languages.join(', ')||'None')}</p></section>`;
   h+=`<button class="btn" data-a="rollinit">Roll initiative (${sgn(initBonus(ch))})</button>`;
@@ -4539,4 +4568,39 @@ function levelBurst(n){ try{ sfx('level'); }catch(e){} if(polReduced()) return; 
 { const _lf=levelFinish; levelFinish=function(){ const ch=cur(); const before=ch?totalLevel(ch):0; _lf.apply(this,arguments); const c2=cur(); if(c2&&totalLevel(c2)>before) levelBurst(totalLevel(c2)); }; }
 // checkbox inputs pop on change
 document.addEventListener('change',e=>{ const t=e.target; if(t&&t.type==='checkbox'&&!polReduced()){ t.classList.remove('cbpop'); void t.offsetWidth; t.classList.add('cbpop'); } },true);
+
+/* ===== v15: swipe left/right between bottom tabs (Play, Skills, Combat, Spells, Gear, Notes) ===== */
+(function(){
+const ORDER=['play','skills','combat','spells','gear','notes'];
+const MIN_DX=60, MAX_MS=700, RATIO=1.6;
+let g=null;
+function blocked(t){
+ if(!t||!t.closest) return true;
+ if(t.closest('#drail,#modal,.pvx,.sheet,#fxstage,#rollcard,input,textarea,select,[contenteditable="true"],[contenteditable=""]')) return true;
+ if(document.querySelector('.pvx')) return true;
+ const fx=document.getElementById('fxstage'); if(fx&&fx.classList.contains('show')) return true;
+ // horizontally scrollable ancestors (carousels, chip rows)
+ for(let e=t;e&&e!==document.body;e=e.parentElement){ const ox=getComputedStyle(e).overflowX; if((ox==='auto'||ox==='scroll')&&e.scrollWidth>e.clientWidth+2) return true; }
+ return false; }
+function modalOpen(){ const m=document.getElementById('modal'); return !!(m&&getComputedStyle(m).display!=='none'&&m.children.length)||!!document.querySelector('.pvx'); }
+document.addEventListener('touchstart',e=>{ g=null; if(e.touches.length!==1) return; const t=e.touches[0];
+ if(blocked(e.target)) return; g={x:t.clientX,y:t.clientY,t:Date.now(),lock:null,main:document.querySelector('main')}; },{passive:true});
+document.addEventListener('touchmove',e=>{ if(!g) return; if(e.touches.length!==1){ g=null; return; } const t=e.touches[0]; const dx=t.clientX-g.x, dy=t.clientY-g.y;
+ if(!g.lock&&(Math.abs(dx)>10||Math.abs(dy)>10)) g.lock=Math.abs(dx)>Math.abs(dy)*RATIO?'h':'v';
+ if(g.lock==='h'&&e.cancelable) e.preventDefault(); // stop the browser's back/forward swipe
+ if(g.lock==='h'&&g.main&&!polRM()){ const i=ORDER.indexOf(S.ui.tab); let d=dx*0.18; const atEnd=(dx<0&&i===ORDER.length-1)||(dx>0&&i===0); if(atEnd) d=dx*0.06; d=Math.max(-28,Math.min(28,d)); g.main.style.transition='none'; g.main.style.transform='translateX('+d.toFixed(1)+'px)'; } },{passive:false});
+function polRM(){ try{ return matchMedia('(prefers-reduced-motion: reduce)').matches||(S.ui&&S.ui.reduceMotion); }catch(e){ return false; } }
+function release(bounce){ if(!g||!g.main) return; const m=g.main; if(!m.style.transform) return; m.style.transition=bounce?'transform .26s cubic-bezier(.3,1.5,.5,1)':'transform .18s ease'; m.style.transform=''; setTimeout(()=>{ m.style.transition=''; },300); }
+document.addEventListener('touchend',e=>{ if(!g) return; const t=e.changedTouches[0]; const dx=t.clientX-g.x, dy=t.clientY-g.y, dt=Date.now()-g.t;
+ const ok=Math.abs(dx)>=MIN_DX&&Math.abs(dx)>Math.abs(dy)*RATIO&&dt<=MAX_MS&&g.lock!=='v'&&!modalOpen();
+ if(!ok){ release(g.lock==='h'); g=null; return; }
+ const i=ORDER.indexOf(S.ui.tab); const ni=dx<0?i+1:i-1; const m=g.main; g=null;
+ if(i<0||ni<0||ni>=ORDER.length){ // edge: bounce back
+   if(m&&!polRM()){ m.style.transition='transform .26s cubic-bezier(.3,1.5,.5,1)'; m.style.transform=''; setTimeout(()=>{ m.style.transition=''; },300); } return; }
+ if(m){ m.style.transition='none'; m.style.transform=''; }
+ S.ui.tab=ORDER[ni]; render();
+ try{ if(navigator.vibrate&&S.ui.haptics!==false) navigator.vibrate(6); }catch(e){}
+ window.scrollTo({top:0}); },{passive:true});
+document.addEventListener('touchcancel',()=>{ release(false); g=null; },{passive:true});
+})();
 </script></body></html>
