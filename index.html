@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="build-id" content="01318be07f">
+<html lang="en"><head><meta charset="utf-8"><meta name="build-id" content="7eb35d78ad">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -1037,6 +1037,23 @@ header.top{transform:none;filter:none}
 .splim.bad{border-color:var(--red2,#f43f5e);color:var(--red2,#fda4af);background:color-mix(in srgb,#f43f5e 12%,transparent)}
 .splim.low{border-color:color-mix(in srgb,#fbbf24 55%,transparent);color:#fde68a}
 .spsum .spbonus{margin:8px 0 0}
+
+/* ===== v16.3: spell rows on ONE line — badge | name+meta | Cast | Prepared (check icon) | Remove, cluster right-aligned like Combat's Roll column ===== */
+.spr2{grid-template-columns:24px minmax(0,1fr) 52px 44px 44px!important;grid-template-areas:"b n c p x"!important;column-gap:4px;row-gap:0;padding:6px 0}
+.spr2 .spb{min-height:24px}
+.spr2 .spn{padding:2px 4px 2px 2px}
+.spr2 .spn b{font-size:16px}
+.spr2 .spcast{width:52px;min-width:52px;font-size:14px}
+.spr2 .sppre{width:44px;min-width:44px;border-radius:12px;color:var(--mut)}
+.spr2 .sppre .spchk{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.spr2 .sppre .spchk path{opacity:.35}
+.spr2 .sppre.on{background:linear-gradient(135deg,var(--gold),color-mix(in srgb,var(--gold) 60%,var(--gold2)));border-color:var(--gold);color:#0b0a20}
+.spr2 .sppre.on .spchk{stroke-width:2.4}.spr2 .sppre.on .spchk path{opacity:1}
+body[data-theme=classic] .spr2 .sppre.on{color:#fff}
+.spr2 .sppre.lock{border-style:dashed;color:var(--mut)}
+.spr2 .sppre .splock{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@container (min-width:430px){ .spr2{grid-template-areas:"b n c p x"!important} }
+.spr2{padding-right:12px}
 </style></head>
 <body><div id="app"></div><div id="modal"></div><div id="rollcard"></div><div id="toast"></div>
 <script type="text/plain" id="pdfjs-main">/**
@@ -2059,7 +2076,8 @@ function spellRowHtml(d,e,hasBook){ e=e||{}; const always=!!e.always, leveled=d.
   const chips=[]; if(always) chips.push('Always prepared'+(e.src?' · '+esc(String(e.src).replace(/^[^(]*\((.*)\)$/,'$1')):'')); else if(leveled&&hasBook&&!prep) chips.push('In spellbook');
   const name=`<button class="spn" data-a="castopen" data-n="${n}"><b>${esc(d.n)}</b><small>${esc(d.t)} · ${esc(d.r)}</small>${chips.map(c=>`<em class="spchip">${c}</em>`).join('')}</button>`;
   const cast=`<button class="spcast go" data-a="spcast" data-n="${n}" aria-label="Cast ${esc(d.n)}${leveled?' (level '+d.l+')':' (cantrip)'}"><span>Cast</span>${leveled?'<small>L'+d.l+'</small>':''}</button>`;
-  const pre=!leveled?'<span class="sppre ph" aria-hidden="true"></span>':always?'<span class="sppre lock" role="img" aria-label="Always prepared, cannot be unprepared">🔒 Always</span>':`<button class="sppre ${prep?'on':''}" data-a="prepspell" data-n="${n}" aria-pressed="${prep}" aria-label="${prep?'Prepared. Tap to unprepare '+esc(d.n):(hasBook?'In your spellbook, not prepared. Tap to prepare ':'Not prepared. Tap to prepare ')+esc(d.n)}">${prep?'✓ Prepared':'Prepare'}</button>`;
+  const chk='<svg class="spchk" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M7.6 12.4l3 3 5.8-6.2"/></svg>';
+  const pre=!leveled?(always?'<span class="sppre lock" role="img" title="Always prepared" aria-label="Always prepared"><svg class="splock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></span>':'<span class="sppre ph" aria-hidden="true"></span>'):always?'<span class="sppre lock" role="img" title="Always prepared" aria-label="Always prepared, cannot be unprepared"><svg class="splock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></span>':`<button class="sppre ${prep?'on':''}" data-a="prepspell" data-n="${n}" aria-pressed="${prep}" title="${prep?'Prepared':'Not prepared'}" aria-label="${prep?'Prepared. Tap to unprepare '+esc(d.n):(hasBook?'In your spellbook, not prepared. Tap to prepare ':'Not prepared. Tap to prepare ')+esc(d.n)}">${chk}</button>`;
   const rm=always?'<span class="spx ph" aria-hidden="true"></span>':`<button class="spx mini x" data-a="rmspell" data-n="${n}" aria-label="Remove ${esc(d.n)}">✕</button>`;
   return `<div class="spr2">${badges}${name}${cast}${pre}${rm}</div>`; }
 function tabSpells(ch){
