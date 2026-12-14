@@ -224,7 +224,8 @@ nav.tabs button.on{color:var(--tx);background:linear-gradient(180deg,color-mix(i
 nav.tabs button.on i .ic{transform:translateY(-2px) scale(1.12);color:var(--gold2);filter:drop-shadow(0 0 6px var(--glow2))}
 nav.tabs button.on:before{content:'';position:absolute;top:-5px;left:30%;right:30%;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--gold),var(--gold2));box-shadow:0 0 10px var(--glow)}
 /* cards + surfaces */
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 10px 30px -12px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06);padding:14px;position:relative;animation:rise .35s ease both}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 10px 30px -12px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06);padding:14px;position:relative}
+html.intro .card{animation:rise .35s ease both}
 @keyframes rise{from{opacity:0;transform:translateY(6px)}}
 .stat,.abm,.ccard{background:var(--card);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 6px 18px -10px rgba(0,0,0,.6);transition:transform .15s,border-color .2s,box-shadow .2s}
 .abm:active,.stat:active,.ccard:active{transform:scale(.96)}.abm:hover,.ccard:hover{border-color:var(--gold);box-shadow:0 0 18px -4px var(--glow)}
@@ -374,7 +375,7 @@ body[data-theme=classic] .coin{color:var(--mut)!important}
 .gtseg button.on .cnt2{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.35);color:#fff}
 body[data-theme=classic] .gtseg button.on .cnt2{color:#fff}
 .gsub{justify-content:flex-end;margin:2px 2px 0}
-.glist{animation:rise .25s ease both}
+html.intro .glist{animation:rise .25s ease both}
 .inv.gq{grid-template-columns:38px 1fr auto;grid-template-areas:"ic nm st" "ic tg tg";row-gap:6px;padding:10px 0}
 .inv.gq .inm{cursor:pointer}
 .slotline{display:flex;gap:6px;align-items:center;margin:2px 0 1px}
@@ -935,6 +936,13 @@ main .seg:not(.rm) button{flex:1 0 auto;padding-left:10px;padding-right:10px}
 /* tappable info chips on Combat rows: invisible hit-area extension to ≥44 px tall without changing the chip's look */
 main .card .crow button.mchip{position:relative}
 main .card .crow button.mchip::after{content:'';position:absolute;left:0;right:0;top:-11px;bottom:-11px}
+
+/* ===== v16.1: flicker-free tab switching =====
+   cards rise in only on first load (html.intro); the pager panes are real <main> elements so every main-scoped rule matches
+   (no jump when the real main takes over); stable GPU layers for the slide */
+#pager{transform:translateZ(0);-webkit-transform:translateZ(0);contain:strict}
+#pager .pgpane{transform:translate3d(0,0,0);-webkit-backface-visibility:hidden;backface-visibility:hidden;animation:none!important;transition-property:transform}
+#pager .pgpane *{animation:none!important}
 </style></head>
 <body><div id="app"></div><div id="modal"></div><div id="rollcard"></div><div id="toast"></div>
 <script type="text/plain" id="pdfjs-main">/**
@@ -4586,7 +4594,7 @@ infoBtn=function(topic){ const k=IS_MAP[topic]; return `<button class="ibtn" dat
 function isI(key,label){ return `<button class="ibtn sm" data-a="pvx" data-kind="info" data-v="${esc(key)}" aria-label="What is ${esc(label)}?">i</button>`; }
 function isTap(el,key,label){ if(!el||el.dataset.a) return; el.dataset.a='pvx'; el.dataset.kind='info'; el.dataset.v=key; el.classList.add('tapinfo'); el.setAttribute('role','button'); el.setAttribute('tabindex','0'); el.setAttribute('aria-label','What is '+(label||key)+'?'); }
 /* ---- decorate the rendered sheet ---- */
-function isDecorate(){ const ch=cur(); const m=document.querySelector('main'); if(!ch||!m) return; const tab=S.ui.tab;
+function isDecorate(root,tabArg){ const ch=cur(); const m=root||document.querySelector('main'); if(!ch||!m) return; const tab=tabArg||S.ui.tab;
  // stats grids: the whole tile is tappable
  m.querySelectorAll('.stat').forEach(st=>{ if(st.dataset.a) return; const b=st.querySelector('.ibtn'); const lab=(st.querySelector('span')||{}).textContent||''; let key=b?b.dataset.v:({'Passive Perception':'pp','Passive Insight':'pi','Passive Investigation':'pinv','Save DC':'spelldc','Spell attack':'spellatk','Ability':'spelldc'}[lab.trim()]||null); if(key){ isTap(st,key,lab); if(b) b.setAttribute('tabindex','-1'); } });
  if(tab==='play'){ const hp=m.querySelector('.card.hp .hpn'); if(hp&&!hp.querySelector('.ibtn')) hp.insertAdjacentHTML('beforeend',isI('hp','Hit Points'));
@@ -4648,7 +4656,7 @@ function polSig(el){ const d=el.dataset; return [d.a,d.i||'',d.v||'',d.id||'',d.
 function polCount(el,from,to,suffix){ const t0=performance.now(),D=380; const step=now=>{ const k=Math.min(1,(now-t0)/D); const e=1-Math.pow(1-k,3); el.textContent=(to>=0&&String(el.dataset.sign||'')==='+'&&Math.round(from+(to-from)*e)>=0?'+':'')+Math.round(from+(to-from)*e)+(suffix||''); if(k<1) requestAnimationFrame(step); else el.textContent=el.dataset.final; }; requestAnimationFrame(step); }
 function polAfter(){ const ch=cur(); const m=document.querySelector('main'); if(!m||!ch) return; const red=polReduced(); const tab=S.ui.tab;
  const charChanged=POL.char!==ch.id; const tabChanged=POL.tab!==tab;
- if(!red&&!charChanged&&tabChanged&&POL.tab){ const dir=TAB_ORDER.indexOf(tab)>TAB_ORDER.indexOf(POL.tab)?'r':'l'; m.classList.remove('tabin-l','tabin-r','cardsin'); void m.offsetWidth; m.classList.add('tabin-'+dir,'cardsin'); [...m.querySelectorAll(':scope > section, :scope > .card, :scope > div.seg ~ section')].slice(0,8).forEach((s,i)=>s.style.setProperty('--d',(i*45)+'ms')); clearTimeout(POL.tt); POL.tt=setTimeout(()=>m.classList.remove('tabin-l','tabin-r','cardsin'),700); }
+ if(!red&&!charChanged&&tabChanged&&POL.tab&&!window.__pgTap){ const dir=TAB_ORDER.indexOf(tab)>TAB_ORDER.indexOf(POL.tab)?'r':'l'; m.classList.remove('tabin-l','tabin-r','cardsin'); void m.offsetWidth; m.classList.add('tabin-'+dir,'cardsin'); [...m.querySelectorAll(':scope > section, :scope > .card, :scope > div.seg ~ section')].slice(0,8).forEach((s,i)=>s.style.setProperty('--d',(i*45)+'ms')); clearTimeout(POL.tt); POL.tt=setTimeout(()=>m.classList.remove('tabin-l','tabin-r','cardsin'),700); }
  // HP flash / glow
  const hpCard=m.querySelector('.card.hp'); if(hpCard&&!charChanged&&POL.hp!=null&&ch.hp!==POL.hp&&!red){ const cls=ch.hp<POL.hp?'hpflash':'hpglow'; hpCard.classList.add(cls); setTimeout(()=>hpCard&&hpCard.classList.remove(cls),650); const big=hpCard.querySelector('.hpn .big'); if(big){ big.dataset.final=String(ch.hp); polCount(big,POL.hp,ch.hp); } }
  POL.hp=ch.hp;
@@ -4671,6 +4679,7 @@ document.addEventListener('change',e=>{ const t=e.target; if(t&&t.type==='checkb
    The current tab follows the finger 1:1 and the neighbour slides in beside it; release past ~35% width or a flick completes,
    otherwise it springs back. Edges rubber-band. Reduced motion: no drag-follow, just switch. ===== */
 (function(){
+try{ document.documentElement.classList.add('intro'); setTimeout(()=>document.documentElement.classList.remove('intro'),1400); }catch(e){}
 const ORDER=['play','skills','combat','spells','gear','notes'];
 const LOCK_PX=10, RATIO=1.4, DIST_FRAC=0.35, FLICK_V=0.3 /* px/ms */, FLICK_MIN=30, DUR=280;
 const SCROLL={};            // per-tab vertical scroll position of main
@@ -4685,20 +4694,20 @@ function blocked(t){
  const fx=document.getElementById('fxstage'); if(fx&&fx.classList.contains('show')) return true;
  for(let e=t;e&&e!==document.body;e=e.parentElement){ const ox=getComputedStyle(e).overflowX; if((ox==='auto'||ox==='scroll')&&e.scrollWidth>e.clientWidth+2) return true; }
  return false; }
-const mainEl=()=>document.querySelector('main');
+const mainEl=()=>document.getElementById('main');
 function tabHTML(tab){ const ch=cur(); let body=''; try{ body=({play:tabPlay,skills:tabSkills,combat:tabCombat,spells:tabSpells,gear:tabGear,notes:tabNotes}[tab]||tabPlay)(ch); }catch(e){ body=''; } return typeof emo==='function'?emo(body):body; }
 
 /* ---------- pager DOM ---------- */
-function buildPager(dir){
+function buildPager(dir,toTab){
  const main=mainEl(); if(!main) return null;
- const i=ORDER.indexOf(S.ui.tab); const ni=i+dir; const r=main.getBoundingClientRect();
+ const i=ORDER.indexOf(S.ui.tab); const ni=toTab?ORDER.indexOf(toTab):i+dir; const r=main.getBoundingClientRect();
  SCROLL[S.ui.tab]=main.scrollTop;
  const pg=document.createElement('div'); pg.id='pager';
  pg.style.top=r.top+'px'; pg.style.left=r.left+'px'; pg.style.width=r.width+'px'; pg.style.height=r.height+'px';
- const mk=(tab,cls)=>{ const pane=document.createElement('div'); pane.className='pgpane '+cls+(main.classList.contains('x')?'':''); pane.dataset.tab=tab||'';
+ const mk=(tab,cls)=>{ const pane=document.createElement('main'); pane.className='pgpane '+cls; pane.dataset.tab=tab||'';
    // copy main's classes so padding/rail spacing match
    main.classList.forEach(c=>{ if(!/^tabin|^cardsin/.test(c)) pane.classList.add(c); });
-   pane.innerHTML=tab?tabHTML(tab):main.innerHTML; return pane; };
+   pane.innerHTML=tab?tabHTML(tab):main.innerHTML; if(tab){ try{ if(typeof isDecorate==='function') isDecorate(pane,tab); }catch(e){} } return pane; };
  const cur=mk(null,'pgcur'); pg.appendChild(cur);
  let nb=null;
  if(ni>=0&&ni<ORDER.length){ nb=mk(ORDER[ni],'pgnb'); pg.appendChild(nb); }
@@ -4706,14 +4715,14 @@ function buildPager(dir){
  cur.scrollTop=main.scrollTop;
  if(nb) nb.scrollTop=SCROLL[ORDER[ni]]||0;
  main.style.visibility='hidden';
- return {pg,cur,nb,w:r.width,i,ni,dir};
+ return {pg,cur,nb,w:r.width,i,ni,dir,span:Math.max(1,Math.abs(ni-i))};
 }
 function setX(P0,dx){ const w=P0.w; P0.cur.style.transform='translate3d('+dx.toFixed(1)+'px,0,0)'; if(P0.nb) P0.nb.style.transform='translate3d('+(dx+P0.dir*w).toFixed(1)+'px,0,0)'; moveIndicator(P0,dx); }
 function moveIndicator(P0,dx){ const nav=document.querySelector('nav.tabs'); if(!nav) return; let ind=nav.querySelector('.pgind');
  if(!ind){ ind=document.createElement('i'); ind.className='pgind'; nav.appendChild(ind); }
  const btns=nav.querySelectorAll('button'); const b0=btns[P0.i]; if(!b0) return; const nr=nav.getBoundingClientRect();
- const frac=Math.max(-1,Math.min(1,-dx/P0.w*P0.dir)) * P0.dir; // signed progress toward neighbour in tab order
- const j=P0.i+ (P0.nb? frac : 0);
+ const frac=Math.max(0,Math.min(1,-dx/P0.w*P0.dir)) * P0.dir * (P0.span||1); // progress toward the target tab, in tab-button units
+ const j=Math.max(0,Math.min(btns.length-1,P0.i+ (P0.nb? frac : 0)));
  const lo=Math.floor(j), hi=Math.min(btns.length-1,lo+1), f=j-lo;
  const a=btns[lo].getBoundingClientRect(), bq=btns[hi].getBoundingClientRect();
  const left=a.left+(bq.left-a.left)*f-nr.left, width=a.width+(bq.width-a.width)*f;
@@ -4726,18 +4735,34 @@ function animateTo(P0,target,done){ const w=P0.w; P0.anim=true;
  requestAnimationFrame(()=>setX(P0,target));
  setTimeout(()=>{ P0.anim=false; done(); },DUR+20); }
 
-/* ---------- commit tab change (shared by swipe + tap) ---------- */
-let lastTab=null;
-function rememberScroll(){ const m=mainEl(); if(m&&lastTab) SCROLL[lastTab]=m.scrollTop; }
-function goTab(tab,fromSwipe){ const m=mainEl(); if(m&&lastTab===S.ui.tab) SCROLL[S.ui.tab]=m.scrollTop; if(m&&!lastTab) SCROLL[S.ui.tab]=m.scrollTop;
- S.ui.tab=tab; window.__pgTap=true; render(); window.__pgTap=false; const m2=mainEl(); if(m2) m2.scrollTop=SCROLL[tab]||0; lastTab=tab; try{ save(); }catch(e){} }
-
-/* tap on bottom tab: slide using existing animation; remember scroll per tab */
-document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('nav.tabs button[data-a=tab]'); if(!b) return; const m=mainEl(); if(m) SCROLL[S.ui.tab]=m.scrollTop;
- setTimeout(()=>{ const m2=mainEl(); if(m2&&S.ui.tab===b.dataset.v){ m2.scrollTop=SCROLL[b.dataset.v]||0; } lastTab=S.ui.tab; },0); },true);
+/* ---------- commit tab change (shared by swipe + tap) ----------
+   v16.1: the tab bar, header and <main> element are NEVER rebuilt on a tab switch. Only main's contents are swapped in place
+   (under the opaque pager, in the same frame the pager is removed), so there is no flicker, no re-run of the card rise-in
+   animation and no jump. The rise-in only plays on first load (body.intro). */
+let lastTab=null, busy=false, pendingTab=null;
+function setNavOn(tab){ document.querySelectorAll('nav.tabs button[data-a=tab]').forEach(b=>b.classList.toggle('on',b.dataset.v===tab)); }
+function applyTab(tab,src){ const m=mainEl(); if(!m){ S.ui.tab=tab; render(); return; }
+ SCROLL[S.ui.tab]=m.scrollTop; S.ui.tab=tab;
+ window.__pgTap=true;
+ try{ if(src&&src.firstChild!==undefined&&src.dataset.tab===tab){ m.replaceChildren(...src.childNodes); } else m.innerHTML=tabHTML(tab); setNavOn(tab); try{ if(window.afterRender) afterRender(); }catch(e){ console.error(e); } }finally{ window.__pgTap=false; }
+ m.scrollTop=SCROLL[tab]||0; lastTab=tab; try{ save(); }catch(e){} }
+function goTab(tab){ applyTab(tab); }
+function finishSlide(P0,tab){ applyTab(tab,P0.nb); destroyPager(P0); busy=false; if(pendingTab&&pendingTab!==S.ui.tab){ const t=pendingTab; pendingTab=null; tapTab(t); } else pendingTab=null; }
+/* tap on a bottom tab: the same smooth slide as the swipe */
+function tapTab(tab){ if(!ORDER.includes(tab)) return;
+ if(busy){ pendingTab=tab; return; }
+ if(tab===S.ui.tab) return;
+ const m=mainEl(); if(!m||rm()||document.hidden){ applyTab(tab); return; }
+ const i=ORDER.indexOf(S.ui.tab), ni=ORDER.indexOf(tab), dir=ni>i?1:-1;
+ const P0=buildPager(dir,tab); if(!P0){ applyTab(tab); return; }
+ busy=true; setX(P0,0);
+ requestAnimationFrame(()=>animateTo(P0,-dir*P0.w,()=>finishSlide(P0,tab)));
+ try{ if(navigator.vibrate&&S.ui.haptics!==false) navigator.vibrate(4); }catch(e){} }
+ACT.tab=(el)=>tapTab(el.dataset.v);
+window.__tapTab=tapTab;
 
 /* ---------- touch handling ---------- */
-document.addEventListener('touchstart',e=>{ if(P.anim) { g=null; return; } g=null; if(e.touches.length!==1||!cur()) return; const t=e.touches[0];
+document.addEventListener('touchstart',e=>{ if(busy) { g=null; return; } g=null; if(e.touches.length!==1||!cur()) return; const t=e.touches[0];
  if(blocked(e.target)) return; g={x:t.clientX,y:t.clientY,t:Date.now(),lock:null,hist:[{x:t.clientX,t:Date.now()}],P0:null,dx:0}; },{passive:true});
 document.addEventListener('touchmove',e=>{ if(!g) return; if(e.touches.length!==1){ cancel(); return; } const t=e.touches[0]; const dx=t.clientX-g.x, dy=t.clientY-g.y;
  if(!g.lock&&(Math.abs(dx)>LOCK_PX||Math.abs(dy)>LOCK_PX)) g.lock=Math.abs(dx)>Math.abs(dy)*RATIO?'h':'v';
@@ -4758,16 +4783,16 @@ document.addEventListener('touchend',e=>{ if(!g) return; const t=e.changedTouche
  if(g.lock!=='h'||modalOpen()){ cancel(); return; }
  const i=ORDER.indexOf(S.ui.tab);
  if(rm()){ // reduced motion: switch directly on a decisive swipe
-   const ni=dx<0?i+1:i-1; g=null; if(Math.abs(dx)>=60&&Math.abs(dx)>Math.abs(dy)*RATIO&&ni>=0&&ni<ORDER.length) goTab(ORDER[ni],true); return; }
+   const ni=dx<0?i+1:i-1; g=null; if(Math.abs(dx)>=60&&Math.abs(dx)>Math.abs(dy)*RATIO&&ni>=0&&ni<ORDER.length) applyTab(ORDER[ni]); return; }
  const P0=g.P0; if(!P0){ g=null; return; }
  const v=velocity(); const dir=P0.dir; const dist=Math.abs(g.dx); const toward=(dir===1?dx<0:dx>0);
  const flick=toward&&Math.abs(v)>FLICK_V&&dist>=FLICK_MIN&&(dir===1?v<0:v>0);
  const commit=!!P0.nb&&toward&&(dist>=P0.w*DIST_FRAC||flick);
  g=null;
  if(commit){ const target=-dir*P0.w; const nbTab=ORDER[P0.ni];
-   animateTo(P0,target,()=>{ SCROLL[S.ui.tab]=P0.cur.scrollTop; goTab(nbTab,true); destroyPager(P0); });
+   busy=true; animateTo(P0,target,()=>{ SCROLL[S.ui.tab]=P0.cur.scrollTop; finishSlide(P0,nbTab); });
    try{ if(navigator.vibrate&&S.ui.haptics!==false) navigator.vibrate(6); }catch(e){}
- } else { animateTo(P0,0,()=>destroyPager(P0)); }
+ } else { busy=true; animateTo(P0,0,()=>{ destroyPager(P0); busy=false; }); }
  },{passive:true});
 document.addEventListener('touchcancel',cancel,{passive:true});
 window.__pager={SCROLL,ORDER};

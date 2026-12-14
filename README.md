@@ -14,6 +14,7 @@ Open `index.html` in any modern browser (iPhone Safari works; "Add to Home Scree
 * **Data:** autosaved to localStorage; Menu → Export/Import JSON. Deleted items and characters go to Recently Deleted and can be restored.
 
 * **v16:** swipe left/right between bottom tabs is an interactive pager (the current tab follows your finger, the next slides in beside it). Combat rows are card-style: bold name, meta line, chips for uses / recharge / properties, description clamped to 3 lines (tap to expand), and one right-aligned column of same-size Roll / Use / Cast buttons. The header character name is solid gold for crisp rendering on iPhone. Combat sub-tabs stay on one line and clear of the dice button. Custom gear items get a Rarity picker (Mundane → Artifact, with colour swatches) and a "Requires attunement" checkbox; editing a custom item can change its rarity.
+* **v16.1 (hotfix):** switching tabs no longer flickers. Tapping a bottom tab now uses the same smooth slide as swiping; the header, tab bar and page are never rebuilt (only the tab content is swapped in place, in the same frame the slide ends), the card rise-in animation plays only on first load, and the sliding pages are styled identically to the real page so nothing jumps or pops in afterwards. Scroll position is kept per tab.
 
 Rules content comes from the System Reference Document 5.2.1 ("SRD 5.2.1") © Wizards of the Coast LLC, available under CC-BY-4.0 — attribution in Menu → About. The reference PDFs are not included.
 
