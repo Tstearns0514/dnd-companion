@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8"><meta name="build-id" content="01318be07f">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -937,12 +937,106 @@ main .seg:not(.rm) button{flex:1 0 auto;padding-left:10px;padding-right:10px}
 main .card .crow button.mchip{position:relative}
 main .card .crow button.mchip::after{content:'';position:absolute;left:0;right:0;top:-11px;bottom:-11px}
 
+/* ===== v17: Companions ===== */
+.cmpsec .cmplist{display:flex;flex-direction:column;gap:10px;margin:6px 0 10px}
+.cmpcard{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line2);border-radius:14px;background:color-mix(in srgb,var(--inp) 55%,transparent);cursor:pointer}
+.cmppor{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;background:var(--inp);border:1px solid var(--line);overflow:hidden;flex:none}
+.cmppor img{width:100%;height:100%;object-fit:cover}
+.cmppor .iic,.cmppor svg{width:30px;height:30px}
+.cmppor.big{width:64px;height:64px;font-size:34px}
+.cmpmain{min-width:0;display:flex;flex-direction:column;gap:3px}
+.cmpmain b{font-size:16.5px}
+.cmpmeta{display:flex;flex-wrap:wrap;gap:5px}
+.cmpmeta .mchip,.cmpsheet .mchip{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;border:1px solid var(--line);font-size:12px;line-height:1.45}
+.cmpmeta .mchip.bad{color:var(--red2)}
+.cmpbtns{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.cmpbtns .mini{min-height:44px;min-width:64px}
+.cmpacts{gap:8px;flex-wrap:wrap}
+.cmpchoice{display:flex;flex-direction:column;gap:8px}
+.cmpchoice .cmpch{display:flex;align-items:center;gap:12px;text-align:left}
+.cmpchoice .cmpch small{display:block;color:var(--mut)}
+.cmphead{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.cmphead>div:last-child{flex:1;min-width:0}
+.cmpname{font-size:20px;display:block}
+.cmpstat{margin-top:6px}
+.cmphp{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center}
+.cside2{display:flex;gap:6px}
+.cmphp .cside2 .go{width:44px;min-width:44px;height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.cmpabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cmpab{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border:1px solid var(--line2);border-radius:12px;background:var(--inp)}
+.cmpab span{font-size:12px;color:var(--mut);font-weight:700}
+.cmpab b{font-size:20px}.cmpab em{font-style:normal;color:var(--gold2)}
+.cmpab .mini{min-height:44px;min-width:56px;margin-top:2px}
+.cmprow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line2)}
+.cmprow .go.cbtn,.cmpsheet .cside .cbtn{display:inline-flex;align-items:center;justify-content:center;width:74px;min-width:74px;height:44px;padding:0;box-sizing:border-box}
+.cmpatk .cside{flex-direction:row}
+.cmpbondtop{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
+.cmpbar{margin:6px 0}
+.cmpawards{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.cmprank{padding:8px 10px;margin-top:6px;border-radius:12px;border:1px solid var(--line2);opacity:.75}
+.cmprank.got{opacity:1;border-color:color-mix(in srgb,var(--gold) 45%,transparent)}
+.cmpeditrank{display:grid;grid-template-columns:1fr 70px;gap:6px;margin:6px 0}
+.cmpeditrank input:nth-child(3){grid-column:1/-1}
+.cmpabedit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.cmpsum{padding:10px 12px;border-radius:12px;border:1px solid var(--line2);margin-bottom:10px}
+.cmpforms{display:flex;flex-direction:column}
+.cmpform{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cmpform small{display:block;color:var(--mut)}
+.cmpceleb{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;pointer-events:none;animation:cmpfade 2.6s ease forwards}
+.cmpcelebin{display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px 24px;border-radius:20px;background:var(--glass-strong,var(--bg2));border:1px solid var(--gold);box-shadow:0 0 40px -6px var(--glow);text-align:center;animation:cmppop .5s cubic-bezier(.2,.9,.3,1.2)}
+.cmpcelebico{font-size:34px}
+@keyframes cmppop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes cmpfade{0%{opacity:0}10%{opacity:1}80%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.cmpceleb,.cmpcelebin{animation:none}}
 /* ===== v16.1: flicker-free tab switching =====
    cards rise in only on first load (html.intro); the pager panes are real <main> elements so every main-scoped rule matches
    (no jump when the real main takes over); stable GPU layers for the slide */
 #pager{transform:translateZ(0);-webkit-transform:translateZ(0);contain:strict}
 #pager .pgpane{transform:translate3d(0,0,0);-webkit-backface-visibility:hidden;backface-visibility:hidden;animation:none!important;transition-property:transform}
 #pager .pgpane *{animation:none!important}
+
+/* ===== v16.2: spell rows = one fixed grid (badge | name+meta | Cast | Prepare | Remove) ===== */
+.spcard{container-type:inline-size}
+.spr2{display:grid;grid-template-columns:30px minmax(0,1fr) 56px 84px 44px;grid-template-areas:"b n n n n" ". . c p x";column-gap:4px;row-gap:2px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line2)}
+.spr2:last-child{border-bottom:0}
+.spr2 .spb{grid-area:b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:26px}
+.spr2 .spn{grid-area:n;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:44px;justify-content:center;padding:2px 6px;background:none;border:0;color:var(--tx);text-align:left;font:inherit}
+.spr2 .spn b{display:block;margin:0;font-size:16.5px;font-weight:800;line-height:1.25;color:var(--tx);overflow-wrap:anywhere;text-shadow:none}
+.spr2 .spn small{display:block;font-size:12.5px;line-height:1.35;color:var(--mut)}
+.spr2 .spchip{display:inline-block;align-self:flex-start;max-width:100%;margin-top:2px;padding:1px 9px;border-radius:999px;border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);font-style:normal;font-size:11.5px;line-height:1.5;color:var(--gold2)}
+.spr2 .spcast{grid-area:c;width:56px;min-width:56px;height:44px;min-height:44px;padding:0;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1.1;font-size:14px}
+.spr2 .spcast small{font-size:11px;font-weight:700;opacity:.9}
+.spr2 .sppre{grid-area:p;width:84px;min-width:84px;height:44px;min-height:44px;padding:0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--tx);font-size:13px;font-weight:700;white-space:nowrap}
+.spr2 .sppre.on{background:linear-gradient(135deg,var(--gold),color-mix(in srgb,var(--gold) 60%,var(--gold2)));border-color:var(--gold);color:#0b0a20}
+body[data-theme=classic] .spr2 .sppre.on{color:#fff}
+.spr2 .sppre.lock{border-style:dashed;color:var(--mut);font-weight:600}
+.spr2 .sppre.ph,.spr2 .spx.ph{border-color:transparent;background:none;visibility:hidden}
+.spr2 .spx{grid-area:x;width:44px;min-width:44px;height:44px;min-height:44px;padding:0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:16px}
+.spr2 .spx.ph{display:block}
+.bdg{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--gold);color:var(--gold2);font-style:normal;font-size:11.5px;font-weight:800;line-height:1;box-sizing:border-box}
+.bdg.r{border-color:#7dd3fc;color:#bae6fd}
+.spleg{margin:8px 0 0}.spleg .bdg{width:18px;height:18px;font-size:10px;vertical-align:middle}
+@container (min-width:430px){ .spr2{grid-template-areas:"b n c p x"} }
+/* v16.2: crisp header title on WebKit — no clip-text, shadow, filter or compositing tricks on it */
+header.top .who .nm{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:var(--head1);-webkit-text-fill-color:var(--head1);text-shadow:none!important;filter:none!important;-webkit-filter:none!important;opacity:1;transform:none;will-change:auto;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;-webkit-backdrop-filter:none;backdrop-filter:none}
+header.top,header.top *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+header.top{transform:none;filter:none}
+
+#updbar{position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));z-index:95;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:var(--bg2);border:1px solid var(--gold);color:var(--tx);box-shadow:0 8px 24px rgba(0,0,0,.45);font-size:14px}
+#updbar span{flex:1}#updbar button{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--inp);color:var(--tx);font-weight:700}
+#updbar #updgo{background:linear-gradient(var(--pri1),var(--pri2));color:#fff;border-color:transparent}
+/* the hidden roll card must never sit (blurring) over the header */
+#rollcard:not(.show){visibility:hidden;-webkit-backdrop-filter:none;backdrop-filter:none;transition:transform .3s,visibility 0s .3s}
+#rollcard.show{visibility:visible}
+#toast:not(.show){visibility:hidden;-webkit-backdrop-filter:none;backdrop-filter:none}
+.spr2 .spx::after,.spr2 .sppre::after,.spr2 .spcast::after{inset:0}
+.bdg{padding-top:1.5px}
+.cnt.ok{border-color:color-mix(in srgb,var(--gold) 55%,transparent)}
+.cnt.low{border-color:color-mix(in srgb,#fbbf24 60%,transparent)}
+.splim{margin:8px 0 0;padding:8px 10px;border-radius:10px;font-size:13.5px;line-height:1.4;border:1px solid var(--line)}
+.splim.bad{border-color:var(--red2,#f43f5e);color:var(--red2,#fda4af);background:color-mix(in srgb,#f43f5e 12%,transparent)}
+.splim.low{border-color:color-mix(in srgb,#fbbf24 55%,transparent);color:#fde68a}
+.spsum .spbonus{margin:8px 0 0}
 </style></head>
 <body><div id="app"></div><div id="modal"></div><div id="rollcard"></div><div id="toast"></div>
 <script type="text/plain" id="pdfjs-main">/**
@@ -1133,6 +1227,7 @@ function spellAtk(ch){ const ci=casterInfo(ch); return ci.ab?profBonus(ch)+abMod
 function spellLimits(ch){ // cantrips & prepared allowance (sum over classes)
   let ca=0,pr=0;
   ch.classes.forEach(c=>{const d=getClass(c.id);if(d&&d.cast!=='none'){const t=d.table[+c.level-1];ca+=t.ca;pr+=t.pr;}});
+  if(ch.order==='Thaumaturge'||ch.order==='Magician'||(ch.customFeatures||[]).some(f=>/(Divine Order: Thaumaturge|Primal Order: Magician)/.test(f.name))){ const cl=ch.classes.find(c=>c.id==='cleric'||c.id==='druid'); if(cl) ca+=1; }
   const o=ch.limitOverride||{}; return {cantrips:o.cantrips!=null?o.cantrips:ca,prepared:o.prepared!=null?o.prepared:pr};
 }
 function weaponMasteryCount(ch){ return ch.classes.reduce((a,c)=>{const d=getClass(c.id);return a+(d&&d.mast?d.mast[+c.level-1]:0);},0); }
@@ -1428,11 +1523,15 @@ function levelUpChar(ch,o){ // o:{cls, hp:'avg'|'roll'|n, sub, asi:{...}, feat:n
 function levelRequirements(ch,classId){ // what the next level in classId grants
   const d=getClass(classId); const c=ch.classes.find(x=>x.id===classId); const nl=(c?+c.level:0)+1; const out={nl,cls:d};
   out.hd=d.hd; out.asi=!!c&&d.asi.includes(nl); out.sub=!!d&&d.sublv.includes(nl)&&!(c&&c.sub); out.subPick=d.sublv.includes(nl)&&nl===d.sublv[0];
-  const t=d.table[nl-1],pt=c&&nl>1?d.table[nl-2]:null; out.dCantrips=c?t.ca-(pt?pt.ca:0):t.ca; out.dPrepared=c?t.pr-(pt?pt.pr:0):t.pr; out.newSlotLevel=t.sl.reduce((a,x,i)=>x>0?i+1:a,0);
-  out.maxSpellLevel=casterMaxFor(d,nl);
+  const t=d.table[nl-1];
+  /* what the sheet will allow after this level, minus what it really has now (always-prepared spells never count) */
+  const after=Object.assign({},ch,{classes:c?ch.classes.map(x=>x.id===classId?Object.assign({},x,{level:nl}):x):ch.classes.concat([{id:classId,level:1,sub:''}])});
+  const lim0=spellLimits(ch), lim1=spellLimits(after), sc0=spellCounts(ch);
+  out.dCantrips=lim1.cantrips-sc0.cantrips.n; out.dPrepared=lim1.prepared-sc0.prepared.n; out.newSlotLevel=t.sl.reduce((a,x,i)=>x>0?i+1:a,0);
+  out.maxSpellLevel=Math.max(casterInfo(after).maxLevel,d.cast==='none'?0:casterMaxFor(d,nl)); // combined slots when multiclassing
   out.dMast=c?d.mast[nl-1]-d.mast[nl-2]:d.mast[0]; out.expertise=(classId==='rogue'&&(nl===1||nl===6))||(classId==='bard'&&(nl===2||nl===9))||(classId==='ranger'&&nl===9)||(classId==='wizard'&&nl===2);
   out.features=(d.feats[nl]||[]).map(f=>f[0]);
-  out.book=classId==='wizard'?(c?2:6):0;
+  out.book=classId==='wizard'?Math.max(0,(6+2*(nl-1))-(spellCounts(ch).book?spellCounts(ch).book.n:0)):0;
   return out;
 }
 function casterMaxFor(d,nl){ if(d.cast==='none') return 0; const sl=d.table[nl-1].sl; return sl.reduce((a,x,i)=>x>0?i+1:a,0); }
@@ -1930,8 +2029,39 @@ function autoSpells(ch){ const out=[];
   const sp=getSpecies(ch.species.id); const o=sp&&sp.opts&&ch.species.opt&&sp.opts[ch.species.opt]; const lv=totalLevel(ch);
   if(o){ (o.cantrips||[]).forEach(n=>out.push({name:n,src:sp.name+' ('+ch.species.opt+')'})); Object.keys(o.spells||{}).forEach(l=>{ if(+l<=lv) out.push({name:o.spells[l],src:sp.name+' ('+ch.species.opt+')'}); }); }
   (ch.feats||[]).forEach(f=>{ if(f.spells) f.spells.forEach(n=>out.push({name:n,src:f.name})); });
-  return out; }
-function spellRowHtml(sp,e,extra){ const s=sp; return `<button class="line sp" data-a="castopen" data-n="${esc(s.n)}"><span class="pm">${s.cc?'C':''}${s.ri?'R':''}</span><span><b>${esc(s.n)}</b> <small>${esc(s.t)} · ${esc(s.r)}${extra?' · '+esc(extra):''}</small></span><span class="go">${s.l?'L'+s.l:'◦'}</span></button>`; }
+  /* SRD 5.2.1 class features that give a spell you always have prepared (these never count against your limits) */
+  const lvOf=id=>{ const c=ch.classes.find(x=>x.id===id); return c?+c.level:0; };
+  if(lvOf('paladin')>=2) out.push({name:'Divine Smite',src:"Paladin (Paladin's Smite)"});
+  if(lvOf('paladin')>=5) out.push({name:'Find Steed',src:'Paladin (Faithful Steed)'});
+  if(lvOf('ranger')>=1) out.push({name:"Hunter's Mark",src:'Ranger (Favored Enemy)'});
+  if(lvOf('druid')>=1) out.push({name:'Speak with Animals',src:'Druid (Druidic)'});
+  if(lvOf('warlock')>=9) out.push({name:'Contact Other Plane',src:'Warlock (Contact Patron)'});
+  const seen=new Set(); return out.filter(a=>{ const k=lc(a.name); if(seen.has(k)) return false; seen.add(k); return true; }); }
+/* v16.2: one place that says how many cantrips / prepared spells / spellbook spells a character really has against the SRD limits.
+   Always-prepared spells (class, subclass, species, feat) are listed separately and never counted. */
+function spellCounts(ch){
+  const auto=autoSpells(ch), autoSet=new Set(auto.map(a=>lc(a.name))); const lim=spellLimits(ch); const ci=casterInfo(ch);
+  const wizL=ch.classes.filter(c=>c.id==='wizard').reduce((a,c)=>a+(+c.level),0); const onlyWiz=ch.classes.filter(c=>{const d=getClass(c.id);return d&&d.cast!=='none';}).every(c=>c.id==='wizard');
+  const cants=[],prep=[],book=[],above=[]; const bonusC=[],bonusS=[];
+  ch.spells.forEach(e=>{ const d=spellByName(e.name); if(!d) return; const always=e.always||e.src==='feat'||autoSet.has(lc(e.name));
+    if(always){ (d.l===0?bonusC:bonusS).push(d.n); return; }
+    if(d.l===0) cants.push(d.n); else { if(onlyWiz||e.book) book.push(d.n); if(e.prep) prep.push(d.n); if(ci.isCaster&&d.l>ci.maxLevel) above.push(d.n); } });
+  auto.forEach(a=>{ const d=spellByName(a.name); if(!d) return; const l=(d.l===0?bonusC:bonusS); if(!l.includes(d.n)) l.push(d.n); });
+  const bookMax=wizL?6+2*(wizL-1):0;
+  return {cantrips:{n:cants.length,max:lim.cantrips,list:cants},prepared:{n:prep.length,max:lim.prepared,list:prep},book:wizL?{n:book.length,max:bookMax,list:book}:null,bonus:{cantrips:bonusC,spells:bonusS},above,maxLevel:ci.maxLevel,
+    over:{cantrips:Math.max(0,cants.length-lim.cantrips),prepared:Math.max(0,prep.length-lim.prepared),book:wizL?Math.max(0,book.length-bookMax):0},
+    under:{cantrips:Math.max(0,lim.cantrips-cants.length),prepared:Math.max(0,lim.prepared-prep.length)}}; }
+
+/* v16.2: every spell row is the same fixed grid — [C/R badge column | name + meta | Cast | Prepare | Remove].
+   Cast, Prepare and Remove always sit in the same x positions (placeholders keep the columns even when a button doesn't apply). */
+function spellRowHtml(d,e,hasBook){ e=e||{}; const always=!!e.always, leveled=d.l>0, prep=!!e.prep, n=esc(e.name||d.n);
+  const badges=`<span class="spb">${d.cc?'<i class="bdg c" title="Concentration" aria-label="Concentration">C</i>':''}${d.ri?'<i class="bdg r" title="Ritual" aria-label="Ritual">R</i>':''}</span>`;
+  const chips=[]; if(always) chips.push('Always prepared'+(e.src?' · '+esc(String(e.src).replace(/^[^(]*\((.*)\)$/,'$1')):'')); else if(leveled&&hasBook&&!prep) chips.push('In spellbook');
+  const name=`<button class="spn" data-a="castopen" data-n="${n}"><b>${esc(d.n)}</b><small>${esc(d.t)} · ${esc(d.r)}</small>${chips.map(c=>`<em class="spchip">${c}</em>`).join('')}</button>`;
+  const cast=`<button class="spcast go" data-a="spcast" data-n="${n}" aria-label="Cast ${esc(d.n)}${leveled?' (level '+d.l+')':' (cantrip)'}"><span>Cast</span>${leveled?'<small>L'+d.l+'</small>':''}</button>`;
+  const pre=!leveled?'<span class="sppre ph" aria-hidden="true"></span>':always?'<span class="sppre lock" role="img" aria-label="Always prepared, cannot be unprepared">🔒 Always</span>':`<button class="sppre ${prep?'on':''}" data-a="prepspell" data-n="${n}" aria-pressed="${prep}" aria-label="${prep?'Prepared. Tap to unprepare '+esc(d.n):(hasBook?'In your spellbook, not prepared. Tap to prepare ':'Not prepared. Tap to prepare ')+esc(d.n)}">${prep?'✓ Prepared':'Prepare'}</button>`;
+  const rm=always?'<span class="spx ph" aria-hidden="true"></span>':`<button class="spx mini x" data-a="rmspell" data-n="${n}" aria-label="Remove ${esc(d.n)}">✕</button>`;
+  return `<div class="spr2">${badges}${name}${cast}${pre}${rm}</div>`; }
 function tabSpells(ch){
   const ci=casterInfo(ch); const lim=spellLimits(ch);
   let h='';
@@ -1941,20 +2071,23 @@ function tabSpells(ch){
   ci.slots.forEach((n,i)=>{ if(n>0){ any=true; h+=`<div class="res"><div class="rn2"><b>Level ${i+1}</b><span class="mut">${n-(ch.slotsUsed[i]||0)}/${n}</span></div><div class="pips">${pips(n,ch.slotsUsed[i]||0,'slot','data-l="'+i+'"')}</div></div>`; } });
   if(ci.pact){ any=true; h+=`<div class="res"><div class="rn2"><b>Pact slots (level ${ci.pact.lvl})</b><span class="mut">${ci.pact.n-ch.pactUsed}/${ci.pact.n} · Short Rest</span></div><div class="pips">${pips(ci.pact.n,ch.pactUsed,'pact')}</div></div>`; }
   if(!any) h+='<p class="mut">No spell slots yet.</p>'; h+=`<p class="sm mut">Tap a pip to mark a slot used or restored. Casting a spell from the list spends a slot automatically.</p></section>`;
-  const cants=ch.spells.filter(s=>{const d=spellByName(s.name);return d&&d.l===0;}); const prep=ch.spells.filter(s=>{const d=spellByName(s.name);return d&&d.l>0&&s.prep;});
-  const hasBook=ch.classes.some(c=>c.id==='wizard');
-  h+=`<section class="card"><h3>Spells known</h3><div class="row"><span class="cnt ${cants.length>lim.cantrips?'bad':''}">Cantrips ${cants.length}/${lim.cantrips}</span><span class="cnt ${prep.length>lim.prepared?'bad':''}">Prepared ${prep.length}/${lim.prepared}</span></div></section>`;
-  const names=new Set(); const groups={};
-  const au=autoSpells(ch);
-  ch.spells.forEach(e=>{ const d=spellByName(e.name); if(!d) { (groups['?']=groups['?']||[]).push({e,d:{n:e.name,l:0,t:'—',r:'—',cc:0,ri:0}}); return; } (groups[d.l]=groups[d.l]||[]).push({e,d}); });
+  const hasBook=ch.classes.some(c=>c.id==='wizard'); const sc=spellCounts(ch);
+  const chip=(lab,o)=>`<span class="cnt ${o.n>o.max?'bad':o.n<o.max?'low':'ok'}">${lab} ${o.n} / ${o.max}</span>`;
+  const warn=[]; if(sc.over.cantrips) warn.push(`${sc.over.cantrips} over your cantrip limit (${sc.cantrips.n} / ${sc.cantrips.max}). Remove a cantrip to stay within the rules.`); if(sc.over.prepared) warn.push(`${sc.over.prepared} over your prepared-spell limit (${sc.prepared.n} / ${sc.prepared.max}). Unprepare ${sc.over.prepared===1?'one':sc.over.prepared} to stay within the rules.`); if(sc.book&&sc.over.book) warn.push(`${sc.over.book} over your spellbook size (${sc.book.n} / ${sc.book.max}).`); if(sc.above.length) warn.push(`${sc.above.join(', ')} ${sc.above.length>1?'are':'is'} above your highest spell slot level (${sc.maxLevel}).`);
+  const hint=[]; if(sc.under.cantrips) hint.push(`${sc.under.cantrips} more cantrip${sc.under.cantrips>1?'s':''} to choose`); if(sc.under.prepared) hint.push(`${sc.under.prepared} more spell${sc.under.prepared>1?'s':''} to prepare`);
+  const nb=sc.bonus.cantrips.length+sc.bonus.spells.length;
+  h+=`<section class="card spsum"><h3>Cantrips &amp; prepared spells</h3><div class="row">${(sc.cantrips.max||sc.cantrips.n)?chip('Cantrips',sc.cantrips):''}${chip('Prepared',sc.prepared)}${sc.book?chip('Spellbook',sc.book):''}</div>${warn.map(w=>`<div class="splim bad" role="alert">⚠ ${esc(w)}</div>`).join('')}${hint.length&&!warn.length?`<div class="splim low">${esc(hint.join(' · '))}</div>`:''}${nb?`<p class="sm mut spbonus"><b>+${nb} always prepared</b> (they don't count against the limits): ${esc(sc.bonus.cantrips.concat(sc.bonus.spells).join(', '))}</p>`:''}<p class="sm mut spleg"><i class="bdg c">C</i> Concentration &nbsp; <i class="bdg r">R</i> Ritual (can be cast without a slot) &nbsp; Tap a spell's name for details.</p></section>`;
+  const names=new Set(); const groups={}; const au=autoSpells(ch);
+  ch.spells.forEach(e=>{ const d=spellByName(e.name); if(!d) { (groups['?']=groups['?']||[]).push({e,d:{n:e.name,l:0,t:'—',r:'—',cc:0,ri:0}}); return; } const a=au.find(x=>lc(x.name)===lc(e.name)); const e2=a&&!e.always?Object.assign({},e,{always:true,prep:true,src:a.src}):e; (groups[d.l]=groups[d.l]||[]).push({e:e2,d}); });
   au.forEach(a=>{ const d=spellByName(a.name); if(d&&!ch.spells.some(e=>lc(e.name)===lc(a.name))) (groups[d.l]=groups[d.l]||[]).push({e:{name:a.name,prep:true,always:true,src:a.src},d}); });
-  Object.keys(groups).sort().forEach(l=>{ h+=`<section class="card"><h3>${l==='0'?'Cantrips':l==='?'?'Other':'Level '+l}</h3>${groups[l].sort((a,b)=>a.d.n.localeCompare(b.d.n)).map(x=>{ const prepBtn=(x.d.l>0&&!x.e.always)?`<button class="mini ${x.e.prep?'on':''}" data-a="prepspell" data-n="${esc(x.e.name)}" aria-label="Prepared">${hasBook&&!x.e.prep?'book':x.e.prep?'prep':'—'}</button>`:''; return `<div class="spr">${spellRowHtml(x.d,x.e,x.e.always?'always prepared · '+x.e.src:'')}${prepBtn}${x.e.always?'':`<button class="mini x" data-a="rmspell" data-n="${esc(x.e.name)}" aria-label="Remove">✕</button>`}</div>`; }).join('')}</section>`; });
+  Object.keys(groups).sort().forEach(l=>{ h+=`<section class="card spcard"><h3>${l==='0'?'Cantrips':l==='?'?'Other':'Level '+l}</h3>${groups[l].sort((a,b)=>a.d.n.localeCompare(b.d.n)).map(x=>spellRowHtml(x.d,x.e,hasBook)).join('')}</section>`; });
   h+=`<button class="btn" data-a="addspell">Add spell…</button>`;
   return h;
 }
+ACT.spcast=(el)=>ACT.castopen(el);
 ACT.slot=(el)=>{ const ch=cur(); const l=+el.dataset.l,i=+el.dataset.i; const u=ch.slotsUsed[l]||0; ch.slotsUsed[l]=(i<u)?i:i+1; commit(); };
 ACT.pact=(el)=>{ const ch=cur(); const i=+el.dataset.i; ch.pactUsed=(i<ch.pactUsed)?i:i+1; commit(); };
-ACT.prepspell=(el)=>{ const ch=cur(); const e=ch.spells.find(s=>s.name===el.dataset.n); e.prep=!e.prep; commit(); };
+ACT.prepspell=(el)=>{ const ch=cur(); const e=ch.spells.find(s=>s.name===el.dataset.n); const sc=spellCounts(ch); if(!e.prep&&sc.prepared.n>=sc.prepared.max){ confirmBox('Over your prepared-spell limit','You already have '+sc.prepared.n+' of '+sc.prepared.max+' prepared spells. Preparing <b>'+esc(e.name)+'</b> makes '+(sc.prepared.n+1)+'. Unprepare another spell first, or prepare it anyway (your DM may allow it).','Prepare anyway',()=>{ e.prep=true; commit(); }); return; } e.prep=!e.prep; commit(); };
 ACT.rmspell=(el)=>{ const ch=cur(); ch.spells=ch.spells.filter(s=>s.name!==el.dataset.n); commit(); };
 ACT.castopen=(el)=>{ const ch=cur(); const sp=spellByName(el.dataset.n); if(!sp) return; const ci=casterInfo(ch);
   const lv=[]; if(sp.l>0){ for(let l=sp.l;l<=9;l++){ const left=(ci.slots[l-1]||0)-(ch.slotsUsed[l-1]||0); const pactOk=ci.pact&&ch.pactUsed<ci.pact.n&&l<=ci.pact.lvl&&l>=sp.l&&l===ci.pact.lvl; if(left>0) lv.push([l,left+' left']); else if(pactOk) lv.push([l,'pact']); } }
@@ -1978,19 +2111,20 @@ ACT.addspell=()=>{ S.ui.sp={q:'',cls:'mine',lvl:'all',sch:'all'}; spellPicker();
 function spellPicker(){ const ch=cur(); const f=S.ui.sp; const ci=casterInfo(ch); const maxL=Math.max(ci.maxLevel,0);
   const mine=ch.classes.filter(c=>getClass(c.id)&&getClass(c.id).cast!=='none').map(c=>c.id);
   const letters={bard:'B',cleric:'C',druid:'D',paladin:'P',ranger:'R',sorcerer:'S',warlock:'L',wizard:'W'};
-  let list=allSpells().filter(s=>{ if(f.lvl!=='all'&&s.l!==+f.lvl) return false; if(f.q&&!lc(s.n).includes(lc(f.q))) return false; if(f.cls==='mine'){ const L=mine.map(m=>letters[m]); if(L.length&&!L.some(x=>(s.c||'').includes(x))&&!(s.custom)) return false; } else if(f.cls!=='all'&&!(s.c||'').includes(f.cls)) return false; if(f.max&&s.l>maxL) return false; return true; }).sort((a,b)=>a.l-b.l||a.n.localeCompare(b.n));
+  let list=allSpells().filter(s=>{ if(f.lvl!=='all'&&s.l!==+f.lvl) return false; if(f.q&&!lc(s.n).includes(lc(f.q))) return false; if(f.cls==='mine'){ const L=mine.map(m=>letters[m]); if(L.length&&!L.some(x=>(s.c||'').includes(x))&&!(s.custom)) return false; } else if(f.cls!=='all'&&!(s.c||'').includes(f.cls)) return false; if(!s.custom&&ci.isCaster&&s.l>maxL) return false; return true; }).sort((a,b)=>a.l-b.l||a.n.localeCompare(b.n));
   const have=new Set(ch.spells.map(s=>lc(s.name)));
   const total=list.length; list=list.slice(0,80);
   const html=`<div class="row"><input id="spq" placeholder="Search spells" value="${esc(f.q)}" data-s="ui.sp.q" class="live" data-fn="spq"></div>
    <div class="row"><select data-s="ui.sp.cls" data-fn="spq2"><option value="mine" ${f.cls==='mine'?'selected':''}>My class lists</option><option value="all" ${f.cls==='all'?'selected':''}>All spells</option>${Object.entries(letters).map(([n,l])=>`<option value="${l}" ${f.cls===l?'selected':''}>${cap(n)}</option>`).join('')}</select>
    <select data-s="ui.sp.lvl" data-fn="spq2"><option value="all">Any level</option>${[0,1,2,3,4,5,6,7,8,9].map(l=>`<option value="${l}" ${String(f.lvl)===String(l)?'selected':''}>${l?'Level '+l:'Cantrip'}</option>`).join('')}</select></div>
-   <label class="sw"><input type="checkbox" data-s="ui.sp.max" data-fn="spq2" ${f.max?'checked':''}> Only up to my highest slot level (${maxL||'—'})</label>
+   <p class="mut sm">${ci.isCaster?`Showing spells up to level ${maxL} (your highest spell slot). Higher-level spells appear when you get the slots.`:'This character has no spell slots, so every spell is shown.'}</p>
    <p class="mut sm">${total} match${total===1?'':'es'}${total>80?' (showing 80 — refine search)':''}. Tap a spell to read it first; tap + to add it. Custom spells are in Menu → Custom content.</p>
    <div id="splist">${list.map(s=>`<div class="line prow"><button class="pmain2" data-a="pvx" data-kind="spell" data-v="${esc(s.n)}" data-pick="pickspell"><b>${esc(s.n)}</b> <small>${s.l?'Level '+s.l:'Cantrip'} · ${DATA.school[s.s]||''} · ${esc(s.t)}${s.cc?' · Concentration':''}${s.ri?' · Ritual':''}</small> <i class="pvi">ⓘ</i></button><button class="padd" data-a="pickspell" data-n="${esc(s.n)}" ${have.has(lc(s.n))?'disabled':''} aria-label="${have.has(lc(s.n))?'Already added':'Add'} ${esc(s.n)}">${have.has(lc(s.n))?'✓':'+'}</button></div>`).join('')}</div>`;
   modal('Add spell',html,{kind:'spellpick',full:true}); }
 window.spq=function(v){ const pos=$('#spq')&&$('#spq').selectionStart; spellPicker(); const q=$('#spq'); if(q){ q.focus(); try{ q.setSelectionRange(pos,pos);}catch(e){} } };
 window.spq2=function(){ spellPicker(); };
-ACT.pickspell=(el)=>{ const ch=cur(); const sp=spellByName(el.dataset.n); ch.spells.push({name:sp.n,prep:sp.l>0?true:false,src:'manual'}); save(); toast('Added '+sp.n); spellPicker(); render(); };
+function spellAddWarning(ch,sp){ const sc=spellCounts(ch); if(autoSpells(ch).some(a=>lc(a.name)===lc(sp.n))) return ''; if(sp.l===0&&sc.cantrips.n>=sc.cantrips.max) return 'You already know '+sc.cantrips.n+' of '+sc.cantrips.max+' cantrips. Adding <b>'+esc(sp.n)+'</b> puts you over the limit. Remove a cantrip first, or add it anyway (your DM may allow it).'; if(sp.l>0&&sc.prepared.n>=sc.prepared.max) return 'You already have '+sc.prepared.n+' of '+sc.prepared.max+' prepared spells. Adding <b>'+esc(sp.n)+'</b> (prepared) puts you over the limit. Unprepare a spell first, or add it anyway (your DM may allow it).'; return ''; }
+ACT.pickspell=(el)=>{ const ch=cur(); const sp=spellByName(el.dataset.n); const add=()=>{ ch.spells.push({name:sp.n,prep:sp.l>0?true:false,src:'manual'}); save(); toast('Added '+sp.n); spellPicker(); render(); }; const w=spellAddWarning(ch,sp); if(w){ confirmBox('Over your limit',w,'Add anyway',()=>{ add(); }); return; } add(); };
 /* ---- Gear ---- */
 function tabGear(ch){
   const w=totalWeight(ch),cap=carryCap(ch); const pct=Math.min(100,w/cap*100); const att=ch.inventory.filter(i=>i.att).length;
@@ -2190,6 +2324,7 @@ function cfgToChar(c){
   const sps=[]; c.cantrips.forEach(n=>sps.push({name:n,prep:false,src:'class'})); if(c.classId==='wizard') c.book.forEach(n=>sps.push({name:n,prep:c.prep.includes(n),book:true,src:'class'})); else c.prep.forEach(n=>sps.push({name:n,prep:true,src:'class'}));
   const mi=c.miSpells||{}; ['c1','c2','l1'].forEach(k=>{ if(mi[k]) sps.push({name:mi[k],prep:true,src:'feat',always:true}); }); cfg.spells=sps;
   const ch=buildCharacter(cfg);
+  if(c.order) ch.order=c.order;
   if(c.order==='Protector'||c.order==='Warden'){ ch.customFeatures.push({name:(c.classId==='cleric'?'Divine Order':'Primal Order')+': '+c.order,sum:c.order==='Protector'?'Heavy armor and martial weapon training.':c.order==='Warden'?'Medium armor and martial weapon training.':'',src:d.name+' 1',act:''}); ch.weaponProf.push('Martial Weapons'); ch.extraArmor.push(c.order==='Protector'?'heavy':'medium'); if(c.order==='Protector'&&!ch.extraArmor.includes('medium')) ch.extraArmor.push('medium'); }
   else if(c.order){ ch.customFeatures.push({name:(c.classId==='cleric'?'Divine Order':'Primal Order')+': '+c.order,sum:'One extra cantrip and a bonus to two knowledge skills.',src:d.name+' 1',act:''}); }
   if(bg&&/Magic Initiate/.test(bg.feat)){ const f=ch.feats.find(x=>/Magic Initiate/.test(x.name)); }
@@ -2207,7 +2342,7 @@ function buildValidate(s){ const c=W.cfg; const e=[];
   if(s===4){ const d=getClass(c.classId); if(d){ const o=d.eq.find(x=>x.l===c.eqCls); (o?o.items:[]).filter(i=>/your choice/.test(i[0])).forEach((i,n)=>{ if(!(c.choiceNames['cls'+n]||'').trim()) e.push('Name your '+i[0].replace(' (your choice)','')+'.'); }); const bg=bgInfo(c); const ob=bg&&(bg.eq||[]).find(x=>x.l===c.eqBg); (ob?ob.items:[]).filter(i=>/your choice/.test(i[0])).forEach((i,n)=>{ if(!(c.choiceNames['bg'+n]||c.bgTool||'').trim()) e.push('Name your '+i[0].replace(' (your choice)','')+'.'); }); } }
   if(s===5){ const d=getClass(c.classId); if(d&&d.cast!=='none'){ const t=d.table[0]; const ca=t.ca+(c.order==='Thaumaturge'||c.order==='Magician'?1:0); if(c.cantrips.length!==ca) e.push('Choose '+ca+' cantrips ('+c.cantrips.length+').'); if(c.classId==='wizard'&&c.book.length!==6) e.push('Choose 6 spellbook spells.'); if(t.pr&&c.prep.length!==t.pr) e.push('Prepare '+t.pr+' spells ('+c.prep.length+').'); } }
   return e; }
-function ruleCheck(ch){ const e=[]; const lim=spellLimits(ch); const sp=ch.spells.filter(s=>s.src!=='feat'&&!s.always); const can=sp.filter(s=>{const d=spellByName(s.name);return d&&d.l===0;}).length; const pr=sp.filter(s=>{const d=spellByName(s.name);return d&&d.l>0&&s.prep;}).length; if(can>lim.cantrips) e.push('More cantrips ('+can+') than allowed ('+lim.cantrips+').'); if(pr>lim.prepared) e.push('More prepared spells ('+pr+') than allowed ('+lim.prepared+').'); AB.forEach(k=>{ if(abilityScore(ch,k)>20) e.push(ABN[k]+' above 20.'); }); if(ch.inventory.filter(i=>i.att).length>3) e.push('More than 3 attuned items.'); const mc=weaponMasteryCount(ch); if(mc&&ch.masteries.length>mc) e.push('More weapon masteries ('+ch.masteries.length+') than allowed ('+mc+').'); const ms=ci=>0; return e; }
+function ruleCheck(ch){ const e=[]; const sc=spellCounts(ch); if(sc.cantrips.n>sc.cantrips.max) e.push('More cantrips ('+sc.cantrips.n+') than allowed ('+sc.cantrips.max+').'); if(sc.prepared.n>sc.prepared.max) e.push('More prepared spells ('+sc.prepared.n+') than allowed ('+sc.prepared.max+').'); if(sc.book&&sc.book.n>sc.book.max) e.push('Spellbook has '+sc.book.n+' spells but can hold '+sc.book.max+'.'); if(sc.above.length) e.push('Spells above your highest slot level: '+sc.above.join(', ')+'.'); AB.forEach(k=>{ if(abilityScore(ch,k)>20) e.push(ABN[k]+' above 20.'); }); if(ch.inventory.filter(i=>i.att).length>3) e.push('More than 3 attuned items.'); const mc=weaponMasteryCount(ch); if(mc&&ch.masteries.length>mc) e.push('More weapon masteries ('+ch.masteries.length+') than allowed ('+mc+').'); const ms=ci=>0; return e; }
 function stepReview(c){ let ch; try{ ch=cfgToChar(c); }catch(e){ return '<p class="bad">Could not build yet: '+esc(e.message)+'</p>'; } W.preview=ch;
   const ci=casterInfo(ch),ac=acInfo(ch),sp=speedInfo(ch); const chk2=ruleCheck(ch);
   return `<section class="card"><h2>${esc(ch.name)}</h2><p>${esc(getSpecies(ch.species.id).name)}${ch.species.opt?' ('+esc(ch.species.opt)+')':''} ${esc(getClass(c.classId).name)} 1 · ${esc(getBg(ch.bg.id).name)}</p>
@@ -3174,7 +3309,7 @@ function pvList(act){ const c=W&&W.cfg; if(!c) return null; const d=getClass(c.c
 ['wmast','lvlmast'].forEach(a=>pvReg(a,'mastery'));
 ['wcant','wbook','wprep','lvlcant','lvlbook','lvlprep'].forEach(a=>pvReg(a,'spell'));
 pvReg('wlang','lang');
-PVPICK.pickspell={kind:'spell',label:'Add spell',remove:'Already added',fn:(v)=>ACT.pickspell({dataset:{n:v}}),state:(v)=>{ const have=cur().spells.some(s=>lc(s.name)===lc(v)); const lim=spellLimits(cur()); const sp=spellByName(v); return {on:have,count:sp&&sp.l===0?`${cur().spells.filter(s=>{const d=spellByName(s.name);return d&&d.l===0;}).length} of ${lim.cantrips} cantrips on your sheet`:`${cur().spells.filter(s=>{const d=spellByName(s.name);return d&&d.l>0&&s.prep;}).length} of ${lim.prepared} prepared`}; }};
+PVPICK.pickspell={kind:'spell',label:'Add spell',remove:'Already added',fn:(v)=>ACT.pickspell({dataset:{n:v}}),state:(v)=>{ const have=cur().spells.some(s=>lc(s.name)===lc(v)); const sc=spellCounts(cur()); const sp=spellByName(v); return {on:have,count:sp&&sp.l===0?`${sc.cantrips.n} of ${sc.cantrips.max} cantrips`:`${sc.prepared.n} of ${sc.prepared.max} prepared`}; }};
 /* ---- helper text + (i) rules explanations ---- */
 const HINTS={
  'Armor Class':'How hard you are to hit. An attack hits if its total is equal to or higher than your Armor Class.',
@@ -3776,6 +3911,8 @@ function avatarSVG(L,spId,o){ o=o||{}; const sp=spId||'human'; const u='a'+(++AP
 /* generated by srcdata/fxmap.txt: spell name -> "element:shape" (what the spell actually does) */
 const FX_MAP={"Acid Arrow":"acid:bolt","Acid Splash":"acid:sphere","Aid":"buff:self","Alarm":"detect:sphere","Alter Self":"morph:self","Animal Friendship":"charm:touch","Animal Messenger":"nature:self","Animal Shapes":"morph:sphere","Animate Dead":"necrotic:sphere","Animate Objects":"summon:sphere","Antilife Shell":"shield:sphere","Antimagic Field":"shield:sphere","Antipathy/Sympathy":"fear:sphere","Arcane Eye":"detect:self","Arcane Hand":"force:ray","Arcane Lock":"shield:touch","Arcane Sword":"force:bolt","Arcanist's Magic Aura":"buff:self","Astral Projection":"teleport:self","Augury":"detect:self","Aura of Life":"heal:self","Awaken":"nature:touch","Bane":"fear:sphere","Banishment":"teleport:ray","Barkskin":"nature:self","Beacon of Hope":"buff:sphere","Befuddlement":"psychic:ray","Bestow Curse":"necrotic:touch","Black Tentacles":"bind:cube","Blade Barrier":"blade:wall","Bless":"buff:sphere","Blight":"necrotic:ray","Blindness/Deafness":"dark:ray","Blink":"teleport:self","Blur":"invis:self","Burning Hands":"fire:cone","Call Lightning":"lightning:cyl","Calm Emotions":"charm:sphere","Chain Lightning":"lightning:ray","Charm Monster":"charm:ray","Charm Person":"charm:ray","Chill Touch":"necrotic:touch","Chromatic Orb":"prism:bolt","Circle of Death":"necrotic:sphere","Clairvoyance":"detect:self","Clone":"summon:self","Cloudkill":"poison:sphere","Color Spray":"prism:cone","Command":"psychic:ray","Commune with Nature":"nature:self","Commune":"detect:self","Comprehend Languages":"detect:self","Compulsion":"charm:sphere","Cone of Cold":"cold:cone","Confusion":"psychic:sphere","Conjure Animals":"summon:sphere","Conjure Celestial":"radiant:cyl","Conjure Elemental":"summon:sphere","Conjure Fey":"summon:sphere","Conjure Minor Elementals":"summon:sphere","Conjure Woodland Beings":"summon:sphere","Contact Other Plane":"detect:self","Contagion":"poison:touch","Contingency":"buff:self","Continual Flame":"fire:touch","Control Water":"water:cube","Control Weather":"wind:sphere","Counterspell":"shield:self","Create Food and Water":"buff:touch","Create or Destroy Water":"water:cube","Create Undead":"necrotic:sphere","Creation":"summon:touch","Cure Wounds":"heal:touch","Dancing Lights":"light:sphere","Darkness":"dark:sphere","Darkvision":"detect:touch","Daylight":"light:sphere","Death Ward":"shield:touch","Delayed Blast Fireball":"fire:sphere","Demiplane":"summon:cube","Detect Evil and Good":"detect:self","Detect Magic":"detect:self","Detect Poison and Disease":"detect:self","Detect Thoughts":"detect:self","Dimension Door":"teleport:ray","Disguise Self":"morph:self","Disintegrate":"force:ray","Dispel Evil and Good":"radiant:self","Dispel Magic":"detect:sphere","Dissonant Whispers":"psychic:ray","Divination":"detect:self","Divine Favor":"radiant:self","Divine Smite":"radiant:touch","Divine Word":"radiant:sphere","Dominate Beast":"psychic:ray","Dominate Monster":"psychic:ray","Dominate Person":"psychic:ray","Dragon's Breath":"fire:cone","Dream":"psychic:self","Druidcraft":"nature:self","Earthquake":"earth:sphere","Eldritch Blast":"force:ray","Elementalism":"school:self","Enhance Ability":"buff:touch","Enlarge/Reduce":"morph:self","Ensnaring Strike":"nature:touch","Entangle":"nature:cube","Enthrall":"charm:sphere","Etherealness":"invis:self","Expeditious Retreat":"wind:self","Eyebite":"fear:ray","Fabricate":"summon:cube","Faerie Fire":"light:cube","Faithful Hound":"summon:touch","False Life":"buff:self","Fear":"fear:cone","Feather Fall":"wind:sphere","Find Familiar":"summon:touch","Find Steed":"summon:sphere","Find the Path":"detect:self","Find Traps":"detect:sphere","Finger of Death":"necrotic:ray","Fire Bolt":"fire:bolt","Fire Shield":"fire:self","Fire Storm":"fire:cube","Fireball":"fire:sphere","Flame Blade":"fire:touch","Flame Strike":"fire:cyl","Flaming Sphere":"fire:sphere","Flesh to Stone":"earth:ray","Floating Disk":"force:self","Fly":"wind:self","Fog Cloud":"fog:sphere","Forbiddance":"radiant:cube","Forcecage":"force:cube","Foresight":"detect:self","Freedom of Movement":"buff:self","Freezing Sphere":"cold:sphere","Gaseous Form":"fog:self","Gate":"summon:sphere","Geas":"psychic:ray","Gentle Repose":"buff:touch","Giant Insect":"nature:sphere","Glibness":"charm:self","Globe of Invulnerability":"shield:sphere","Glyph of Warding":"shield:touch","Goodberry":"heal:touch","Grease":"grease:cube","Greater Invisibility":"invis:self","Greater Restoration":"heal:touch","Guardian of Faith":"radiant:sphere","Guards and Wards":"shield:sphere","Guidance":"buff:touch","Guiding Bolt":"radiant:bolt","Gust of Wind":"wind:line","Hallow":"radiant:sphere","Hallucinatory Terrain":"morph:cube","Harm":"necrotic:ray","Haste":"buff:touch","Heal":"heal:touch","Healing Word":"heal:ray","Heat Metal":"fire:ray","Hellish Rebuke":"fire:ray","Heroes' Feast":"buff:sphere","Heroism":"buff:touch","Hex":"necrotic:ray","Hideous Laughter":"psychic:ray","Hold Monster":"bind:ray","Hold Person":"bind:ray","Holy Aura":"shield:sphere","Hunter's Mark":"detect:ray","Hypnotic Pattern":"psychic:sphere","Ice Knife":"cold:bolt","Ice Storm":"cold:cyl","Identify":"detect:touch","Illusory Script":"detect:touch","Imprisonment":"bind:ray","Incendiary Cloud":"fire:sphere","Inflict Wounds":"necrotic:touch","Insect Plague":"nature:sphere","Instant Summons":"teleport:touch","Invisibility":"invis:touch","Irresistible Dance":"charm:ray","Jump":"wind:touch","Knock":"force:touch","Legend Lore":"detect:self","Lesser Restoration":"heal:touch","Levitate":"wind:ray","Light":"light:touch","Lightning Bolt":"lightning:line","Locate Animals or Plants":"detect:self","Locate Creature":"detect:self","Locate Object":"detect:self","Longstrider":"buff:touch","Mage Armor":"shield:touch","Mage Hand":"school:touch","Magic Circle":"shield:sphere","Magic Jar":"psychic:self","Magic Missile":"force:darts","Magic Mouth":"detect:touch","Magic Weapon":"buff:touch","Magnificent Mansion":"summon:cube","Major Image":"morph:cube","Mass Cure Wounds":"heal:sphere","Mass Heal":"heal:sphere","Mass Healing Word":"heal:sphere","Mass Suggestion":"psychic:sphere","Maze":"teleport:ray","Meld into Stone":"earth:self","Mending":"buff:touch","Message":"detect:ray","Meteor Swarm":"fire:sphere","Mind Blank":"shield:touch","Mind Spike":"psychic:ray","Minor Illusion":"morph:cube","Mirage Arcane":"morph:sphere","Mirror Image":"invis:self","Mislead":"invis:self","Misty Step":"teleport:self","Modify Memory":"psychic:ray","Moonbeam":"radiant:cyl","Move Earth":"earth:cube","Nondetection":"invis:touch","Pass without Trace":"invis:self","Passwall":"earth:touch","Phantasmal Force":"psychic:cube","Phantasmal Killer":"fear:ray","Phantom Steed":"summon:sphere","Planar Ally":"summon:sphere","Planar Binding":"summon:sphere","Plane Shift":"teleport:sphere","Plant Growth":"nature:sphere","Poison Spray":"poison:ray","Polymorph":"morph:ray","Power Word Heal":"heal:ray","Power Word Kill":"necrotic:ray","Power Word Stun":"psychic:ray","Prayer of Healing":"heal:sphere","Prestidigitation":"school:touch","Prismatic Spray":"prism:cone","Prismatic Wall":"prism:wall","Private Sanctum":"shield:cube","Produce Flame":"fire:touch","Programmed Illusion":"morph:cube","Project Image":"invis:self","Protection from Energy":"shield:touch","Protection from Evil and Good":"shield:touch","Protection from Poison":"shield:touch","Purify Food and Drink":"buff:sphere","Raise Dead":"heal:touch","Ray of Enfeeblement":"necrotic:ray","Ray of Frost":"cold:ray","Ray of Sickness":"poison:ray","Regenerate":"heal:touch","Reincarnate":"nature:touch","Remove Curse":"radiant:touch","Resilient Sphere":"shield:sphere","Resistance":"shield:touch","Resurrection":"heal:touch","Reverse Gravity":"force:cyl","Revivify":"heal:touch","Rope Trick":"summon:touch","Sacred Flame":"radiant:cyl","Sanctuary":"shield:self","Scorching Ray":"fire:darts","Scrying":"detect:self","Searing Smite":"fire:touch","Secret Chest":"summon:touch","See Invisibility":"detect:self","Seeming":"morph:sphere","Sending":"detect:ray","Sequester":"invis:touch","Shapechange":"morph:self","Shatter":"thunder:sphere","Shield of Faith":"shield:touch","Shield":"shield:self","Shillelagh":"nature:touch","Shining Smite":"radiant:touch","Shocking Grasp":"lightning:touch","Silence":"fog:sphere","Silent Image":"morph:cube","Simulacrum":"summon:cube","Sleep":"sleep:sphere","Sleet Storm":"cold:cyl","Slow":"bind:ray","Sorcerous Burst":"prism:ray","Spare the Dying":"heal:touch","Speak with Animals":"detect:self","Speak with Dead":"detect:self","Speak with Plants":"detect:self","Spider Climb":"buff:touch","Spike Growth":"nature:sphere","Spirit Guardians":"radiant:self","Spiritual Weapon":"force:bolt","Starry Wisp":"radiant:bolt","Stinking Cloud":"poison:sphere","Stone Shape":"earth:touch","Stoneskin":"earth:self","Storm of Vengeance":"thunder:sphere","Suggestion":"psychic:ray","Summon Dragon":"summon:sphere","Sunbeam":"radiant:line","Sunburst":"radiant:sphere","Symbol":"necrotic:touch","Telekinesis":"force:ray","Teleport":"teleport:sphere","Telepathic Bond":"detect:sphere","Teleportation Circle":"teleport:sphere","Thaumaturgy":"school:self","Thunderwave":"thunder:cube","Time Stop":"school:self","Tiny Hut":"shield:sphere","Tongues":"detect:self","Transport via Plants":"nature:sphere","Tree Stride":"nature:self","True Polymorph":"morph:ray","True Resurrection":"heal:touch","True Seeing":"detect:self","True Strike":"buff:self","Tsunami":"water:wall","Unseen Servant":"summon:touch","Vampiric Touch":"necrotic:touch","Vicious Mockery":"psychic:ray","Vitriolic Sphere":"acid:sphere","Wall of Fire":"fire:wall","Wall of Force":"force:wall","Wall of Ice":"cold:wall","Wall of Stone":"earth:wall","Wall of Thorns":"nature:wall","Warding Bond":"shield:touch","Water Breathing":"water:touch","Water Walk":"water:touch","Web":"web:cube","Weird":"fear:sphere","Wind Wall":"wind:wall","Wind Walk":"wind:self","Wish":"school:self","Word of Recall":"teleport:self","Zone of Truth":"detect:sphere"};
 
+/* guard: a spell effect frame sampled just before its start can produce a negative radius, which makes canvas ellipse() throw */
+try{ const _el=CanvasRenderingContext2D.prototype.ellipse; CanvasRenderingContext2D.prototype.ellipse=function(x,y,rx,ry){ if(!(rx>=0)) rx=0; if(!(ry>=0)) ry=0; return _el.call(this,x,y,rx,ry,arguments[4]||0,arguments[5]||0,arguments[6]===undefined?6.283185307179586:arguments[6],arguments[7]); }; }catch(e){}
 /* ===== Spell-cast visual effect, driven by what the spell actually does (damage type, else its effect), shaped by its area.
    Canvas overlay, pointer-events none, offline. Map name -> "element:shape" lives in fxmap.js (all 339 SRD spells). ===== */
 const FX_SCHOOL={Evocation:{c:'#fb923c',c2:'#fde047'},Abjuration:{c:'#60a5fa',c2:'#dbeafe'},Necromancy:{c:'#4ade80',c2:'#bbf7d0'},Illusion:{c:'#c084fc',c2:'#f5d0fe'},Conjuration:{c:'#facc15',c2:'#fef9c3'},Divination:{c:'#fbbf24',c2:'#fffbeb'},Enchantment:{c:'#f472b6',c2:'#fbcfe8'},Transmutation:{c:'#2dd4bf',c2:'#ccfbf1'}};
@@ -4072,7 +4209,7 @@ function fxBeginOut(id){ if(id!==FXS.id||!FXS.active) return; const st=document.
 function fxSkip(){ if(!FXS.active) return; fxClearTimers(); fxBeginOut(FXS.id); }
 
 /* ===== Spell detail sheet: tap any spell on your list → full details + Cast / Ritual / Prepare ===== */
-function spEntry(ch,n){ const e=ch.spells.find(s=>lc(s.name)===lc(n)); if(e) return e; const a=autoSpells(ch).find(x=>lc(x.name)===lc(n)); return a?{name:a.name,prep:true,always:true,src:a.src}:null; }
+function spEntry(ch,n){ const e=ch.spells.find(s=>lc(s.name)===lc(n)); const a=autoSpells(ch).find(x=>lc(x.name)===lc(n)); if(e) return a&&!e.always?Object.assign({},e,{always:true,prep:true,src:a.src}):e; return a?{name:a.name,prep:true,always:true,src:a.src}:null; }
 function spCanRitual(ch,sp,e){ if(!sp||!sp.ri) return false; if(e&&(e.prep||e.always)) return true; return ch.classes.some(c=>c.id==='wizard')&&!!e; } // 2024: cast a prepared Ritual spell as a ritual; Wizards (Ritual Adept) from the spellbook
 function spBreakdown(ch){ const ci=casterInfo(ch); if(!ci.ab) return null; const m=abMod(ch,ci.ab),pb=profBonus(ch),A=ci.ab.toUpperCase(); const xa=(typeof magicSpell==='function'?magicSpell(ch,'spAtk'):0), xd=(typeof magicSpell==='function'?magicSpell(ch,'spDC'):0);
   return {atk:`${sgn(spellAtk(ch))} = ${sgn(m)} ${A} + ${pb} proficiency${xa?' '+sgn(xa)+' magic item':''}`,dc:`${spellDC(ch)} = 8 ${sgn(m).replace(/^\+/,'+ ').replace(/^-/,'− ')} ${A} + ${pb} proficiency${xd?' '+sgn(xd)+' magic item':''}`}; }
@@ -4104,9 +4241,11 @@ function spellDetail(n){ const ch=cur(); const sp=spellByName(n); if(!sp) return
   const t=`${esc(sp.n)} <small class="mut">${esc(sub)}</small>`; if(isModal('cast')) sheetRefresh(t,spellDetailHTML(ch,sp.n)); else modal(t,spellDetailHTML(ch,sp.n),{kind:'cast'}); }
 ACT.castopen=(el)=>{ window.__castLv=null; spellDetail(el.dataset.n); };
 document.addEventListener('change',e=>{ const el=e.target; if(el.dataset&&el.dataset.a3==='castlv'){ window.__castLv=+el.value; spellDetail(window.__castN); } });
-ACT.spdprep=(el)=>{ const ch=cur(); const e=ch.spells.find(s=>lc(s.name)===lc(el.dataset.n)); if(!e) return; const lim=spellLimits(ch); const prepN=ch.spells.filter(s=>{const d=spellByName(s.name);return d&&d.l>0&&s.prep;}).length;
-  if(!e.prep&&prepN>=lim.prepared) toast('Heads up: that is more than your '+lim.prepared+' prepared spells.'); e.prep=!e.prep; save(); render(); spellDetail(e.name); };
-ACT.spdadd=(el)=>{ const ch=cur(); const sp=spellByName(el.dataset.n); ch.spells.push({name:sp.n,prep:sp.l>0,src:'class'}); save(); render(); spellDetail(sp.n); };
+ACT.spdprep=(el)=>{ const ch=cur(); const e=ch.spells.find(s=>lc(s.name)===lc(el.dataset.n)); if(!e) return; const sc=spellCounts(ch);
+  const go=()=>{ e.prep=!e.prep; save(); render(); spellDetail(e.name); };
+  if(!e.prep&&sc.prepared.n>=sc.prepared.max){ confirmBox('Over your prepared-spell limit','You already have '+sc.prepared.n+' of '+sc.prepared.max+' prepared spells. Preparing <b>'+esc(e.name)+'</b> makes '+(sc.prepared.n+1)+'. Unprepare another spell first to stay within the rules, or prepare it anyway (your DM may allow it).','Prepare anyway',go); return; }
+  go(); };
+ACT.spdadd=(el)=>{ const ch=cur(); const sp=spellByName(el.dataset.n); const add=()=>{ ch.spells.push({name:sp.n,prep:sp.l>0,src:'class'}); save(); render(); spellDetail(sp.n); }; const w=spellAddWarning(ch,sp); if(w){ confirmBox('Over your limit',w,'Add anyway',add); return; } add(); };
 ACT.castritual=(el)=>{ const sp=spellByName(el.dataset.n); closeModal(); fire({type:'cast',spell:sp.n,level:sp.l,ritual:true},{src:'play'}); };
 ACT.castgo=(el)=>{ const ch=cur(); const sp=spellByName(el.dataset.n); const sel=$('#castlv'); const lvl=sel?+sel.value:(sp.l||0); const ci=casterInfo(ch);
   const ev={type:'cast',spell:sp.n,level:lvl}; if(sp.l>0&&ci.pact&&lvl===ci.pact.lvl&&(ci.slots[lvl-1]||0)-(ch.slotsUsed[lvl-1]||0)<=0) ev.pact=true; closeModal(); fire(ev,{src:'play'}); };
@@ -4797,4 +4936,398 @@ document.addEventListener('touchend',e=>{ if(!g) return; const t=e.changedTouche
 document.addEventListener('touchcancel',cancel,{passive:true});
 window.__pager={SCROLL,ORDER};
 })();
+
+/* ===== v16.2: "load the latest version" — a home-screen web app can keep serving an old cached copy of this page.
+   On open (and whenever the app comes back to the foreground) it reads the first few KB of the live page, compares its build id with the
+   running one, and either refreshes right away (if it was only just opened and nothing is in progress) or shows an "Update now" bar.
+   All data lives in this device's storage, so reloading never loses anything; the app saves first. Only runs over http(s). ===== */
+(function(){
+ if(!/^https?:$/.test(location.protocol)) return;
+ const mine=()=>{ const m=document.querySelector('meta[name=build-id]'); return m?m.content:''; };
+ const born=Date.now(); let last=0, shown=false;
+ function busy(){ const m=document.getElementById('modal'); return !!(m&&m.classList.contains('open'))||!!document.getElementById('pager'); }
+ function go(id){ try{ if(typeof save==='function') save(); }catch(e){} try{ sessionStorage.setItem('ns_upd_'+id,'1'); }catch(e){} location.replace(location.pathname+'?v='+encodeURIComponent(id)); }
+ function bar(id){ if(shown||document.getElementById('updbar')) return; shown=true; const d=document.createElement('div'); d.id='updbar'; d.setAttribute('role','status');
+   d.innerHTML='<span>A new version is available.</span><button type="button" id="updgo">Update now</button><button type="button" id="updx" aria-label="Dismiss">Later</button>';
+   document.body.appendChild(d); d.querySelector('#updgo').onclick=()=>go(id); d.querySelector('#updx').onclick=()=>d.remove(); }
+ async function liveId(){ const r=await fetch(location.pathname+'?_chk='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-4095'}}); if(!r.ok&&r.status!==206) return null;
+   let txt=''; if(r.body&&r.body.getReader){ const rd=r.body.getReader(); const dec=new TextDecoder(); while(txt.length<8192){ const x=await rd.read(); if(x.done) break; txt+=dec.decode(x.value,{stream:true}); if(/name="build-id"/.test(txt)) break; } try{ rd.cancel(); }catch(e){} } else txt=(await r.text()).slice(0,8192);
+   const m=txt.match(/<meta name="build-id" content="([^"]+)"/); return m?m[1]:null; }
+ async function check(force){ const now=Date.now(); if(!force&&now-last<3*60*1000) return; last=now;
+   try{ const id=await liveId(); const me=mine(); window.__liveBuild=id; if(!id||!me||id===me) return;
+     let tried=false; try{ tried=!!sessionStorage.getItem('ns_upd_'+id); }catch(e){}
+     if(!tried&&Date.now()-born<15000&&!busy()) go(id); else bar(id); }catch(e){} }
+ window.__checkUpdate=check;
+ setTimeout(()=>check(true),1200);
+ document.addEventListener('visibilitychange',()=>{ if(!document.hidden) check(false); });
+})();
+
+/* ===== v17: Companions — familiars, mounts / animal companions, summoned creatures and custom companions.
+   Each companion is attached to and saved with one character (ch.companions). Detached companions go to
+   Recently Deleted (ch.companionTrash) and can be restored or moved to another character.
+   Bond progression follows Tyler's campaign house-rule sheets (Whisper the owl familiar, Hope the mule). ===== */
+const CMP_AB=['str','dex','con','int','wis','cha'];
+const CMP_TYPES={familiar:'Familiar',mount:'Mount / Animal companion',custom:'Custom character',summon:'Summoned creature'};
+const CMP_STATUS={active:'Active',dismissed:'Dismissed',stabled:'Stabled'};
+const CMP_ICON={familiar:'🦉',mount:'🐴',custom:'🧑',summon:'✨'};
+function cmpMod(v){ return Math.floor(((+v||10)-10)/2); }
+function cmpList(ch){ ch.companions=Array.isArray(ch.companions)?ch.companions:[]; return ch.companions; }
+function cmpTrash(ch){ ch.companionTrash=Array.isArray(ch.companionTrash)?ch.companionTrash:[]; return ch.companionTrash; }
+function cmpFind(id,ch){ ch=ch||cur(); return cmpList(ch).find(c=>c.id===id)||null; }
+function cmpOwnerOf(id){ for(const cid of S.order){ const c=S.chars[cid]; if(c&&cmpList(c).some(x=>x.id===id)) return c; } return null; }
+
+/* ---------- bond templates (campaign house rules) ---------- */
+const BOND_TEMPLATES={
+ familiar:{title:'Familiar Bond Progression',awardLabels:{5:'Meaningful bonding interaction',10:'Successful scouting mission',15:'Discovering valuable intelligence',20:'Meaningful assistance during an encounter',50:'Exceptional contribution to a quest'},
+  ranks:[{n:1,name:'Companion',xp:0,benefit:'Original owl abilities',fx:[]},
+   {n:2,name:'Trusted Scout',xp:100,benefit:'Perception +1 (total +6; passive 16)',fx:[{t:'skill',k:'Perception',add:1}]},
+   {n:3,name:'Loyal Guardian',xp:300,benefit:'Maximum HP increases to 5',fx:[{t:'hpmax',set:5}]},
+   {n:4,name:'Fey Companion',xp:600,benefit:'Telepathic and shared sensory range increases to 200 ft.',fx:[]},
+   {n:5,name:'Lifelong Bond',xp:1000,benefit:'Intelligence increases to 6; Stealth +1 (total +6)',fx:[{t:'ab',k:'int',set:6},{t:'skill',k:'Stealth',add:1}]},
+   {n:6,name:'Extraordinary Familiar',xp:1500,benefit:'Unique Fey ability selected at advancement; not yet defined',fx:[],choose:true}]},
+ mount:{title:'Animal Bond Progression',awardLabels:{5:'Meaningful bonding interaction',10:'Successful training session',15:'Overcoming a significant travel obstacle',20:'Meaningful assistance during an encounter',50:'Exceptional contribution to a quest'},
+  ranks:[{n:1,name:'Companion',xp:0,benefit:'Original mule abilities.',fx:[]},
+   {n:2,name:'Trusted Companion',xp:100,benefit:'Advantage on Animal Handling checks to calm or guide Hope by familiar party members.',fx:[]},
+   {n:3,name:'Enduring Traveler',xp:300,benefit:'Maximum HP increases from 11 to 16.',fx:[{t:'hpmax',set:16}]},
+   {n:4,name:'Steadfast Companion',xp:600,benefit:'Advantage on saving throws against the Frightened condition.',fx:[]},
+   {n:5,name:'Lifelong Bond',xp:1000,benefit:'Strength increases to 16; carrying capacity increases to 480 lb.',fx:[{t:'ab',k:'str',set:16},{t:'carry',set:480}]},
+   {n:6,name:'Extraordinary Companion',xp:1500,benefit:'Unique ability selected together at advancement; not yet defined.',fx:[],choose:true}]},
+ generic:{title:'Bond Progression',awardLabels:{5:'Meaningful bonding interaction',10:'Successful task together',15:'Important discovery or obstacle overcome',20:'Meaningful assistance during an encounter',50:'Exceptional contribution to a quest'},
+  ranks:[1,2,3,4,5,6].map((n,i)=>({n,name:['Companion','Trusted Companion','Loyal Companion','Devoted Companion','Lifelong Bond','Extraordinary Bond'][i],xp:[0,100,300,600,1000,1500][i],benefit:n===1?'Starting abilities':n===6?'Unique ability to be chosen at advancement':'Benefit to be decided',fx:[],choose:n===6}))}
+};
+function bondTemplate(key){ return clone(BOND_TEMPLATES[key]||BOND_TEMPLATES.generic); }
+
+/* ---------- stat templates (SRD 5.2.1 creature stats) ---------- */
+const CMP_FORMS={
+ 'Bat':{sz:'Tiny',ac:12,hp:1,hd:'1d4 − 1',sp:{walk:5,fly:30},ab:[2,15,8,2,12,4],skills:{Perception:0},senses:'Blindsight 60 ft.; Passive Perception 11',attacks:[{n:'Bite',b:4,d:'1',t:'Piercing'}],traits:'—'},
+ 'Cat':{sz:'Tiny',ac:12,hp:2,hd:'1d4',sp:{walk:40,climb:40},ab:[3,15,10,3,12,7],skills:{Perception:3,Stealth:4},senses:'Darkvision 60 ft.; Passive Perception 13',attacks:[{n:'Scratch',b:4,d:'1',t:'Slashing'}],traits:'Jumper. Jump distance uses Dexterity rather than Strength.'},
+ 'Frog':{sz:'Tiny',ac:11,hp:1,hd:'1d4 − 1',sp:{walk:20,swim:20},ab:[1,13,8,1,8,3],skills:{Perception:1,Stealth:3},senses:'Darkvision 30 ft.; Passive Perception 11',attacks:[],traits:'—'},
+ 'Hawk':{sz:'Tiny',ac:13,hp:1,hd:'1d4 − 1',sp:{walk:10,fly:60},ab:[5,16,8,2,14,6],skills:{Perception:6},senses:'Passive Perception 16',attacks:[{n:'Talons',b:5,d:'1',t:'Slashing'}],traits:'—'},
+ 'Lizard':{sz:'Tiny',ac:10,hp:2,hd:'1d4',sp:{walk:20,climb:20},ab:[2,11,10,1,8,3],skills:{},senses:'Darkvision 30 ft.; Passive Perception 9',attacks:[{n:'Bite',b:2,d:'1',t:'Piercing'}],traits:'Spider Climb.'},
+ 'Octopus':{sz:'Small',ac:12,hp:3,hd:'1d6',sp:{walk:5,swim:30},ab:[14,16,10,3,14,7],skills:{Perception:4,Stealth:7},senses:'Darkvision 60 ft.; Passive Perception 14',attacks:[{n:'Tentacles',b:5,d:'1d6+3',t:'Bludgeoning'}],traits:'—'},
+ 'Owl':{sz:'Tiny',ac:11,hp:1,hd:'1d4 − 1',sp:{walk:5,fly:60},ab:[3,13,8,2,12,7],skills:{Perception:5,Stealth:5},senses:'Darkvision 120 ft.; Passive Perception 15',attacks:[{n:'Talons',b:3,d:'1',t:'Slashing'}],traits:'Flyby. The owl doesn’t provoke an Opportunity Attack when it flies out of an enemy’s reach.'},
+ 'Rat':{sz:'Tiny',ac:10,hp:1,hd:'1d4 − 1',sp:{walk:20,climb:20},ab:[2,11,9,2,10,4],skills:{Perception:2},senses:'Darkvision 30 ft.; Passive Perception 12',attacks:[{n:'Bite',b:2,d:'1',t:'Piercing'}],traits:'Agile.'},
+ 'Raven':{sz:'Tiny',ac:12,hp:2,hd:'1d4',sp:{walk:10,fly:50},ab:[2,14,10,5,13,6],skills:{Perception:3},senses:'Passive Perception 13',attacks:[{n:'Beak',b:4,d:'1',t:'Piercing'}],traits:'Mimicry.'},
+ 'Spider':{sz:'Tiny',ac:12,hp:1,hd:'1d4 − 1',sp:{walk:20,climb:20},ab:[2,14,8,1,10,2],skills:{Stealth:4},senses:'Darkvision 30 ft.; Passive Perception 10',attacks:[{n:'Bite',b:4,d:'1d4',t:'Poison'}],traits:'Spider Climb, Web Walker.'},
+ 'Weasel':{sz:'Tiny',ac:13,hp:1,hd:'1d4 − 1',sp:{walk:30,climb:30},ab:[3,16,8,2,12,3],skills:{Acrobatics:5,Perception:3,Stealth:5},senses:'Darkvision 60 ft.; Passive Perception 13',attacks:[{n:'Bite',b:5,d:'1',t:'Piercing'}],traits:'—'},
+ 'Mule':{sz:'Medium',ac:10,hp:11,hd:'2d8 + 2',sp:{walk:40},ab:[14,10,13,2,10,5],skills:{},saves:{str:4,con:1},senses:'Passive Perception 10',attacks:[{n:'Hooves',b:4,d:'1d4+2',t:'Bludgeoning'}],traits:'Beast of Burden. The mule counts as one size larger for carrying capacity.'}
+};
+const FAMILIAR_FORMS=['Bat','Cat','Frog','Hawk','Lizard','Octopus','Owl','Rat','Raven','Spider','Weasel'];
+
+function cmpBlank(type){
+  return {id:uid(),type:type||'custom',name:'',species:'',sex:'',status:type==='mount'?'stabled':'active',appearance:'',notes:'',size:'Medium',creatureType:'',
+   ab:{str:10,dex:10,con:10,int:10,wis:10,cha:10},ac:10,hp:1,hpMax:1,temp:0,hd:'',speeds:{walk:30},senses:'',skills:{},saves:{},attacks:[],traits:'',
+   inventory:[],care:{feed:'',water:'',notes:'',log:[]},conditions:[],exhaustion:0,carry:null,
+   bond:{on:true,xp:0,ranks:[],history:[],applied:[],rank6:'',template:''},summon:null,portrait:'',created:Date.now()};
+}
+function cmpFromForm(form,type){ const f=CMP_FORMS[form]; const c=cmpBlank(type); if(!f) return c;
+  c.species=form; c.size=f.sz; c.creatureType=type==='familiar'?'Fey (familiar spirit)':'Beast'; c.ac=f.ac; c.hp=f.hp; c.hpMax=f.hp; c.hd=f.hd; c.speeds=clone(f.sp);
+  CMP_AB.forEach((k,i)=>c.ab[k]=f.ab[i]); c.skills=clone(f.skills||{}); c.saves=clone(f.saves||{}); c.senses=f.senses; c.attacks=clone(f.attacks||[]); c.traits=f.traits||''; return c; }
+function cmpTemplate(key){
+  if(key==='whisper'){ const c=cmpFromForm('Owl','familiar'); c.name='Whisper'; c.sex='Male'; c.status='active'; c.creatureType='Tiny Fey (owl)';
+    c.appearance='Silver-brown feathers with subtle violet and turquoise iridescence; pale turquoise luminous eyes.';
+    c.senses='Darkvision 120 ft.; Passive Perception 15 · Telepathy / shared senses 100 ft. · Touch spell delivery 100 ft.';
+    c.notes='Operating rules (campaign house rules): Scouting — obeys its owner and acts independently; may travel beyond telepathic range, follow advance instructions, and return to report. Combat — independent initiative and turn; cannot attack, other legal actions available; Flyby prevents Opportunity Attacks caused by flying out of enemy reach; owner can share senses as a Bonus Action until the start of their next turn; touch-spell delivery needs the familiar’s Reaction within 100 ft. Persistence — Bond XP and unlocked benefits survive dismissal and resummoning. A Magic action temporarily dismisses; a Magic action recalls to an unoccupied space within 30 ft. At 0 HP it disappears; restoring requires recasting Find Familiar (10+ GP incense). No concentration.';
+    c.bond.ranks=bondTemplate('familiar').ranks; c.bond.template='familiar'; c.bond.awardLabels=bondTemplate('familiar').awardLabels; return c; }
+  if(key==='hope'){ const c=cmpFromForm('Mule','mount'); c.name='Hope'; c.sex='Female'; c.status='stabled'; c.carry=420;
+    c.appearance='Sturdy gray mule, pale muzzle, dark eye markings and black dorsal stripe. Patient, slightly stubborn.';
+    c.inventory=[{id:uid(),name:'Pack saddle',qty:1},{id:uid(),name:'Halter and lead',qty:1},{id:uid(),name:'Bucket',qty:1},{id:uid(),name:'Feed (days)',qty:7}];
+    c.care={feed:'10 lb. per day (5 CP) purchased feed',water:'1 gallon per day',notes:'Suitable grazing and clean water can replace carried supplies. Track rest, grooming, hooves, exhaustion and care.',log:[]};
+    c.notes='Operating rules (campaign house rules): a mundane Beast, not a familiar or an additional player character. Can defend herself with Hooves, but is a pack animal, not a war-trained mount. Beast of Burden doubles normal Medium carrying capacity. No dismissal, telepathy or familiar resummoning.';
+    c.bond.ranks=bondTemplate('mount').ranks; c.bond.template='mount'; c.bond.awardLabels=bondTemplate('mount').awardLabels; return c; }
+  const c=cmpBlank(key==='familiar'?'familiar':key==='mount'?'mount':'custom'); c.bond.ranks=bondTemplate(c.type==='familiar'?'familiar':c.type==='mount'?'mount':'generic').ranks; c.bond.template=c.type; return c;
+}
+
+/* ---------- effective stats (base + applied bond benefits) ---------- */
+function cmpBond(c){ c.bond=c.bond||{on:true,xp:0,ranks:[],history:[],applied:[],rank6:''}; c.bond.ranks=c.bond.ranks&&c.bond.ranks.length?c.bond.ranks:bondTemplate('generic').ranks; c.bond.history=c.bond.history||[]; c.bond.applied=c.bond.applied||[]; return c.bond; }
+function cmpRankIndex(c){ const b=cmpBond(c); let i=0; b.ranks.forEach((r,k)=>{ if((+b.xp||0)>=(+r.xp||0)) i=k; }); return i; }
+function cmpEff(c){ const b=cmpBond(c); const e={ab:clone(c.ab),hpMax:+c.hpMax||1,skills:clone(c.skills||{}),carry:c.carry,notes:[]};
+  b.applied.forEach(a=>{ (a.fx||[]).forEach(f=>{ if(f.t==='ab') e.ab[f.k]=f.set!=null?f.set:(+e.ab[f.k]||10)+(+f.add||0);
+    else if(f.t==='hpmax'){ if(f.set!=null) e.hpMax=f.set; else e.hpMax+=(+f.add||0); }
+    else if(f.t==='skill') e.skills[f.k]=(+e.skills[f.k]||0)+(+f.add||0);
+    else if(f.t==='carry') e.carry=f.set; }); });
+  return e; }
+function cmpApplyRanks(c){ /* apply structured benefits of every unlocked rank once; returns newly unlocked ranks */
+  const b=cmpBond(c); const ri=cmpRankIndex(c); const fresh=[];
+  for(let k=0;k<=ri;k++){ const r=b.ranks[k]; const key=String(r.n); if(b.applied.some(a=>a.key===key)) continue; if(k===0&&!(r.fx||[]).length){ b.applied.push({key,fx:[]}); continue; }
+    const before=cmpEff(c); b.applied.push({key,fx:clone(r.fx||[]),benefit:r.benefit}); const after=cmpEff(c);
+    if(after.hpMax>before.hpMax) c.hp=Math.min(after.hpMax,(+c.hp||0)+(after.hpMax-before.hpMax));
+    fresh.push(r); }
+  return fresh; }
+function cmpNextRank(c){ const b=cmpBond(c); const ri=cmpRankIndex(c); return b.ranks[ri+1]||null; }
+
+/* ---------- summoning spells (SRD 5.2.1) ---------- */
+const SUMMON_SPELLS={
+ 'Find Familiar':{type:'familiar',forms:FAMILIAR_FORMS,ritual:true,conc:false,duration:'Until dismissed / 0 HP',kind:'familiar',
+   rules:'Ritual (1 hour, or ritual +10 minutes). The familiar is a Celestial, Fey, or Fiend (your choice) with the chosen form’s statistics. It acts independently but obeys commands and can’t attack. Telepathic link and shared senses within 100 ft.; it can deliver touch spells. A Magic action dismisses it to a pocket dimension or returns it within 30 ft. At 0 HP it disappears; recast to restore it.'},
+ 'Find Steed':{type:'mount',forms:['Otherworldly Steed (Celestial)','Otherworldly Steed (Fey)','Otherworldly Steed (Fiend)'],ritual:false,conc:false,duration:'Until 0 HP or you die',kind:'steed',
+   rules:'Summons an Otherworldly Steed (Large). Choose Celestial, Fey, or Fiend. It shares your Initiative count and is a controlled mount while ridden. It disappears at 0 HP or if you die; casting again can bring back the same steed. A higher-level slot raises the spell level used in its stat block.'},
+ 'Summon Dragon':{type:'summon',forms:['Draconic Spirit'],ritual:false,conc:true,duration:'Concentration, up to 1 hour',kind:'spirit',
+   rules:'Concentration, up to 1 hour. The Draconic Spirit shares your Initiative count and acts right after you, obeying verbal commands. It disappears at 0 HP or when the spell ends. A higher-level slot raises the spell level used in its stat block.'}
+};
+const PHB_SUMMONS=['Summon Beast','Summon Fey','Summon Undead','Summon Elemental','Summon Celestial','Summon Fiend','Summon Construct','Summon Aberration'];
+function cmpSpellLevelSlots(ch,sp){ const ci=casterInfo(ch); const out=[]; (ci.slots||[]).forEach((n,i)=>{ if(i+1>=sp.l&&n>0) out.push(i+1); });
+  const pk=ci.pact||ch.pact; if(pk&&pk.max&&pk.lvl>=sp.l&&(pk.max-(pk.used||0))>0&&!out.includes(pk.lvl)) out.push(pk.lvl); return out.sort((a,b)=>a-b); }
+function cmpKnowsSpell(ch,name){ const s=(ch.spells||[]).find(x=>lc(x.name)===lc(name)); if(s){ const sp=spellByName(name); if(!sp) return false; if(sp.l===0) return true; return !!s.prep||!!s.always||casterInfo(ch).known; } 
+  if(name==='Find Steed'&&classLevel(ch,'paladin')>=5) return true; return false; }
+function cmpSummonOptions(ch){ const out=[];
+  Object.keys(SUMMON_SPELLS).forEach(n=>{ if(cmpKnowsSpell(ch,n)) out.push({name:n,srd:true}); });
+  PHB_SUMMONS.forEach(n=>{ if((ch.spells||[]).some(x=>lc(x.name)===lc(n))) out.push({name:n,srd:false}); });
+  // "from your book" custom spells whose name looks like a summon
+  (ch.spells||[]).forEach(x=>{ if(/^(summon|conjure|find (familiar|steed))/i.test(x.name)&&!out.some(o=>lc(o.name)===lc(x.name))&&!SUMMON_SPELLS[x.name]) out.push({name:x.name,srd:false}); });
+  return out; }
+function cmpSummonedStats(ch,spell,form,slot){ const pb=profBonus(ch);
+  if(spell==='Find Familiar'){ const c=cmpFromForm(form,'familiar'); c.name=form+' familiar'; c.creatureType='Celestial, Fey, or Fiend (familiar)'; return c; }
+  if(spell==='Find Steed'){ const L=Math.max(2,slot||2); const fiend=/Fiend/.test(form),fey=/Fey/.test(form); const c=cmpBlank('mount'); c.name='Otherworldly Steed'; c.species=form; c.size='Large'; c.creatureType=(fiend?'Fiend':fey?'Fey':'Celestial');
+    c.ac=10+L; c.hpMax=5+10*L; c.hp=c.hpMax; c.hd=L+'d10'; c.speeds=L>=4?{walk:60,fly:60}:{walk:60}; CMP_AB.forEach((k,i)=>c.ab[k]=[18,12,14,6,12,8][i]);
+    c.senses='Passive Perception 11 · Telepathy 1 mile (with you)'; const satk=spellAtk(ch); c.attacks=[{n:'Otherworldly Slam',b:satk,d:'1d8+'+L,t:fiend?'Necrotic':fey?'Psychic':'Radiant'}];
+    c.traits='Life Bond. When you regain HP from a level 1+ spell, the steed regains the same if you are within 5 ft. '+(fiend?'Fell Glare (Recharge: Long Rest): WIS save vs your spell save DC, Frightened.':fey?'Fey Step (Recharge: Long Rest): teleport with rider up to 60 ft.':'Healing Touch (Recharge: Long Rest): heal 2d8 + '+L+'.')+' PB equals yours (+'+pb+').'; return c; }
+  if(spell==='Summon Dragon'){ const L=Math.max(5,slot||5); const c=cmpBlank('summon'); c.name='Draconic Spirit'; c.species='Draconic Spirit'; c.size='Large'; c.creatureType='Dragon'; c.ac=14+L; c.hpMax=50+10*(L-5); c.hp=c.hpMax;
+    c.speeds={walk:30,fly:60,swim:30}; CMP_AB.forEach((k,i)=>c.ab[k]=[19,14,17,10,14,14][i]); c.senses='Blindsight 30 ft., Darkvision 60 ft.; Passive Perception 12';
+    c.attacks=[{n:'Rend',b:spellAtk(ch),d:'1d6+'+(4+L),t:'Piercing'},{n:'Breath Weapon (DC '+spellDC(ch)+')',b:null,d:'2d6',t:'chosen resistance type'}];
+    c.traits='Resistances: Acid, Cold, Fire, Lightning, Poison. Immunities: Charmed, Frightened, Poisoned. Multiattack: Rend ×'+Math.floor(L/2)+' + Breath Weapon. Shared Resistances.'; return c; }
+  const c=cmpBlank('summon'); c.name=form||spell; c.species=form||''; return c; }
+
+/* ---------- UI: Play tab section ---------- */
+function cmpSectionHTML(ch){ const list=cmpList(ch); const sums=cmpSummonOptions(ch);
+  let h=`<section class="card cmpsec"><h3>Companions ${cmpInfo('companions')}</h3><p class="hint">Familiars, mounts, animal companions and summoned creatures attached to ${esc(ch.name)}. Tap a card to open its full sheet.</p>`;
+  h+=list.length?`<div class="cmplist">${list.map(c=>cmpCardHTML(ch,c)).join('')}</div>`:`<p class="mut">No companions attached yet.</p>`;
+  h+=`<div class="row cmpacts"><button class="btn pri" data-a="cmpattach">+ Attach companion</button>${sums.length?`<button class="btn" data-a="cmpsummon">✨ Summon</button>`:''}</div>`;
+  const tr=cmpTrash(ch).filter(t=>t.ts>=Date.now()-30*864e5); if(tr.length) h+=`<details class="cmptrash"><summary>Detached companions (${tr.length})</summary>${tr.slice().reverse().map(t=>`<div class="trow"><div class="tnm"><b>${esc(t.companion.name||'Companion')}</b><small class="mut">${esc(trashWhen(t.ts))}</small></div><div class="tacts"><button class="mini pri" data-a="cmprestore" data-t="${t.tid}">Restore</button></div></div>`).join('')}</details>`;
+  return h+`</section>`; }
+function cmpInfo(k){ return `<button class="ibtn" data-a="pvx" data-kind="info" data-v="cmp:${k}" aria-label="What is this?">i</button>`; }
+function cmpCardHTML(ch,c){ const e=cmpEff(c); const b=cmpBond(c); const ri=cmpRankIndex(c); const r=b.ranks[ri];
+  return `<div class="cmpcard t-${esc(c.type)}" data-a="cmpopen" data-id="${c.id}" role="button" tabindex="0"><div class="cmppor">${c.portrait?`<img src="${c.portrait}" alt="">`:CMP_ICON[c.type]||'🐾'}</div>
+   <div class="cmpmain"><b>${esc(c.name||'Unnamed companion')}</b><small class="mut">${esc(CMP_TYPES[c.type]||c.type)}${c.species?' · '+esc(c.species):''} · ${esc(CMP_STATUS[c.status]||c.status)}</small>
+   <div class="cmpmeta"><span class="mchip">HP ${c.hp}/${e.hpMax}</span>${b.on!==false?`<span class="mchip">Bond ${r.n} · ${esc(r.name)}</span>`:''}${(c.conditions||[]).length?`<span class="mchip bad">${esc(c.conditions.join(', '))}</span>`:''}</div></div>
+   <div class="cmpbtns"><button class="mini" data-a="cmpmove" data-id="${c.id}" aria-label="Move ${esc(c.name)} to another character">Move</button><button class="mini x" data-a="cmpdetach" data-id="${c.id}" aria-label="Detach ${esc(c.name)}">Detach</button></div></div>`; }
+
+(function(){ const _tp=tabPlay; tabPlay=function(ch){ let h=_tp(ch); try{ h+=cmpSectionHTML(ch); }catch(e){ console.error(e); } return h; }; })();
+
+/* ---------- attach flow ---------- */
+ACT.cmpattach=()=>{ modal('Attach companion',`<p class="hint">Choose the kind of companion to attach to <b>${esc(cur().name)}</b>. It is saved with this character.</p>
+  <div class="cmpchoice">${[['familiar','🦉','Familiar','A summoned spirit in animal form, like an owl.'],['mount','🐴','Mount / Animal companion','A horse, mule or other animal that travels with you.'],['custom','🧑','Custom character','Any other companion with its own stats.']].map(([k,i,t,d])=>`<button class="line cmpch" data-a="cmpkind" data-v="${k}"><span class="cmppor">${i}</span><span><b>${t}</b><small>${d}</small></span></button>`).join('')}</div>`,{kind:'cmp'}); };
+ACT.cmpkind=(el)=>{ const k=el.dataset.v; const opts=k==='familiar'?[['whisper','Owl familiar (Whisper example)','Prefilled owl familiar with the Familiar Bond Progression.'],['owl','Owl (SRD stats)','Blank owl familiar from SRD stats.'],['familiar','Blank familiar','Start from scratch.']]:
+  k==='mount'?[['hope','Mule (Hope example)','Prefilled mule with the Animal Bond Progression.'],['mule','Mule (SRD stats)','Blank mule from SRD stats.'],['mount','Blank mount / animal','Start from scratch.']]:[['custom','Blank custom companion','Start from scratch.']];
+  modal('Starting point',`<div class="cmpchoice">${opts.map(([t,n,d])=>`<button class="line cmpch" data-a="cmpmake" data-v="${t}" data-k="${k}"><span><b>${esc(n)}</b><small>${esc(d)}</small></span></button>`).join('')}</div><div class="row"><button class="btn" data-a="cmpattach">Back</button></div>`,{kind:'cmp'}); };
+ACT.cmpmake=(el)=>{ const v=el.dataset.v; let c; if(v==='whisper'||v==='hope') c=cmpTemplate(v); else if(v==='owl') c=cmpTemplate('familiar'), Object.assign(c,cmpFromForm('Owl','familiar'),{id:c.id,bond:c.bond}); else if(v==='mule'){ c=cmpTemplate('mount'); Object.assign(c,cmpFromForm('Mule','mount'),{id:c.id,bond:c.bond}); } else c=cmpTemplate(v);
+  c.type=el.dataset.k||c.type; cmpList(cur()).push(c); closeModal(); commit(); cmpOpen(c.id,true); };
+
+/* ---------- companion sheet ---------- */
+let CMP_OPEN=null;
+function cmpOpen(id,edit){ CMP_OPEN=id; const c=cmpFind(id); if(!c) return; modal(esc(c.name||'Companion'),cmpSheetHTML(cur(),c,edit),{kind:'cmpsheet',full:true}); }
+function cmpRefresh(){ if(CMP_OPEN&&cmpFind(CMP_OPEN)) cmpOpen(CMP_OPEN); }
+ACT.cmpopen=(el)=>{ if(el.closest('.cmpbtns')&&el!==el.closest('.cmpcard')) return; cmpOpen(el.dataset.id); };
+function cmpRollBtn(c,kind,k,label){ return `<button class="go cbtn cmproll" data-a="cmproll" data-id="${c.id}" data-k="${kind}" data-v="${esc(k)}" aria-label="Roll ${esc(label)} for ${esc(c.name)}">Roll</button>`; }
+function cmpSheetHTML(ch,c,edit){ const e=cmpEff(c); const b=cmpBond(c); const ri=cmpRankIndex(c); const r=b.ranks[ri]; const nx=cmpNextRank(c);
+  let h=`<div class="cmpsheet">`;
+  h+=`<div class="cmphead"><div class="cmppor big">${c.portrait?`<img src="${c.portrait}" alt="">`:CMP_ICON[c.type]||'🐾'}</div><div><b class="cmpname">${esc(c.name||'Unnamed companion')}</b><div class="mut sm">${esc(CMP_TYPES[c.type]||c.type)}${c.species?' · '+esc(c.species):''}${c.sex?' · '+esc(c.sex):''} · attached to ${esc(ch.name)}</div>
+    <div class="seg cmpstat">${Object.entries(CMP_STATUS).map(([k,l])=>`<button class="${c.status===k?'on':''}" data-a="cmpstatus" data-id="${c.id}" data-v="${k}">${l}</button>`).join('')}</div></div></div>`;
+  if(c.summon) h+=`<div class="cmpsum"><b>Summoned by ${esc(c.summon.spell)}</b>${c.summon.slot?' at level '+c.summon.slot:''}${c.summon.ritual?' (ritual)':''}<div class="sm">${esc(c.summon.rules||'')}</div>${c.summon.conc?'<div class="sm mut">Concentration: ends if the caster loses Concentration.</div>':''}</div>`;
+  // HP / AC
+  h+=`<section class="card"><h3>Hit Points & AC ${cmpInfo('hp')}</h3><div class="cmphp"><div class="stat"><b>${c.hp}</b><span>/ ${e.hpMax} HP${c.temp?' +'+c.temp+' temp':''}</span></div><div class="stat"><b>${c.ac}</b><span>AC</span></div><div class="cside2"><button class="go cbtn" data-a="cmphp" data-id="${c.id}" data-v="-1">−</button><button class="go cbtn" data-a="cmphp" data-id="${c.id}" data-v="1">+</button></div></div>
+    <div class="row"><input id="cmp_hpamt" type="number" inputmode="numeric" min="0" placeholder="Amount" aria-label="Damage or healing amount"><button class="btn dmg" data-a="cmphpamt" data-id="${c.id}" data-v="-1">Damage</button><button class="btn heal" data-a="cmphpamt" data-id="${c.id}" data-v="1">Heal</button></div></section>`;
+  // abilities
+  h+=`<section class="card"><h3>Abilities ${cmpInfo('abilities')}</h3><div class="cmpabs">${CMP_AB.map(k=>{ const v=e.ab[k]; return `<div class="cmpab"><span>${k.toUpperCase()}</span><b>${v}</b><em>${sgn(cmpMod(v))}</em><button class="mini" data-a="cmproll" data-id="${c.id}" data-k="ab" data-v="${k}" aria-label="Roll ${k.toUpperCase()} check">Roll</button></div>`; }).join('')}</div></section>`;
+  // saves & skills
+  const pbNote='';
+  h+=`<section class="card"><h3>Saving throws</h3>${CMP_AB.map(k=>{ const sv=c.saves&&c.saves[k]!=null?+c.saves[k]:cmpMod(e.ab[k]); return `<div class="cmprow"><span>${ABN[k]} <small class="mut">${sgn(sv)}</small></span>${cmpRollBtn(c,'save',k,ABN[k]+' save')}</div>`; }).join('')}</section>`;
+  const sks=Object.keys(e.skills||{});
+  h+=`<section class="card"><h3>Skills</h3>${sks.length?sks.map(k=>`<div class="cmprow"><span>${esc(k)} <small class="mut">${sgn(+e.skills[k]||0)}</small></span>${cmpRollBtn(c,'skill',k,k)}</div>`).join(''):'<p class="mut">No skill bonuses listed. Add them under Edit.</p>'}
+    <div class="cmprow"><span>Initiative <small class="mut">${sgn(cmpMod(e.ab.dex))}</small></span>${cmpRollBtn(c,'init','','Initiative')}</div></section>`;
+  // attacks
+  h+=`<section class="card"><h3>Attacks</h3>${(c.attacks||[]).length?(c.attacks||[]).map((a,i)=>`<div class="crow cmpatk"><div class="cmain"><b class="cname">${esc(a.n)}</b><div class="cmeta">${a.b!=null?sgn(a.b)+' to hit · ':''}${esc(a.d)} ${esc(a.t||'')}</div></div><div class="cside">${a.b!=null?`<button class="go cbtn" data-a="cmproll" data-id="${c.id}" data-k="atk" data-v="${i}">Roll</button>`:''}<button class="go cbtn" data-a="cmproll" data-id="${c.id}" data-k="dmg" data-v="${i}">Dmg</button></div></div>`).join(''):'<p class="mut">No attacks.</p>'}</section>`;
+  // speeds senses
+  h+=`<section class="card"><h3>Speed, senses & traits</h3><p>${Object.entries(c.speeds||{}).filter(([,v])=>v).map(([k,v])=>cap(k)+' '+v+' ft.').join(', ')||'—'}${c.size?' · '+esc(c.size):''}${c.creatureType?' · '+esc(c.creatureType):''}</p><p>${esc(c.senses||'—')}</p>${e.carry?`<p>Carrying capacity: <b>${e.carry} lb.</b></p>`:''}${c.traits&&c.traits!=='—'?`<p class="sm">${esc(c.traits)}</p>`:''}</section>`;
+  // bond
+  if(b.on!==false){ const cur0=+b.ranks[ri].xp||0; const pct=nx?clamp(((b.xp-cur0)/Math.max(1,(+nx.xp)-cur0))*100,0,100):100;
+    h+=`<section class="card cmpbond"><h3>Bond progression ${cmpInfo('bond')}</h3><p class="hint">Bond XP is awarded by the DM for meaningful moments. Each rank unlocks a permanent benefit.</p>
+     <div class="cmpbondtop"><b>Rank ${r.n} · ${esc(r.name)}</b><span class="mut">${b.xp} XP${nx?' · next rank at '+nx.xp:''}</span></div>
+     <div class="hpbar cmpbar" aria-label="Bond XP progress"><i style="width:${pct}%"></i></div><div class="sm mut">${nx?Math.max(0,nx.xp-b.xp)+' XP to '+esc(nx.name):'Highest rank reached'}</div>
+     <div class="cmpawards">${[5,10,15,20,50].map(n=>`<button class="chip" data-a="cmpaward" data-id="${c.id}" data-v="${n}">+${n}</button>`).join('')}<button class="chip" data-a="cmpaward" data-id="${c.id}" data-v="c">Custom…</button></div>
+     <div class="cmpranks">${b.ranks.map((rk,k)=>`<div class="cmprank ${k<=ri?'got':''}"><b>${rk.n} · ${esc(rk.name)}</b> <small class="mut">${rk.xp} XP</small><div class="sm">${esc(rk.benefit)}</div>${rk.choose?`<label class="sm">Chosen ability<input data-a="x" id="cmp_rank6" data-cmp="${c.id}" value="${esc(b.rank6||'')}" placeholder="To be chosen"></label>`:''}</div>`).join('')}</div>
+     <details><summary>Edit rank table</summary>${b.ranks.map((rk,k)=>`<div class="cmpeditrank"><input data-rank="${k}" data-f="name" data-cmp="${c.id}" value="${esc(rk.name)}" aria-label="Rank name"><input data-rank="${k}" data-f="xp" data-cmp="${c.id}" type="number" value="${rk.xp}" aria-label="Cumulative XP"><input data-rank="${k}" data-f="benefit" data-cmp="${c.id}" value="${esc(rk.benefit)}" aria-label="Benefit"></div>`).join('')}<button class="btn" data-a="cmpranksave" data-id="${c.id}">Save rank table</button></details>
+     <details><summary>Award history (${b.history.length})</summary>${b.history.length?b.history.slice().reverse().map(x=>`<div class="cmprow"><span>+${x.amt} · ${esc(x.reason||'—')}</span><small class="mut">${new Date(x.ts).toLocaleDateString()}</small></div>`).join(''):'<p class="mut">No awards yet.</p>'}</details></section>`; }
+  // conditions
+  h+=`<section class="card"><h3>Conditions</h3><div class="pills">${CONDITIONS.map(cn=>`<button class="chip ${(c.conditions||[]).includes(cn)?'on':''}" data-a="cmpcond" data-id="${c.id}" data-v="${cn}">${cn}</button>`).join('')}</div>
+    <div class="exh"><span>Exhaustion</span><button data-a="cmpexh" data-id="${c.id}" data-v="-1">−</button><b>${c.exhaustion||0}</b><button data-a="cmpexh" data-id="${c.id}" data-v="1">+</button></div></section>`;
+  // inventory & care
+  h+=`<section class="card"><h3>Inventory</h3>${(c.inventory||[]).length?(c.inventory||[]).map((it,i)=>`<div class="cmprow"><span>${it.qty>1?it.qty+' × ':''}${esc(it.name)}</span><button class="mini x" data-a="cmpinvrm" data-id="${c.id}" data-i="${i}" aria-label="Remove ${esc(it.name)}">✕</button></div>`).join(''):'<p class="mut">Nothing carried.</p>'}
+    <div class="row"><input id="cmp_inv" placeholder="Add item"><input id="cmp_invq" type="number" min="1" value="1" class="sm" aria-label="Quantity"><button class="btn" data-a="cmpinvadd" data-id="${c.id}">Add</button></div></section>`;
+  const care=c.care||{log:[]};
+  h+=`<section class="card"><h3>Care (feed / water) ${cmpInfo('care')}</h3><p class="sm">${care.feed?'Feed: '+esc(care.feed):''}${care.water?'<br>Water: '+esc(care.water):''}</p>${care.notes?`<p class="sm mut">${esc(care.notes)}</p>`:''}
+    <div class="row"><button class="btn" data-a="cmpcare" data-id="${c.id}" data-v="Fed">Fed</button><button class="btn" data-a="cmpcare" data-id="${c.id}" data-v="Watered">Watered</button><button class="btn" data-a="cmpcare" data-id="${c.id}" data-v="Groomed">Groomed</button></div>
+    ${(care.log||[]).length?`<details><summary>Care log (${care.log.length})</summary>${care.log.slice().reverse().slice(0,30).map(x=>`<div class="sm">${esc(x.what)} · ${new Date(x.ts).toLocaleString()}</div>`).join('')}</details>`:''}</section>`;
+  // appearance notes
+  h+=`<section class="card"><h3>Appearance & notes</h3><p>${esc(c.appearance||'—')}</p><p class="sm" style="white-space:pre-wrap">${esc(c.notes||'')}</p></section>`;
+  // edit
+  h+=`<details class="dedit cmpedit" ${edit?'open':''}><summary>Edit companion</summary><div class="deditb">
+    <label>Name<input id="ce_name" value="${esc(c.name)}"></label><div class="grid2"><label>Species / form<input id="ce_species" value="${esc(c.species)}"></label><label>Sex<input id="ce_sex" value="${esc(c.sex)}"></label></div>
+    <div class="grid2"><label>Type<select id="ce_type">${Object.entries(CMP_TYPES).map(([k,l])=>`<option value="${k}" ${c.type===k?'selected':''}>${l}</option>`).join('')}</select></label><label>Size<input id="ce_size" value="${esc(c.size||'')}"></label></div>
+    <div class="cmpabedit">${CMP_AB.map(k=>`<label>${k.toUpperCase()}<input id="ce_${k}" type="number" value="${c.ab[k]}"></label>`).join('')}</div>
+    <div class="grid2"><label>AC<input id="ce_ac" type="number" value="${c.ac}"></label><label>Max HP (base)<input id="ce_hpmax" type="number" value="${c.hpMax}"></label></div>
+    <div class="grid2">${['walk','fly','swim','climb'].map(k=>`<label>${cap(k)} speed (ft)<input id="ce_sp_${k}" type="number" value="${(c.speeds||{})[k]||''}"></label>`).join('')}</div>
+    <label>Senses<input id="ce_senses" value="${esc(c.senses||'')}"></label>
+    <label>Skills (e.g. Perception +5, Stealth +5)<input id="ce_skills" value="${esc(Object.entries(c.skills||{}).map(([k,v])=>k+' '+sgn(+v||0)).join(', '))}"></label>
+    <label>Saves (e.g. STR +4, CON +1)<input id="ce_saves" value="${esc(Object.entries(c.saves||{}).map(([k,v])=>k.toUpperCase()+' '+sgn(+v||0)).join(', '))}"></label>
+    <label>Attacks (one per line: Name | +bonus | damage | type)<textarea id="ce_attacks">${esc((c.attacks||[]).map(a=>[a.n,a.b!=null?sgn(a.b):'',a.d,a.t||''].join(' | ')).join('\n'))}</textarea></label>
+    <label>Carrying capacity (lb)<input id="ce_carry" type="number" value="${c.carry||''}"></label>
+    <label>Appearance<textarea id="ce_appearance">${esc(c.appearance||'')}</textarea></label><label>Notes<textarea id="ce_notes">${esc(c.notes||'')}</textarea></label>
+    <label class="sw"><input type="checkbox" id="ce_bond" ${b.on!==false?'checked':''}> Use bond progression</label>
+    <button class="btn pri" data-a="cmpsave" data-id="${c.id}">Save</button></div></details>`;
+  h+=`<div class="row"><button class="btn" data-a="cmpmove" data-id="${c.id}">Move to another character</button><button class="btn bad" data-a="cmpdetach" data-id="${c.id}">Detach</button></div></div>`;
+  return h; }
+
+/* ---------- actions ---------- */
+ACT.cmpstatus=(el)=>{ const c=cmpFind(el.dataset.id); if(!c) return; c.status=el.dataset.v; commit(); cmpRefresh(); };
+ACT.cmphp=(el)=>{ const c=cmpFind(el.dataset.id); if(!c) return; const mx=cmpEff(c).hpMax; c.hp=clamp((+c.hp||0)+ +el.dataset.v,0,mx); commit(); cmpRefresh(); };
+ACT.cmphpamt=(el)=>{ const c=cmpFind(el.dataset.id); if(!c) return; const n=Math.abs(parseInt(($('#cmp_hpamt')||{}).value,10)||0); if(!n) return toast('Enter an amount first'); const mx=cmpEff(c).hpMax; c.hp=clamp((+c.hp||0)+n* +el.dataset.v,0,mx); commit(); cmpRefresh(); };
+ACT.cmpcond=(el)=>{ const c=cmpFind(el.dataset.id); if(!c) return; c.conditions=c.conditions||[]; const v=el.dataset.v; c.conditions=c.conditions.includes(v)?c.conditions.filter(x=>x!==v):c.conditions.concat([v]); commit(); cmpRefresh(); };
+ACT.cmpexh=(el)=>{ const c=cmpFind(el.dataset.id); if(!c) return; c.exhaustion=clamp((c.exhaustion||0)+ +el.dataset.v,0,6); commit(); cmpRefresh(); };
+ACT.cmpinvadd=(el)=>{ const c=cmpFind(el.dataset.id); const n=($('#cmp_inv')||{}).value||''; if(!c||!n.trim()) return; c.inventory=c.inventory||[]; c.inventory.push({id:uid(),name:n.trim(),qty:Math.max(1,parseInt($('#cmp_invq').value,10)||1)}); commit(); cmpRefresh(); };
+ACT.cmpinvrm=(el)=>{ const c=cmpFind(el.dataset.id); if(!c) return; c.inventory.splice(+el.dataset.i,1); commit(); cmpRefresh(); };
+ACT.cmpcare=(el)=>{ const c=cmpFind(el.dataset.id); if(!c) return; c.care=c.care||{log:[]}; c.care.log=c.care.log||[]; c.care.log.push({what:el.dataset.v,ts:Date.now()}); commit(); cmpRefresh(); toast((c.name||'Companion')+': '+el.dataset.v.toLowerCase()); };
+ACT.cmproll=(el)=>{ const c=cmpFind(el.dataset.id); if(!c) return; const e=cmpEff(c); const k=el.dataset.k, v=el.dataset.v; const nm=c.name||'Companion';
+  if(k==='ab') rollD20(nm+': '+v.toUpperCase()+' check',cmpMod(e.ab[v]));
+  else if(k==='save') rollD20(nm+': '+ABN[v]+' save',c.saves&&c.saves[v]!=null?+c.saves[v]:cmpMod(e.ab[v]));
+  else if(k==='skill') rollD20(nm+': '+v,+e.skills[v]||0);
+  else if(k==='init') rollD20(nm+': Initiative',cmpMod(e.ab.dex));
+  else if(k==='atk'){ const a=c.attacks[+v]; rollD20(nm+': '+a.n+' attack',+a.b||0); }
+  else if(k==='dmg'){ const a=c.attacks[+v]; if(/^\d+$/.test(String(a.d).trim())){ toast(nm+': '+a.n+' deals '+a.d+' '+a.t); } else rollDice(String(a.d).replace(/\s/g,''),nm+': '+a.n+' damage'); } };
+ACT.cmpsave=(el)=>{ const c=cmpFind(el.dataset.id); if(!c) return; const g=id=>{ const x=$('#'+id); return x?x.value:undefined; };
+  c.name=g('ce_name')||c.name; c.species=g('ce_species'); c.sex=g('ce_sex'); c.type=g('ce_type')||c.type; c.size=g('ce_size');
+  CMP_AB.forEach(k=>{ const v=parseInt(g('ce_'+k),10); if(v>0) c.ab[k]=v; });
+  c.ac=parseInt(g('ce_ac'),10)||c.ac; const mx=parseInt(g('ce_hpmax'),10); if(mx>0) c.hpMax=mx;
+  c.speeds=c.speeds||{}; ['walk','fly','swim','climb'].forEach(k=>{ const v=parseInt(g('ce_sp_'+k),10); if(v>0) c.speeds[k]=v; else delete c.speeds[k]; });
+  c.senses=g('ce_senses');
+  const parseList=(s,lower)=>{ const o={}; String(s||'').split(',').forEach(p=>{ const m=p.trim().match(/^(.+?)\s*([+−-]\s*\d+)?$/); if(!m) return; let k=m[1].trim(); if(lower) k=k.toLowerCase().slice(0,3); o[k]=m[2]?parseInt(m[2].replace('−','-').replace(/\s/g,''),10):0; }); return o; };
+  c.skills=parseList(g('ce_skills'),false); c.saves=parseList(g('ce_saves'),true);
+  c.attacks=String(g('ce_attacks')||'').split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(p=>p[0]).map(p=>({n:p[0],b:p[1]===''||p[1]==null?null:(parseInt(p[1].replace('−','-'),10)||0),d:p[2]||'1',t:p[3]||''}));
+  const cr=parseInt(g('ce_carry'),10); c.carry=cr>0?cr:null; c.appearance=g('ce_appearance'); c.notes=g('ce_notes'); cmpBond(c).on=!!$('#ce_bond').checked;
+  const e=cmpEff(c); if(c.hp>e.hpMax) c.hp=e.hpMax;
+  commit(); cmpOpen(c.id); toast('Companion saved'); };
+ACT.cmpranksave=(el)=>{ const c=cmpFind(el.dataset.id); if(!c) return; const b=cmpBond(c);
+  document.querySelectorAll(`[data-rank][data-cmp="${c.id}"]`).forEach(inp=>{ const r=b.ranks[+inp.dataset.rank]; if(!r) return; if(inp.dataset.f==='xp') r.xp=Math.max(0,parseInt(inp.value,10)||0); else r[inp.dataset.f]=inp.value; });
+  const fresh=cmpApplyRanks(c); commit(); cmpOpen(c.id); if(fresh.length) cmpCelebrate(c,fresh); };
+document.addEventListener('change',e=>{ const t=e.target; if(t&&t.id==='cmp_rank6'){ const c=cmpFind(t.dataset.cmp); if(c){ cmpBond(c).rank6=t.value; commit(); } } },true);
+
+/* ---------- awards ---------- */
+ACT.cmpaward=(el)=>{ const c=cmpFind(el.dataset.id); if(!c) return; const v=el.dataset.v; const b=cmpBond(c); const lab=v!=='c'&&b.awardLabels?b.awardLabels[v]:'';
+  modal('Award Bond XP',`<p>Award Bond XP to <b>${esc(c.name)}</b>. Write why — the reason goes in the award history.</p>
+   ${v==='c'?`<label>Amount<input id="cmp_amt" type="number" min="1" value="5"></label>`:`<p class="lg"><b>+${v} XP</b>${lab?' · '+esc(lab):''}</p>`}
+   <label>Reason<input id="cmp_reason" value="${esc(lab||'')}" placeholder="e.g. Successful scouting mission"></label>
+   <div class="row"><button class="btn" data-a="cmpback" data-id="${c.id}">Cancel</button><button class="btn pri" data-a="cmpawardgo" data-id="${c.id}" data-v="${v}">Award</button></div>`,{kind:'cmp'}); };
+ACT.cmpback=(el)=>cmpOpen(el.dataset.id);
+ACT.cmpawardgo=(el)=>{ const c=cmpFind(el.dataset.id); if(!c) return; const b=cmpBond(c); const amt=el.dataset.v==='c'?Math.max(0,parseInt(($('#cmp_amt')||{}).value,10)||0):+el.dataset.v; if(!amt) return toast('Enter an amount');
+  const reason=(($('#cmp_reason')||{}).value||'').trim(); b.xp=(+b.xp||0)+amt; b.history.push({ts:Date.now(),amt,reason});
+  const fresh=cmpApplyRanks(c); commit(); cmpOpen(c.id); if(fresh.length) cmpCelebrate(c,fresh); else toast('+'+amt+' Bond XP for '+(c.name||'companion')); };
+function cmpCelebrate(c,ranks){ const r=ranks[ranks.length-1];
+  try{ if(typeof levelBurst==='function'){} }catch(e){}
+  const o=document.createElement('div'); o.className='cmpceleb'; o.innerHTML=`<div class="cmpcelebin"><div class="cmpcelebico">🎗️</div><b>Bond rank ${r.n} · ${esc(r.name)}</b><span>${esc(c.name)}</span><small>${esc(r.benefit)}${(r.fx||[]).length?' — applied to the stat block':''}</small></div>`;
+  document.body.appendChild(o); try{ sfx('level'); }catch(e){} setTimeout(()=>o.remove(),2600); }
+
+/* ---------- detach / restore / move ---------- */
+ACT.cmpdetach=(el)=>{ const id=el.dataset.id; const ch=cmpOwnerOf(id); const c=ch&&cmpList(ch).find(x=>x.id===id); if(!c) return;
+  confirmBox('Detach companion','Detach <b>'+esc(c.name||'this companion')+'</b> from '+esc(ch.name)+'? It goes to Recently Deleted (Companions → Detached companions) for '+esc(ch.name)+' and can be restored.','Detach',()=>{
+    ch.companions=cmpList(ch).filter(x=>x.id!==id); cmpTrash(ch).push({tid:uid(),ts:Date.now(),companion:clone(c)}); closeModal(); CMP_OPEN=null; commit(); toast('Detached '+(c.name||'companion')+' — restore it from Companions → Detached companions'); }); };
+ACT.cmprestore=(el)=>{ const ch=cur(); const t=cmpTrash(ch); const i=t.findIndex(x=>x.tid===el.dataset.t); if(i<0) return; const x=t.splice(i,1)[0]; if(cmpList(ch).some(c=>c.id===x.companion.id)) x.companion.id=uid(); cmpList(ch).push(x.companion); commit(); toast('Restored '+(x.companion.name||'companion')); };
+ACT.cmpmove=(el)=>{ const id=el.dataset.id; const ch=cmpOwnerOf(id); const c=ch&&cmpList(ch).find(x=>x.id===id); if(!c) return; const others=S.order.filter(x=>x!==ch.id);
+  modal('Move companion',`<p>Move <b>${esc(c.name||'companion')}</b> from ${esc(ch.name)} to:</p>${others.length?others.map(x=>`<button class="line" data-a="cmpmovego" data-id="${id}" data-v="${x}"><span><b>${esc(S.chars[x].name)}</b></span></button>`).join(''):'<p class="mut">There is no other character yet.</p>'}`,{kind:'cmp'}); };
+ACT.cmpmovego=(el)=>{ const id=el.dataset.id; const ch=cmpOwnerOf(id); const to=S.chars[el.dataset.v]; if(!ch||!to) return; const c=cmpList(ch).find(x=>x.id===id); ch.companions=cmpList(ch).filter(x=>x.id!==id); cmpList(to).push(c); closeModal(); CMP_OPEN=null; commit(); toast('Moved '+(c.name||'companion')+' to '+to.name); };
+
+/* ---------- summon flow ---------- */
+let CMP_SUM=null;
+function cmpSummonPicker(spellName){ const ch=cur(); const opts=cmpSummonOptions(ch);
+  if(spellName&&typeof spellName==='object') spellName=null;
+  if(!spellName){ if(!opts.length) return toast('This character has no summoning spell');
+    modal('Summon',`<p class="hint">Choose the summoning spell. Casting uses a spell slot as normal; rituals can be cast without a slot.</p>${opts.map(o=>`<button class="line" data-a="cmpsumspell" data-v="${esc(o.name)}"><span><b>${esc(o.name)}</b>${o.srd?'':' <small class="mut">from your book — name only</small>'}</span></button>`).join('')}`,{kind:'cmp'}); return; }
+  cmpSummonSpell(spellName); }
+ACT.cmpsummon=()=>cmpSummonPicker(null);
+ACT.cmpsumspell=(el)=>cmpSummonSpell(el.dataset.v);
+function cmpSummonSpell(name){ const ch=cur(); const def=SUMMON_SPELLS[name]; const sp=spellByName(name); CMP_SUM={spell:name,form:null,slot:null,ritual:false};
+  if(!def){ modal('Summon — '+esc(name),`<p>This spell isn’t in the SRD 5.2.1, so the app has no stat block for its forms. You can attach a custom summoned companion and enter its stats.</p><button class="btn pri" data-a="cmpsumcustom" data-v="${esc(name)}">Custom summoned companion</button>`,{kind:'cmp'}); return; }
+  const slots=sp?cmpSpellLevelSlots(ch,sp):[]; CMP_SUM.slot=slots[0]||(sp?sp.l:1);
+  modal('Summon — '+esc(name),`<p class="hint">${esc(def.rules)}</p><div class="cmpforms">${def.forms.map(f=>`<button class="line cmpform" data-a="cmpsumform" data-v="${esc(f)}"><span><b>${esc(f)}</b><small>${esc(cmpFormSummary(name,f,CMP_SUM.slot))}</small></span><span class="go">Preview</span></button>`).join('')}
+    <button class="line cmpform" data-a="cmpsumform" data-v="__custom"><span><b>Custom</b><small>A form of your own — enter the stats yourself.</small></span></button></div>`,{kind:'cmp',full:true}); }
+function cmpFormSummary(spell,f,slot){ try{ const c=cmpSummonedStats(cur(),spell,f,slot); return 'AC '+c.ac+' · HP '+c.hpMax+' · '+Object.entries(c.speeds).map(([k,v])=>(k==='walk'?'':k+' ')+v+' ft.').join(', '); }catch(e){ return ''; } }
+ACT.cmpsumcustom=(el)=>{ const c=cmpBlank('summon'); c.name='Summoned companion'; c.summon={spell:el.dataset.v,slot:null,conc:false,rules:'From your book — enter the spell’s rules.'}; cmpList(cur()).push(c); closeModal(); commit(); cmpOpen(c.id,true); };
+ACT.cmpsumform=(el)=>{ const ch=cur(); const f=el.dataset.v; CMP_SUM.form=f; const name=CMP_SUM.spell; const def=SUMMON_SPELLS[name]; const sp=spellByName(name); const slots=sp?cmpSpellLevelSlots(ch,sp):[];
+  const custom=f==='__custom'; const c=custom?cmpBlank(def.type):cmpSummonedStats(ch,name,f,CMP_SUM.slot);
+  const scales=name!=='Find Familiar';
+  let h=`<div class="cmpsheet"><h3>${esc(custom?'Custom '+name+' form':f)}</h3>`;
+  if(!custom){ h+=`<div class="cmpabs">${CMP_AB.map(k=>`<div class="cmpab"><span>${k.toUpperCase()}</span><b>${c.ab[k]}</b><em>${sgn(cmpMod(c.ab[k]))}</em></div>`).join('')}</div>
+    <p>AC <b>${c.ac}</b> · HP <b>${c.hpMax}</b> · Speed ${Object.entries(c.speeds).map(([k,v])=>(k==='walk'?'':k+' ')+v+' ft.').join(', ')}</p><p class="sm">${esc(c.senses||'')}</p>
+    ${Object.keys(c.skills||{}).length?`<p class="sm">Skills: ${Object.entries(c.skills).map(([k,v])=>esc(k)+' '+sgn(v)).join(', ')}</p>`:''}
+    ${(c.attacks||[]).length?`<p class="sm">Attacks: ${c.attacks.map(a=>esc(a.n)+(a.b!=null?' '+sgn(a.b):'')+' '+esc(a.d)+' '+esc(a.t||'')).join('; ')}</p>`:''}${c.traits&&c.traits!=='—'?`<p class="sm">${esc(c.traits)}</p>`:''}<p class="mut sm">SRD 5.2.1 statistics.</p>`; }
+  if(scales&&sp) h+=`<label>Cast with spell slot of level <select id="cmpsum_slot">${[...new Set(slots.concat([CMP_SUM.slot]))].sort((a,b)=>a-b).map(l=>`<option value="${l}" ${l===CMP_SUM.slot?'selected':''}>${l}</option>`).join('')}</select></label>`;
+  const ritual=def.ritual&&sp&&sp.ri;
+  h+=`<p class="sm mut">${slots.length?'Available slots: '+slots.join(', '):'No spell slot available'+(ritual?' — can be cast as a ritual':'')}.</p>
+   <div class="row"><button class="btn" data-a="cmpsumspell" data-v="${esc(name)}">Back</button>${slots.length||!sp?`<button class="btn pri" data-a="cmpsumgo" data-v="slot" ${!slots.length&&sp?'disabled':''}>Cast${CMP_SUM.slot&&scales?' at level '+CMP_SUM.slot:''} (uses a slot)</button>`:''}${ritual?`<button class="btn" data-a="cmpsumgo" data-v="ritual">Cast as ritual (no slot)</button>`:''}<button class="btn" data-a="cmpsumgo" data-v="free">Attach without casting</button></div></div>`;
+  modal('Preview — '+esc(name),h,{kind:'cmp',full:true}); }
+document.addEventListener('change',e=>{ const t=e.target; if(t&&t.id==='cmpsum_slot'&&CMP_SUM){ CMP_SUM.slot=+t.value; const f=CMP_SUM.form; ACT.cmpsumform({dataset:{v:f}}); } },true);
+ACT.cmpsumgo=(el)=>{ const ch=cur(); const S0=CMP_SUM; if(!S0) return; const name=S0.spell; const def=SUMMON_SPELLS[name]; const sp=spellByName(name); const mode=el.dataset.v; const scales=name!=='Find Familiar';
+  const slot=scales?(S0.slot||(sp?sp.l:1)):(sp?sp.l:1);
+  if(mode!=='free'&&sp){ const ev={type:'cast',spell:sp.n,level:mode==='ritual'?sp.l:slot}; if(mode==='ritual') ev.ritual=true;
+    const ci=casterInfo(ch); if(sp.l>0&&ci.pact&&ev.level===ci.pact.lvl&&(ci.slots[ev.level-1]||0)-(ch.slotsUsed[ev.level-1]||0)<=0) ev.pact=true;
+    closeModal(); const res=fire(ev,{src:'play'}); if(res&&res.ok===false) return; }
+  const custom=S0.form==='__custom'; const c=custom?cmpBlank(def.type):cmpSummonedStats(ch,name,S0.form,slot);
+  if(custom) c.name='Custom '+name+' companion';
+  c.type=def.type==='summon'?'summon':def.type; c.status='active';
+  c.summon={spell:name,slot:scales?slot:null,ritual:mode==='ritual',conc:!!def.conc,duration:def.duration,rules:def.rules,cast:mode!=='free'};
+  c.bond.on=def.kind==='familiar'||def.kind==='steed'; if(c.bond.on){ const t=bondTemplate(def.kind==='familiar'?'familiar':'mount'); c.bond.ranks=t.ranks; c.bond.awardLabels=t.awardLabels; }
+  // Find Steed replaces an existing steed from this spell
+  if(name==='Find Steed') cmpList(ch).filter(x=>x.summon&&x.summon.spell==='Find Steed').forEach(x=>{ ch.companions=cmpList(ch).filter(y=>y.id!==x.id); cmpTrash(ch).push({tid:uid(),ts:Date.now(),companion:x}); });
+  cmpList(ch).push(c); closeModal(); commit();
+  try{ if(window.spellFX&&mode!=='free') spellFX(name,slot); }catch(e){}
+  toast((c.name)+' attached to '+ch.name); cmpOpen(c.id,custom); };
+function cmpSpendSlot(ch,slot,minL){ // generic: look for slot tracking structures used by the app
+  const keys=['slotsUsed','slots'];
+  if(Array.isArray(ch.slotsUsed)){ for(let l=slot;l<=9;l++){ const ci=casterInfo(ch); const max=(ci.slots||[])[l-1]||0; if(max-(ch.slotsUsed[l-1]||0)>0){ ch.slotsUsed[l-1]=(ch.slotsUsed[l-1]||0)+1; return true; } } }
+  return false; }
+
+/* ---------- spell detail sheet: Summon button ---------- */
+(function(){ if(typeof spellDetail!=='function') return; const _sd=spellDetail; spellDetail=function(n){ const r=_sd.apply(this,arguments);
+  try{ const ch=cur(); if(cmpSummonOptions(ch).some(o=>lc(o.name)===lc(n))){ const host=document.querySelector('#modal .sheet, #pvx'); if(host&&!host.querySelector('.cmpspbtn')){ const b=document.createElement('button'); b.className='btn pri cmpspbtn'; b.dataset.a='cmpsumspell'; b.dataset.v=n; b.textContent='✨ Summon / attach companion';
+      const anchor=host.querySelector('[data-a=castgo]'); if(anchor) anchor.insertAdjacentElement('afterend',b); else host.appendChild(b); } } }catch(e){ console.error(e); }
+  return r; }; })();
+
+/* ---------- info sheets ---------- */
+(function(){ if(typeof PVK==='undefined'||!PVK.info) return; const _i=PVK.info; PVK.info=function(key){ const [k,a]=String(key).split(/:(.*)/s);
+  if(k==='cmp'){ const T={companions:['Companions','Creatures attached to this character: familiars, mounts, animal companions, summons or custom companions. Each has its own stat block, HP, conditions and bond progress.'],
+    hp:['Companion Hit Points','Damage lowers HP; healing raises it up to the maximum. Bond benefits can raise the maximum.'],
+    abilities:['Companion abilities','Six ability scores. The modifier below each is added to checks and saves with that ability.'],
+    bond:['Bond progression','A campaign house rule: companions earn Bond XP for meaningful moments, and each rank gives a permanent benefit. Structured benefits (HP, abilities, skills, carrying capacity) are applied automatically; others are listed as text.'],
+    care:['Care','Track feeding, water and grooming. Routine care is recorded here; it does not automatically earn Bond XP.']};
+    const t=T[a]||T.companions; return {title:t[0],sub:'Companions',html:'<p>'+t[1]+'</p>'}; }
+  return _i.apply(this,arguments); }; })();
+
+/* ---------- Update from file: companions / party.familiar / campaign.mounts ---------- */
+function cmpFromExternal(o,type){ if(!o||typeof o!=='object') return null;
+  if(o.ab&&o.bond&&o.id&&o.hpMax!=null) return clone(o); // already an app companion
+  const c=cmpTemplate(type==='familiar'?'familiar':type==='mount'?'mount':'custom'); c.type=type||c.type;
+  c.name=o.name||c.name; c.species=o.species||o.form||c.species; c.sex=o.sex||''; c.appearance=o.appearance||'';
+  const st=/dismiss/i.test(o.status||'')?'dismissed':/stabl/i.test(o.status||'')?'stabled':o.status?'active':c.status; c.status=st;
+  const ab=o.abilities||o.ab; if(ab) CMP_AB.forEach(k=>{ const v=ab[k]??ab[k.toUpperCase()]??ab[cap(k)]; const n=typeof v==='object'&&v?v.score:v; if(+n>0) c.ab[k]=+n; });
+  if(o.ac!=null) c.ac=+o.ac; const hp=o.hp; if(hp&&typeof hp==='object'){ c.hpMax=+hp.max||c.hpMax; c.hp=hp.current!=null?+hp.current:c.hpMax; } else if(o.hpMax!=null){ c.hpMax=+o.hpMax; c.hp=o.hp!=null?+o.hp:c.hpMax; } else if(hp!=null){ c.hpMax=+hp; c.hp=+hp; }
+  if(o.notes) c.notes=typeof o.notes==='string'?o.notes:JSON.stringify(o.notes);
+  const bx=o.bondXP??o.bond_xp??(o.bond&&typeof o.bond==='object'?o.bond.xp:null); if(bx!=null) c.bond.xp=+bx||0;
+  return c; }
+function cmpExternalList(obj,ch){ const out=[]; if(!obj||typeof obj!=='object') return out; const seen=new Set();
+  const visit=(o,depth)=>{ if(!o||typeof o!=='object'||depth>4) return;
+    if(Array.isArray(o)){ o.forEach(x=>visit(x,depth+1)); return; }
+    Object.entries(o).forEach(([k,v])=>{ const kk=lc(k);
+      if(kk==='companions'&&Array.isArray(v)){ v.forEach(x=>{ const c=cmpFromExternal(x,x&&x.type); if(c) out.push(c); }); return; }
+      if((kk==='familiar'||kk==='familiars')&&v&&typeof v==='object'){ (Array.isArray(v)?v:[v]).forEach(x=>{ const c=cmpFromExternal(x,'familiar'); if(c) out.push(c); }); return; }
+      if((kk==='mounts'||kk==='mount')&&v&&typeof v==='object'){ (Array.isArray(v)?v:Object.values(v)).forEach(x=>{ const c=cmpFromExternal(x,'mount'); if(c) out.push(c); }); return; }
+      if(v&&typeof v==='object') visit(v,depth+1); }); };
+  // prefer the matching character inside an export
+  let root=obj; if(obj.state&&obj.state.chars){ const chars=Object.values(obj.state.chars); root=chars.find(x=>x.id===ch.id)||chars.find(x=>lc(x.name)===lc(ch.name))||chars[0]; const extra={party:obj.party||obj.state.party,campaign:obj.campaign||obj.state.campaign}; visit(root,0); visit(extra,1); }
+  else visit(root,0);
+  return out.filter(c=>{ const key=lc(c.name)+'|'+c.type; if(seen.has(key)) return false; seen.add(key); return true; }); }
+(function(){ if(typeof ufFromJSON!=='function') return; const _j=ufFromJSON; ufFromJSON=function(obj,ch){ const P=_j.apply(this,arguments); try{ P.companions=cmpExternalList(obj,ch); }catch(e){ P.companions=[]; } return P; };
+  const _r=ufRows; ufRows=function(ch,P){ const R=_r.apply(this,arguments); try{ (P.companions||[]).forEach(c=>{ const ex=cmpList(ch).find(x=>lc(x.name)===lc(c.name));
+      if(!ex) R.push({id:'r'+R.length,g:'Companions',label:'Attach companion',old:'—',nw:(c.name||'Companion')+' ('+(CMP_TYPES[c.type]||c.type)+')',op:{op:'addcompanion',obj:clone(c)},on:true});
+      else if(JSON.stringify(Object.assign({},ex,{id:0}))!==JSON.stringify(Object.assign({},c,{id:0}))) R.push({id:'r'+R.length,g:'Companions',label:'Update companion '+c.name,old:'current record',nw:'record from file',op:{op:'updcompanion',obj:clone(c),id:ex.id},on:false}); }); }catch(e){} return R; };
+  const _a=APPLY.file_update; APPLY.file_update=(ev,ch,camp,o)=>{ const r=_a(ev,ch,camp,o); try{ (ev.ops||[]).forEach(op=>{ if(op.op==='addcompanion'){ const c=clone(op.obj); if(cmpList(ch).some(x=>x.id===c.id)) c.id=uid(); cmpList(ch).push(c); }
+      else if(op.op==='updcompanion'){ const i=cmpList(ch).findIndex(x=>x.id===op.id); if(i>=0){ const c=clone(op.obj); c.id=op.id; ch.companions[i]=c; } } }); }catch(e){} return r; }; })();
 </script></body></html>
