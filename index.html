@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="build-id" content="57d3e63706">
+<html lang="en"><head><meta charset="utf-8"><meta name="build-id" content="6ce7afbfb9">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -1228,6 +1228,172 @@ body[data-theme=classic] .spr2 .sppre.on{color:#fff}
 .fs-ac{font-size:14px}.fs-full{font-size:13.5px;max-height:220px;overflow:auto;margin:6px 0}
 .ch-list{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.ch-list .chip{min-height:40px}
 .fs-bar{position:sticky;bottom:0;background:var(--card);padding-top:8px}.fs-bar .btn{flex:1;min-height:48px}
+
+/* ===== v20 Visual Polish: layered gradients, metallic/etched borders, rich shading & depth ===== */
+header.top{
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 60%),var(--bg2);
+  border-bottom:1px solid var(--line);
+  box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 8px 24px rgba(0,0,0,.38);
+  backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+header.top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),var(--gold2),transparent);opacity:.55;pointer-events:none}
+.hport{border:2px solid var(--gold);box-shadow:0 0 0 2px rgba(0,0,0,.35),0 4px 14px rgba(0,0,0,.45),0 0 16px var(--glow)}
+header.top .ib{
+  background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.02));
+  border:1px solid var(--line);
+  box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 3px 10px rgba(0,0,0,.28);
+}
+header.top .ib:active{transform:translateY(1px);box-shadow:0 1px 3px rgba(0,0,0,.35)}
+
+/* Cards: multi-stop surface, specular top edge, etched border, layered shadow */
+.card{
+  position:relative;
+  background:linear-gradient(180deg,rgba(255,255,255,.065) 0%,rgba(255,255,255,0) 28%),var(--card);
+  border:1px solid var(--line);
+  border-top-color:rgba(255,255,255,.22);
+  box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 -1px 0 rgba(0,0,0,.22) inset,0 10px 26px rgba(0,0,0,.34),0 2px 6px rgba(0,0,0,.22);
+  border-radius:18px;
+}
+.card h3{
+  display:flex;align-items:center;gap:8px;
+  padding-bottom:8px;margin-bottom:10px;
+  border-bottom:1px solid var(--line2);
+  background:linear-gradient(90deg,var(--head1),var(--head2));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  letter-spacing:.03em;
+}
+.card h3::before{content:"";width:4px;height:15px;border-radius:3px;background:linear-gradient(180deg,var(--gold2),var(--gold));box-shadow:0 0 8px var(--glow);flex:0 0 auto}
+
+/* Stat tiles: recessed depth + top rim light */
+.stat{
+  background:linear-gradient(180deg,rgba(255,255,255,.08) 0%,rgba(255,255,255,.01) 45%,rgba(0,0,0,.18) 100%),var(--cardc);
+  border:1px solid var(--line);
+  border-top-color:rgba(255,255,255,.2);
+  box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 6px 16px rgba(0,0,0,.28);
+  border-radius:15px;
+}
+.stat b{text-shadow:0 2px 10px rgba(0,0,0,.4)}
+
+/* HP bar: rich glossy gradient + recessed track */
+.hpbar{
+  box-shadow:0 2px 6px rgba(0,0,0,.45) inset,0 1px 0 rgba(255,255,255,.1);
+  border:1px solid var(--line);
+}
+.hpbar i{
+  background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 55%),linear-gradient(90deg,var(--green3),var(--green),var(--green2));
+  box-shadow:0 0 12px rgba(52,211,153,.4);
+}
+.hpbar i.low{
+  background:linear-gradient(180deg,rgba(255,255,255,.25),rgba(255,255,255,0) 55%),linear-gradient(90deg,var(--red3),var(--red),var(--red2));
+  box-shadow:0 0 14px rgba(244,63,94,.5);
+}
+
+/* Buttons & segmented controls: tactile shading, bevel, gradient depth */
+.btn{
+  background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.01) 55%,rgba(0,0,0,.15) 100%),var(--card2);
+  border:1px solid var(--line);
+  border-top-color:rgba(255,255,255,.22);
+  box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 4px 12px rgba(0,0,0,.26);
+  transition:transform .12s ease,box-shadow .15s ease,filter .15s ease;
+}
+.btn:active{transform:translateY(1px);filter:brightness(.95)}
+.btn.pri,.go,.spcast,.cbtn{
+  background:linear-gradient(180deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,0) 48%),linear-gradient(135deg,var(--pri1),var(--pri2));
+  border:1px solid rgba(255,255,255,.24);
+  box-shadow:0 1px 0 rgba(255,255,255,.28) inset,0 5px 14px rgba(0,0,0,.35),0 0 14px var(--glow);
+}
+.btn.dmg{background:linear-gradient(180deg,rgba(255,255,255,.18),transparent 50%),linear-gradient(135deg,#be123c,#881337);border-color:rgba(251,113,133,.45);color:#fff}
+.btn.heal{background:linear-gradient(180deg,rgba(255,255,255,.18),transparent 50%),linear-gradient(135deg,#059669,#065f46);border-color:rgba(52,211,153,.45);color:#fff}
+
+.seg{
+  background:linear-gradient(180deg,rgba(0,0,0,.28),rgba(0,0,0,.14)),var(--inp);
+  border:1px solid var(--line);
+  box-shadow:0 2px 6px rgba(0,0,0,.32) inset,0 1px 0 rgba(255,255,255,.08);
+  padding:3px;border-radius:14px;
+}
+.seg button{border-radius:11px;transition:background .15s ease,box-shadow .15s ease}
+.seg button.on{
+  background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,0) 55%),linear-gradient(135deg,var(--pri1),var(--pri2));
+  box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 3px 10px rgba(0,0,0,.32);
+  color:var(--onpri);
+}
+
+/* Turn tracker & combat rows */
+.tbtn{
+  background:linear-gradient(180deg,rgba(52,211,153,.18),rgba(5,150,105,.08));
+  border:1px solid var(--t-ok-b);
+  box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 4px 12px rgba(0,0,0,.22);
+}
+.tbtn.used{background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.15)),var(--inp2);box-shadow:0 2px 5px rgba(0,0,0,.3) inset}
+.crow{
+  background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(0,0,0,.08));
+  border:1px solid var(--line2);
+  border-radius:14px;padding:10px 10px 10px 12px;margin:8px 0;
+  box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 3px 10px rgba(0,0,0,.18);
+}
+.sp-link-card{background:linear-gradient(90deg,rgba(167,139,250,.12),rgba(56,189,248,.08)),var(--card)}
+
+/* Inputs & textareas */
+input,select,textarea{
+  background:linear-gradient(180deg,rgba(0,0,0,.28),rgba(0,0,0,.1)),var(--inp);
+  border:1px solid var(--line);
+  box-shadow:0 2px 5px rgba(0,0,0,.26) inset,0 1px 0 rgba(255,255,255,.06);
+  border-radius:12px;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 2px var(--glow),0 2px 5px rgba(0,0,0,.22) inset;outline:none}
+
+/* Bottom navigation bar: elevated glass + glowing active tab */
+nav.tabs{
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(0,0,0,.12)),var(--bg2);
+  border-top:1px solid var(--line);
+  box-shadow:0 1px 0 rgba(255,255,255,.1) inset,0 -8px 24px rgba(0,0,0,.4);
+  backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+nav.tabs button{position:relative;border-radius:12px;transition:background .15s ease,color .15s ease}
+nav.tabs button.on{
+  background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03));
+  box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 2px 10px rgba(0,0,0,.25);
+}
+nav.tabs button.on::before{
+  content:"";position:absolute;top:0;left:22%;right:22%;height:2.5px;border-radius:0 0 3px 3px;
+  background:linear-gradient(90deg,var(--gold2),var(--gold));box-shadow:0 0 10px var(--glow);
+}
+
+/* Modal sheets & Player Record card */
+#modal .sheet{
+  border:1px solid var(--line);border-top-color:rgba(255,255,255,.24);
+  box-shadow:0 1px 0 rgba(255,255,255,.14) inset,0 20px 50px rgba(0,0,0,.6);
+}
+.rcd{border:1px solid rgba(224,180,79,.45);box-shadow:0 24px 60px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.12) inset}
+.rcd-h{position:sticky;top:0;z-index:6;box-shadow:0 4px 14px rgba(0,0,0,.28);padding-right:62px!important}
+.rcd-hr{padding-right:4px}
+.rcd-x{
+  width:46px!important;height:46px!important;min-width:44px;min-height:44px;z-index:7;
+  display:grid;place-items:center;border-radius:50%;
+  background:rgba(15,23,42,.82)!important;color:#fff!important;
+  border:1.5px solid rgba(255,255,255,.35)!important;
+  box-shadow:0 4px 12px rgba(0,0,0,.4)!important;font-size:20px;font-weight:700;
+}
+.toll-tog{
+  display:flex;align-items:center;gap:8px;padding:10px 12px;margin:4px 0 8px;
+  border-radius:12px;border:1px solid var(--line);background:var(--inp);font-size:14px;cursor:pointer;
+}
+.toll-tog input{width:20px;height:20px;flex:0 0 auto;accent-color:var(--gold)}
+
+/* Classic parchment theme shading refinement */
+body[data-theme=classic] .card{
+  background:linear-gradient(180deg,rgba(255,255,255,.65) 0%,rgba(255,255,255,.15) 35%),var(--card);
+  border-color:rgba(130,90,40,.32);border-top-color:rgba(255,255,255,.85);
+  box-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 8px 20px rgba(78,52,20,.14),0 2px 5px rgba(78,52,20,.1);
+}
+body[data-theme=classic] .card h3{background:none;-webkit-background-clip:initial;background-clip:initial;color:#5c2d0c}
+body[data-theme=classic] .stat{
+  background:linear-gradient(180deg,#fffbf2,#f1e4c9);border-color:rgba(130,90,40,.3);
+  box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 4px 12px rgba(78,52,20,.12);
+}
+body[data-theme=classic] .stat b{text-shadow:none}
+body[data-theme=classic] .crow{background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(235,218,185,.35));border-color:rgba(130,90,40,.22)}
+body[data-theme=classic] input,body[data-theme=classic] select,body[data-theme=classic] textarea{background:#fffdf7;box-shadow:0 1px 3px rgba(78,52,20,.12) inset}
 </style></head>
 <body><div id="app"></div><div id="modal"></div><div id="rollcard"></div><div id="toast"></div>
 <script type="text/plain" id="pdfjs-main">/**
@@ -1349,6 +1515,10 @@ function spellByName(n){ n=lc(n); return allSpells().find(s=>lc(s.n)===n); }
 function getClass(id){ return DATA.classes[id]; }
 function getSub(id){ return DATA.subclasses[id]||(S&&S.custom.subclasses[id])||null; }
 function getSpecies(id){ return DATA.species[id]||(S&&S.custom.species[id])||null; }
+function resolveSpeciesOpt(sp,opt){ if(!sp||!sp.opts||!opt) return ''; if(sp.opts[opt]) return opt; const q=lc(String(opt).trim()); const ks=Object.keys(sp.opts);
+  const ex=ks.find(k=>lc(k)===q); if(ex) return ex;
+  const pre=ks.find(k=>lc(k).startsWith(q+' ')||lc(k).split(/\s+/)[0]===q||q.startsWith(lc(k)+' ')); return pre||''; }
+function speciesOptEntry(ch){ const sp=getSpecies(ch&&ch.species&&ch.species.id); const key=resolveSpeciesOpt(sp,ch&&ch.species&&ch.species.opt); return key?{sp,key,o:sp.opts[key]}:null; }
 function getBg(id){ return DATA.backgrounds[id]||(S&&S.custom.backgrounds[id])||null; }
 function getFeat(n){ const k=Object.keys(DATA.feats).find(x=>lc(x)===lc(n)); if(k) return DATA.feats[k]; const c=S&&Object.values(S.custom.feats).find(f=>lc(f.name)===lc(n)); return c||null; }
 function allFeats(){ return Object.values(DATA.feats).concat(Object.values((S&&S.custom.feats)||{})); }
@@ -1392,11 +1562,12 @@ function hdInfo(ch){ // [{id,die,total,used}]
 function conHpPerLevel(ch){ return abMod(ch,'con'); }
 function maxHP(ch){
   if(ch.hpMode==='manual') return Math.max(1,ch.hpMaxManual||1);
-  const lv=totalLevel(ch); let t=0;
-  (ch.hpGains||[]).forEach(g=>{t+=g.val+conHpPerLevel(ch);});
+  const lv=totalLevel(ch); let t=0; const con=conHpPerLevel(ch);
+  const gains=ch.hpGains||[]; gains.forEach(g=>{t+=g.val+con;});
+  if(gains.length<lv&&lv>=1){ let idx=0; ch.classes.forEach(c=>{ const d=getClass(c.id); const hd=d?d.hd:(c.hd||8); for(let k=0;k<(+c.level||0);k++){ if(idx>=gains.length) t+=(idx===0?hd:avgHp(hd))+con; idx++; } }); }
   const sp=getSpecies(ch.species&&ch.species.id); if(sp&&sp.hpl) t+=sp.hpl*lv;
-  ch.classes.forEach(c=>{ const sb=getSub(c.sub); if(c.sub==='draconic-sorcery'&&+c.level>=3) t+=3+(+c.level-3)*1+0; });
-  t+= (ch.hpBonus||0)+(hasFeat(ch,'Tough')?2*lv:0);
+  ch.classes.forEach(c=>{ const sb=getSub(c.sub); if(c.sub==='draconic-sorcery'&&+c.level>=3) t+=3+(+c.level-3)*1; });
+  t+=(ch.hpBonus||0)+(hasFeat(ch,'Tough')?2*lv:0);
   return Math.max(1,t);
 }
 function casterInfo(ch){
@@ -1415,9 +1586,12 @@ function casterInfo(ch){
 }
 function spellDC(ch){ const ci=casterInfo(ch); return ci.ab?8+profBonus(ch)+abMod(ch,ci.ab)+(typeof magicSpell==='function'?magicSpell(ch,'spDC'):0):0; }
 function spellAtk(ch){ const ci=casterInfo(ch); return ci.ab?profBonus(ch)+abMod(ch,ci.ab)+(typeof magicSpell==='function'?magicSpell(ch,'spAtk'):0):0; }
+const THIRD_CA={3:2,4:2,5:2,6:2,7:2,8:2,9:2,10:3,11:3,12:3,13:3,14:3,15:3,16:3,17:3,18:3,19:3,20:3};
+const THIRD_PR={3:3,4:4,5:4,6:4,7:5,8:6,9:6,10:7,11:8,12:8,13:9,14:10,15:10,16:11,17:11,18:11,19:12,20:13};
 function spellLimits(ch){ // cantrips & prepared allowance (sum over classes)
   let ca=0,pr=0;
-  ch.classes.forEach(c=>{const d=getClass(c.id);if(d&&d.cast!=='none'){const t=d.table[+c.level-1];ca+=t.ca;pr+=t.pr;}});
+  ch.classes.forEach(c=>{const d=getClass(c.id);if(d&&d.cast!=='none'){const t=d.table[+c.level-1];ca+=t.ca;pr+=t.pr;}
+    const sb=getSub(c.sub); if(sb&&sb.cast==='third'&&+c.level>=3){ const L=+c.level; ca+=(THIRD_CA[L]||0)+(c.sub==='arcane-trickster'?1:0); pr+=(THIRD_PR[L]||0); }});
   if(ch.order==='Thaumaturge'||ch.order==='Magician'||(ch.customFeatures||[]).some(f=>/(Divine Order: Thaumaturge|Primal Order: Magician)/.test(f.name))){ const cl=ch.classes.find(c=>c.id==='cleric'||c.id==='druid'); if(cl) ca+=1; }
   const o=ch.limitOverride||{}; return {cantrips:o.cantrips!=null?o.cantrips:ca,prepared:o.prepared!=null?o.prepared:pr};
 }
@@ -1454,7 +1628,7 @@ function featureList(ch){
     const sb=getSub(c.sub); if(sb) (sb.feats||[]).forEach(f=>{ if(f.lvl<=L) out.push({name:f.name,act:f.act||'',sum:f.sum||'',src:sb.name+' '+f.lvl,lvl:f.lvl,cls:c.id,sub:true}); });
   });
   const sp=getSpecies(ch.species&&ch.species.id); if(sp) (sp.traits||[]).forEach(t=>out.push({name:t.name,act:t.act||'',sum:t.sum||'',src:sp.name,lvl:1,species:true}));
-  if(ch.species&&ch.species.opt&&sp&&sp.opts&&sp.opts[ch.species.opt]){ const o=sp.opts[ch.species.opt]; out.push({name:sp.opt+': '+ch.species.opt,act:'',sum:o.note||[o.res?o.res+' Resistance':'',(o.cantrips||[]).join(', '),Object.entries(o.spells||{}).map(([l,n])=>n+' (lvl '+l+')').join(', ')].filter(Boolean).join('; '),src:sp.name,lvl:1,species:true}); }
+  const so=speciesOptEntry(ch); if(so){ const o=so.o; out.push({name:sp.opt+': '+so.key,act:'',sum:o.note||[o.res?o.res+' Resistance':'',(o.cantrips||[]).join(', '),Object.entries(o.spells||{}).map(([l,n])=>n+' (lvl '+l+')').join(', ')].filter(Boolean).join('; '),src:sp.name,lvl:1,species:true}); }
   (ch.customFeatures||[]).forEach(f=>out.push(Object.assign({src:f.src||'Custom'},f)));
   return out;
 }
@@ -1463,7 +1637,7 @@ function feats(ch){ return (ch.feats||[]).map(f=>{const d=getFeat(f.name.replace
 function autoDefenses(ch){
   const res=[],imm=[],vul=[],cond=[],notes=[];
   const sp=getSpecies(ch.species&&ch.species.id);
-  if(sp){ (sp.res_always||[]).forEach(t=>res.push({t,src:sp.name})); const o=sp.opts&&ch.species.opt&&sp.opts[ch.species.opt]; if(o&&o.res) res.push({t:o.res,src:sp.name+' ('+ch.species.opt+')'}); (sp.res||[]).forEach?0:0; if(sp.defRes) sp.defRes.forEach(t=>res.push({t,src:sp.name})); if(sp.defImm) sp.defImm.forEach(t=>imm.push({t,src:sp.name})); if(sp.cond_note) notes.push(sp.cond_note+' ('+sp.name+')'); if(sp.id==='dwarf') notes.push('Advantage on saves vs. poisoned (Dwarf)'); }
+  if(sp){ (sp.res_always||[]).forEach(t=>res.push({t,src:sp.name})); const so=speciesOptEntry(ch); if(so&&so.o.res) res.push({t:so.o.res,src:sp.name+' ('+so.key+')'}); (sp.res||[]).forEach?0:0; if(sp.defRes) sp.defRes.forEach(t=>res.push({t,src:sp.name})); if(sp.defImm) sp.defImm.forEach(t=>imm.push({t,src:sp.name})); if(sp.cond_note) notes.push(sp.cond_note+' ('+sp.name+')'); if(sp.id==='dwarf') notes.push('Advantage on saves vs. poisoned (Dwarf)'); }
   if(ch.species&&ch.species.id==='gnome') notes.push('Advantage on INT, WIS, CHA saves (Gnomish Cunning)');
   if(ch.species&&ch.species.id==='halfling') notes.push('Advantage on saves vs. frightened (Brave)');
   if(ch.species&&ch.species.id==='elf') notes.push('Advantage on saves vs. charmed (Fey Ancestry)');
@@ -1517,7 +1691,7 @@ function acInfo(ch){
 }
 function speedInfo(ch){
   const sp=getSpecies(ch.species&&ch.species.id); let walk=(ch.speed&&ch.speed.base!=null&&ch.speed.base!=='')?+ch.speed.base:(sp?(sp.speed||30):30);
-  if(!(ch.speed&&ch.speed.base!=null&&ch.speed.base!=='')&&sp&&sp.opts&&ch.species.opt&&sp.opts[ch.species.opt]&&sp.opts[ch.species.opt].speed) walk=sp.opts[ch.species.opt].speed;
+  const soSp=speciesOptEntry(ch); if(!(ch.speed&&ch.speed.base!=null&&ch.speed.base!=='')&&soSp&&soSp.o.speed) walk=soSp.o.speed;
   const lines=[['Base',walk]];const A=equippedArmor(ch);const heavy=A&&A.def&&A.def.ty==='H';const sh=equippedShield(ch);
   let mods=0;const ba=classLevel(ch,'barbarian');
   if(ba>=5&&!heavy){ lines.push(['Fast Movement',10]); mods+=10; }
@@ -1533,7 +1707,7 @@ function speedInfo(ch){
   return {total,lines,extra};
 }
 function sensesInfo(ch){
-  const sp=getSpecies(ch.species&&ch.species.id); let dv=sp?sp.dv||0:0; if(sp&&sp.opts&&ch.species.opt&&sp.opts[ch.species.opt]&&sp.opts[ch.species.opt].dv) dv=sp.opts[ch.species.opt].dv;
+  const sp=getSpecies(ch.species&&ch.species.id); let dv=sp?sp.dv||0:0; const soDv=speciesOptEntry(ch); if(soDv&&soDv.o.dv) dv=soDv.o.dv;
   if(typeof magicDV==='function') dv=magicDV(ch,dv);
   if(ch.dvOverride!=null&&ch.dvOverride!=='') dv=+ch.dvOverride;
   const list=[]; if(dv) list.push('Darkvision '+dv+' ft.'); if(classLevel(ch,'ranger')>=18) list.push('Blindsight 30 ft. (Feral Senses)'); (ch.senses||[]).forEach(s=>list.push(s));
@@ -1553,7 +1727,7 @@ function weaponAttack(ch,item,twoHanded){
   if(isMonkWpn){ const mk=getClass('monk').table[classLevel(ch,'monk')-1].cs.martial_arts_die; if(mk){ const cur=+dice.split('d')[1]; if(mk>cur) dice='1d'+mk; } }
   let dmg=abMod(ch,ab)+(+item.bonus||0);
   const mastered=(ch.masteries||[]).some(m=>lc(m)===lc(w.n));
-  return {name:item.name,w,ab,atk,dice,dmgBonus:dmg,type:w.t,prof,mastery:w.m,mastered,props:w.p,range:w.r,thr:w.thr,versatile:w.v};
+  return {name:item.name,w,rg:w.rg,ab,atk,dice,dmgBonus:dmg,type:w.t,prof,mastery:w.m,mastered,props:w.p,range:w.r,thr:w.thr,versatile:w.v};
 }
 function unarmedAttack(ch){
   const mk=classLevel(ch,'monk'); const str=abMod(ch,'str'),dex=abMod(ch,'dex');
@@ -2134,19 +2308,22 @@ function combatActions(ch){
   const t=turnState(ch); const sp=speedInfo(ch).total;
   let h=rmBar();
   h+=`<section class="card turn"><h3>Turn tracker</h3><div class="tt">${[['a','Action'],['b','Bonus'],['r','Reaction']].map(([k,l])=>`<button class="tbtn ${t[k]?'used':''}" data-a="tt" data-k="${k}"><b>${l}</b><span>${t[k]?'used':'ready'}</span></button>`).join('')}<div class="tbtn mv ${t.m>=sp?'used':''}"><b>Move</b><span>${t.m}/${sp} ft</span><div class="mvb"><button data-a="mv" data-v="5">+5</button><button data-a="mv" data-v="10">+10</button><button data-a="mv" data-v="-5">−5</button></div></div></div><button class="btn pri" data-a="nextturn">Next turn ↻</button></section>`;
-  const atk=allAttacks(ch);
+  const atk=allAttacks(ch).map((a,i)=>({a,i}));
+  const melee=atk.filter(x=>x.a.rg!=='R');
+  const ranged=atk.filter(x=>x.a.rg==='R'||(x.a.props||[]).some(p=>/^Thrown/i.test(p)));
   const feats=featureList(ch).filter(f=>f.act);
-  const spells=ch.spells.map(s=>({s:spellByName(s.name),e:s})).filter(x=>x.s&&(x.e.prep||x.s.l===0));
-  const groups=[['A','Action'],['B','Bonus Action'],['R','Reaction']];
-  groups.forEach(([k,label])=>{
-    let items='';
-    if(k==='A') items+=atk.map((a,i)=>attackRow(a,i)).join('');
-    items+=feats.filter(f=>f.act===k).map(f=>featureRow(ch,f,label)).join('');
-    items+=spells.filter(x=>actionTag(x.s)===k).map(x=>combatSpellRow(x,label)).join('');
-    h+=`<section class="card"><h3>${label}</h3>${items||'<p class="mut">Nothing tagged for this action type.</p>'}</section>`;
-  });
-  const oth=spells.filter(x=>actionTag(x.s)==='O');
-  if(oth.length) h+=`<section class="card"><h3>Longer casting times</h3>${oth.map(x=>combatSpellRow(x,'Longer casting time')).join('')}</section>`;
+  const au=autoSpells(ch);
+  const spList=ch.spells.map(s=>({s:spellByName(s.name),e:s})).concat(au.filter(a=>!ch.spells.some(e=>lc(e.name)===lc(a.name))).map(a=>({s:spellByName(a.name),e:{name:a.name,prep:true,always:true,src:a.src}}))).filter(x=>x.s&&(x.e.prep||x.e.always||x.s.l===0));
+  const usDC=8+abMod(ch,'str')+profBonus(ch);
+  h+=`<section class="card"><h3>Melee Options</h3>${melee.length?melee.map(x=>attackRow(x.a,x.i)).join(''):'<p class="mut">No melee weapons equipped.</p>'}<p class="sm mut" style="margin-top:8px">Unarmed Strike (2024): deal damage, or choose <b>Grapple</b> or <b>Shove</b> (Strength or Dexterity save DC ${usDC}).</p></section>`;
+  if(ranged.length) h+=`<section class="card"><h3>Ranged Options</h3>${ranged.map(x=>attackRow(x.a,x.i)).join('')}</section>`;
+  const actFeats=feats.filter(f=>f.act==='A');
+  if(actFeats.length) h+=`<section class="card"><h3>Class &amp; Species Actions</h3>${actFeats.map(f=>featureRow(ch,f,'Action')).join('')}</section>`;
+  const bonusItems=feats.filter(f=>f.act==='B').map(f=>featureRow(ch,f,'Bonus Action')).join('')+spList.filter(x=>actionTag(x.s)==='B').map(x=>combatSpellRow(x,'Bonus Action')).join('');
+  h+=`<section class="card"><h3>Bonus Actions</h3>${bonusItems||'<p class="mut">No Bonus Actions prepared or tagged.</p>'}</section>`;
+  const reactItems=feats.filter(f=>f.act==='R').map(f=>featureRow(ch,f,'Reaction')).join('')+spList.filter(x=>actionTag(x.s)==='R').map(x=>combatSpellRow(x,'Reaction')).join('');
+  h+=`<section class="card"><h3>Reactions</h3>${reactItems||'<p class="mut">No Reactions prepared or tagged.</p>'}</section>`;
+  if(spList.some(x=>actionTag(x.s)==='A'||actionTag(x.s)==='O')) h+=`<section class="card sp-link-card"><div class="row"><span class="sm mut">Cantrips and Action spells are organized on the <b>Spells</b> tab.</span><button class="mini" data-a="tab" data-v="spells">Open Spells →</button></div></section>`;
   h+=`<section class="card"><h3>Standard actions (2024)</h3><div class="list">${STD_ACTIONS.map(a=>`<div class="sa"><b>${a[0]}</b><span>${a[1]}</span></div>`).join('')}</div></section>`;
   return h;
 }
@@ -2217,10 +2394,12 @@ ACT.pdrop=(el)=>{ const ch=cur(); const it=ch.inventory.find(i=>i.id===el.datase
 /* ---- Spells ---- */
 function autoSpells(ch){ const out=[];
   ch.classes.forEach(c=>{ const sb=getSub(c.sub); if(sb&&sb.spells) Object.keys(sb.spells).map(Number).sort((a,b)=>a-b).forEach(l=>{ if(l<=+c.level) sb.spells[l].forEach(n=>out.push({name:n,src:sb.name})); }); });
-  const sp=getSpecies(ch.species.id); const o=sp&&sp.opts&&ch.species.opt&&sp.opts[ch.species.opt]; const lv=totalLevel(ch);
-  if(o){ (o.cantrips||[]).forEach(n=>out.push({name:n,src:sp.name+' ('+ch.species.opt+')'})); Object.keys(o.spells||{}).forEach(l=>{ if(+l<=lv) out.push({name:o.spells[l],src:sp.name+' ('+ch.species.opt+')'}); }); }
+  const sp=getSpecies(ch.species&&ch.species.id); const lv=totalLevel(ch);
+  if(sp){ (sp.cantrips||[]).forEach(n=>out.push({name:n,src:sp.name})); Object.keys(sp.spells||{}).forEach(l=>{ if(+l<=lv) out.push({name:sp.spells[l],src:sp.name}); }); }
+  const so=speciesOptEntry(ch);
+  if(so){ const o=so.o; (o.cantrips||[]).forEach(n=>out.push({name:n,src:sp.name+' ('+so.key+')'})); Object.keys(o.spells||{}).forEach(l=>{ if(+l<=lv) out.push({name:o.spells[l],src:sp.name+' ('+so.key+')'}); }); }
   (ch.feats||[]).forEach(f=>{ if(f.spells) f.spells.forEach(n=>out.push({name:n,src:f.name})); });
-  /* SRD 5.2.1 class features that give a spell you always have prepared (these never count against your limits) */
+  /* 2024 PHB class features that give a spell you always have prepared (these never count against your limits) */
   const lvOf=id=>{ const c=ch.classes.find(x=>x.id===id); return c?+c.level:0; };
   if(lvOf('paladin')>=2) out.push({name:'Divine Smite',src:"Paladin (Paladin's Smite)"});
   if(lvOf('paladin')>=5) out.push({name:'Find Steed',src:'Paladin (Faithful Steed)'});
@@ -2234,7 +2413,7 @@ function spellCounts(ch){
   const auto=autoSpells(ch), autoSet=new Set(auto.map(a=>lc(a.name))); const lim=spellLimits(ch); const ci=casterInfo(ch);
   const wizL=ch.classes.filter(c=>c.id==='wizard').reduce((a,c)=>a+(+c.level),0); const onlyWiz=ch.classes.filter(c=>{const d=getClass(c.id);return d&&d.cast!=='none';}).every(c=>c.id==='wizard');
   const cants=[],prep=[],book=[],above=[]; const bonusC=[],bonusS=[];
-  ch.spells.forEach(e=>{ const d=spellByName(e.name); if(!d) return; const always=e.always||e.src==='feat'||autoSet.has(lc(e.name));
+  ch.spells.forEach(e=>{ const d=spellByName(e.name); if(!d) return; const always=e.always||e.src==='feat'||e.src==='species'||e.src==='item'||autoSet.has(lc(e.name));
     if(always){ (d.l===0?bonusC:bonusS).push(d.n); return; }
     if(d.l===0) cants.push(d.n); else { if(onlyWiz||e.book) book.push(d.n); if(e.prep) prep.push(d.n); if(ci.isCaster&&d.l>ci.maxLevel) above.push(d.n); } });
   auto.forEach(a=>{ const d=spellByName(a.name); if(!d) return; const l=(d.l===0?bonusC:bonusS); if(!l.includes(d.n)) l.push(d.n); });
@@ -2295,7 +2474,11 @@ function spClasses(sp){ const m={B:'Bard',C:'Cleric',D:'Druid',P:'Paladin',R:'Ra
 ACT.castgo=(el)=>{ const ch=cur(); const sp=spellByName(el.dataset.n); const sel=$('#castlv'); const lvl=sel?+sel.value:(sp.l||0); const ci=casterInfo(ch);
   let ev={type:'cast',spell:sp.n,level:lvl}; if(sp.l>0&&sel&&ci.slots[lvl-1]-(ch.slotsUsed[lvl-1]||0)<=0&&ci.pact) ev.pact=true; closeModal(); fire(ev,{src:'play'}); };
 ACT.spatk=()=>{ const ch=cur(); rollD20('Spell attack',spellAtk(ch)-exhPen(ch)); };
-function spellDmgExpr(sp,lvl,ch){ const m=sp.dd; if(!m) return null; const keys=Object.keys(m).map(Number).sort((a,b)=>a-b); let k=null; const ref=sp.ddk==='slot'?lvl:totalLevel(ch); keys.forEach(x=>{ if(x<=ref) k=x; }); if(k===null) k=keys[0]; return String(m[k]).replace(/\s*\+\s*MOD/,''); }
+let TOLL_HURT=false;
+function spellDmgExpr(sp,lvl,ch){ const m=(sp&&sp.ddAlt&&TOLL_HURT)?sp.ddAlt:(sp&&sp.dd); if(!m) return null; const keys=Object.keys(m).map(Number).sort((a,b)=>a-b); let k=null; const ref=sp.ddk==='slot'?lvl:totalLevel(ch); keys.forEach(x=>{ if(x<=ref) k=x; }); if(k===null) k=keys[0]; return String(m[k]).replace(/\s*\+\s*MOD/,''); }
+function tollToggleHTML(sp){ if(!sp||!sp.ddAlt) return ''; const ch=cur(); const keep=TOLL_HURT; TOLL_HURT=false; const a=spellDmgExpr(sp,0,ch); TOLL_HURT=true; const b=spellDmgExpr(sp,0,ch); TOLL_HURT=keep;
+  return `<label class="toll-tog"><input type="checkbox" data-a="tollhurt" ${TOLL_HURT?'checked':''}> Target is missing Hit Points → <b>${esc(b)}</b> (otherwise ${esc(a)})</label>`; }
+ACT.tollhurt=(el)=>{ TOLL_HURT=!!el.checked; const sp=spellByName('Toll the Dead'); document.querySelectorAll('[data-a=spdmg]').forEach(b=>{ if(lc(b.dataset.n)!=='toll the dead') return; const ex=spellDmgExpr(sp,0,cur()); if(/Roll damage/.test(b.textContent)) b.textContent='💥 Roll damage ('+ex+(sp.dt?' '+sp.dt:'')+')'; }); };
 ACT.spdmg=(el)=>{ const ch=cur(); const sp=spellByName(el.dataset.n); const sel=$('#castlv'); const lvl=sel?+sel.value:sp.l; const ex=spellDmgExpr(sp,lvl,ch); rollDice(ex,sp.n+' damage ('+(sp.dt||'')+')'); };
 ACT.sphd=(el)=>{ const ch=cur(); const sp=spellByName(el.dataset.n); const sel=$('#castlv'); const lvl=sel?+sel.value:sp.l; const e=String(sp.hd[lvl]||sp.hd[sp.l]||Object.values(sp.hd)[0]).replace(/MOD/,String(Math.max(0,casterInfo(ch).ab?abMod(ch,casterInfo(ch).ab):0))); rollDice(e,sp.n+' healing'); };
 /* spell picker */
@@ -2309,14 +2492,21 @@ function spellPicker(){ const ch=cur(); const f=S.ui.sp; const ci=casterInfo(ch)
   const html=`<div class="row"><input id="spq" placeholder="Search spells" value="${esc(f.q)}" data-s="ui.sp.q" class="live" data-fn="spq"></div>
    <div class="row"><select data-s="ui.sp.cls" data-fn="spq2"><option value="mine" ${f.cls==='mine'?'selected':''}>My class lists</option><option value="all" ${f.cls==='all'?'selected':''}>All spells</option>${Object.entries(letters).map(([n,l])=>`<option value="${l}" ${f.cls===l?'selected':''}>${cap(n)}</option>`).join('')}</select>
    <select data-s="ui.sp.lvl" data-fn="spq2"><option value="all">Any level</option>${[0,1,2,3,4,5,6,7,8,9].map(l=>`<option value="${l}" ${String(f.lvl)===String(l)?'selected':''}>${l?'Level '+l:'Cantrip'}</option>`).join('')}</select></div>
-   <p class="mut sm">${ci.isCaster?`Showing spells up to level ${maxL} (your highest spell slot). Higher-level spells appear when you get the slots.`:'This character has no spell slots, so every spell is shown.'}</p>
+   <label class="sw" style="margin:4px 0 8px"><input type="checkbox" data-s="ui.sp.bonus" data-fn="spq2" ${f.bonus?'checked':''}> Add as Species / Feat / Bonus spell (always prepared, doesn’t count against class limits)</label>
+    <p class="mut sm">${ci.isCaster?`Showing spells up to level ${maxL} (your highest spell slot). Higher-level spells appear when you get the slots.`:'This character has no spell slots, so every spell is shown.'}</p>
    <p class="mut sm">${total} match${total===1?'':'es'}${total>80?' (showing 80 — refine search)':''}. Tap a spell to read it first; tap + to add it. Custom spells are in Menu → Custom content.</p>
    <div id="splist">${list.map(s=>`<div class="line prow"><button class="pmain2" data-a="pvx" data-kind="spell" data-v="${esc(s.n)}" data-pick="pickspell"><b>${esc(s.n)}</b> <small>${s.l?'Level '+s.l:'Cantrip'} · ${DATA.school[s.s]||''} · ${esc(s.t)}${s.cc?' · Concentration':''}${s.ri?' · Ritual':''}</small> <i class="pvi">ⓘ</i></button><button class="padd" data-a="pickspell" data-n="${esc(s.n)}" ${have.has(lc(s.n))?'disabled':''} aria-label="${have.has(lc(s.n))?'Already added':'Add'} ${esc(s.n)}">${have.has(lc(s.n))?'✓':'+'}</button></div>`).join('')}</div>`;
   modal('Add spell',html,{kind:'spellpick',full:true}); }
 window.spq=function(v){ const pos=$('#spq')&&$('#spq').selectionStart; spellPicker(); const q=$('#spq'); if(q){ q.focus(); try{ q.setSelectionRange(pos,pos);}catch(e){} } };
 window.spq2=function(){ spellPicker(); };
 function spellAddWarning(ch,sp){ const sc=spellCounts(ch); if(autoSpells(ch).some(a=>lc(a.name)===lc(sp.n))) return ''; if(sp.l===0&&sc.cantrips.n>=sc.cantrips.max) return 'You already know '+sc.cantrips.n+' of '+sc.cantrips.max+' cantrips. Adding <b>'+esc(sp.n)+'</b> puts you over the limit. Remove a cantrip first, or add it anyway (your DM may allow it).'; if(sp.l>0&&sc.prepared.n>=sc.prepared.max) return 'You already have '+sc.prepared.n+' of '+sc.prepared.max+' prepared spells. Adding <b>'+esc(sp.n)+'</b> (prepared) puts you over the limit. Unprepare a spell first, or add it anyway (your DM may allow it).'; return ''; }
-ACT.pickspell=(el)=>{ const ch=cur(); const sp=spellByName(el.dataset.n); const add=()=>{ ch.spells.push({name:sp.n,prep:sp.l>0?true:false,src:'manual'}); save(); toast('Added '+sp.n); spellPicker(); render(); }; const w=spellAddWarning(ch,sp); if(w){ confirmBox('Over your limit',w,'Add anyway',()=>{ add(); }); return; } add(); };
+ACT.pickspell=(el)=>{ const ch=cur(); const sp=spellByName(el.dataset.n); const isBonus=!!(S.ui.sp&&S.ui.sp.bonus);
+  const isWiz=ch.classes.some(c=>c.id==='wizard');
+  const add=(prepOverride)=>{ const prep=isBonus?true:(prepOverride!=null?prepOverride:(sp.l>0?true:false));
+    ch.spells.push({name:sp.n,prep,always:isBonus||undefined,book:(!isBonus&&isWiz&&sp.l>0)?true:undefined,src:isBonus?'feat':'manual'}); save(); toast('Added '+sp.n+(isBonus?' (always prepared)':(!prep&&isWiz&&sp.l>0?' to spellbook':''))); spellPicker(); render(); };
+  if(isBonus){ add(true); return; }
+  if(isWiz&&sp.l>0){ const sc=spellCounts(ch); if(sc.prepared.n>=sc.prepared.max&&(!sc.book||sc.book.n<sc.book.max)){ add(false); return; } }
+  const w=spellAddWarning(ch,sp); if(w){ confirmBox('Over your limit',w,'Add anyway',()=>{ add(); }); return; } add(); };
 /* ---- Gear ---- */
 function tabGear(ch){
   const w=totalWeight(ch),cap=carryCap(ch); const pct=Math.min(100,w/cap*100); const att=ch.inventory.filter(i=>i.att).length;
@@ -2339,7 +2529,7 @@ ACT.idel=(el)=>{ const ch=cur(); ch.inventory=ch.inventory.filter(x=>x.id!==el.d
 /* ---- Notes ---- */
 function tabNotes(ch){
   const seg=S.ui.nseg||'journal'; let h=`<div class="seg">${[['journal','Journal'],['features','Features'],['notes','Quests & NPCs']].map(([k,l])=>`<button class="${seg===k?'on':''}" data-a="nseg" data-v="${k}">${l}</button>`).join('')}</div>`;
-  if(seg==='journal'){ h+=`<section class="card"><textarea id="jn" placeholder="Write a session note…" rows="3"></textarea><button class="btn pri" data-a="jadd">Add entry</button></section>${ch.journal.map(j=>`<section class="card"><div class="row"><b>${stamp(j.ts)}</b><button class="mini x" data-a="jdel" data-id="${j.id}">✕</button></div><p class="pre">${esc(j.text)}</p></section>`).join('')||'<p class="mut">No entries yet.</p>'}`; }
+  if(seg==='journal'){ h+=`<section class="card"><h3>Session Journal</h3><textarea id="jn" placeholder="Write a session note…" rows="3"></textarea><button class="btn pri" data-a="jadd">Add entry</button></section>${ch.journal.map(j=>`<section class="card"><div class="row"><b>${stamp(j.ts)}</b><button class="mini x" data-a="jdel" data-id="${j.id}" aria-label="Delete entry">✕</button></div><p class="pre">${esc(j.text)}</p></section>`).join('')||'<p class="mut" style="text-align:center;margin:8px 0">No journal entries yet.</p>'}<section class="card"><h3>General Notes</h3><textarea data-b="notes" data-live rows="5" placeholder="Character notes, reminders, imported notes…">${esc(ch.notes||'')}</textarea></section>`; }
   else if(seg==='features'){ const fl=featureList(ch),ft=feats(ch);
     h+=`<section class="card"><h3>Feats</h3>${ft.map(f=>`<div class="feat"><b>${esc(f.name)}</b> <small class="mut">${esc(f.src||'')}</small><div class="sm">${esc(f.sum||'')}</div></div>`).join('')||'<p class="mut">None</p>'}<button class="btn" data-a="addfeat">Add feat</button></section>`;
     h+=`<section class="card"><h3>Features & traits</h3>${fl.map(f=>`<div class="feat"><b>${esc(f.name)}</b> <small class="mut">${esc(f.src)}${f.act?' · '+{A:'Action',B:'Bonus Action',R:'Reaction'}[f.act]:''}</small><div class="sm">${esc(f.sum)}</div></div>`).join('')||'<p class="mut">None</p>'}<button class="btn" data-a="addfeature">Add custom feature</button></section>`; }
@@ -2570,7 +2760,7 @@ function levelRender(){ const c=W.cfg,ch=cur(),s=W.step; let h=stepBar(LEVEL_STE
       h+=`<p class="mut">Highest spell level you can learn: ${maxL}. New slots at this level: ${d.table[req.nl-1].sl.map((n,i)=>n?n+'× L'+(i+1):'').filter(Boolean).join(', ')}.</p>`;
       if(req.dCantrips>0) h+=`<h3>New cantrip${req.dCantrips>1?'s':''} — choose ${req.dCantrips}</h3><div class="chips">${pickable(0).map(x=>pchk(c.cantrips,x.n,req.dCantrips,'lvlcant','spell')).join('')}</div>`;
       if(req.book>0) h+=`<h3>Add ${req.book} spells to your spellbook</h3><p class="mut sm">${c.book.length}/${req.book}</p><div class="chips">${allSpells().filter(x=>(x.c||'').includes('W')&&x.l>=1&&x.l<=maxL&&!have.has(lc(x.n))).map(x=>chk(c.book,x.n,req.book,'lvlbook',`title="L${x.l}"`)).join('')}</div>`;
-      const nprep=Math.max(0,req.dPrepared); if(nprep>0){ const pool=c.cls==='wizard'?ch.spells.filter(x=>x.book&&!x.prep).map(x=>spellByName(x.name)).concat(c.book.map(spellByName)).filter(Boolean):allSpells().filter(x=>((x.c||'').includes(letter)||((c.cls==='bard'&&req.nl>=10)&&/[CDW]/.test(x.c||'')))&&x.l>=1&&x.l<=maxL&&!have.has(lc(x.n))); h+=`<h3>Prepare ${nprep} more spell${nprep>1?'s':''}</h3><p class="mut sm">${c.prep.length}/${nprep}</p><div class="chips">${pool.map(x=>chk(c.prep,x.n,nprep,'lvlprep',`title="L${x.l}"`)).join('')}</div>`; } } }
+      const nprep=Math.max(0,req.dPrepared); if(nprep>0){ const onlyW=ch.classes.filter(x=>{const dd=getClass(x.id);return dd&&dd.cast!=='none';}).every(x=>x.id==='wizard'); const pool=c.cls==='wizard'?ch.spells.filter(x=>(x.book||onlyW)&&!x.prep&&!x.always&&x.src!=='feat'&&x.src!=='species'&&x.src!=='item').map(x=>spellByName(x.name)).filter(x=>x&&x.l>=1&&x.l<=maxL).concat(c.book.map(spellByName)).filter(Boolean):allSpells().filter(x=>((x.c||'').includes(letter)||((c.cls==='bard'&&req.nl>=10)&&/[CDW]/.test(x.c||'')))&&x.l>=1&&x.l<=maxL&&!have.has(lc(x.n))); h+=`<h3>Prepare ${nprep} more spell${nprep>1?'s':''}</h3><p class="mut sm">${c.prep.length}/${nprep}</p><div class="chips">${pool.map(x=>chk(c.prep,x.n,nprep,'lvlprep',`title="L${x.l}"`)).join('')}</div>`; } } }
   else { const pv=levelPreview(ch,c); h+=`<section class="card"><h3>${esc(pv.name)}</h3><p>HP ${maxHP(pv)} · Prof ${sgn(profBonus(pv))} · ${pv.classes.map(k=>getClass(k.id).name+' '+k.level).join(' / ')}</p><p>Slots: ${casterInfo(pv).slots.map((n,i)=>n?n+'×L'+(i+1):'').filter(Boolean).join(', ')||'—'}${casterInfo(pv).pact?' · Pact '+casterInfo(pv).pact.n+'×L'+casterInfo(pv).pact.lvl:''}</p><p>New resources: ${pv.resources.map(r=>r.name+' '+r.max).join(', ')}</p></section>${(()=>{const e=ruleCheck(pv); return e.length?'<div class="errs">'+e.map(x=>'<div>⚠ '+esc(x)+'</div>').join('')+'</div>':'<p class="ok">✓ Rules checks pass.</p>';})()}`; }
   h+=wizNav(errs,s===LEVEL_STEPS.length-1,'Apply level up');
   sheetRefresh('Level Up',h); if(window.pvSelEnhance) pvSelEnhance($('#modal')); $('#modal').dataset.kind='wizard'; $('.sheet').classList.add('full'); }
@@ -3402,6 +3592,166 @@ const PHB_SPELL_TEXT={"Blade Ward": ["Attackers have a harder time landing blows
 /* v19: merge 2024 Player's Handbook spells (phbspells_data.js) into the built-in list. A player's own custom spell
    with the same name keeps priority until they choose to switch to the built-in entry (never changed silently). */
 (function(){ const have=new Set(DATA.spells.map(s=>String(s.n).toLowerCase())); PHB_SPELLS.forEach(s=>{ if(have.has(s.n.toLowerCase())) return; DATA.spells.push(s); SPELL_TEXT[DATA.spells.length-1]=PHB_SPELL_TEXT[s.n]; }); })();
+
+/* ===== v20: 2024 Player's Handbook built-in species, backgrounds, origin feats & subclasses =====
+   Exact 2024 mechanics; short original summaries marked "Source: 2024 Player's Handbook". */
+(function(){
+const S24=" Source: 2024 Player's Handbook.";
+/* ---- Species: Aasimar ---- */
+if(!DATA.species.aasimar) DATA.species.aasimar={
+  name:'Aasimar',type:'Humanoid',size:['Medium','Small'],speed:30,dv:60,
+  res_always:['Necrotic','Radiant'],cantrips:['Light'],
+  traits:[
+    {name:'Celestial Resistance',act:'',sum:'You have Resistance to Necrotic and Radiant damage.'+S24},
+    {name:'Darkvision (60 ft.)',act:'',sum:'You can see in Dim Light and Darkness out to 60 feet.'+S24},
+    {name:'Healing Hands',act:'A',sum:'Once per Long Rest, touch a creature to roll a number of d4s equal to your Proficiency Bonus and restore that many Hit Points.'+S24},
+    {name:'Light Bearer',act:'',sum:'You know the Light cantrip (Charisma is your spellcasting ability for it).'+S24},
+    {name:'Celestial Revelation (Level 3)',act:'B',sum:'Once per Long Rest at level 3+, transform for 1 minute to gain Heavenly Wings (fly speed), Inner Radiance (shed bright light and radiant damage), or Necrotic Shroud (frighten nearby foes), plus extra radiant/necrotic damage once per turn.'+S24}
+  ]
+};
+/* ---- All 12 remaining 2024 PHB Backgrounds ---- */
+const PHB_BGS={
+  artisan:{name:'Artisan',abs:['str','dex','int'],skills:['Investigation','Persuasion'],tools:["Artisan's Tools"],feat:'Crafter',toolchoice:"Artisan's Tools",eq:[{l:'A',items:[["Artisan's Tools",1],['Pouch',2],["Traveler's Clothes",1]],gp:32},{l:'B',items:[],gp:50}],src:"2024 Player's Handbook"},
+  charlatan:{name:'Charlatan',abs:['dex','con','cha'],skills:['Deception','Sleight of Hand'],tools:['Forgery Kit'],feat:'Skilled',toolchoice:'',eq:[{l:'A',items:[['Forgery Kit',1],['Costume',1],['Fine Clothes',1]],gp:15},{l:'B',items:[],gp:50}],src:"2024 Player's Handbook"},
+  entertainer:{name:'Entertainer',abs:['str','dex','cha'],skills:['Acrobatics','Performance'],tools:['Musical Instrument'],feat:'Musician',toolchoice:'Musical Instrument',eq:[{l:'A',items:[['Musical Instrument',1],['Costume',2],['Mirror',1],['Perfume',1],["Traveler's Clothes",1]],gp:11},{l:'B',items:[],gp:50}],src:"2024 Player's Handbook"},
+  farmer:{name:'Farmer',abs:['str','con','wis'],skills:['Animal Handling','Nature'],tools:["Carpenter's Tools"],feat:'Tough',toolchoice:'',eq:[{l:'A',items:[['Sickle',1],["Carpenter's Tools",1],["Healer's Kit",1],['Iron Pot',1],['Shovel',1],["Traveler's Clothes",1]],gp:30},{l:'B',items:[],gp:50}],src:"2024 Player's Handbook"},
+  guard:{name:'Guard',abs:['str','int','wis'],skills:['Athletics','Perception'],tools:['Gaming Set'],feat:'Alert',toolchoice:'Gaming Set',eq:[{l:'A',items:[['Spear',1],['Light Crossbow',1],['Bolts',20],['Gaming Set',1],['Hooded Lantern',1],['Manacles',1],['Quiver',1],["Traveler's Clothes",1]],gp:12},{l:'B',items:[],gp:50}],src:"2024 Player's Handbook"},
+  guide:{name:'Guide',abs:['dex','con','wis'],skills:['Stealth','Survival'],tools:["Cartographer's Tools"],feat:'Magic Initiate (Druid)',toolchoice:'',eq:[{l:'A',items:[['Shortbow',1],['Arrows',20],["Cartographer's Tools",1],['Bedroll',1],['Quiver',1],['Tent',1],["Traveler's Clothes",1]],gp:3},{l:'B',items:[],gp:50}],src:"2024 Player's Handbook"},
+  hermit:{name:'Hermit',abs:['con','wis','cha'],skills:['Medicine','Religion'],tools:['Herbalism Kit'],feat:'Healer',toolchoice:'',eq:[{l:'A',items:[['Quarterstaff',1],['Herbalism Kit',1],['Bedroll',1],['Book (philosophy)',1],['Lamp',1],['Oil',3],["Traveler's Clothes",1]],gp:16},{l:'B',items:[],gp:50}],src:"2024 Player's Handbook"},
+  merchant:{name:'Merchant',abs:['con','int','cha'],skills:['Animal Handling','Persuasion'],tools:["Navigator's Tools"],feat:'Lucky',toolchoice:'',eq:[{l:'A',items:[["Navigator's Tools",1],['Pouch',2],["Traveler's Clothes",1]],gp:22},{l:'B',items:[],gp:50}],src:"2024 Player's Handbook"},
+  noble:{name:'Noble',abs:['str','int','cha'],skills:['History','Persuasion'],tools:['Gaming Set'],feat:'Skilled',toolchoice:'Gaming Set',eq:[{l:'A',items:[['Gaming Set',1],['Fine Clothes',1],['Perfume',1]],gp:29},{l:'B',items:[],gp:50}],src:"2024 Player's Handbook"},
+  sailor:{name:'Sailor',abs:['str','dex','wis'],skills:['Acrobatics','Perception'],tools:["Navigator's Tools"],feat:'Tavern Brawler',toolchoice:'',eq:[{l:'A',items:[['Dagger',1],["Navigator's Tools",1],['Rope',1],["Traveler's Clothes",1]],gp:20},{l:'B',items:[],gp:50}],src:"2024 Player's Handbook"},
+  scribe:{name:'Scribe',abs:['dex','int','wis'],skills:['Investigation','Perception'],tools:["Calligrapher's Supplies"],feat:'Skilled',toolchoice:'',eq:[{l:'A',items:[["Calligrapher's Supplies",1],['Fine Clothes',1],['Lamp',1],['Oil',3],['Parchment',12]],gp:23},{l:'B',items:[],gp:50}],src:"2024 Player's Handbook"},
+  wayfarer:{name:'Wayfarer',abs:['dex','wis','cha'],skills:['Insight','Stealth'],tools:["Thieves' Tools"],feat:'Lucky',toolchoice:'',eq:[{l:'A',items:[['Dagger',2],["Thieves' Tools",1],['Gaming Set',1],['Bedroll',1],['Pouch',2],["Traveler's Clothes",1]],gp:16},{l:'B',items:[],gp:50}],src:"2024 Player's Handbook"}
+};
+Object.keys(PHB_BGS).forEach(k=>{ if(!DATA.backgrounds[k]) DATA.backgrounds[k]=PHB_BGS[k]; });
+/* ---- All 6 remaining 2024 PHB Origin Feats ---- */
+const PHB_FEATS={
+  Crafter:{name:'Crafter',cat:'origin',sum:'Gain proficiency with three Artisan’s Tools, a 20% discount on nonmagical gear, and craft one quick piece of everyday gear during a Long Rest.'+S24},
+  Healer:{name:'Healer',cat:'origin',sum:'Spend a Healer’s Kit use as an Action to let a creature spend a Hit Point Die to heal (plus your Proficiency Bonus), and reroll 1s on your healing dice.'+S24},
+  Lucky:{name:'Lucky',cat:'origin',sum:'Gain Luck Points equal to your Proficiency Bonus (regained on a Long Rest) to give yourself Advantage on a d20 test or impose Disadvantage on an attack against you.'+S24},
+  Musician:{name:'Musician',cat:'origin',sum:'Gain proficiency with three Musical Instruments, and play after a Short or Long Rest to grant Heroic Inspiration to allies up to your Proficiency Bonus.'+S24},
+  'Tavern Brawler':{name:'Tavern Brawler',cat:'origin',sum:'Your Unarmed Strikes deal 1d4 + Strength damage, reroll 1s on unarmed damage, can push a target 5 feet once per turn, and you are proficient with improvised weapons.'+S24},
+  Tough:{name:'Tough',cat:'origin',sum:'Your Hit Point maximum increases by twice your character level, and rises by +2 every time you gain a level.'+S24}
+};
+Object.keys(PHB_FEATS).forEach(k=>{ if(!DATA.feats[k]) DATA.feats[k]=PHB_FEATS[k]; });
+/* ---- 16 Iconic 2024 PHB Subclasses ---- */
+const PHB_SUBS={
+  'abjurer':{name:'Abjurer',cls:'wizard',feats:[
+    {lvl:3,name:'Abjuration Savant',act:'',sum:'Add extra Abjuration spells to your spellbook as you unlock new spell levels.'+S24},
+    {lvl:3,name:'Arcane Ward',act:'',sum:'Casting an Abjuration spell with a slot creates or recharges a protective ward with Hit Points equal to twice your Wizard level plus your Intelligence modifier.'+S24},
+    {lvl:6,name:'Projected Ward',act:'R',sum:'Use your Reaction to let your Arcane Ward absorb damage dealt to a creature you can see within 30 feet.'+S24},
+    {lvl:10,name:'Spell Breaker',act:'',sum:'Always have Counterspell and Dispel Magic prepared; add your Proficiency Bonus to their ability checks and keep your slot if Counterspell fails.'+S24},
+    {lvl:14,name:'Spell Resistance',act:'',sum:'You have Advantage on saving throws against spells and Resistance to the damage of spells.'+S24}
+  ],spells:{10:['Counterspell','Dispel Magic']}},
+  'diviner':{name:'Diviner',cls:'wizard',feats:[
+    {lvl:3,name:'Divination Savant',act:'',sum:'Add extra Divination spells to your spellbook as you unlock new spell levels.'+S24},
+    {lvl:3,name:'Portent',act:'',sum:'After a Long Rest, roll two d20s and record them; replace any d20 test you can see with a stored roll before the roll is made.'+S24},
+    {lvl:6,name:'Expert Divination',act:'',sum:'Casting a level 2+ Divination spell with a slot restores one expended lower-level spell slot (up to level 5).'+S24},
+    {lvl:10,name:'The Third Eye',act:'B',sum:'As a Bonus Action, gain Darkvision 120 ft., Greater Comprehension of languages, or See Invisibility until your next rest.'+S24},
+    {lvl:14,name:'Greater Portent',act:'',sum:'Roll three d20s for your Portent feature instead of two.'+S24}
+  ],spells:{}},
+  'illusionist':{name:'Illusionist',cls:'wizard',feats:[
+    {lvl:3,name:'Illusion Savant',act:'',sum:'Add extra Illusion spells to your spellbook as you unlock new spell levels.'+S24},
+    {lvl:3,name:'Improved Illusions',act:'',sum:'You can cast Illusion spells without Verbal components, increase their range by 60 feet, and Minor Illusion creates both sound and image.'+S24},
+    {lvl:6,name:'Phantasmal Creatures',act:'',sum:'Always have Summon Beast and Summon Fey prepared as Illusion spells, and can cast either once per Long Rest without a slot.'+S24},
+    {lvl:10,name:'Illusory Self',act:'R',sum:'When a creature hits you with an attack, use your Reaction to interpose an illusory duplicate so the attack misses instead.'+S24},
+    {lvl:14,name:'Illusory Reality',act:'B',sum:'Choose one inanimate, nonmagical object in an Illusion spell and make it physically real for 1 minute.'+S24}
+  ],spells:{6:['Summon Beast','Summon Fey']}},
+  'battle-master':{name:'Battle Master',cls:'fighter',feats:[
+    {lvl:3,name:'Combat Superiority',act:'',sum:'Learn three tactical Maneuvers and gain four d8 Superiority Dice (regained on a Short or Long Rest) to fuel them.'+S24},
+    {lvl:3,name:'Student of War',act:'',sum:'Gain proficiency with one Artisan’s Tool and one Fighter skill.'+S24},
+    {lvl:7,name:'Know Your Enemy',act:'B',sum:'Study a creature within 30 feet as a Bonus Action to learn its immunities, resistances, and vulnerabilities.'+S24},
+    {lvl:10,name:'Improved Combat Superiority',act:'',sum:'Your Superiority Dice become d10s (and d12s at level 18).'+S24},
+    {lvl:15,name:'Relentless',act:'',sum:'Once per turn, use a Maneuver with a d8 without spending a Superiority Die.'+S24}
+  ],spells:{}},
+  'eldritch-knight':{name:'Eldritch Knight',cls:'fighter',cast:'third',feats:[
+    {lvl:3,name:'Spellcasting (Eldritch Knight)',act:'',sum:'Cast Wizard spells using Intelligence (1/3 caster progression).'+S24},
+    {lvl:3,name:'War Bond',act:'B',sum:'Bond with up to two weapons so you cannot be disarmed and can summon one to your hand as a Bonus Action.'+S24},
+    {lvl:7,name:'War Magic',act:'',sum:'When you take the Attack action, replace one attack with a Wizard cantrip that has a casting time of an Action.'+S24},
+    {lvl:10,name:'Eldritch Strike',act:'',sum:'A creature you hit with a weapon attack has Disadvantage on its next save against a spell you cast before the end of your next turn.'+S24},
+    {lvl:15,name:'Arcane Charge',act:'',sum:'Teleport up to 30 feet to an unoccupied space when you use Action Surge.'+S24},
+    {lvl:18,name:'Improved War Magic',act:'',sum:'Replace two attacks in your Attack action with a level 1 or 2 Wizard spell.'+S24}
+  ],spells:{}},
+  'arcane-trickster':{name:'Arcane Trickster',cls:'rogue',cast:'third',feats:[
+    {lvl:3,name:'Spellcasting (Arcane Trickster)',act:'',sum:'Cast Wizard spells using Intelligence (1/3 caster progression) and always know Mage Hand.'+S24},
+    {lvl:3,name:'Mage Hand Legerdemain',act:'B',sum:'Make your Mage Hand invisible and use it as a Bonus Action to pick pockets or use Thieves’ Tools at range.'+S24},
+    {lvl:9,name:'Magical Ambush',act:'',sum:'If you are Invisible when you cast a spell, targets have Disadvantage on their first saving throw against it.'+S24},
+    {lvl:13,name:'Versatile Trickster',act:'',sum:'Use your Mage Hand to distract a foe within 5 feet, giving you Advantage on attacks against it.'+S24},
+    {lvl:17,name:'Spell Thief',act:'R',sum:'Use your Reaction to force a caster targeting you to make a save; on a failure, negate the spell and temporarily steal it.'+S24}
+  ],spells:{3:['Mage Hand']}},
+  'assassin':{name:'Assassin',cls:'rogue',feats:[
+    {lvl:3,name:'Assassinate',act:'',sum:'You have Advantage on Initiative rolls and on attacks against creatures that haven’t acted yet, dealing extra damage equal to your Rogue level on the first round.'+S24},
+    {lvl:3,name:'Assassin’s Tools',act:'',sum:'Gain proficiency with the Disguise Kit and Poisoner’s Kit.'+S24},
+    {lvl:9,name:'Infiltration Expertise',act:'',sum:'Skillfully mimic speech and handwriting, and move at full speed while aiming with Steady Aim.'+S24},
+    {lvl:13,name:'Envenom Weapons',act:'',sum:'When you use Cunning Strike Poison, the target takes extra Poison damage that ignores Resistance.'+S24},
+    {lvl:17,name:'Death Strike',act:'',sum:'A creature hit by your first-round Sneak Attack must make a Constitution save or take double damage from the attack.'+S24}
+  ],spells:{}},
+  'light-domain':{name:'Light Domain',cls:'cleric',feats:[
+    {lvl:3,name:'Light Domain Spells',act:'',sum:'Always-prepared radiant and fire spells as you gain Cleric levels.'+S24},
+    {lvl:3,name:'Radiance of the Dawn',act:'A',sum:'Channel Divinity: dispel magical darkness and deal 2d10 + Cleric level Radiant damage in a 30-foot emanation (Constitution save for half).'+S24},
+    {lvl:3,name:'Warding Flare',act:'R',sum:'Use your Reaction to impose Disadvantage on an attack roll made by a creature within 30 feet.'+S24},
+    {lvl:6,name:'Improved Warding Flare',act:'',sum:'Regain Warding Flare uses on a Short Rest, and grant the protected ally Temporary Hit Points.'+S24},
+    {lvl:17,name:'Corona of Light',act:'A',sum:'Emit bright sunlight for 1 minute that gives enemies Disadvantage on saves against Fire and Radiant spells.'+S24}
+  ],spells:{3:['Burning Hands','Faerie Fire','Scorching Ray','See Invisibility'],5:['Daylight','Fireball'],7:['Arcane Eye','Wall of Fire'],9:['Flame Strike','Scrying']}},
+  'circle-of-the-moon':{name:'Circle of the Moon',cls:'druid',feats:[
+    {lvl:3,name:'Circle Forms',act:'B',sum:'Use Wild Shape as a Bonus Action into tougher Beasts (up to CR = Druid level / 3), with improved AC and Temporary Hit Points.'+S24},
+    {lvl:3,name:'Circle of the Moon Spells',act:'',sum:'Always-prepared lunar and healing spells that you can cast even while in Wild Shape.'+S24},
+    {lvl:6,name:'Improved Circle Forms',act:'',sum:'Your Wild Shape attacks can deal Radiant damage and you add your Wisdom modifier to Constitution saves.'+S24},
+    {lvl:10,name:'Moonlight Step',act:'B',sum:'Teleport up to 30 feet as a Bonus Action and gain Advantage on your next attack.'+S24},
+    {lvl:14,name:'Lunar Form',act:'',sum:'Deal extra Radiant damage once per turn in Wild Shape and bring an ally along with Moonlight Step.'+S24}
+  ],spells:{3:['Cure Wounds','Moonbeam','Starry Wisp'],5:['Conjure Animals'],7:['Fount of Moonlight'],9:['Mass Cure Wounds']}},
+  'oath-of-vengeance':{name:'Oath of Vengeance',cls:'paladin',feats:[
+    {lvl:3,name:'Oath of Vengeance Spells',act:'',sum:'Always-prepared pursuit and smiting spells.'+S24},
+    {lvl:3,name:'Vow of Enmity',act:'',sum:'Channel Divinity: when you take the Attack action, gain Advantage on attack rolls against one creature within 30 feet for 1 minute.'+S24},
+    {lvl:7,name:'Relentless Avenger',act:'',sum:'When you hit with an Opportunity Attack, reduce the target’s speed to 0 and move up to half your speed without provoking.'+S24},
+    {lvl:15,name:'Soul of Vengeance',act:'R',sum:'When your Vow of Enmity target makes an attack, use your Reaction to make a melee attack against it.'+S24},
+    {lvl:20,name:'Avenging Angel',act:'B',sum:'Transform for 10 minutes with a 60-foot fly speed and a frightening aura.'+S24}
+  ],spells:{3:['Bane',"Hunter's Mark"],5:['Hold Person','Misty Step'],9:['Haste','Protection from Energy'],13:['Banishment','Dimension Door'],17:['Hold Monster','Scrying']}},
+  'gloom-stalker':{name:'Gloom Stalker',cls:'ranger',feats:[
+    {lvl:3,name:'Dread Ambusher',act:'',sum:'Add Wisdom to Initiative, gain +10 feet speed on turn 1, and deal extra Psychic damage on a hit (uses equal to Wisdom modifier).'+S24},
+    {lvl:3,name:'Gloom Stalker Magic',act:'',sum:'Always-prepared shadow and ambush spells.'+S24},
+    {lvl:3,name:'Umbral Sight',act:'',sum:'Gain or extend Darkvision by 60 feet, and become Invisible to creatures relying on Darkvision while in Darkness.'+S24},
+    {lvl:7,name:'Iron Mind',act:'',sum:'Gain proficiency in Wisdom saving throws (or Intelligence/Charisma if already proficient).'+S24},
+    {lvl:11,name:'Stalker’s Flurry',act:'',sum:'Your Dread Ambusher strike deals 2d8 extra Psychic damage and can either trigger a follow-up attack or frighten nearby foes.'+S24},
+    {lvl:15,name:'Shadowy Dodge',act:'R',sum:'Use your Reaction to impose Disadvantage on an attack against you and teleport 30 feet.'+S24}
+  ],spells:{3:['Disguise Self'],5:['Rope Trick'],9:['Fear'],13:['Greater Invisibility'],17:['Seeming']}},
+  'path-of-the-wild-heart':{name:'Path of the Wild Heart',cls:'barbarian',feats:[
+    {lvl:3,name:'Animal Speaker',act:'',sum:'Cast Beast Sense and Speak with Animals as Rituals.'+S24},
+    {lvl:3,name:'Rage of the Wilds',act:'',sum:'When you Rage, choose Bear (broad damage resistances), Eagle (Bonus Action Disengage/Dash), or Wolf (allies get Advantage against adjacent foes).'+S24},
+    {lvl:6,name:'Aspect of the Wilds',act:'',sum:'Gain a lasting wild boon (Owl darkvision, Panther climb speed, or Salmon swim speed), changeable on a Long Rest.'+S24},
+    {lvl:10,name:'Nature Speaker',act:'',sum:'Cast Commune with Nature as a Ritual.'+S24},
+    {lvl:14,name:'Power of the Wilds',act:'',sum:'While raging, gain a Falcon fly speed, Lion taunt aura, or Ram prone-knockdown.'+S24}
+  ],spells:{3:['Beast Sense','Speak with Animals']}},
+  'college-of-valor':{name:'College of Valor',cls:'bard',feats:[
+    {lvl:3,name:'Combat Inspiration',act:'',sum:'Allies can add your Bardic Inspiration die to weapon damage rolls or as a Reaction to their Armor Class.'+S24},
+    {lvl:3,name:'Martial Training',act:'',sum:'Gain proficiency with Medium Armor, Shields, and Martial Weapons, and use a weapon as a Spellcasting Focus.'+S24},
+    {lvl:6,name:'Extra Attack (Valor)',act:'',sum:'Attack twice when you take the Attack action, and you can replace one attack with a cantrip.'+S24},
+    {lvl:14,name:'Battle Magic',act:'B',sum:'After casting a spell with a casting time of an Action, make one weapon attack as a Bonus Action.'+S24}
+  ],spells:{}},
+  'warrior-of-shadow':{name:'Warrior of Shadow',cls:'monk',feats:[
+    {lvl:3,name:'Shadow Arts',act:'A',sum:'Spend 1 Focus Point to cast Darkness you can see through, gain Darkvision 60 ft. (or +60 ft.), and know Minor Illusion.'+S24},
+    {lvl:6,name:'Shadow Step',act:'B',sum:'In Dim Light or Darkness, teleport up to 60 feet to another dim/dark space as a Bonus Action and gain Advantage on your next melee attack.'+S24},
+    {lvl:11,name:'Improved Shadow Step',act:'',sum:'Spend 1 Focus Point to ignore the dim/dark requirement on Shadow Step and make an Unarmed Strike right after.'+S24},
+    {lvl:17,name:'Cloak of Shadows',act:'A',sum:'Spend 3 Focus Points to become Invisible, partially incorporeal, and make Flurry of Blows without spending Focus.'+S24}
+  ],spells:{3:['Minor Illusion','Darkness']}},
+  'wild-magic-sorcery':{name:'Wild Magic Sorcery',cls:'sorcerer',feats:[
+    {lvl:3,name:'Wild Magic Surge',act:'',sum:'After casting a leveled Sorcerer spell, roll a d20; on a 20, trigger an unpredictable Wild Magic effect.'+S24},
+    {lvl:3,name:'Tides of Chaos',act:'',sum:'Gain Advantage on one d20 test; casting a leveled spell afterwards automatically triggers a Wild Magic Surge and recharges this feature.'+S24},
+    {lvl:6,name:'Bend Luck',act:'R',sum:'Spend 1 Sorcery Point as a Reaction to add or subtract 1d4 from another creature’s d20 test.'+S24},
+    {lvl:14,name:'Controlled Chaos',act:'',sum:'Roll twice on the Wild Magic Surge table and choose which effect occurs.'+S24},
+    {lvl:18,name:'Tamed Surge',act:'',sum:'Once per Long Rest, pick a specific Wild Magic Surge effect when you cast a Sorcerer spell.'+S24}
+  ],spells:{}},
+  'archfey-patron':{name:'Archfey Patron',cls:'warlock',feats:[
+    {lvl:3,name:'Archfey Spells',act:'',sum:'Always-prepared fey enchantment and illusion spells.'+S24},
+    {lvl:3,name:'Steps of the Fey',act:'B',sum:'Cast Misty Step without a slot a number of times equal to your Charisma modifier per Long Rest, adding Refreshing or Taunting Step effects.'+S24},
+    {lvl:6,name:'Misty Escape',act:'R',sum:'When you take damage, use your Reaction to cast Misty Step with additional Disappearing or Dreadful Step options.'+S24},
+    {lvl:10,name:'Beguiling Defenses',act:'',sum:'You are immune to the Charmed condition and can use your Reaction to halve damage and reflect Psychic damage back at an attacker.'+S24},
+    {lvl:14,name:'Bewitching Magic',act:'',sum:'Immediately cast Misty Step as part of casting an Enchantment or Illusion spell with a slot.'+S24}
+  ],spells:{3:['Calm Emotions','Faerie Fire','Misty Step','Phantasmal Force','Sleep'],5:['Blink','Plant Growth'],7:['Dominate Beast','Greater Invisibility'],9:['Dominate Person','Seeming']}}
+};
+Object.keys(PHB_SUBS).forEach(k=>{ if(!DATA.subclasses[k]) DATA.subclasses[k]=PHB_SUBS[k]; });
+})();
 
 /* ===== Preview-before-choose: one reusable bottom sheet for any list you pick from ===== */
 function pvRich(t){ t=esc(t); t=t.replace(/\*\*\*(.+?)\*\*\*/g,'<b><i>$1</i></b>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[^*])\*([^*]+?)\*(?!\*)/g,'$1<i>$2</i>'); return t; }
@@ -4431,10 +4781,13 @@ function spellDetailHTML(ch,n){ const sp=spellByName(n); const e=spEntry(ch,n); 
   else h+=`<p class="hint">${book?'This spell is in your spellbook but not prepared.':'This spell is not prepared.'} Prepare it to cast it${sp.ri&&spCanRitual(ch,sp,e)?', or cast it as a Ritual':''}.</p>`;
   if(spCanRitual(ch,sp,e)) h+=`<button class="btn" data-a="castritual" data-n="${esc(sp.n)}">📜 Cast as a Ritual (no slot, +10 minutes)</button>`;
   if(sp.at) h+=`<button class="btn" data-a="spatk">🎯 Roll spell attack (${sgn(spellAtk(ch)-exhPen(ch))})</button>`;
+  if(sp.ddAlt&&typeof tollToggleHTML==='function') h+=tollToggleHTML(sp);
   if(dmg) h+=`<button class="btn" data-a="spdmg" data-n="${esc(sp.n)}">💥 Roll damage (${esc(dmg)}${sp.dt?' '+esc(sp.dt):''})</button>`;
   if(sp.hd) h+=`<button class="btn" data-a="sphd" data-n="${esc(sp.n)}">💚 Roll healing</button>`;
   if(e&&sp.l&&!e.always) h+=`<button class="btn ${e.prep?'':'pri2'}" data-a="spdprep" data-n="${esc(sp.n)}">${e.prep?'Unprepare':'Prepare'} ${esc(sp.n)}</button>`;
-  if(e&&e.always) h+=`<p class="hint">Always prepared (${esc(e.src||'feature')}) — it doesn't count against your prepared spells.</p>`;
+  const isAuto=autoSpells(ch).some(a=>lc(a.name)===lc(sp.n));
+  if(e&&e.always) h+=`<p class="hint">Always prepared (${esc(e.src||'feature')}) — it doesn't count against your class limits.</p>`;
+  if(e&&!isAuto) h+=`<label class="sw" style="margin:4px 0"><input type="checkbox" data-a="spdbonus" data-n="${esc(sp.n)}" ${e.always||e.src==='feat'||e.src==='species'||e.src==='item'?'checked':''}> Bonus spell (species, feat, or item — always prepared)</label>`;
   if(!e) h+=`<button class="btn" data-a="spdadd" data-n="${esc(sp.n)}">+ Add to my spells</button>`;
   h+=`</div>${base.html}</div>`;
   return h; }
@@ -4454,6 +4807,8 @@ ACT.castgo=(el)=>{ const ch=cur(); const sp=spellByName(el.dataset.n); const sel
 { const _cast=APPLY.cast; APPLY.cast=function(ev,ch,camp,o){ const sp=spellByName(ev.spell); const prev=ch.conc;
   if(ev.ritual){ if(!sp||!sp.ri) return {ok:false,msg:(sp?sp.n:ev.spell)+' is not a Ritual spell'}; if(sp.cc) ch.conc=sp.n; return {ok:true,msg:'Cast '+sp.n+' as a Ritual (no slot used, takes 10 minutes longer)'+(sp.cc?' — concentrating':'')+(sp.cc&&prev&&lc(prev)!==lc(sp.n)?'; ended Concentration on '+prev:'')}; }
   const r=_cast.apply(this,arguments); if(r&&r.ok&&sp&&sp.cc&&prev&&lc(prev)!==lc(sp.n)) r.msg+='; ended Concentration on '+prev; return r; }; }
+
+ACT.spdbonus=(el)=>{ const ch=cur(); const e=ch.spells.find(s=>lc(s.name)===lc(el.dataset.n)); if(!e) return; const on=!!el.checked; e.always=on; if(on){ e.prep=true; if(!e.src||e.src==='class'||e.src==='manual'||e.src==='file') e.src='feat'; } else { if(e.src==='feat'||e.src==='species'||e.src==='item') e.src='class'; } save(); render(); spellDetail(e.name); };
 
 /* ===== Dice rail: slim, always-visible column of dice on the right edge (every tab) ===== */
 const RAIL_DICE=[4,6,8,10,12,20,100];
@@ -4719,19 +5074,21 @@ let UF=null; // {file,kind,P,rows,extra}
 const UF_ABN={str:'strength',dex:'dexterity',con:'constitution',int:'intelligence',wis:'wisdom',cha:'charisma'};
 const UF_COIN={pp:'platinum',gp:'gold',ep:'electrum',sp:'silver',cp:'copper'};
 const ufNum=s=>+String(s).replace(/,/g,'');
-function ufBlankP(){ return {name:'',cls:'',level:0,hp:null,hpMax:null,xp:null,ab:{},coins:{},items:null,spells:null,feats:[],features:[],conds:null,exh:null,notes:[],unparsed:[],src:''}; }
+function ufBlankP(){ return {name:'',cls:'',level:0,hp:null,hpMax:null,xp:null,ab:{},coins:{},items:null,spells:null,feats:[],features:[],conds:null,exh:null,notes:[],unparsed:[],src:'',species:null,bg:null,quests:'',npcs:'',backstory:'',appearance:'',journal:[],companions:null}; }
 /* ---- plain text / markdown ---- */
 function ufSplitList(s){ const out=[]; let d=0,b=''; for(const c of s){ if(c==='('||c==='[') d++; if(c===')'||c===']') d=Math.max(0,d-1); if((c===','||c===';')&&!d){ if(b.trim()) out.push(b.trim()); b=''; } else b+=c; } if(b.trim()) out.push(b.trim()); return out; }
 function ufItem(s){ s=s.replace(/^\s*(?:[-*•+]|\d+[.)])\s+/,'').replace(/\*\*|__|`/g,'').replace(/\s*\(\s*[\d.]+\s*lbs?\.?\s*\)\s*$/i,'').replace(/\s+[-–—]\s+[\d.]+\s*lbs?\.?$/i,'').trim(); let q=1,m;
   if((m=s.match(/^(\d+)\s*[x×]?\s+(.+)$/i))){ q=+m[1]; s=m[2]; } else if((m=s.match(/^(.+?)\s*[x×]\s*(\d+)$/i))||(m=s.match(/^(.+?)\s*\((\d+)\)$/))){ q=+m[2]; s=m[1]; }
   return {name:s.trim(),qty:Math.max(1,q)}; }
-const UF_SEC=[[/^(inventory|equipment|items|gear|backpack|treasure|loot)$/,'items'],[/^(spells?|spells? known|prepared spells|spellbook|cantrips|spells? (?:&|and) cantrips|spellcasting)$/,'spells'],[/^(features?|feats?|traits?|class features|features? (?:&|and) traits|abilities and features|other features)$/,'feats'],[/^(conditions?|status)$/,'conds'],[/^(notes|session notes|backstory|journal|other notes|personality)$/,'notes'],[/^(currency|money|coins|gold|wealth)$/,'coins']];
+const UF_SEC=[[/^(inventory|equipment|items|gear|backpack|treasure|loot)$/,'items'],[/^(spellbook)$/,'spellbook'],[/^(spells?|spells? known|prepared spells|cantrips|spells? (?:&|and) cantrips|spellcasting)$/,'spells'],[/^(features?|feats?|traits?|class features|features? (?:&|and) traits|abilities and features|other features)$/,'feats'],[/^(conditions?|status)$/,'conds'],[/^(quests?|active quests?|objectives?|missions?)$/,'quests'],[/^(npcs?|allies|contacts|organizations|allies (?:&|and) organizations)$/,'npcs'],[/^(backstory|character backstory|biography|background story)$/,'backstory'],[/^(appearance|physical appearance|physical description)$/,'appearance'],[/^(notes|session notes|journal|other notes|personality)$/,'notes'],[/^(currency|money|coins|gold|wealth)$/,'coins']];
 function ufSecOf(h){ h=lc(h).replace(/[^a-z& ]/g,'').trim(); for(const [re,k] of UF_SEC) if(re.test(h)) return k; return null; }
 function ufParseText(text,src){ const P=ufBlankP(); P.src=src||'text'; const CN=Object.values(DATA.classes).map(c=>c.name); const clsRe=new RegExp('\\b('+CN.join('|')+')\\b\\s*(?:level\\s*)?(\\d{1,2})\\b','i'); const clsRe2=new RegExp('\\blevel\\s*(\\d{1,2})\\s+(?:[A-Za-z-]+\\s+)?('+CN.join('|')+')\\b','i');
   let sec=null; const lines=String(text).replace(/\r/g,'').split('\n');
   const take=(line)=>{ // key: value facts that can appear anywhere; returns true when the line was understood
    let m,hit=false; const L=line;
    if((m=L.match(/^\s*(?:character\s*)?name\s*[:=]\s*(.+)$/i))){ P.name=m[1].trim(); return true; }
+   if((m=L.match(/^\s*(?:species|race)\s*[:=]\s*(.+)$/i))){ const rawSp=m[1].trim(); const spM=allSpecies().find(([id,d])=>lc(rawSp).includes(lc(d.name))); if(spM){ const [sid,sd]=spM; const rem=rawSp.replace(new RegExp(sd.name,'i'),'').replace(/[()\-–—:,]/g,' ').trim(); const opt=typeof resolveSpeciesOpt==='function'?resolveSpeciesOpt(sd,rem||rawSp):''; P.species={id:sid,opt:opt||''}; return true; } }
+   if((m=L.match(/^\s*background\s*[:=]\s*(.+)$/i))){ const bgM=allBgs().find(([id,d])=>lc(d.name)===lc(m[1].trim())); if(bgM){ P.bg={id:bgM[0]}; return true; } }
    if((m=L.match(clsRe))){ P.cls=m[1]; P.level=+m[2]; hit=true; } else if((m=L.match(clsRe2))){ P.level=+m[1]; P.cls=m[2]; hit=true; } else if((m=L.match(/\b(?:character\s*)?level\s*[:=]?\s*(\d{1,2})\b/i))&&!/spell|slot/i.test(L)){ P.level=+m[1]; hit=true; }
    if((m=L.match(/\b(?:hp|hit points)\b[^\d\n]{0,12}(\d+)\s*(?:\/|of|out of)\s*(\d+)/i))){ P.hp=+m[1]; P.hpMax=+m[2]; hit=true; }
    else { if((m=L.match(/\b(?:max(?:imum)?\s*(?:hp|hit points)|(?:hp|hit points?)\s*max(?:imum)?|hit point maximum)\s*[:=]?\s*(\d+)/i))){ P.hpMax=+m[1]; hit=true; }
@@ -4750,6 +5107,7 @@ function ufParseText(text,src){ const P=ufBlankP(); P.src=src||'text'; const CN=
    const hm=line.match(/^#{1,6}\s*(.+?)\s*:?\s*$/)||line.match(/^([A-Za-z][A-Za-z &]{1,30}?)\s*:\s*(.*)$/);
    if(hm){ const k=ufSecOf(hm[1]); if(k==='coins'&&!/^#/.test(line)&&take(line)){ sec=null; return; } if(k){ sec=k; const rest=(line.match(/^[^:]+:\s*(.+)$/)||[])[1]; if(rest&&!/^#/.test(line)) ufSecLine(P,sec,rest); if(k==='conds'&&!rest&&/^#/.test(line)) P.conds=P.conds||[]; return; } if(/^#/.test(line)){ sec=null; if(take(line.replace(/^#+\s*/,''))) return; return; } }
    if(sec==='notes'){ P.notes.push(line.replace(/^\s*[-*•+]\s+/,'')); return; }
+   if(sec==='quests'||sec==='npcs'||sec==='backstory'||sec==='appearance'){ P[sec]=(P[sec]?P[sec]+'\n':'')+line; return; }
    if(sec&&sec!=='notes'){ if(sec!=='spells'&&(sec==='coins'||!/^\s*[-*•+]|^\s*\d+[.)]\s/.test(line))&&take(line)) return; ufSecLine(P,sec,line); return; }
    if(!take(line)) P.unparsed.push(line); });
   return P; }
@@ -4758,7 +5116,7 @@ function ufSecLine(P,sec,line){ const s=line.replace(/^\s*(?:[-*•+]|\d+[.)])\s
   if(sec==='conds') return ufConds(P,s);
   if(sec==='coins'){ const Q=ufParseText(s); Object.assign(P.coins,Object.fromEntries(Object.entries(Q.coins).filter(([k])=>P.coins[k]==null))); return; }
   if(sec==='items'){ P.items=P.items||[]; const parts=s.length>60&&!/[,;]/.test(s)?[s]:ufSplitList(s); parts.forEach(x=>{ const cm=x.match(/^(\d[\d,]*)\s*(pp|gp|ep|sp|cp)$/i); if(cm){ const k=lc(cm[2]); if(P.coins[k]==null) P.coins[k]=ufNum(cm[1]); return; } const it=ufItem(x); if(it.name) P.items.push(it); }); return; }
-  if(sec==='spells'){ P.spells=P.spells||[]; let body=s.replace(/^(?:cantrips?|level\s*\d|\d(?:st|nd|rd|th)[-\s]level|\d(?:st|nd|rd|th))\s*(?:spells?)?\s*(?:\(\d+ slots?\))?\s*[:\-–]\s*/i,''); ufSplitList(body).forEach(x=>{ const n=x.replace(/\s*[\[(].*?[\])]\s*/g,' ').replace(/[*✓★]/g,'').replace(/\s+/g,' ').trim(); const prep=!/\(unprepared\)|\bnot prepared\b/i.test(x); const sp=spellByName(n); if(sp){ if(!P.spells.some(z=>z.name===sp.n)) P.spells.push({name:sp.n,prep}); } else if(n) P.unparsed.push('Spell not recognized: '+n); }); return; }
+  if(sec==='spells'||sec==='spellbook'){ P.spells=P.spells||[]; const isBk=sec==='spellbook'; let body=s.replace(/^(?:cantrips?|level\s*\d|\d(?:st|nd|rd|th)[-\s]level|\d(?:st|nd|rd|th))\s*(?:spells?)?\s*(?:\(\d+ slots?\))?\s*[:\-–]\s*/i,''); ufSplitList(body).forEach(x=>{ const n=x.replace(/\s*[\[(].*?[\])]\s*/g,' ').replace(/[*✓★]/g,'').replace(/\s+/g,' ').trim(); const prep=isBk?/\(prepared\)|\bprepared\b/i.test(x):!/\(unprepared\)|\bnot prepared\b/i.test(x); const sp=spellByName(n); if(sp){ if(!P.spells.some(z=>z.name===sp.n)) P.spells.push({name:sp.n,prep,book:isBk||undefined}); } else if(n) P.unparsed.push('Spell not recognized: '+n); }); return; }
   if(sec==='feats'){ const m=s.match(/^([^:—–]+?)\s*(?:[:—–]|\s-\s)\s*(.+)$/); const nm=(m?m[1]:s).replace(/\s*\(.*?\)\s*$/,'').trim(); const sum=m?m[2].trim():''; if(nm.length>60){ P.unparsed.push(s); return; } const f=allFeats().find(x=>lc(x.name||x.n)===lc(nm)); if(f) P.feats.push(f.name||f.n); else P.features.push({name:nm,sum}); return; }
 }
 /* ---- app JSON export (or a single character object) ---- */
@@ -4769,6 +5127,12 @@ function ufFromJSON(obj,ch){ let chars=[]; if(obj&&obj.state&&obj.state.chars) c
   P.items=o.inventory.map(i=>({name:i.name,qty:i.qty||1,obj:clone(i)})); P.spells=o.spells.map(s=>({name:s.name,prep:!!s.prep,obj:clone(s)}));
   P.feats=o.feats.map(f=>f.name); P.features=(o.customFeatures||[]).map(f=>({name:f.name,sum:f.sum||'',obj:clone(f)})); P.conds=o.conditions.slice(); P.exh=o.exh||0;
   if(o.notes&&(o.notes||'').trim()&&!(ch.notes||'').includes(o.notes.trim())) P.notes=o.notes.trim().split('\n');
+  if(o.species&&o.species.id){ const sd=getSpecies(o.species.id); const opt=typeof resolveSpeciesOpt==='function'?resolveSpeciesOpt(sd,o.species.opt):o.species.opt; P.species={id:o.species.id,opt:opt||o.species.opt||'',size:o.species.size||o.size||'Medium'}; }
+  if(o.bg&&o.bg.id) P.bg=clone(o.bg);
+  ['quests','npcs','backstory','appearance'].forEach(k=>{ if((o[k]||'').trim()&&(o[k]||'').trim()!==(ch[k]||'').trim()) P[k]=o[k].trim(); });
+  if(Array.isArray(o.journal)&&o.journal.length){ const haveJ=new Set((ch.journal||[]).map(j=>String(j.text||'').trim())); P.journal=o.journal.filter(j=>j&&j.text&&!haveJ.has(String(j.text).trim())).map(j=>clone(j)); }
+  if(Array.isArray(o.companions)&&o.companions.length){ const haveC=new Set((ch.companions||[]).map(c=>lc(c.name))); const addC=o.companions.filter(c=>c&&c.name&&!haveC.has(lc(c.name))); if(addC.length) P.companions=clone(addC); }
+  P.featObjs=(o.feats||[]).map(f=>clone(f));
   return P; }
 /* ---- PDF: reuse the bundled on-device pdf.js (form fields first, then the printed text) ---- */
 let UFPDF=null;
@@ -4802,10 +5166,14 @@ function ufRows(ch,P){ const R=[]; const add=(g,label,old,nw,op,on)=>R.push({id:
   if(P.spells){ P.spells.forEach(s=>{ const ex=ch.spells.find(x=>lc(x.name)===lc(s.name)); if(!ex) add('Spells','Add spell','—',s.name+(s.prep?'':' (not prepared)'),{op:'addspell',name:s.name,prep:s.prep,obj:s.obj||null}); else if(P.src==='json'&&!!ex.prep!==!!s.prep&&spellByName(s.name)&&spellByName(s.name).l>0) add('Spells',s.name,ex.prep?'Prepared':'Not prepared',s.prep?'Prepared':'Not prepared',{op:'prep',name:s.name,v:s.prep}); });
    ch.spells.filter(x=>!x.always&&x.src!=='feat'&&!P.spells.some(s=>lc(s.name)===lc(x.name))).forEach(x=>add('Spells','Remove spell (not in file)',x.name,'—',{op:'delspell',name:x.name},false)); }
   const have=new Set(ch.feats.map(f=>lc(f.name)).concat((ch.customFeatures||[]).map(f=>lc(f.name))));
-  [...new Set(P.feats)].forEach(n=>{ if(!have.has(lc(n))) add('Feats & Features','Add feat','—',n,{op:'addfeat',name:n}); });
+  [...new Set(P.feats)].forEach(n=>{ const fo=(P.featObjs||[]).find(x=>lc(x.name)===lc(n)); if(!have.has(lc(n))) add('Feats & Features','Add feat','—',n,{op:'addfeat',name:n,obj:fo||null}); });
   P.features.forEach(f=>{ if(!have.has(lc(f.name))&&!allFeatures(ch).some(x=>lc(x.name)===lc(f.name))) add('Feats & Features','Add feature','—',f.name+(f.sum?' — '+f.sum.slice(0,80):''),{op:'addfeature',name:f.name,sum:f.sum,obj:f.obj||null}); });
   if(P.conds){ const a=ch.conditions.slice().sort().join(', '),b=P.conds.slice().sort().join(', '); if(a!==b) add('Conditions','Conditions',a||'none',b||'none',{op:'conds',v:P.conds.slice()}); }
   if(P.exh!=null&&P.exh!==(ch.exh||0)) add('Conditions','Exhaustion level',ch.exh||0,P.exh,{op:'exh',v:Math.max(0,Math.min(6,P.exh))});
+  if(P.species&&(P.species.id!==(ch.species&&ch.species.id)||lc(P.species.opt||'')!==lc((ch.species&&ch.species.opt)||''))){ const sd=getSpecies(P.species.id), od=getSpecies(ch.species&&ch.species.id); add('Basics','Species',(od?od.name:'—')+(ch.species&&ch.species.opt?' ('+ch.species.opt+')':''),(sd?sd.name:P.species.id)+(P.species.opt?' ('+P.species.opt+')':''),{op:'species',v:P.species}); }
+  if(P.bg&&P.bg.id&&P.bg.id!==(ch.bg&&ch.bg.id)){ const bd=getBg(P.bg.id), ob=getBg(ch.bg&&ch.bg.id); add('Basics','Background',ob?ob.name:'—',bd?bd.name:P.bg.id,{op:'bg',v:P.bg}); }
+  [['quests','Quests'],['npcs','NPCs'],['backstory','Backstory'],['appearance','Appearance']].forEach(([k,lab])=>{ if(P[k]&&(P[k]||'').trim()!==(ch[k]||'').trim()) add('Notes & Story',lab,(ch[k]||'').trim()?String(ch[k]).slice(0,40)+'…':'—',String(P[k]).slice(0,80)+(P[k].length>80?'…':''),{op:'textf',k,v:P[k]}); });
+  if(P.journal&&P.journal.length) add('Notes & Story','Journal entries',(ch.journal||[]).length+' entries','+'+P.journal.length+' new entr'+(P.journal.length===1?'y':'ies'),{op:'journal',v:P.journal});
   return R; }
 function allFeatures(ch){ try{ return typeof featureList==='function'?featureList(ch):[]; }catch(e){ return []; } }
 /* ---- open / read ---- */
@@ -4818,7 +5186,7 @@ async function ufRead(f){ const ch=cur(); const nm=f.name||'file'; const ext=lc(
   try{ if(ext==='pdf'||f.type==='application/pdf'){ toast('Reading PDF…'); const r=await ufReadPdf(f); kind=r.fields?'PDF form ('+r.fields+' filled fields)':'PDF text ('+r.pages+' page'+(r.pages>1?'s':'')+')'; P=ufParseText(r.text,'pdf'); }
    else { const txt=await f.text(); if(ext==='json'||/^\s*[{[]/.test(txt)){ kind='App export (JSON)'; P=ufFromJSON(JSON.parse(txt),ch); } else { kind=ext==='md'||ext==='markdown'?'Markdown notes':'Text notes'; P=ufParseText(txt,'text'); } } }
   catch(err){ console.warn(err); modal('Update from file',`<p class="bad">Couldn’t read “${esc(nm)}”: ${esc(err.message||String(err))}</p><button class="btn" data-a="ufopen">Try another file</button>`,{kind:'uf'}); return; }
-  UF={file:nm,kind,P,rows:ufRows(ch,P),charId:ch.id}; ufReview(); }
+  const rows=ufRows(ch,P); UF={file:nm,kind,P,rows,charId:ch.id,notesOn:rows.length===0&&P.notes.length>0}; ufReview(); }
 function ufNw(s){ const m=String(s).match(/^(.+?)\s+(?:\((.{18,})\)|— (.{18,}))$/); return m?esc(m[1])+'<small class="ufnote">'+esc(m[2]||m[3])+'</small>':esc(s); }
 function ufExtraText(P){ return P.notes.concat(P.unparsed).filter(Boolean); }
 function ufReview(){ const R=UF.rows,P=UF.P; const groups=[...new Set(R.map(r=>r.g))]; const extra=ufExtraText(P);
@@ -4839,16 +5207,22 @@ function ufBackup(ch,reason){ const L=ufBackups(); L.push({id:uid(),ts:now(),cha
 APPLY.file_update=(ev,ch)=>{ let n=0; ev.ops.forEach(o=>{ n++;
   if(o.op==='name') ch.name=o.v; else if(o.op==='hp') ch.hp=Math.max(0,o.v); else if(o.op==='hpmax') ch.hpBonus=(ch.hpBonus||0)+o.delta; else if(o.op==='xp') ch.xp=o.v;
   else if(o.op==='ab') ch.base[o.k]=(+ch.base[o.k]||10)+o.delta; else if(o.op==='coin') ch.coins[o.k]=o.v;
-  else if(o.op==='additem'){ if(o.obj){ const it=clone(o.obj); it.id=uid(); it.qty=o.qty; it.eq=false; ch.inventory.push(it); } else { const def=findItemDef(o.name); ch.inventory.push(makeItem(def?def.n:o.name,o.qty,def?+def.w||0:0,def?{}:{notes:'Added from file — weight unknown'})); } }
+  else if(o.op==='additem'){ if(o.obj){ const it=clone(o.obj); it.id=uid(); it.qty=o.qty; ch.inventory.push(it); } else { const def=findItemDef(o.name); ch.inventory.push(makeItem(def?def.n:o.name,o.qty,def?+def.w||0:0,def?{}:{notes:'Added from file — weight unknown'})); } }
   else if(o.op==='itemqty'){ const L=ch.inventory.filter(i=>lc(i.name)===lc(o.name)); let rest=o.qty; L.forEach((i,k)=>{ if(k===L.length-1) i.qty=Math.max(0,rest); else rest-=i.qty||1; }); ch.inventory=ch.inventory.filter(i=>i.qty>0); }
   else if(o.op==='delitem') ch.inventory=ch.inventory.filter(i=>lc(i.name)!==lc(o.name));
-  else if(o.op==='addspell'){ const sp=spellByName(o.name); ch.spells.push(o.obj?Object.assign(clone(o.obj),{name:sp?sp.n:o.name}):{name:sp?sp.n:o.name,prep:sp&&sp.l>0?!!o.prep:false,src:'file'}); }
+  else if(o.op==='addspell'){ const sp=spellByName(o.name); const isW=ch.classes.some(c=>c.id==='wizard'); ch.spells.push(o.obj?Object.assign(clone(o.obj),{name:sp?sp.n:o.name}):{name:sp?sp.n:o.name,prep:sp&&sp.l>0?!!o.prep:false,book:(isW&&sp&&sp.l>0)||o.book?true:undefined,src:'file'}); }
   else if(o.op==='prep'){ const s=ch.spells.find(x=>lc(x.name)===lc(o.name)); if(s) s.prep=o.v; }
   else if(o.op==='delspell') ch.spells=ch.spells.filter(x=>lc(x.name)!==lc(o.name));
-  else if(o.op==='addfeat') ch.feats.push({name:o.name,src:'From file'});
+  else if(o.op==='addfeat') ch.feats.push(o.obj?clone(o.obj):{name:o.name,src:'From file'});
   else if(o.op==='addfeature') ch.customFeatures.push(o.obj?clone(o.obj):{name:o.name,sum:o.sum||'',src:'From file'});
   else if(o.op==='conds') ch.conditions=o.v.slice(); else if(o.op==='exh') ch.exh=o.v;
-  else if(o.op==='notes') ch.notes=((ch.notes||'').trim()?ch.notes.trim()+'\n\n':'')+o.text; else n--; });
+  else if(o.op==='notes'){ ch.notes=((ch.notes||'').trim()?ch.notes.trim()+'\n\n':'')+o.text; ch.journal=ch.journal||[]; ch.journal.unshift({id:uid(),ts:now(),text:o.text}); }
+  else if(o.op==='species'){ ch.species=Object.assign({},ch.species,o.v); if(o.v.size) ch.size=o.v.size; }
+  else if(o.op==='bg'){ ch.bg=Object.assign({},ch.bg,o.v); }
+  else if(o.op==='textf'){ ch[o.k]=o.v; }
+  else if(o.op==='journal'){ ch.journal=ch.journal||[]; o.v.slice().reverse().forEach(j=>ch.journal.unshift(Object.assign({id:uid(),ts:now()},j))); }
+  else if(o.op==='companions'){ ch.companions=ch.companions||[]; o.v.forEach(c=>ch.companions.push(Object.assign(clone(c),{id:uid()}))); }
+  else n--; });
   if(ch.hp>maxHP(ch)) ch.hp=maxHP(ch);
   return {ok:true,msg:'📄 Updated from '+ev.file+': '+n+' change'+(n===1?'':'s'),detail:ev.ops.map(o=>o.label).filter(Boolean).join(' · ')}; };
 ACT.ufapply=()=>{ const ch=S.chars[UF.charId]; if(!ch||ch!==cur()) return toast('Switch back to that character first');
@@ -5539,7 +5913,7 @@ function cmpExternalList(obj,ch){ const out=[]; if(!obj||typeof obj!=='object') 
    - Elements carry data-art="<path>" and keep their drawn/SVG fallback until the picture has decoded
      (class "on" then hides the fallback). Nothing in the UI ever waits for art.
    - Idle background precache: current character first, 3 downloads at a time, skipped on Save-Data / 2G / file://. */
-const ART_MANIFEST={"v":1,"files":{"fig/dragonborn-brass-heavy-noshield.webp":{"b":37358,"h":"f53e2be4c9"},"fig/dragonborn-brass-heavy-shield.webp":{"b":42840,"h":"d01c904204"},"fig/dragonborn-brass-light-noshield.webp":{"b":31122,"h":"bad21972a9"},"fig/dragonborn-brass-light-shield.webp":{"b":36184,"h":"f53c421d5d"},"fig/dragonborn-brass-medium-noshield.webp":{"b":34332,"h":"0047c1e8ff"},"fig/dragonborn-brass-medium-shield.webp":{"b":38668,"h":"cbcbb1f79d"},"fig/dragonborn-brass-none-noshield.webp":{"b":25804,"h":"ab723489f0"},"fig/dragonborn-brass-none-shield.webp":{"b":28204,"h":"5334fe02af"},"fig/elf-high-heavy-noshield.webp":{"b":28554,"h":"cecd6e928d"},"fig/elf-high-heavy-shield.webp":{"b":33728,"h":"9bb4b49380"},"fig/elf-high-light-noshield.webp":{"b":23908,"h":"f6bae70731"},"fig/elf-high-light-shield.webp":{"b":24874,"h":"c8cccb0146"},"fig/elf-high-medium-noshield.webp":{"b":29850,"h":"b6092494de"},"fig/elf-high-medium-shield.webp":{"b":31038,"h":"f49e5e0e6c"},"fig/elf-high-none-noshield.webp":{"b":25978,"h":"07a86f26fb"},"fig/elf-high-none-shield.webp":{"b":26236,"h":"0bea622841"},"item/amulet.webp":{"b":14190,"h":"27c1728977"},"item/backpack.webp":{"b":10442,"h":"05a3b5ed0b"},"item/battleaxe.webp":{"b":2150,"h":"51f1cd360c"},"item/blowgun.webp":{"b":3298,"h":"1c7099abfa"},"item/boots.webp":{"b":7698,"h":"1691d20589"},"item/breastplate.webp":{"b":6808,"h":"841672a3d0"},"item/chain-mail.webp":{"b":10508,"h":"f27be2de1d"},"item/chain-shirt.webp":{"b":11346,"h":"877fa8cdd2"},"item/cloak.webp":{"b":5522,"h":"8d8aaf382c"},"item/club.webp":{"b":3138,"h":"8275c7c1aa"},"item/component-pouch.webp":{"b":8862,"h":"bd36852bc2"},"item/dagger.webp":{"b":2558,"h":"38cb66a5c2"},"item/dart.webp":{"b":3082,"h":"83a1aa6dc0"},"item/flail.webp":{"b":2886,"h":"532f3b0ccd"},"item/glaive.webp":{"b":2374,"h":"a02b7cd880"},"item/gloves.webp":{"b":10004,"h":"e25ad676ef"},"item/greataxe.webp":{"b":2588,"h":"f880e1c989"},"item/greatclub.webp":{"b":3550,"h":"dec532f79a"},"item/greatsword.webp":{"b":2114,"h":"4575b42fec"},"item/halberd.webp":{"b":2624,"h":"e264321228"},"item/half-plate-armor.webp":{"b":8618,"h":"1cdd6fa9e1"},"item/hand-crossbow.webp":{"b":4564,"h":"1e0ad2d9c0"},"item/handaxe.webp":{"b":2892,"h":"031468d9c1"},"item/heavy-crossbow.webp":{"b":3886,"h":"d1cef34840"},"item/helmet.webp":{"b":10178,"h":"88046c490a"},"item/hide-armor.webp":{"b":10562,"h":"9947213177"},"item/javelin.webp":{"b":2388,"h":"e3002cc1ef"},"item/lance.webp":{"b":2378,"h":"29f6bb4085"},"item/leather-armor.webp":{"b":8454,"h":"4adc195cc5"},"item/light-crossbow.webp":{"b":2186,"h":"a6805c1fbc"},"item/light-hammer.webp":{"b":2684,"h":"fa5c48d0f3"},"item/longbow.webp":{"b":2122,"h":"8306acaeeb"},"item/longsword.webp":{"b":1878,"h":"ad06d29e61"},"item/mace.webp":{"b":2542,"h":"e0c04657a2"},"item/maul.webp":{"b":2736,"h":"b68e191c8f"},"item/morningstar.webp":{"b":2424,"h":"df28026f26"},"item/musket.webp":{"b":2706,"h":"e9927904c6"},"item/padded-armor.webp":{"b":11410,"h":"16b85d7876"},"item/pike.webp":{"b":2074,"h":"008823846f"},"item/pistol.webp":{"b":3102,"h":"56235d2f09"},"item/plate-armor.webp":{"b":10452,"h":"b81128c083"},"item/potion.webp":{"b":8826,"h":"f63a4f8b0f"},"item/quarterstaff.webp":{"b":1718,"h":"077a1d962c"},"item/rapier.webp":{"b":2624,"h":"dc50c3988c"},"item/rations.webp":{"b":14434,"h":"038c73837a"},"item/ring-mail.webp":{"b":10700,"h":"985d9afaa2"},"item/rope.webp":{"b":10864,"h":"ba83344e06"},"item/scale-mail.webp":{"b":9700,"h":"a83bd25cb3"},"item/scimitar.webp":{"b":2966,"h":"a1c0bf85c4"},"item/shield.webp":{"b":11630,"h":"f727a6cc41"},"item/shortbow.webp":{"b":2818,"h":"e99754132f"},"item/shortsword.webp":{"b":2908,"h":"caf9029840"},"item/sickle.webp":{"b":2684,"h":"19d42305d3"},"item/sling.webp":{"b":2956,"h":"c0274fafe1"},"item/spear.webp":{"b":2416,"h":"c45b83232b"},"item/spellbook.webp":{"b":11222,"h":"a97dd2d36e"},"item/splint-armor.webp":{"b":9710,"h":"a96beedfc4"},"item/studded-leather-armor.webp":{"b":9486,"h":"12ad30f35c"},"item/torch.webp":{"b":6294,"h":"a723ccb99d"},"item/trident.webp":{"b":3176,"h":"ab5874e8c1"},"item/war-pick.webp":{"b":2884,"h":"861ec1d166"},"item/warhammer.webp":{"b":2150,"h":"4e51b92a66"},"item/whip.webp":{"b":3150,"h":"00ebbdc275"},"port/dragonborn-brass-1.webp":{"b":47618,"h":"9008dac992"},"port/dragonborn-brass-2.webp":{"b":53862,"h":"f8e783585c"},"port/dragonborn-silver-1.webp":{"b":54608,"h":"7c04db3872"},"port/dwarf-1.webp":{"b":48736,"h":"b16be4c4f9"},"port/elf-high-1.webp":{"b":45052,"h":"b97d2b8773"},"port/elf-high-2.webp":{"b":42800,"h":"14e01d7734"},"port/gnome-1.webp":{"b":43412,"h":"ae54b6794c"},"port/goliath-1.webp":{"b":47086,"h":"e028494cb9"},"port/halfling-1.webp":{"b":28286,"h":"7015da64c6"},"port/human-1.webp":{"b":48394,"h":"90abeddf83"},"port/orc-1.webp":{"b":48860,"h":"64b3da2c6f"},"port/tiefling-infernal-1.webp":{"b":40778,"h":"22801ae516"},"spell/el-acid.webp":{"b":23002,"h":"b696a29e57"},"spell/el-cold.webp":{"b":23916,"h":"d8b57af707"},"spell/el-fire.webp":{"b":20518,"h":"b1023839bb"},"spell/el-force.webp":{"b":21234,"h":"518dd73868"},"spell/el-lightning.webp":{"b":20370,"h":"2fc02a4e31"},"spell/el-necrotic.webp":{"b":22190,"h":"d6fd6a2d2c"},"spell/el-poison.webp":{"b":22684,"h":"bf1adfa3a3"},"spell/el-psychic.webp":{"b":19776,"h":"e6a33b296a"},"spell/el-radiant.webp":{"b":19386,"h":"b37332f162"},"spell/el-thunder.webp":{"b":19900,"h":"07263edf6e"},"spell/heal.webp":{"b":20554,"h":"025895d283"},"spell/school-abjuration.webp":{"b":19268,"h":"f794b191e5"},"spell/school-conjuration.webp":{"b":19232,"h":"b0cb6b3a71"},"spell/school-divination.webp":{"b":20436,"h":"5fe964ac68"},"spell/school-enchantment.webp":{"b":18670,"h":"d3e06e736b"},"spell/school-evocation.webp":{"b":19664,"h":"51ff722af9"},"spell/school-illusion.webp":{"b":17648,"h":"ce0b53c4c7"},"spell/school-necromancy.webp":{"b":23464,"h":"06e9b3f153"},"spell/school-transmutation.webp":{"b":22862,"h":"0b5f756068"},"spell/weapon.webp":{"b":23642,"h":"422ed9b2f2"},"wpn/battleaxe.webp":{"b":13504,"h":"bdc5077feb"},"wpn/blowgun.webp":{"b":15232,"h":"ff2f2c6cf6"},"wpn/club.webp":{"b":14562,"h":"7241b0f1ae"},"wpn/dagger.webp":{"b":11974,"h":"a7f352a415"},"wpn/dart.webp":{"b":12912,"h":"411824945c"},"wpn/flail.webp":{"b":18254,"h":"10e48a0862"},"wpn/glaive.webp":{"b":8074,"h":"c77213ab7a"},"wpn/greataxe.webp":{"b":15358,"h":"7ea7720f6a"},"wpn/greatclub.webp":{"b":18516,"h":"177299e314"},"wpn/greatsword.webp":{"b":8068,"h":"c1c4cb818b"},"wpn/halberd.webp":{"b":11194,"h":"c5ecc45915"},"wpn/hand-crossbow.webp":{"b":14078,"h":"1aeaddaecf"},"wpn/handaxe.webp":{"b":13384,"h":"01c45dae8f"},"wpn/heavy-crossbow.webp":{"b":14364,"h":"e1939a03a0"},"wpn/javelin.webp":{"b":7130,"h":"ed76b0bbd2"},"wpn/lance.webp":{"b":8880,"h":"18fd8b785b"},"wpn/light-crossbow.webp":{"b":12940,"h":"ab67a484ff"},"wpn/light-hammer.webp":{"b":17014,"h":"d9f41ab4c4"},"wpn/longbow.webp":{"b":8838,"h":"c68d11b193"},"wpn/longsword.webp":{"b":7876,"h":"10cb9574e8"},"wpn/mace.webp":{"b":17154,"h":"6b41672ffc"},"wpn/maul.webp":{"b":13554,"h":"31e35abe2e"},"wpn/morningstar.webp":{"b":14270,"h":"a174211356"},"wpn/musket.webp":{"b":12932,"h":"42a4492d17"},"wpn/pike.webp":{"b":7234,"h":"95d1ac14c4"},"wpn/pistol.webp":{"b":15096,"h":"f62bcd9230"},"wpn/quarterstaff.webp":{"b":8438,"h":"777727c48e"},"wpn/rapier.webp":{"b":11546,"h":"4b140a4a55"},"wpn/scimitar.webp":{"b":10970,"h":"6a4176ea09"},"wpn/shortbow.webp":{"b":10628,"h":"234a024867"},"wpn/shortsword.webp":{"b":10110,"h":"ab7e14ad65"},"wpn/sickle.webp":{"b":12432,"h":"fcb75eb23b"},"wpn/sling.webp":{"b":14154,"h":"32d6b50917"},"wpn/spear.webp":{"b":7696,"h":"95a166c372"},"wpn/trident.webp":{"b":15524,"h":"ab5c8b0af4"},"wpn/war-pick.webp":{"b":13184,"h":"f07c5464a2"},"wpn/warhammer.webp":{"b":13780,"h":"296748532a"},"wpn/whip.webp":{"b":21442,"h":"e2d7a0079f"}}};
+const ART_MANIFEST={"v":2,"files":{"fig/dragonborn-brass-heavy-noshield.webp":{"b":37358,"h":"24d78aa997"},"fig/dragonborn-brass-heavy-shield.webp":{"b":42840,"h":"ec9b80e32f"},"fig/dragonborn-brass-light-noshield.webp":{"b":31122,"h":"78b94f8ec3"},"fig/dragonborn-brass-light-shield.webp":{"b":36184,"h":"d1b21d535c"},"fig/dragonborn-brass-medium-noshield.webp":{"b":34332,"h":"78ec5c4929"},"fig/dragonborn-brass-medium-shield.webp":{"b":38668,"h":"0b5c04cf9f"},"fig/dragonborn-brass-none-noshield.webp":{"b":25804,"h":"9cc66d04ed"},"fig/dragonborn-brass-none-shield.webp":{"b":28204,"h":"a072dbb3ac"},"fig/dwarf-heavy-noshield.webp":{"b":39732,"h":"0159b06f8b"},"fig/dwarf-heavy-shield.webp":{"b":42934,"h":"a7215cbb20"},"fig/dwarf-light-noshield.webp":{"b":26182,"h":"7dd59be518"},"fig/dwarf-medium-noshield.webp":{"b":33180,"h":"90f47a6339"},"fig/dwarf-medium-shield.webp":{"b":33118,"h":"59179e80ec"},"fig/dwarf-none-noshield.webp":{"b":26172,"h":"18e729c508"},"fig/elf-high-heavy-noshield.webp":{"b":28554,"h":"f7fc0c4cfd"},"fig/elf-high-heavy-shield.webp":{"b":33728,"h":"2ad3540152"},"fig/elf-high-light-noshield.webp":{"b":23908,"h":"c2478ced97"},"fig/elf-high-light-shield.webp":{"b":24874,"h":"d1b17dfe3f"},"fig/elf-high-medium-noshield.webp":{"b":29850,"h":"c7b199d8ac"},"fig/elf-high-medium-shield.webp":{"b":31038,"h":"8d9001cb5d"},"fig/elf-high-none-noshield.webp":{"b":25978,"h":"3bab8949fb"},"fig/elf-high-none-shield.webp":{"b":26236,"h":"d6dbccabc3"},"fig/human-heavy-shield.webp":{"b":30426,"h":"11c3d25a5b"},"fig/human-light-noshield.webp":{"b":18150,"h":"b4cdd4e62b"},"fig/human-medium-noshield.webp":{"b":19012,"h":"65d9f308dd"},"fig/human-none-noshield.webp":{"b":28110,"h":"9305439a33"},"item/amulet.webp":{"b":14190,"h":"5c35533d33"},"item/backpack.webp":{"b":10442,"h":"c28255c2f4"},"item/battleaxe.webp":{"b":2150,"h":"4190b596a3"},"item/blowgun.webp":{"b":3298,"h":"d3f230dfe4"},"item/boots.webp":{"b":7698,"h":"07770d236a"},"item/breastplate.webp":{"b":6808,"h":"892ce1cf65"},"item/chain-mail.webp":{"b":10508,"h":"5ce855dec2"},"item/chain-shirt.webp":{"b":11346,"h":"2dfcdee796"},"item/cloak.webp":{"b":5522,"h":"54f813b582"},"item/club.webp":{"b":3138,"h":"8706b74de1"},"item/component-pouch.webp":{"b":8862,"h":"4977db2395"},"item/dagger.webp":{"b":2558,"h":"2bae38dc3c"},"item/dart.webp":{"b":3082,"h":"5cf02c46d5"},"item/flail.webp":{"b":2886,"h":"7bccc05373"},"item/glaive.webp":{"b":2374,"h":"579479f280"},"item/gloves.webp":{"b":10004,"h":"68da15409e"},"item/greataxe.webp":{"b":2588,"h":"f01075b76c"},"item/greatclub.webp":{"b":3550,"h":"aff1b8150c"},"item/greatsword.webp":{"b":2114,"h":"13ef983961"},"item/halberd.webp":{"b":2624,"h":"d4cb309b4a"},"item/half-plate-armor.webp":{"b":8618,"h":"8d32f853dc"},"item/hand-crossbow.webp":{"b":4564,"h":"9f2edcc531"},"item/handaxe.webp":{"b":2892,"h":"f5e9fd8bb4"},"item/heavy-crossbow.webp":{"b":3886,"h":"c6d5c84b18"},"item/helmet.webp":{"b":10178,"h":"cb2b678f67"},"item/hide-armor.webp":{"b":10562,"h":"88f000f1fa"},"item/javelin.webp":{"b":2388,"h":"5257caed33"},"item/lance.webp":{"b":2378,"h":"dcaf1b7128"},"item/leather-armor.webp":{"b":8454,"h":"7c33f43e76"},"item/light-crossbow.webp":{"b":2186,"h":"a84ea76813"},"item/light-hammer.webp":{"b":2684,"h":"97fdca723f"},"item/longbow.webp":{"b":2122,"h":"abfdf1e1ce"},"item/longsword.webp":{"b":1878,"h":"cf17c10d3d"},"item/mace.webp":{"b":2542,"h":"6001063ae7"},"item/maul.webp":{"b":2736,"h":"907d4e6fbb"},"item/morningstar.webp":{"b":2424,"h":"0627563ecd"},"item/musket.webp":{"b":2706,"h":"499ede6a11"},"item/padded-armor.webp":{"b":11410,"h":"2803819d0e"},"item/pike.webp":{"b":2074,"h":"ef5835f062"},"item/pistol.webp":{"b":3102,"h":"ce0cdfdc4d"},"item/plate-armor.webp":{"b":10452,"h":"e12fcffc91"},"item/potion.webp":{"b":8826,"h":"9236f1f910"},"item/quarterstaff.webp":{"b":1718,"h":"698edd27ec"},"item/rapier.webp":{"b":2624,"h":"7ea950e7d0"},"item/rations.webp":{"b":14434,"h":"bdaf1287a3"},"item/ring-mail.webp":{"b":10700,"h":"9ba380b63f"},"item/rope.webp":{"b":10864,"h":"837bacfbca"},"item/scale-mail.webp":{"b":9700,"h":"adfcf83473"},"item/scimitar.webp":{"b":2966,"h":"34b7590465"},"item/shield.webp":{"b":11630,"h":"9ada8ff10e"},"item/shortbow.webp":{"b":2818,"h":"e48d591b76"},"item/shortsword.webp":{"b":2908,"h":"62308f15d7"},"item/sickle.webp":{"b":2684,"h":"358266c41b"},"item/sling.webp":{"b":2956,"h":"0685f8be22"},"item/spear.webp":{"b":2416,"h":"ba754d3463"},"item/spellbook.webp":{"b":11222,"h":"9e7feb9dc7"},"item/splint-armor.webp":{"b":9710,"h":"d3d6e811d1"},"item/studded-leather-armor.webp":{"b":9486,"h":"18f62a3ef9"},"item/torch.webp":{"b":6294,"h":"2950867f70"},"item/trident.webp":{"b":3176,"h":"65b85dc5a5"},"item/war-pick.webp":{"b":2884,"h":"8fd774067e"},"item/warhammer.webp":{"b":2150,"h":"d0928e7e81"},"item/whip.webp":{"b":3150,"h":"cbd0981799"},"port/aasimar-1.webp":{"b":54970,"h":"68487f6bca"},"port/dragonborn-brass-1.webp":{"b":47618,"h":"da482f839a"},"port/dragonborn-brass-2.webp":{"b":53862,"h":"e2bff477c0"},"port/dragonborn-gold-1.webp":{"b":67042,"h":"c46ec634d3"},"port/dragonborn-silver-1.webp":{"b":54608,"h":"78b02dd4a6"},"port/dwarf-1.webp":{"b":48736,"h":"bfa4da8c47"},"port/dwarf-2.webp":{"b":64292,"h":"eda0dc2e95"},"port/elf-drow-1.webp":{"b":45020,"h":"e67721a2dc"},"port/elf-high-1.webp":{"b":45052,"h":"e682b4ce24"},"port/elf-high-2.webp":{"b":42800,"h":"803d5d0f0f"},"port/elf-wood-1.webp":{"b":51776,"h":"a2da1bb325"},"port/gnome-1.webp":{"b":43412,"h":"56d41fbe43"},"port/goliath-1.webp":{"b":47086,"h":"43066d8f23"},"port/halfling-1.webp":{"b":28286,"h":"20ec4912ee"},"port/human-1.webp":{"b":48394,"h":"eee8a223a6"},"port/human-2.webp":{"b":42978,"h":"77ba910083"},"port/orc-1.webp":{"b":48860,"h":"fdcbf272df"},"port/tiefling-infernal-1.webp":{"b":40778,"h":"4b71e6dbe6"},"spell/el-acid.webp":{"b":23002,"h":"a7810287fe"},"spell/el-cold.webp":{"b":23916,"h":"3657298cb7"},"spell/el-fire.webp":{"b":20518,"h":"b8c27cff01"},"spell/el-force.webp":{"b":21234,"h":"e333830b42"},"spell/el-lightning.webp":{"b":20370,"h":"5614f78eef"},"spell/el-necrotic.webp":{"b":22190,"h":"331efd8b1a"},"spell/el-poison.webp":{"b":22684,"h":"25cb973d12"},"spell/el-psychic.webp":{"b":19776,"h":"1d64a382bb"},"spell/el-radiant.webp":{"b":19386,"h":"e8433adfed"},"spell/el-thunder.webp":{"b":19900,"h":"e9ae8f545d"},"spell/heal.webp":{"b":20554,"h":"b84b480863"},"spell/school-abjuration.webp":{"b":19268,"h":"d9f72a8f05"},"spell/school-conjuration.webp":{"b":19232,"h":"3e8f30eae5"},"spell/school-divination.webp":{"b":20436,"h":"95ace970fc"},"spell/school-enchantment.webp":{"b":18670,"h":"6e6c2fa74b"},"spell/school-evocation.webp":{"b":19664,"h":"f32b7ef9f5"},"spell/school-illusion.webp":{"b":17648,"h":"7a46999643"},"spell/school-necromancy.webp":{"b":23464,"h":"0f9e29bee5"},"spell/school-transmutation.webp":{"b":22862,"h":"a44ba31149"},"spell/weapon.webp":{"b":23642,"h":"1c3d43dbc0"},"wpn/battleaxe.webp":{"b":13504,"h":"ed99b10a21"},"wpn/blowgun.webp":{"b":15232,"h":"9ef9a38b41"},"wpn/club.webp":{"b":14562,"h":"624b12bf7b"},"wpn/dagger.webp":{"b":11974,"h":"6a5a89bdd9"},"wpn/dart.webp":{"b":12912,"h":"492f873b79"},"wpn/flail.webp":{"b":18254,"h":"2cafc1b3f9"},"wpn/glaive.webp":{"b":8074,"h":"1039bb7df4"},"wpn/greataxe.webp":{"b":15358,"h":"b484ec873f"},"wpn/greatclub.webp":{"b":18516,"h":"e05730a18f"},"wpn/greatsword.webp":{"b":8068,"h":"34171838a8"},"wpn/halberd.webp":{"b":11194,"h":"41f8facc5d"},"wpn/hand-crossbow.webp":{"b":14078,"h":"d785bed303"},"wpn/handaxe.webp":{"b":13384,"h":"a69043feba"},"wpn/heavy-crossbow.webp":{"b":14364,"h":"f8d6237b8a"},"wpn/javelin.webp":{"b":7130,"h":"7d399e6170"},"wpn/lance.webp":{"b":8880,"h":"8ea3e61420"},"wpn/light-crossbow.webp":{"b":12940,"h":"171b5017c7"},"wpn/light-hammer.webp":{"b":17014,"h":"5df54c654a"},"wpn/longbow.webp":{"b":8838,"h":"fc861ab781"},"wpn/longsword.webp":{"b":7876,"h":"a71001da51"},"wpn/mace.webp":{"b":17154,"h":"7e3bed48c1"},"wpn/maul.webp":{"b":13554,"h":"3da3393a95"},"wpn/morningstar.webp":{"b":14270,"h":"fc7542d3d9"},"wpn/musket.webp":{"b":12932,"h":"cf85a0bb0b"},"wpn/pike.webp":{"b":7234,"h":"43392cd975"},"wpn/pistol.webp":{"b":15096,"h":"a5bd0dc4b1"},"wpn/quarterstaff.webp":{"b":8438,"h":"4bdefe8bc1"},"wpn/rapier.webp":{"b":11546,"h":"82229b5abd"},"wpn/scimitar.webp":{"b":10970,"h":"3763025969"},"wpn/shortbow.webp":{"b":10628,"h":"3778a8b0bd"},"wpn/shortsword.webp":{"b":10110,"h":"d900309475"},"wpn/sickle.webp":{"b":12432,"h":"2c5fff3355"},"wpn/sling.webp":{"b":14154,"h":"5d06e9ec77"},"wpn/spear.webp":{"b":7696,"h":"376c749232"},"wpn/trident.webp":{"b":15524,"h":"690b1fe9d7"},"wpn/war-pick.webp":{"b":13184,"h":"b3c6cff430"},"wpn/warhammer.webp":{"b":13780,"h":"a679a04f91"},"wpn/whip.webp":{"b":21442,"h":"ffd1b36062"}}};
 try{ const m=JSON.parse(localStorage.getItem('dnd-art-manifest')||'null'); if(m&&m.files&&(m.v||0)>=(ART_MANIFEST.v||0)&&Object.keys(m.files).length>=Object.keys(ART_MANIFEST.files).length) ART_MANIFEST.files=m.files; }catch(e){}
 const ART_BASE='art/', ART_CACHE='dnd-art-v1';
 const ART_URL={}, ART_BAD={}, ART_PEND={}; const ART_STAT={net:0,cache:0,fail:0};
@@ -5633,7 +6007,7 @@ ACT.plpickup=()=>{ apPush(); APE.look.useUpload=true; apEditorRender(); };
 ACT.plpickdrawn=()=>{ apPush(); APE.look.libId=''; APE.look.useUpload=false; apEditorRender(); };
 document.addEventListener('change',e=>{ const el=e.target; if(el&&el.dataset&&el.dataset.a==='plall'&&APE){ APE.plAll=el.checked; apEditorRender(); } });
 /* ---- shared character facts ---- */
-function plSpeciesLine(ch){ const sp=getSpecies(ch.species&&ch.species.id); if(!sp) return ''; const o=ch.species&&ch.species.opt; if(!o) return sp.name; if(lc(o).includes(lc(sp.name))) return o; if(ch.species.id==='goliath') return sp.name+' ('+o+')'; return o+' '+sp.name; }
+function plSpeciesLine(ch){ const sp=getSpecies(ch.species&&ch.species.id); if(!sp) return ''; const so=typeof speciesOptEntry==='function'?speciesOptEntry(ch):null; const o=(so&&so.key)||(ch.species&&ch.species.opt); if(!o) return sp.name; if(lc(o).includes(lc(sp.name))) return o; if(ch.species.id==='goliath') return sp.name+' ('+o+')'; return o+' '+sp.name; }
 function plClassLine(ch){ return ch.classes.map(c=>{const d=getClass(c.id);return (d?d.name:c.id)+(ch.classes.length>1?' '+c.level:'');}).join(' / '); }
 function plTierRc(ch){ const lv=totalLevel(ch); return rcl(lv>=17?'Legendary':lv>=11?'Very Rare':lv>=5?'Rare':'Uncommon'); }
 function plSafe(f,d){ try{ const v=f(); return v==null?d:v; }catch(e){ return d; } }
@@ -5665,8 +6039,8 @@ function recordHTML(ch,o){ o=o||{}; const tap=!o.other; const lv=totalLevel(ch);
   const col1=combat.map(ent).join('')+(feats.length?`<p class="rcd-e"><b>Feats.</b> ${feats.map(n=>`<span ${rcTap(tap,'feat',n.replace(/\s*\(.*\)/,''))} class="rcd-sp">${esc(n)}</span>`).join(', ')}</p>`:'');
   const atks=plSafe(()=>{ const a=allAttacks(ch); const w=a.filter(x=>!/unarmed/i.test(x.name)); return (w.length?w:a).slice(0,4); },[]).map(a=>`<span><b>${esc(a.name)}</b> ${sgnp(a.atk)} — ${esc(a.dice)}${a.dmgBonus?sgnp(a.dmgBonus):''} ${esc(lc(a.type||''))}${a.mastery?` (<i ${rcTap(tap,'info','gloss:'+a.mastery)}>${esc(a.mastery)}</i>)`:''}</span>`).join(' • ');
   const look=plSafe(()=>ch.appearance||appearanceText(ch),'');
-  const idx=S.order.indexOf(ch.id)+1; const close=o.back?`data-a="charpv" data-id="${o.back}" aria-label="Back"`:`data-a="closemodal" aria-label="Close"`;
-  return `<div class="rcd"><div class="rcd-h"><div class="rcd-hl"><small class="rcd-eye">${esc(camp&&camp.name?camp.name:'Player Record')}</small><h2>${esc(ch.name)}</h2></div>
+  const idx=S.order.indexOf(ch.id)+1; const close=`data-a="closemodal" aria-label="${o.back?'Back':'Close'}"`;
+  return `<div class="rcd"><div class="rcd-h"><div class="rcd-hl"><small class="rcd-eye">${esc(camp&&camp.name&&camp.kind!=='table'&&!/ — table log$/.test(camp.name)?camp.name:'Player Record')}</small><h2>${esc(ch.name)}</h2></div>
     <div class="rcd-hr"><b>Level ${lv} ${esc(plClassLine(ch))}</b><span>${esc(plSpeciesLine(ch))}${bg?' • '+esc(bg.name):''}</span></div><button class="rcd-x" ${close}>✕</button></div>
   <div class="rcd-b"><div class="rcd-top"><div class="rcd-art">${portraitHTML(ch,'rcd')}<i class="rcd-shine"></i></div>
     <div class="rcd-tiles"><div class="rt hp" ${rcTap(tap,'info','hp')}><small>Hit Points</small><b>${ch.hp}<span>/${max}</span></b>${ch.temp?`<em>+${ch.temp} temporary</em>`:''}</div><div class="rt" ${rcTap(tap,'info','ac')}><small>Armor Class</small><b>${ac}</b></div><div class="rt" ${rcTap(tap,'info','init')}><small>Initiative</small><b>${sgnp(ini)}</b></div></div></div>
@@ -5676,9 +6050,25 @@ function recordHTML(ch,o){ o=o||{}; const tap=!o.other; const lv=totalLevel(ch);
    <div class="rcd-cols"><section><h4>Combat &amp; Field Abilities</h4>${col1||'<p class="rcd-e mut">—</p>'}</section><section>${col2?`<h4>${esc(head2)}</h4>${col2}`:''}${sp.length?`<h4>${esc(spn)} Traits</h4>${sp.map(ent).join('')}`:''}</section></div>
    ${atks?`<div class="rcd-atk"><small>Primary attacks</small><p>${atks}</p></div>`:''}
    <div class="rcd-foot"><span>Campaign Companion / ${String(idx>0?idx:1).padStart(2,'0')}</span>${tap?'<button class="btn" data-a="apeditor">Change portrait</button>':''}</div></div></div>`; }
-ACT.portraitview=()=>{ const ch=cur(); plHintSeen(); modal('',recordHTML(ch),{kind:'record'}); };
-ACT.charcard=(el)=>{ const id=(el&&el.dataset&&el.dataset.id)||S.cur; const ch=S.chars[id]; if(!ch) return; plHintSeen(); modal('',recordHTML(ch,{other:id!==S.cur,back:el&&el.dataset&&el.dataset.id?id:null}),{kind:'record'}); };
-document.addEventListener('click',e=>{ const m=document.getElementById('modal'); if(e.target===m&&(m.dataset.kind==='record'||m.dataset.kind==='charpv')) closeModal(); });
+/* ---- v20 modal stack: record card & preview always exit cleanly to where they came from ---- */
+const MV_KINDS=['menu','charpv','record'];
+let MV=[];
+function mvSnap(){ const m=$('#modal'); if(!m||!m.classList.contains('open')||!MV_KINDS.includes(m.dataset.kind)) return null; const sc=m.querySelector('.rcd-b,.sh-b'); return {kind:m.dataset.kind,html:m.innerHTML,scroll:sc?sc.scrollTop:0}; }
+function mvPush(){ const s=mvSnap(); if(!s) return; MV.push(s); try{ history.pushState({mv:MV.length},''); }catch(e){} }
+function mvRestore(){ const s=MV.pop(); if(!s) return false; const m=$('#modal'); m.innerHTML=s.html; m.dataset.kind=s.kind; m.classList.add('open'); const sc=m.querySelector('.rcd-b,.sh-b'); if(sc) sc.scrollTop=s.scroll||0; return true; }
+function mvBack(){ const m=$('#modal'); if(m&&m.classList.contains('open')&&(m.dataset.kind==='record'||m.dataset.kind==='charpv')&&MV.length){ mvRestore(); return; } MV=[]; closeModal(); }
+ACT.portraitview=()=>{ const ch=cur(); plHintSeen(); MV=[]; modal('',recordHTML(ch),{kind:'record'}); };
+ACT.charcard=(el)=>{ const id=(el&&el.dataset&&el.dataset.id)||S.cur; const ch=S.chars[id]; if(!ch) return; plHintSeen();
+  const m=$('#modal'); const fromPv=m&&m.classList.contains('open')&&m.dataset.kind==='charpv';
+  if(fromPv) mvPush(); else MV=[];
+  modal('',recordHTML(ch,{other:id!==S.cur,back:fromPv?id:null}),{kind:'record'}); };
+ACT.closemodal=()=>{ const m=$('#modal'); if(m&&(m.dataset.kind==='record'||m.dataset.kind==='charpv')) return mvBack(); MV=[]; closeModal(); };
+{ const _cm=closeModal; closeModal=function(){ MV=[]; return _cm.apply(this,arguments); }; }
+document.addEventListener('click',e=>{ const m=document.getElementById('modal'); if(e.target===m&&(m.dataset.kind==='record'||m.dataset.kind==='charpv')){ e.stopImmediatePropagation(); mvBack(); } },true);
+window.addEventListener('popstate',()=>{ const m=$('#modal'); if(m&&m.classList.contains('open')&&(m.dataset.kind==='record'||m.dataset.kind==='charpv')){ if(MV.length) mvRestore(); else closeModal(); } else if(MV.length){ MV=[]; } });
+(function(){ let y0=null,x0=null; const m=document.getElementById('modal');
+  m.addEventListener('touchstart',e=>{ y0=x0=null; if(!['record','charpv'].includes(m.dataset.kind)||e.touches.length!==1) return; const b=m.querySelector('.rcd-b'); if(b&&b.scrollTop>0&&b.contains(e.target)) return; y0=e.touches[0].clientY; x0=e.touches[0].clientX; },{passive:true});
+  m.addEventListener('touchend',e=>{ if(y0==null) return; const t=e.changedTouches[0]; const dy=t.clientY-y0,dx=Math.abs(t.clientX-x0); y0=null; if(dy>90&&dx<60) mvBack(); },{passive:true}); })();
 /* one-time soft pulse ring on the header portrait (tap hint) */
 function plHintSeen(){ if(!S.ui.pHint){ S.ui.pHint=1; save(); } const h=document.querySelector('.hport.pulse'); if(h) h.classList.remove('pulse'); }
 ART_HOOKS.push(()=>{ const h=document.querySelector('.hport'); if(!h||!S||!S.ui||S.ui.pHint||h.classList.contains('pulse')) return; h.classList.add('pulse'); setTimeout(()=>{ if(!S.ui.pHint){ S.ui.pHint=1; save(); } },6000); });
@@ -5701,7 +6091,7 @@ function charPreviewHTML(id){ const c=S.chars[id]; const lv=totalLevel(c); const
    ${cmp.length?`<p class="cpv-cmp"><b>Companions:</b> ${esc(cmp.join(', '))}</p>`:''}
    <div class="cpv-btn"><button class="btn" data-a="charcard" data-id="${id}">View character card</button><button class="btn pri" data-a="switch" data-id="${id}">${id===S.cur?'Keep playing':'Choose'}</button></div>
    <button class="btn ghost cpv-back" data-a="menu">‹ All characters</button></div>`; }
-ACT.charpv=(el)=>{ const id=el.dataset.id; if(!S.chars[id]) return; modal('',charPreviewHTML(id),{kind:'charpv'}); };
+ACT.charpv=(el)=>{ const id=el.dataset.id; if(!S.chars[id]) return; const m=$('#modal'); const k=m&&m.dataset.kind; if(m&&m.classList.contains('open')&&(k==='menu'||k==='')) mvPush(); else if(k==='record'&&MV.length&&MV[MV.length-1].kind==='charpv'){ mvRestore(); return; } else if(k!=='record') MV=[]; modal('',charPreviewHTML(id),{kind:'charpv'}); };
 /* ---- item / weapon / spell art lookup ---- */
 const ART_ITEM_RULES=[[/shield/,'shield'],[/greatsword/,'greatsword'],[/shortsword/,'shortsword'],[/scimitar/,'scimitar'],[/rapier/,'rapier'],[/dagger|knife/,'dagger'],[/sword|blade|brand\b|avenger|tongue|vorpal|sabre|saber/,'longsword'],
  [/greataxe/,'greataxe'],[/handaxe/,'handaxe'],[/\baxe\b/,'battleaxe'],[/war ?hammer|hammer\b/,'warhammer'],[/maul/,'maul'],[/mace/,'mace'],[/heavy crossbow/,'heavy-crossbow'],[/hand crossbow/,'hand-crossbow'],[/crossbow/,'light-crossbow'],[/longbow/,'longbow'],[/\bbow\b|shortbow/,'shortbow'],
