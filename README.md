@@ -8,7 +8,7 @@ Open `index.html` in any modern browser (iPhone Safari works; "Add to Home Scree
 * **Level Up wizard:** checked against the SRD 5.2.1 class tables.
 * **"From your book" options:** the free SRD includes 12 classes, 12 subclasses, 9 species and 4 backgrounds. Other 2024 Player's Handbook names appear as "enter details from your book" placeholders (names only, no rules text), plus Custom options.
 * **Spell detail sheet:** full SRD spell text, upcast/slot choices, rituals, Concentration swap and prepare toggles. Casting plays the Option A spell effect (dimmed, blurred backdrop, title card).
-* **Dice rail:** a collapsible rail on the right edge (d4–d100 + Log). Tap dice to build a pool (e.g. 2d20), then add a modifier or Advantage/Disadvantage and roll. Rolls use the browser's cryptographic random numbers.
+* **Dice:** the Dice button in the top header opens a dropdown from the top (d4–d100, each 64 px tall) with − / + per die, a modifier, Disadvantage / Normal / Advantage for d20 rolls, a custom roll, Roll history and a big Roll button. It overlays the sheet without resizing it. The roll result card has − / + buttons to add or remove dice (1d8 → 2d8 → 3d8), add another die type, and Re-roll. Rolls use the browser's cryptographic random numbers.
 * **Update from file:** Menu → 📄 Update from file reads a JSON export, a fillable or printed PDF sheet, or a .txt/.md session note, shows the changes as a checklist, backs up first, and applies the ticked changes as one undoable step.
 * **History, undo & backups:** Menu → ↶ History, undo & backups.
 * **Data:** autosaved to localStorage; Menu → Export/Import JSON. Deleted items and characters go to Recently Deleted and can be restored.
@@ -26,3 +26,5 @@ Open `index.html` in any modern browser (iPhone Safari works; "Add to Home Scree
 Rules content comes from the System Reference Document 5.2.1 ("SRD 5.2.1") © Wizards of the Coast LLC, available under CC-BY-4.0 — attribution in Menu → About. The reference PDFs are not included.
 
 Rebuild after editing `src/`: `python3 src/build.py` (writes `index.html`). Tests: `test/runall.sh` (needs playwright-core + Chrome; WebKit for the sound test). Event reference: `EVENTS.md`.
+
+* **v20.1:** the right-side dice rail is removed so the sheet uses the full width; the header Dice button opens a top dropdown with bigger dice buttons, and the roll view has − / + buttons to add or remove dice and re-roll. Character Creation (Look & Name) and the portrait editor have a Male / Female choice with a live painted preview; new Male and Female painted portraits (Brass, Gold, Dwarf, Drow, High Elf, Wood Elf, Human, Tiefling, Aasimar, Gnome, Goliath, Halfling, Orc) and female painted loadout figures (Brass Dragonborn, High Elf, Dwarf, Human) are assigned automatically. Older characters keep their current art until a choice is made.
