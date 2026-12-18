@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="build-id" content="d2c59bd22a">
+<html lang="en"><head><meta charset="utf-8"><meta name="build-id" content="dd0b7439ec">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -1454,6 +1454,56 @@ body.railon main{padding-right:0}
 .gcbtns{display:flex;gap:8px;justify-content:center}
 .gcbtn{min-width:130px;min-height:48px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(180deg,color-mix(in srgb,var(--bg2) 85%,#fff 5%),var(--bg2));color:var(--txt);font-size:17px;font-weight:800}
 .gcbtn.on{border-color:var(--gold,#e0b84c);background:linear-gradient(180deg,color-mix(in srgb,var(--acc,#a78bfa) 55%,var(--bg2)),color-mix(in srgb,var(--acc,#a78bfa) 30%,var(--bg2)));box-shadow:0 0 0 2px color-mix(in srgb,var(--gold,#e0b84c) 45%,transparent)}
+
+/* ===== v20.2: roll results slide up from the bottom; top Dice dropdown stays open and never overlaps them ===== */
+#rollcard{top:auto;bottom:0;left:0;right:0;max-width:560px;border-radius:20px 20px 0 0;transform:translateY(140%);padding:10px 56px 10px 14px;padding-bottom:calc(10px + env(safe-area-inset-bottom));z-index:80;max-height:calc(100dvh - 70px);overflow:auto}
+#rollcard.show{transform:none}
+#rollcard .x{width:44px;height:44px;right:6px;top:6px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--txt);font-size:20px;display:flex;align-items:center;justify-content:center}
+#rollcard .rc{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"n l" "n d";column-gap:12px;align-items:center;text-align:left}
+#rollcard .rc .rl{grid-area:l;align-self:end}
+#rollcard .rc .rn{grid-area:n;font-size:40px;line-height:1;min-width:56px;text-align:center}
+#rollcard .rc .rd{grid-area:d;align-self:start}
+#rollcard .rc .dmg{grid-column:1/-1}
+#rollcard .rcadj{margin-top:6px;padding-top:6px}
+#dicetray{transition:max-height .2s}
+
+/* v20.2 compact sizing so both panels fit on 375–390 px iPhones */
+#rollcard .rcadj{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+#rollcard .rcadj .rcarow{flex:0 0 auto}
+#rollcard .rcarow{justify-content:center;margin:0}
+#rollcard .rcarow.rcacts{grid-column:1/-1;justify-content:center}
+#rollcard .rcaddrow{grid-column:1/-1}
+#rollcard .rcpm{width:44px;height:44px;font-size:24px}
+#dicetray .dtrows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+#dicetray .dtrow{justify-content:center;padding:3px 4px}
+#dicetray .dtdice{gap:6px}
+#dicetray .dtdie{min-height:56px}
+#dicetray .dtcustom{margin-top:8px}
+/* v20.2: compact dropdown while the bottom results are open, so Roll stays reachable */
+body.rcopen #dicetray{padding:6px 12px 8px}
+body.rcopen #dicetray .dthead{margin-bottom:4px}
+body.rcopen #dicetray .dtdice{grid-template-columns:repeat(7,1fr);gap:5px}
+body.rcopen #dicetray .dtdie{min-height:50px;border-radius:11px}
+body.rcopen #dicetray .dtdie svg{width:22px;height:22px}
+body.rcopen #dicetray .dtdie span{font-size:13px}
+body.rcopen #dicetray .dtbadge{top:2px;right:3px;min-width:20px;height:20px;line-height:20px;font-size:12px}
+body.rcopen #dicetray .dtrows{display:flex;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;margin-top:6px;gap:6px}
+body.rcopen #dicetray .dtrow{flex:0 0 auto}
+body.rcopen #dicetray .dtpm{width:44px;height:44px}
+body.rcopen #dicetray .dtcnt{min-width:44px;font-size:15px}
+body.rcopen #dicetray .dtline{margin-top:6px}
+body.rcopen #dicetray .dtmode button{min-height:44px}
+body.rcopen #dicetray .dtcustom{margin-top:6px;display:flex;align-items:center;gap:8px}
+body.rcopen #dicetray .dtcustom label{margin:0;white-space:nowrap}
+body.rcopen #dicetray .dtcustom .row{flex:1;display:flex;gap:6px}
+body.rcopen #dicetray .dtcustom input,#dicetray .dtcustom .btn{min-height:44px}
+body.rcopen #dicetray .dtexpr{display:none}
+body.rcopen #dicetray .dtfoot .btn{min-height:48px}
+#dicetray .dtfoot{position:sticky;bottom:-8px;z-index:2;padding:6px 0 2px;background:linear-gradient(180deg,transparent,var(--bg2) 22%)}
+#rollcard .rcadj .rcarow{gap:4px;padding:3px 3px}
+#rollcard .rcadj .rccnt{min-width:42px;font-size:16px}
+#rollcard .rcadj .rcpm{width:44px;height:44px}
+#dicetray .dtfoot{background:var(--bg2);border-top:1px solid var(--line);margin-top:6px}
 </style></head>
 <body><div id="app"></div><div id="modal"></div><div id="rollcard"></div><div id="toast"></div>
 <script type="text/plain" id="pdfjs-main">/**
@@ -4901,14 +4951,17 @@ function dtRender(){ let bk=document.getElementById('dtback'), t=document.getEle
   const top=dtTop(); bk.style.top=top+'px'; t.style.top=top+'px';
   const cx=document.getElementById('dtcx'); const keep=cx&&document.activeElement===cx?cx.selectionStart:null;
   t.innerHTML=emo?emo(dtHTML()):dtHTML(); if(keep!=null){ const n2=document.getElementById('dtcx'); if(n2){ n2.focus(); try{ n2.setSelectionRange(keep,keep); }catch(e){} } }
-  const b=document.querySelector('header.top [data-a="dice"]'); if(b){ b.setAttribute('aria-expanded','true'); b.setAttribute('aria-haspopup','dialog'); } }
+  const b=document.querySelector('header.top [data-a="dice"]'); if(b){ b.setAttribute('aria-expanded','true'); b.setAttribute('aria-haspopup','dialog'); }  rcSync(); }
 function railRender(){ dtRender(); }
 { const _ar=window.afterRender; window.afterRender=function(){ try{ if(_ar) _ar.apply(this,arguments); }finally{ dtRender(); } }; }
 window.addEventListener('resize',()=>{ if(RAIL.open) dtRender(); });
 function dtOpen(v){ RAIL.open=v===undefined?!RAIL.open:!!v; dtRender(); if(RAIL.open){ const t=document.getElementById('dicetray'); if(t){ t.classList.remove('in'); void t.offsetWidth; t.classList.add('in'); } } }
-ACT.dice=()=>{ if(!cur()) return; dtOpen(); };
-ACT.dtclose=()=>{ RAIL.open=false; dtRender(); };
-document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&RAIL.open){ RAIL.open=false; dtRender(); } });
+/* v20.2: closing the dropdown (✕, Dice again, backdrop, Esc, Roll history) clears the pool, modifier, Advantage/Disadvantage and custom input */
+function dtReset(){ RAIL.pool={}; RAIL.order=[]; RAIL.mod=0; RAIL.mode='n'; if(S.ui) S.ui.dexp=''; }
+function dtClose(){ RAIL.open=false; dtReset(); dtRender(); }
+ACT.dice=()=>{ if(!cur()) return; if(RAIL.open) dtClose(); else dtOpen(true); };
+ACT.dtclose=()=>{ dtClose(); };
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&RAIL.open){ dtClose(); } });
 document.addEventListener('input',e=>{ if(e.target&&e.target.id==='dtcx') S.ui.dexp=e.target.value; });
 function dtPop(d){ const b=document.querySelector('#dicetray .dtdie.d'+d+' .dtbadge'); if(b){ b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); } }
 ACT.dtadd=(el)=>{ const d=+el.dataset.d; if(railCount()>=40) return toast('The pool holds up to 40 dice'); RAIL.pool[d]=(RAIL.pool[d]||0)+1; RAIL.order.push(d); dtRender(); dtPop(d); try{ sfx('click'); }catch(e){} };
@@ -4918,10 +4971,9 @@ ACT.dtclear=()=>{ RAIL.pool={}; RAIL.order=[]; RAIL.mod=0; RAIL.mode='n'; dtRend
 ACT.dtmod=(el)=>{ RAIL.mod=clamp(RAIL.mod+(+el.dataset.v),-30,30); dtRender(); };
 ACT.dtmode=(el)=>{ RAIL.mode=el.dataset.v; dtRender(); };
 ACT.dtroll=()=>{ if(!railCount()) return; const expr=railExpr(); const label='Dice: '+railLabel()+(RAIL.mode!=='n'&&RAIL.pool[20]?' ('+dtModeName(RAIL.mode)+')':'');
-  RAIL.open=false; dtRender();
-  const r=rollDice(expr,label,{tray:true}); if(r){ RAIL.hist.unshift({label,expr,total:r.total}); RAIL.hist=RAIL.hist.slice(0,30); } };
-ACT.dtcustom=()=>{ const i=document.getElementById('dtcx'); const v=((i&&i.value)||'').trim()||'1d20'; if(!parseExpr(v)) return toast('Bad dice expression: '+v); S.ui.dexp=v; RAIL.open=false; dtRender(); rollDice(v,'Custom: '+v); };
-ACT.dthist=()=>{ RAIL.open=false; dtRender(); modal('Roll history','<div id="rolllog">'+rollLogHtml()+'</div>',{kind:'dice'}); };
+  const r=rollDice(expr,label,{tray:true}); /* v20.2: the dropdown stays open for back-to-back rolls */ if(r){ RAIL.hist.unshift({label,expr,total:r.total}); RAIL.hist=RAIL.hist.slice(0,30); } };
+ACT.dtcustom=()=>{ const i=document.getElementById('dtcx'); const v=((i&&i.value)||'').trim()||'1d20'; if(!parseExpr(v)) return toast('Bad dice expression: '+v); S.ui.dexp=v; rollDice(v,'Custom: '+v); /* v20.2: stays open */ };
+ACT.dthist=()=>{ dtClose(); modal('Roll history','<div id="rolllog">'+rollLogHtml()+'</div>',{kind:'dice'}); };
 /* old dice sheet actions now use the dropdown */
 ACT.dtray=(el)=>{ const d=+el.dataset.d; rollDice('1d'+d,'d'+d); };
 /* ---- clearer dice result card: each die and the total ---- */
@@ -4943,10 +4995,17 @@ function rcAdjHTML(){ const s=RC.st; if(!s) return ''; const ds=s.order.filter(d
   h+='<div class="rcarow rcacts"><button class="rcadd" data-a="rcaddopen" aria-expanded="'+RC.addOpen+'">+ Add die type</button><button class="rcreroll" data-a="rcreroll">🎲 Re-roll</button></div>';
   if(RC.addOpen) h+='<div class="rcaddrow" role="group" aria-label="Add another die type">'+RAIL_DICE.map(d=>'<button class="rcdt d'+d+'" data-a="rcplus" data-d="'+d+'" aria-label="Add a d'+d+'">d'+d+'</button>').join('')+'</div>';
   return h+'</div>'; }
-function rcHold(c){ clearTimeout(c._t); c._t=setTimeout(()=>c.classList.remove('show'),20000); }
+function rcHold(c){ clearTimeout(c._t); c._t=0; } /* v20.2: the bottom results stay until ✕ or the next roll replaces them */
 { const _sr=showRollCard; showRollCard=function(rec){ _sr(rec); const c=$('#rollcard'); if(!c) return;
    if(!rec||!rec.rcadj){ RC.st=rcStateFrom(rec); RC.addOpen=false; }
-   if(RC.st){ c.insertAdjacentHTML('beforeend',rcAdjHTML()); c.classList.add('hasadj'); rcHold(c); } else c.classList.remove('hasadj'); }; }
+   if(RC.st){ c.insertAdjacentHTML('beforeend',rcAdjHTML()); c.classList.add('hasadj'); } else c.classList.remove('hasadj');
+   c.classList.add('bottom'); clearTimeout(c._t); c._t=0; rcSync(); }; }
+/* keep the top dropdown clear of the bottom results card */
+function rcSync(){ const c=document.getElementById('rollcard'); const t=document.getElementById('dicetray'); const on=!!(c&&c.classList.contains('show'));
+  document.body.classList.toggle('rcopen',on);
+  if(t){ if(on){ const top=parseFloat(t.style.top)||0; const rt=window.innerHeight-c.offsetHeight; /* final position (the slide-up transition may still be running) */ t.style.maxHeight=Math.max(180,Math.floor(rt-top-8))+'px'; } else t.style.maxHeight=''; } }
+{ const _hr=ACT.hideroll; ACT.hideroll=(el)=>{ if(_hr) _hr(el); else $('#rollcard').classList.remove('show'); rcSync(); }; }
+window.addEventListener('resize',()=>setTimeout(rcSync,50));
 function rcReroll(){ const s=RC.st; if(!s) return; const expr=rcExpr(s); const r=rollExpr(expr); if(!r) return; const rec={kind:'dice',label:'Dice: '+rcLabel(s),expr,r,rcadj:true}; recordRoll(rec); }
 ACT.rcplus=(el)=>{ const s=RC.st; if(!s) return; const d=+el.dataset.d; const tot=s.order.reduce((a,x)=>a+s.g[x],0); if(tot>=40) return toast('Up to 40 dice'); if(!s.g[d]){ s.g[d]=0; s.order.push(d); } s.g[d]++; rcReroll(); };
 ACT.rcminus=(el)=>{ const s=RC.st; if(!s) return; const d=+el.dataset.d; const tot=s.order.reduce((a,x)=>a+s.g[x],0); if(tot<=1) return toast('At least one die stays'); if(s.g[d]>0) s.g[d]--; rcReroll(); };

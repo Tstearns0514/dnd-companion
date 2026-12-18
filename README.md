@@ -2,6 +2,8 @@
 
 Open `index.html` in any modern browser (iPhone Safari works; "Add to Home Screen" for an app feel). No server, no build step, no internet needed.
 
+**v20.2 — dice update:** Closing the top Dice dropdown (✕, tapping Dice again, Esc, or the backdrop) clears the dice pool, the modifier, Advantage/Disadvantage and the custom roll, so it starts fresh next time. Rolling from the dropdown keeps it open for back-to-back rolls. Roll results now slide up from the bottom of the screen and never cover the top dropdown; both can be seen at once on iPhone. The previous result stays at the bottom while you set up the next roll and is replaced only when the new roll finishes. The bottom results keep the − / + dice buttons, + Add die type and Re-roll, and each panel has its own 44 px ✕ so you can close either one separately.
+
 * **Sheet:** Play, Skills, Combat (Actions / Defenses / Speed & Senses), Spells, Gear (carrying capacity, paper-doll equip → AC & attacks), Notes.
 * **Tap anything for info:** ⓘ buttons and tappable stats, skills, saves, conditions, spell tags, features and rules terms open an info sheet with a plain-language explanation, how your number is worked out, and the SRD 5.2.1 rule it comes from.
 * **Character builder:** 8 steps in Player's Handbook order (Class → Origin → Abilities → Skills & Details → Equipment → Spells → Look & Name → Review) with a progress bar, always-visible Back/Next, tap-to-jump-back, short "why" notes, Recommended badges, exact "Choose N more …" messages, a live summary, Edit links on Review, Quick Build, and draft autosave.
