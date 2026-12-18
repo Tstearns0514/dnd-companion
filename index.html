@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="build-id" content="46dbe27654">
+<html lang="en"><head><meta charset="utf-8"><meta name="build-id" content="6139d604c4">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -1579,7 +1579,8 @@ main .card.spcard .spr2.v21 .sppre{grid-area:p}
 main .card.spcard .spr2.v21 .spx{grid-area:x}
 main .card.spcard .spr2.v21 .spn{padding:0 2px 0 0}
 main .card.spcard .spr2.v21 .spchips{padding:0}
-main .card.spcard .spr2.v21.v211unprep{background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(0,0,0,.1)),color-mix(in srgb,var(--inp) 30%,transparent);border-style:dashed}
+main .card.spcard .spr2.v21.v211unprep{background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(0,0,0,.1)),color-mix(in srgb,var(--inp) 30%,transparent);border-style:solid;border-color:color-mix(in srgb,var(--line2) 70%,transparent)}
+main .card.spcard .spr2.v21.v211unprep.v212book{border-style:dashed;border-color:var(--line2)}
 main .card.spcard .spr2.v21.v211unprep .spn b{color:color-mix(in srgb,var(--tx) 78%,var(--mut))}
 main .card.spcard .spr2.v21.v211unprep .v211ic{opacity:.72;filter:saturate(.7)}
 main .card.spcard .spr2.v21.v211prep{border-color:color-mix(in srgb,var(--gold) 38%,var(--line2))}
@@ -1610,6 +1611,54 @@ main .card.spcard .spr2.v21 .v211side{grid-area:s;display:flex;flex-direction:co
 main .card.spcard .spr2.v21 .v211side .spcast,main .card.spcard .spr2.v21 .v211side .sppre,main .card.spcard .spr2.v21 .v211side .spx{width:56px;min-width:56px;grid-area:auto}
 main .card.spcard .spr2.v21 .v211side .sppre.ph,main .card.spcard .spr2.v21 .v211side .spx.ph{display:flex;visibility:hidden}
 @media (max-width:374px){ main .card.spcard .spr2.v21{grid-template-columns:44px minmax(0,1fr) auto!important;column-gap:8px} }
+
+/* ===== v21.2: concentrating spell glows continuously ===== */
+@keyframes v212glow{
+  0%,100%{border-color:#b48cff;box-shadow:0 0 0 1px rgba(180,140,255,.45),0 0 14px -4px rgba(180,140,255,.6),0 1px 0 rgba(255,255,255,.06) inset}
+  50%{border-color:#dcc8ff;box-shadow:0 0 0 2px rgba(200,170,255,.95),0 0 26px 2px rgba(180,140,255,.85),0 0 44px 8px rgba(150,100,255,.35),inset 0 0 18px rgba(180,140,255,.28)}
+}
+main .card.spcard .spr2.v21.v211conc{border-color:#b48cff;animation:v212glow 2.2s ease-in-out infinite}
+main .card.spcard .spr2.v21.v211conc .spn b::after{animation:v212pill 2.2s ease-in-out infinite}
+@keyframes v212pill{0%,100%{box-shadow:0 0 0 rgba(180,140,255,0)}50%{box-shadow:0 0 10px 1px rgba(180,140,255,.7)}}
+@media (prefers-reduced-motion: reduce){
+  main .card.spcard .spr2.v21.v211conc{animation:none;border-color:#dcc8ff;box-shadow:0 0 0 2px rgba(200,170,255,.95),0 0 26px 2px rgba(180,140,255,.85),0 0 44px 8px rgba(150,100,255,.35),inset 0 0 18px rgba(180,140,255,.28)}
+  main .card.spcard .spr2.v21.v211conc .spn b::after{animation:none}
+}
+body.rm main .card.spcard .spr2.v21.v211conc{border-color:#dcc8ff!important;box-shadow:0 0 0 2px rgba(200,170,255,.95),0 0 26px 2px rgba(180,140,255,.85),0 0 44px 8px rgba(150,100,255,.35),inset 0 0 18px rgba(180,140,255,.28)!important}
+
+/* ===== v21.2: every Combat and Spells item card is the same fixed height (148px); extra text is clamped and shown in full when the card is opened ===== */
+main .card .crow.v211c,main .card.spcard .spr2.v21{height:148px;min-height:148px;max-height:148px;box-sizing:border-box;overflow:hidden;align-items:center}
+main .card .crow.v211c:has(.cdesc.open){height:auto;min-height:148px;max-height:none;overflow:visible}
+main .card .crow.v211c{padding-top:8px;padding-bottom:8px}
+main .card .crow.v211c .cmain{justify-content:center;gap:3px;max-height:130px;overflow:hidden}
+main .card .crow.v211c:has(.cdesc.open) .cmain{max-height:none;overflow:visible}
+main .card .crow.v211c .cname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;line-height:1.25}
+main .card .crow.v211c .cmeta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main .card .crow.v211c .mchips{max-height:50px;overflow:hidden;margin-top:0}
+main .card .crow.v211c .cdesc{-webkit-line-clamp:2;margin-top:1px;line-height:1.4}
+main .card .crow.v211c .cdesc.open{display:block;-webkit-line-clamp:unset;overflow:visible}
+main .card .crow.v211c .v211ic,main .card.spcard .spr2.v21 .v211ic{align-self:center}
+main .card.spcard .spr2.v21{padding-top:5px;padding-bottom:5px}
+main .card.spcard .spr2.v21 .v211side{gap:3px}
+main .card.spcard .spr2.v21 .spbody{display:flex;flex-direction:column;justify-content:center;gap:3px;min-width:0;max-height:136px;overflow:hidden}
+main .card.spcard .spr2.v21 .spn{display:flex;flex-direction:column;gap:3px;min-width:0}
+main .card.spcard .spr2.v21 .spn b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+main .card.spcard .spr2.v21 .spn b::after{vertical-align:2px}
+main .card.spcard .spr2.v21 .spinfo{max-height:48px;overflow:hidden;margin-top:0}
+main .card.spcard .spr2.v21 .spsumm{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.35}
+main .card.spcard .spr2.v21 .spchips{max-height:26px;overflow:hidden;flex-wrap:nowrap}
+main .card.spcard .spr2.v21 .spchips:empty{display:none}
+/* v21.2: compact spell cards drop the Casting time / Range line (still shown in the spell's detail sheet) so stats, summary and status chips fit */
+main .card.spcard .spr2.v21 .spinfo .mchip.tr{display:none}
+main .card.spcard .spr2.v21 .spinfo:not(:has(.mchip:not(.tr))){display:none}
+main .card.spcard .spr2.v21 .spchips .spchip,main .card.spcard .spr2.v21 .spchips .sptag{white-space:nowrap;flex:none;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+main .card.spcard .spr2.v21 .spchips .spchip{flex:0 1 auto;min-width:0}
+main .card.spcard .spr2.v21 .spchips{flex-wrap:wrap;max-height:52px;row-gap:3px}
+main .card.spcard .spr2.v21 .spchips .spchip{flex:none}
+/* v21.2: compact status chips on fixed-height spell cards so Always prepared / Concentration / Ritual all fit */
+main .card.spcard .spr2.v21 .spchips{gap:3px 4px;row-gap:3px}
+main .card.spcard .spr2.v21 .spchips .sptag{min-height:24px;padding:1px 6px;font-size:11.5px;gap:3px}
+main .card.spcard .spr2.v21 .spchips .spchip{padding-top:1px;padding-bottom:1px;font-size:11.5px;line-height:1.45}
 </style></head>
 <body><div id="app"></div><div id="modal"></div><div id="rollcard"></div><div id="toast"></div>
 <script type="text/plain" id="pdfjs-main">/**
@@ -6749,6 +6798,34 @@ function v211Insert(h,cls,icon){ const i=h.indexOf('>'); if(i<0) return h; const
 /* Combat tab: bonus-action / reaction spells */
 { const _cs=combatSpellRow; combatSpellRow=function(x,label){ const h=_cs(x,label);
    return v211Insert(h,'v211c',v211IconHtml(v211SpellIcon(x.s),'')); }; }
+
+/* ===== v21.2: Spells tab order (Concentrating → prepared / always prepared → unprepared), continuous glow on the concentrating spell, dotted border only for unprepared spellbook spells ===== */
+function v212InBook(ch,d,e){ if(!ch||!d||!(d.l>0)) return false; if(e&&e.book) return true;
+  const casters=ch.classes.filter(c=>{ const x=getClass(c.id); return x&&x.cast!=='none'; });
+  return casters.length>0&&casters.every(c=>c.id==='wizard'); }
+function v212IsConc(ch,d){ return !!(ch&&ch.conc&&d&&d.cc&&lc(ch.conc)===lc(d.n)); }
+/* 0 = concentrating, 1 = prepared / always prepared (cantrips are always ready), 2 = not prepared */
+function v212Tier(ch,x){ const d=x.d, e=x.e||{}; if(v212IsConc(ch,d)) return 0;
+  if(e.always||!(d.l>0)||e.prep) return 1; return 2; }
+/* mark unprepared spellbook spells so only they get the dotted border */
+{ const _sr=spellRowHtml; spellRowHtml=function(d,e,hasBook){ let h=_sr(d,e,hasBook); e=e||{}; const ch=cur();
+   if(d.l>0&&!e.always&&!e.prep&&v212InBook(ch,d,e)) h=h.replace(' v211unprep',' v211unprep v212book');
+   return h; }; }
+/* order inside each category: concentrating first, prepared next, unprepared last, A–Z within each tier */
+{ const _ts=tabSpells; tabSpells=function(ch){ const h=_ts(ch);
+   if(!/spr2/.test(h)) return h;
+   const info={}; const au=autoSpells(ch);
+   ch.spells.forEach(e=>{ const d=spellByName(e.name); if(!d){ info[lc(e.name)]={d:{n:e.name,l:0,cc:0},e}; return; }
+     const a=au.find(x=>lc(x.name)===lc(e.name)); info[lc(d.n)]={d,e:(a&&!e.always)?Object.assign({},e,{always:true,prep:true}):e}; });
+   au.forEach(a=>{ const d=spellByName(a.name); if(d&&!info[lc(d.n)]) info[lc(d.n)]={d,e:{name:a.name,prep:true,always:true}}; });
+   const tpl=document.createElement('template'); tpl.innerHTML=h;
+   tpl.content.querySelectorAll('section.card.spcard').forEach(sec=>{
+     const rows=[...sec.children].filter(x=>x.classList.contains('spr2')); if(rows.length<2) return;
+     const keyed=rows.map((r,i)=>{ const b=r.querySelector('.spn b'); const x=b&&info[lc(b.textContent.trim())];
+       return {r,i,t:x?v212Tier(ch,x):1,n:b?b.textContent.trim():''}; });
+     keyed.sort((a,b)=>a.t-b.t||a.n.localeCompare(b.n)||a.i-b.i);
+     keyed.forEach(k=>{ k.r.dataset.v212tier=k.t; sec.appendChild(k.r); }); });
+   const box=document.createElement('div'); box.appendChild(tpl.content); return box.innerHTML; }; }
 
 /* ===== v18: Fighting Style — chosen at the class level that grants it (Fighter 1, Paladin 2, Ranger 2).
    Imported / older characters without one get a gentle "Choose your Fighting Style" card (Play + Combat).
