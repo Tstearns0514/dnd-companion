@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="build-id" content="fa16803c0b">
+<html lang="en"><head><meta charset="utf-8"><meta name="build-id" content="663348e537">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -1581,7 +1581,8 @@ main .card.spcard .spr2.v21 .spn{padding:0 2px 0 0}
 main .card.spcard .spr2.v21 .spchips{padding:0}
 /* v21.4: unprepared leveled spells & cantrips use the plain normal card border/background (same as Combat cards) */
 main .card.spcard .spr2.v21.v211unprep{border-style:solid;border-width:1px;border-color:var(--line2)}
-main .card.spcard .spr2.v21.v211dotted:not(.v211conc){border-style:dotted;border-width:1.5px;border-color:color-mix(in srgb,var(--tx) 55%,var(--line2))}
+/* v21.5: one uniform crisp dotted purple line on every prepared / always-prepared leveled spell */
+main .card.spcard .spr2.v21.v211dotted:not(.v211conc){border-style:dotted;border-width:2px;border-color:rgba(168,85,247,.9)}
 main .card.spcard .spr2.v21.v211conc{border-color:#b48cff;box-shadow:0 0 0 1px rgba(180,140,255,.45),0 0 16px -4px rgba(180,140,255,.6),0 1px 0 rgba(255,255,255,.06) inset}
 main .card.spcard .spr2.v21.v211conc .spn b::after{content:"Concentrating";display:inline-block;margin-left:8px;padding:0 8px;border-radius:999px;border:1px solid #b48cff;font-size:11px;font-weight:700;line-height:1.6;color:#d3bdff;vertical-align:2px;letter-spacing:.02em}
 body[data-theme=classic] main .card.spcard .spr2.v21{background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(235,218,185,.35));border-color:rgba(130,90,40,.22)}
@@ -1612,7 +1613,7 @@ main .card.spcard .spr2.v21 .v211side .sppre.ph,main .card.spcard .spr2.v21 .v21
 /* ===== v21.3: concentrating spell has a steady, subtle, semi-transparent purple glow (zero blinking/animation) ===== */
 main .card.spcard .spr2.v21.v211conc,main .card.spcard .spr2.v21.v211prep.v212book.v211conc{border:1.5px solid rgba(190,152,255,.78);background:linear-gradient(180deg,rgba(180,140,255,.15),rgba(140,95,235,.08)),color-mix(in srgb,var(--inp) 55%,transparent);box-shadow:0 0 0 1px rgba(180,140,255,.35),0 0 18px 2px rgba(170,125,255,.38),0 0 32px 4px rgba(145,95,255,.18),inset 0 0 16px rgba(180,140,255,.16);animation:none}
 main .card.spcard .spr2.v21.v211conc .spn b::after{box-shadow:0 0 8px rgba(180,140,255,.38);animation:none}
-body[data-theme=classic] main .card.spcard .spr2.v21.v211dotted:not(.v211conc){border-style:dotted;border-width:1.5px;border-color:rgba(70,50,30,.6)}
+body[data-theme=classic] main .card.spcard .spr2.v21.v211dotted:not(.v211conc){border-style:dotted;border-width:2px;border-color:rgba(168,85,247,.9)}
 body[data-theme=classic] main .card.spcard .spr2.v21.v211conc,body[data-theme=classic] main .card.spcard .spr2.v21.v211prep.v212book.v211conc{border:1.5px solid rgba(130,80,220,.78);background:linear-gradient(180deg,rgba(155,110,245,.16),rgba(130,85,220,.08)),linear-gradient(180deg,rgba(255,255,255,.5),rgba(235,218,185,.35));box-shadow:0 0 0 1px rgba(130,80,220,.3),0 0 16px 2px rgba(135,85,230,.32),inset 0 0 14px rgba(155,110,245,.14);animation:none}
 
 /* ===== v21.2: every Combat and Spells item card is the same fixed height (148px); extra text is clamped and shown in full when the card is opened ===== */
