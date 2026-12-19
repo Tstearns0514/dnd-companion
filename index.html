@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="build-id" content="663348e537">
+<html lang="en"><head><meta charset="utf-8"><meta name="build-id" content="e1bd1f04a5">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -1616,32 +1616,34 @@ main .card.spcard .spr2.v21.v211conc .spn b::after{box-shadow:0 0 8px rgba(180,1
 body[data-theme=classic] main .card.spcard .spr2.v21.v211dotted:not(.v211conc){border-style:dotted;border-width:2px;border-color:rgba(168,85,247,.9)}
 body[data-theme=classic] main .card.spcard .spr2.v21.v211conc,body[data-theme=classic] main .card.spcard .spr2.v21.v211prep.v212book.v211conc{border:1.5px solid rgba(130,80,220,.78);background:linear-gradient(180deg,rgba(155,110,245,.16),rgba(130,85,220,.08)),linear-gradient(180deg,rgba(255,255,255,.5),rgba(235,218,185,.35));box-shadow:0 0 0 1px rgba(130,80,220,.3),0 0 16px 2px rgba(135,85,230,.32),inset 0 0 14px rgba(155,110,245,.14);animation:none}
 
-/* ===== v21.2: every Combat and Spells item card is the same fixed height (148px); extra text is clamped and shown in full when the card is opened ===== */
-main .card .crow.v211c,main .card.spcard .spr2.v21{height:148px;min-height:148px;max-height:148px;box-sizing:border-box;overflow:hidden;align-items:center}
-main .card .crow.v211c{padding-top:8px;padding-bottom:8px}
-main .card .crow.v211c .cmain{justify-content:center;gap:3px;max-height:130px;overflow:hidden}
+/* ===== v21.6: every Combat and Spells item card is the same fixed height (160px) with full pill clearance (zero clipped borders or cut-off labels) ===== */
+main .card .crow.v211c,main .card.spcard .spr2.v21{height:160px;min-height:160px;max-height:160px;box-sizing:border-box;overflow:hidden;align-items:center}
+main .card .crow.v211c{padding-top:10px;padding-bottom:10px}
+main .card .crow.v211c .cmain{justify-content:center;gap:4px;min-width:0;max-height:140px;overflow:visible}
 main .card .crow.v211c .cname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;line-height:1.25}
 main .card .crow.v211c .cmeta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-main .card .crow.v211c .mchips{max-height:50px;overflow:hidden;margin-top:0}
-main .card .crow.v211c .cdesc{-webkit-line-clamp:2;margin-top:1px;line-height:1.4}
+main .card .crow.v211c .mchips{gap:4px;margin-top:0;overflow:visible;max-height:none}
+main .card .crow.v211c .mchip{padding:2px 7px;font-size:11.5px;line-height:1.35;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main .card .crow.v211c .cdesc{-webkit-line-clamp:2;margin-top:1px;line-height:1.35;font-size:12.5px}
 main .card .crow.v211c .cdesc.open{display:block;-webkit-line-clamp:unset;overflow:visible}
 main .card .crow.v211c .v211ic,main .card.spcard .spr2.v21 .v211ic{align-self:center}
-main .card.spcard .spr2.v21{padding-top:5px;padding-bottom:5px}
-main .card.spcard .spr2.v21 .v211side{gap:3px}
-main .card.spcard .spr2.v21 .spbody{display:flex;flex-direction:column;justify-content:center;gap:3px;min-width:0;max-height:136px;overflow:hidden}
-main .card.spcard .spr2.v21 .spn{display:flex;flex-direction:column;gap:3px;min-width:0}
+main .card.spcard .spr2.v21{padding-top:10px;padding-bottom:10px}
+main .card.spcard .spr2.v21 .v211side{gap:6px}
+main .card.spcard .spr2.v21 .spbody{display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:0;max-height:140px;overflow:visible}
+main .card.spcard .spr2.v21 .spn{display:flex;flex-direction:column;gap:4px;min-width:0}
 main .card.spcard .spr2.v21 .spn b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
 main .card.spcard .spr2.v21 .spn b::after{vertical-align:2px}
-main .card.spcard .spr2.v21 .spinfo{max-height:48px;overflow:hidden;margin-top:0}
-main .card.spcard .spr2.v21 .spsumm{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.35}
-main .card.spcard .spr2.v21 .spchips{max-height:26px;overflow:hidden;flex-wrap:nowrap}
+main .card.spcard .spr2.v21 .spinfo{gap:4px;margin-top:0;overflow:visible;max-height:none}
+main .card.spcard .spr2.v21 .spinfo .mchip{padding:2px 7px;font-size:11.5px;line-height:1.35;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main .card.spcard .spr2.v21 .spsumm{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.35;font-size:12.5px}
+main .card.spcard .spr2.v21 .spchips{overflow:visible;max-height:none}
 main .card.spcard .spr2.v21 .spchips:empty{display:none}
 /* v21.2: compact spell cards drop the Casting time / Range line (still shown in the spell's detail sheet) so stats, summary and status chips fit */
 main .card.spcard .spr2.v21 .spinfo .mchip.tr{display:none}
 main .card.spcard .spr2.v21 .spinfo:not(:has(.mchip:not(.tr))){display:none}
 main .card.spcard .spr2.v21 .spchips .spchip,main .card.spcard .spr2.v21 .spchips .sptag{white-space:nowrap;flex:none;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 main .card.spcard .spr2.v21 .spchips .spchip{flex:0 1 auto;min-width:0}
-main .card.spcard .spr2.v21 .spchips{flex-wrap:wrap;max-height:52px;row-gap:3px}
+main .card.spcard .spr2.v21 .spchips{flex-wrap:wrap;row-gap:4px}
 main .card.spcard .spr2.v21 .spchips .spchip{flex:none}
 /* v21.2: compact status chips on fixed-height spell cards so Always prepared / Concentration / Ritual all fit */
 main .card.spcard .spr2.v21 .spchips{gap:3px 4px;row-gap:3px}
@@ -1778,7 +1780,14 @@ let S=null; // global state
 function allSpells(){ return DATA.spells.concat((S&&S.custom.spells)||[]); }
 function spellByName(n){ n=lc(n); return allSpells().find(s=>lc(s.n)===n); }
 function getClass(id){ return DATA.classes[id]; }
-function getSub(id){ return DATA.subclasses[id]||(S&&S.custom.subclasses[id])||null; }
+function getSub(id){ if(!id) return null;
+  if(DATA.subclasses[id]) return DATA.subclasses[id];
+  if(S&&S.custom.subclasses[id]) return S.custom.subclasses[id];
+  const q=lc(String(id).trim()), slug=q.replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  if(DATA.subclasses[slug]) return DATA.subclasses[slug];
+  if(S&&S.custom.subclasses[slug]) return S.custom.subclasses[slug];
+  const all=Object.values(DATA.subclasses).concat(S?Object.values(S.custom.subclasses):[]);
+  return all.find(x=>x&&lc(x.name)===q)||null; }
 function getSpecies(id){ return DATA.species[id]||(S&&S.custom.species[id])||null; }
 function resolveSpeciesOpt(sp,opt){ if(!sp||!sp.opts||!opt) return ''; if(sp.opts[opt]) return opt; const q=lc(String(opt).trim()); const ks=Object.keys(sp.opts);
   const ex=ks.find(k=>lc(k)===q); if(ex) return ex;
@@ -1853,11 +1862,14 @@ function spellDC(ch){ const ci=casterInfo(ch); return ci.ab?8+profBonus(ch)+abMo
 function spellAtk(ch){ const ci=casterInfo(ch); return ci.ab?profBonus(ch)+abMod(ch,ci.ab)+(typeof magicSpell==='function'?magicSpell(ch,'spAtk'):0):0; }
 const THIRD_CA={3:2,4:2,5:2,6:2,7:2,8:2,9:2,10:3,11:3,12:3,13:3,14:3,15:3,16:3,17:3,18:3,19:3,20:3};
 const THIRD_PR={3:3,4:4,5:4,6:4,7:5,8:6,9:6,10:7,11:8,12:8,13:9,14:10,15:10,16:11,17:11,18:11,19:12,20:13};
-function spellLimits(ch){ // cantrips & prepared allowance (sum over classes)
+function spellLimits(ch){ // class + order cantrips & prepared allowance (sum over classes)
   let ca=0,pr=0;
   ch.classes.forEach(c=>{const d=getClass(c.id);if(d&&d.cast!=='none'){const t=d.table[+c.level-1];ca+=t.ca;pr+=t.pr;}
-    const sb=getSub(c.sub); if(sb&&sb.cast==='third'&&+c.level>=3){ const L=+c.level; ca+=(THIRD_CA[L]||0)+(c.sub==='arcane-trickster'?1:0); pr+=(THIRD_PR[L]||0); }});
-  if(ch.order==='Thaumaturge'||ch.order==='Magician'||(ch.customFeatures||[]).some(f=>/(Divine Order: Thaumaturge|Primal Order: Magician)/.test(f.name))){ const cl=ch.classes.find(c=>c.id==='cleric'||c.id==='druid'); if(cl) ca+=1; }
+    const sb=getSub(c.sub); if(sb&&sb.cast==='third'&&+c.level>=3){ const L=+c.level; const isAT=lc(c.sub)==='arcane-trickster'||lc(sb.name)==='arcane trickster'; ca+=(THIRD_CA[L]||0)+(isAT?1:0); pr+=(THIRD_PR[L]||0); }});
+  const hasThaum=ch.classes.some(c=>c.id==='cleric')&&(ch.order==='Thaumaturge'||(ch.choices&&ch.choices.order||[]).includes('Thaumaturge')||(ch.customFeatures||[]).some(f=>/Thaumaturge/i.test(f.name)));
+  const hasMag=ch.classes.some(c=>c.id==='druid')&&(ch.order==='Magician'||(ch.choices&&ch.choices.porder||[]).includes('Magician')||(ch.customFeatures||[]).some(f=>/Magician/i.test(f.name)));
+  if(hasThaum) ca+=1;
+  if(hasMag) ca+=1;
   const o=ch.limitOverride||{}; return {cantrips:o.cantrips!=null?o.cantrips:ca,prepared:o.prepared!=null?o.prepared:pr};
 }
 function weaponMasteryCount(ch){ return ch.classes.reduce((a,c)=>{const d=getClass(c.id);return a+(d&&d.mast?d.mast[+c.level-1]:0);},0); }
@@ -2157,7 +2169,7 @@ function levelRequirements(ch,classId){ // what the next level in classId grants
   /* what the sheet will allow after this level, minus what it really has now (always-prepared spells never count) */
   const after=Object.assign({},ch,{classes:c?ch.classes.map(x=>x.id===classId?Object.assign({},x,{level:nl}):x):ch.classes.concat([{id:classId,level:1,sub:''}])});
   const lim0=spellLimits(ch), lim1=spellLimits(after), sc0=spellCounts(ch);
-  out.dCantrips=lim1.cantrips-sc0.cantrips.n; out.dPrepared=lim1.prepared-sc0.prepared.n; out.newSlotLevel=t.sl.reduce((a,x,i)=>x>0?i+1:a,0);
+  out.dCantrips=(lim1.cantrips-lim0.cantrips)+(sc0.cantrips.max-sc0.cantrips.n); out.dPrepared=(lim1.prepared-lim0.prepared)+(sc0.prepared.max-sc0.prepared.n); out.newSlotLevel=t.sl.reduce((a,x,i)=>x>0?i+1:a,0);
   out.maxSpellLevel=Math.max(casterInfo(after).maxLevel,d.cast==='none'?0:casterMaxFor(d,nl)); // combined slots when multiclassing
   out.dMast=c?d.mast[nl-1]-d.mast[nl-2]:d.mast[0]; out.expertise=(classId==='rogue'&&(nl===1||nl===6))||(classId==='bard'&&(nl===2||nl===9))||(classId==='ranger'&&(nl===2||nl===9))||(classId==='wizard'&&nl===2); out.expN=(classId==='wizard'||classId==='ranger')&&nl===2?1:2;
   out.features=(d.feats[nl]||[]).map(f=>f[0]);
@@ -2602,7 +2614,7 @@ ACT.cxp=(el)=>{ const k=String(el.dataset.k||''); const name=k.replace(/^f:/,'')
     openPreview({kind:'listx',v:name||'Feature',html:'<p>'+esc(el.textContent.trim())+'</p>'}); return;
   } };
 function resFor(ch,name){ const n=lc(name).replace(/\s*\(.*\)$/,''); return (ch.resources||[]).find(r=>{ const rn=lc(r.name); return rn===n||n.startsWith(rn)||rn.startsWith(n); })||null; }
-function rechargeLabel(r){ if(!r) return ''; const base=r.r==='short'?'Short or Long Rest':r.r==='long'?'Long Rest':r.r==='dawn'?'Dawn':cap(String(r.r||'')); return 'Recharges: '+base+(r.sr?' (+'+r.sr+' on Short Rest)':''); }
+function rechargeLabel(r){ if(!r) return ''; if(r.r==='short') return 'Short / Long Rest'; if(r.r==='long') return r.sr?'Long Rest (+'+r.sr+' Short)':'Long Rest'; if(r.r==='dawn') return 'Dawn'; return cap(String(r.r||'')); }
 function featureRow(ch,f,label){ const r=resFor(ch,f.name); const txt=(typeof isFeatText==='function'&&isFeatText(f))?isFeatText(f).filter(t=>!/^\*\*\*/.test(t)).join(' '):(f.sum||'');
   const chips=[`<span class="mchip atype">${esc(label)}</span>`];
   if(r){ chips.push(`<span class="mchip uses ${r.max-r.used<=0?'none':''}">${r.max-r.used}/${r.max} uses</span>`); chips.push(`<span class="mchip rest">${esc(rechargeLabel(r))}</span>`); }
@@ -2614,7 +2626,7 @@ function attackRow(a,i){ const dm=a.dice+(a.dmgBonus?sgn(a.dmgBonus):'');
   const chips=[`<span class="mchip">${sgn(a.atk)} to hit</span>`,a.type?`<button type="button" class="mchip tlink" data-a="pvx" data-kind="info" data-v="dmg:${esc(cap(lc(a.type)))}">${esc(dm)} ${esc(a.type)} ⓘ</button>`:`<span class="mchip">${esc(dm)}</span>`];
   if(a.range&&a.range!=='5') chips.push(`<span class="mchip">${esc(a.range)} ft</span>`); if(a.prof===false) chips.push(`<span class="mchip bad">not proficient</span>`);
   (a.props||[]).forEach(p=>chips.push(`<button type="button" class="mchip prop tlink" data-a="pvx" data-kind="prop" data-v="${esc(p.replace(/\s*\(.*$/,''))}">${esc(p)}</button>`));
-  if(a.mastery) chips.push(`<button type="button" class="mchip mast tlink ${a.mastered?'on':''}" data-a="pvx" data-kind="prop" data-v="${esc(a.mastery)}">${a.mastered?'Mastery':'Mastery (not chosen)'}: ${esc(a.mastery)}</button>`);
+  if(a.mastery) chips.push(`<button type="button" class="mchip mast tlink ${a.mastered?'on':''}" data-a="pvx" data-kind="prop" data-v="${esc(a.mastery)}">${a.mastered?'Mastery':'Unmastered'}: ${esc(a.mastery)}</button>`);
   return `<div class="crow atk"><div class="cmain" data-a="atkroll" data-i="${i}"><b class="cname">${esc(a.name)}</b><div class="cmeta">Weapon attack</div><div class="mchips">${chips.join('')}</div></div><div class="cside">${a.versatile?`<button class="mini ${a.two?'on':''}" data-a="vers" data-id="${a.src}" aria-label="Two-handed grip">2H</button>`:''}<button class="go cbtn" data-a="atkroll" data-i="${i}">Roll</button></div></div>`; }
 ACT.atkroll=(el)=>{ const ch=cur(); const a=allAttacks(ch)[+el.dataset.i]; const it=a.src&&ch.inventory.find(x=>x.id===a.src); let aa=a; if(it&&it.two){ aa=weaponAttack(ch,it,true); } rollAttack(aa); };
 ACT.vers=(el)=>{ const ch=cur(); const it=ch.inventory.find(x=>x.id===el.dataset.id); it.two=!it.two; commit(); };
@@ -2667,8 +2679,15 @@ function autoSpells(ch){ const out=[];
   if(sp){ (sp.cantrips||[]).forEach(n=>out.push({name:n,src:sp.name})); Object.keys(sp.spells||{}).forEach(l=>{ if(+l<=lv) out.push({name:sp.spells[l],src:sp.name}); }); }
   const so=speciesOptEntry(ch);
   if(so){ const o=so.o; (o.cantrips||[]).forEach(n=>out.push({name:n,src:sp.name+' ('+so.key+')'})); Object.keys(o.spells||{}).forEach(l=>{ if(+l<=lv) out.push({name:o.spells[l],src:sp.name+' ('+so.key+')'}); }); }
-  (ch.feats||[]).forEach(f=>{ if(f.spells) f.spells.forEach(n=>out.push({name:n,src:f.name})); });
-  /* 2024 PHB class features that give a spell you always have prepared (these never count against your limits) */
+  (ch.feats||[]).forEach(f=>{
+    if(f.spells) f.spells.forEach(n=>out.push({name:n,src:f.name}));
+    const fn=lc(f.name||'');
+    if(/fey[- ]touched/.test(fn)) out.push({name:'Misty Step',src:f.name});
+    if(/shadow[- ]touched/.test(fn)) out.push({name:'Invisibility',src:f.name});
+    if(/telekinetic/.test(fn)) out.push({name:'Mage Hand',src:f.name});
+  });
+  if(ch.miSpells){ ['c1','c2','l1'].forEach(k=>{ if(ch.miSpells[k]) out.push({name:ch.miSpells[k],src:'Magic Initiate'}); }); }
+  /* 2024 PHB class features that give a spell you always have prepared */
   const lvOf=id=>{ const c=ch.classes.find(x=>x.id===id); return c?+c.level:0; };
   if(lvOf('paladin')>=2) out.push({name:'Divine Smite',src:"Paladin (Paladin's Smite)"});
   if(lvOf('paladin')>=5) out.push({name:'Find Steed',src:'Paladin (Faithful Steed)'});
@@ -2678,18 +2697,77 @@ function autoSpells(ch){ const out=[];
   const seen=new Set(); return out.filter(a=>{ const k=lc(a.name); if(seen.has(k)) return false; seen.add(k); return true; }); }
 /* v16.2: one place that says how many cantrips / prepared spells / spellbook spells a character really has against the SRD limits.
    Always-prepared spells (class, subclass, species, feat) are listed separately and never counted. */
+/* v21.6: true cantrip and prepared-spell totals across classes, subclasses, orders, species, backgrounds, feats, and invocations */
 function spellCounts(ch){
   const auto=autoSpells(ch), autoSet=new Set(auto.map(a=>lc(a.name))); const lim=spellLimits(ch); const ci=casterInfo(ch);
-  const wizL=ch.classes.filter(c=>c.id==='wizard').reduce((a,c)=>a+(+c.level),0); const onlyWiz=ch.classes.filter(c=>{const d=getClass(c.id);return d&&d.cast!=='none';}).every(c=>c.id==='wizard');
-  const cants=[],prep=[],book=[],above=[]; const bonusC=[],bonusS=[];
-  ch.spells.forEach(e=>{ const d=spellByName(e.name); if(!d) return; const always=e.always||e.src==='feat'||e.src==='species'||e.src==='item'||autoSet.has(lc(e.name));
-    if(always){ (d.l===0?bonusC:bonusS).push(d.n); return; }
-    if(d.l===0) cants.push(d.n); else { if(onlyWiz||e.book) book.push(d.n); if(e.prep) prep.push(d.n); if(ci.isCaster&&d.l>ci.maxLevel) above.push(d.n); } });
-  auto.forEach(a=>{ const d=spellByName(a.name); if(!d) return; const l=(d.l===0?bonusC:bonusS); if(!l.includes(d.n)) l.push(d.n); });
+  const wizL=ch.classes.filter(c=>c.id==='wizard').reduce((a,c)=>a+(+c.level),0);
+  const casters=ch.classes.filter(c=>{const d=getClass(c.id);return d&&d.cast!=='none';});
+  const onlyWiz=casters.length>0&&casters.every(c=>c.id==='wizard');
+  const allC=[], allP=[], book=[], above=[], bonusC=[], bonusS=[];
+  const seenC=new Set(), seenP=new Set(), seenBC=new Set(), seenBS=new Set();
+  const addUniq=(arr,set,n)=>{ const k=lc(n); if(!set.has(k)){ set.add(k); arr.push(n); } };
+  const autoC=new Set(), autoS=new Set();
+  auto.forEach(a=>{ const d=spellByName(a.name); if(!d) return;
+    if(d.l===0){ autoC.add(lc(d.n)); addUniq(allC,seenC,d.n); addUniq(bonusC,seenBC,d.n); }
+    else { autoS.add(lc(d.n)); addUniq(allP,seenP,d.n); addUniq(bonusS,seenBS,d.n); } });
+  const taggedFeatC=[], taggedFeatS=[], extraNonFeatC=new Set(), extraNonFeatS=new Set();
+  ch.spells.forEach(e=>{ const d=spellByName(e.name); if(!d) return; const k=lc(d.n);
+    const isFeatTag=e.src==='feat'||/magic initiate|fey[- ]touched|shadow[- ]touched|ritual caster|telekinetic/i.test(e.src||'');
+    const isAlways=!!(e.always||isFeatTag||e.src==='species'||e.src==='item'||e.src==='Mystic Arcanum'||e.src==='Circle of the Land'||autoSet.has(k));
+    if(d.l===0){ addUniq(allC,seenC,d.n); if(isAlways){ addUniq(bonusC,seenBC,d.n); if(isFeatTag) taggedFeatC.push(k); else if(!autoC.has(k)) extraNonFeatC.add(k); } }
+    else {
+      if(!isAlways){ if(onlyWiz||e.book) book.push(d.n); if(ci.isCaster&&d.l>ci.maxLevel) above.push(d.n); }
+      if(e.prep||isAlways) addUniq(allP,seenP,d.n);
+      if(isAlways){ addUniq(bonusS,seenBS,d.n); if(isFeatTag) taggedFeatS.push(k); else if(!autoS.has(k)) extraNonFeatS.add(k); }
+    } });
+  const feats=(ch.feats||[]).slice();
+  const bg=getBg(ch.bg&&ch.bg.id); const bgFeat=(ch.bg&&ch.bg.feat)||(bg&&bg.feat)||'';
+  if(bgFeat){
+    const hasBg=feats.some(f=>lc(f.name)===lc(bgFeat)||(/^magic initiate/i.test(bgFeat)&&/^magic initiate/i.test(f.name)&&(!/\(/.test(f.name)||lc(f.name)===lc(bgFeat)||/background/i.test(f.src||''))));
+    if(!hasBg) feats.push({name:bgFeat,src:'Background'});
+  }
+  let extraC=autoC.size+extraNonFeatC.size, extraP=autoS.size+extraNonFeatS.size;
+  const hasAT=ch.classes.some(c=>{ const sb=getSub(c.sub); return sb&&+c.level>=3&&(lc(c.sub)==='arcane-trickster'||lc(sb.name)==='arcane trickster'); });
+  if(hasAT&&autoC.has('mage hand')) extraC=Math.max(0,extraC-1);
+  let miClaimedC=0, miClaimedS=0;
+  feats.forEach(f=>{
+    const fn=lc(f.name||'');
+    const fSp=(f.spells||[]).map(n=>spellByName(n)).filter(Boolean);
+    const recC=fSp.filter(d=>d.l===0).length;
+    const recS=fSp.filter(d=>d.l>0).length;
+    if(/^magic initiate/.test(fn)){
+      const miC=(ch.miSpells?[ch.miSpells.c1,ch.miSpells.c2].filter(Boolean).length:0);
+      const needC=Math.max(0,2-Math.max(recC,miC));
+      extraC+=needC;
+      miClaimedC+=Math.min(needC,Math.max(0,taggedFeatC.length-miClaimedC));
+      const miL1=ch.miSpells&&ch.miSpells.l1?1:0;
+      if(recS===0&&miL1===0){
+        if(miClaimedS<taggedFeatS.length){
+          const k=taggedFeatS[miClaimedS++];
+          if(!autoS.has(k)) extraP+=1;
+        } else extraP+=1;
+      }
+    } else if(/fey[- ]touched/.test(fn)){
+      const otherS=fSp.filter(d=>d.l>0&&lc(d.n)!=='misty step').length;
+      if(otherS===0){ if(miClaimedS<taggedFeatS.length) miClaimedS++; extraP+=1; }
+    } else if(/shadow[- ]touched/.test(fn)){
+      const otherS=fSp.filter(d=>d.l>0&&lc(d.n)!=='invisibility').length;
+      if(otherS===0){ if(miClaimedS<taggedFeatS.length) miClaimedS++; extraP+=1; }
+    } else if(/ritual caster/.test(fn)){
+      const needS=Math.max(0,profBonus(ch)-recS);
+      extraP+=needS;
+      miClaimedS+=Math.min(needS,Math.max(0,taggedFeatS.length-miClaimedS));
+    }
+  });
+  for(let i=miClaimedC;i<taggedFeatC.length;i++) if(!autoC.has(taggedFeatC[i])) extraC+=1;
+  for(let i=miClaimedS;i<taggedFeatS.length;i++) if(!autoS.has(taggedFeatS[i])) extraP+=1;
+  const hasTome=(ch.choices&&ch.choices.invocations||[]).some(x=>/pact of the tome/i.test(x))||(ch.customFeatures||[]).some(f=>/pact of the tome/i.test(f.name))||feats.some(f=>/pact of the tome/i.test(f.name));
+  if(hasTome){ extraC+=3; extraP+=2; }
+  const cMax=lim.cantrips+extraC, pMax=lim.prepared+extraP;
   const bookMax=wizL?6+2*(wizL-1):0;
-  return {cantrips:{n:cants.length,max:lim.cantrips,list:cants},prepared:{n:prep.length,max:lim.prepared,list:prep},book:wizL?{n:book.length,max:bookMax,list:book}:null,bonus:{cantrips:bonusC,spells:bonusS},above,maxLevel:ci.maxLevel,
-    over:{cantrips:Math.max(0,cants.length-lim.cantrips),prepared:Math.max(0,prep.length-lim.prepared),book:wizL?Math.max(0,book.length-bookMax):0},
-    under:{cantrips:Math.max(0,lim.cantrips-cants.length),prepared:Math.max(0,lim.prepared-prep.length)}}; }
+  return {cantrips:{n:allC.length,max:cMax,list:allC},prepared:{n:allP.length,max:pMax,list:allP},book:wizL?{n:book.length,max:bookMax,list:book}:null,bonus:{cantrips:bonusC,spells:bonusS},above,maxLevel:ci.maxLevel,
+    over:{cantrips:Math.max(0,allC.length-cMax),prepared:Math.max(0,allP.length-pMax),book:wizL?Math.max(0,book.length-bookMax):0},
+    under:{cantrips:Math.max(0,cMax-allC.length),prepared:Math.max(0,pMax-allP.length)}}; }
 
 /* v16.2: every spell row is the same fixed grid — [C/R badge column | name + meta | Cast | Prepare | Remove].
    Cast, Prepare and Remove always sit in the same x positions (placeholders keep the columns even when a button doesn't apply). */
@@ -2716,7 +2794,7 @@ function tabSpells(ch){
   const warn=[]; if(sc.over.cantrips) warn.push(`${sc.over.cantrips} over your cantrip limit (${sc.cantrips.n} / ${sc.cantrips.max}). Remove a cantrip to stay within the rules.`); if(sc.over.prepared) warn.push(`${sc.over.prepared} over your prepared-spell limit (${sc.prepared.n} / ${sc.prepared.max}). Unprepare ${sc.over.prepared===1?'one':sc.over.prepared} to stay within the rules.`); if(sc.book&&sc.over.book) warn.push(`${sc.over.book} over your spellbook size (${sc.book.n} / ${sc.book.max}).`); if(sc.above.length) warn.push(`${sc.above.join(', ')} ${sc.above.length>1?'are':'is'} above your highest spell slot level (${sc.maxLevel}).`);
   const hint=[]; if(sc.under.cantrips) hint.push(`${sc.under.cantrips} more cantrip${sc.under.cantrips>1?'s':''} to choose`); if(sc.under.prepared) hint.push(`${sc.under.prepared} more spell${sc.under.prepared>1?'s':''} to prepare`);
   const nb=sc.bonus.cantrips.length+sc.bonus.spells.length;
-  h+=`<section class="card spsum"><h3>Cantrips &amp; prepared spells</h3><div class="row">${(sc.cantrips.max||sc.cantrips.n)?chip('Cantrips',sc.cantrips):''}${chip('Prepared',sc.prepared)}${sc.book?chip('Spellbook',sc.book):''}</div>${warn.map(w=>`<div class="splim bad" role="alert">⚠ ${esc(w)}</div>`).join('')}${hint.length&&!warn.length?`<div class="splim low">${esc(hint.join(' · '))}</div>`:''}${nb?`<p class="sm mut spbonus"><b>+${nb} always prepared</b> (they don't count against the limits): ${esc(sc.bonus.cantrips.concat(sc.bonus.spells).join(', '))}</p>`:''}<p class="sm mut spleg"><i class="bdg c">C</i> Concentration &nbsp; <i class="bdg r">R</i> Ritual (can be cast without a slot) &nbsp; Tap a spell's name for details.</p></section>`;
+  h+=`<section class="card spsum"><h3>Cantrips &amp; prepared spells</h3><div class="row">${(sc.cantrips.max||sc.cantrips.n)?chip('Cantrips',sc.cantrips):''}${chip('Prepared',sc.prepared)}${sc.book?chip('Spellbook',sc.book):''}</div>${warn.map(w=>`<div class="splim bad" role="alert">⚠ ${esc(w)}</div>`).join('')}${hint.length&&!warn.length?`<div class="splim low">${esc(hint.join(' · '))}</div>`:''}${nb?`<p class="sm mut spbonus"><b>Includes ${nb} always prepared:</b> ${esc(sc.bonus.cantrips.concat(sc.bonus.spells).join(', '))}</p>`:''}<p class="sm mut spleg"><i class="bdg c">C</i> Concentration &nbsp; <i class="bdg r">R</i> Ritual (can be cast without a slot) &nbsp; Tap a spell's name for details.</p></section>`;
   const names=new Set(); const groups={}; const au=autoSpells(ch);
   ch.spells.forEach(e=>{ const d=spellByName(e.name); if(!d) { (groups['?']=groups['?']||[]).push({e,d:{n:e.name,l:0,t:'—',r:'—',cc:0,ri:0}}); return; } const a=au.find(x=>lc(x.name)===lc(e.name)); const e2=a&&!e.always?Object.assign({},e,{always:true,prep:true,src:a.src}):e; (groups[d.l]=groups[d.l]||[]).push({e:e2,d}); });
   au.forEach(a=>{ const d=spellByName(a.name); if(d&&!ch.spells.some(e=>lc(e.name)===lc(a.name))) (groups[d.l]=groups[d.l]||[]).push({e:{name:a.name,prep:true,always:true,src:a.src},d}); });
@@ -2978,7 +3056,7 @@ function cfgToChar(c){
   if(c.order) ch.order=c.order;
   if(c.order==='Protector'||c.order==='Warden'){ ch.customFeatures.push({name:(c.classId==='cleric'?'Divine Order':'Primal Order')+': '+c.order,sum:c.order==='Protector'?'Heavy armor and martial weapon training.':c.order==='Warden'?'Medium armor and martial weapon training.':'',src:d.name+' 1',act:''}); ch.weaponProf.push('Martial Weapons'); ch.extraArmor.push(c.order==='Protector'?'heavy':'medium'); if(c.order==='Protector'&&!ch.extraArmor.includes('medium')) ch.extraArmor.push('medium'); }
   else if(c.order){ ch.customFeatures.push({name:(c.classId==='cleric'?'Divine Order':'Primal Order')+': '+c.order,sum:'One extra cantrip and a bonus to two knowledge skills.',src:d.name+' 1',act:''}); }
-  if(bg&&/Magic Initiate/.test(bg.feat)){ const f=ch.feats.find(x=>/Magic Initiate/.test(x.name)); }
+  if(bg&&/Magic Initiate/.test(bg.feat)){ const f=ch.feats.find(x=>/Magic Initiate/.test(x.name)); if(f) f.spells=[c.miSpells.c1,c.miSpells.c2,c.miSpells.l1].filter(Boolean); }
   autoEquip(ch); ch.hp=maxHP(ch); return ch; }
 function buildValidate(s){ const c=W.cfg; const e=[];
   if(s===0){ if(!c.classId) e.push('Choose a class.'); if(!(c.name||'').trim()) e.push('Give your character a name.'); }
@@ -5057,6 +5135,7 @@ function spellDetailHTML(ch,n){ const sp=spellByName(n); const e=spEntry(ch,n); 
   const isAuto=autoSpells(ch).some(a=>lc(a.name)===lc(sp.n));
   if(e&&e.always) h+=`<p class="hint">Always prepared (${esc(e.src||'feature')}) — it doesn't count against your class limits.</p>`;
   if(e&&!isAuto) h+=`<label class="sw" style="margin:4px 0"><input type="checkbox" data-a="spdbonus" data-n="${esc(sp.n)}" ${e.always||e.src==='feat'||e.src==='species'||e.src==='item'?'checked':''}> Bonus spell (species, feat, or item — always prepared)</label>`;
+  if(e&&!e.always) h+=`<button class="btn bad" data-a="spdrm" data-n="${esc(sp.n)}">Remove spell</button>`;
   if(!e) h+=`<button class="btn" data-a="spdadd" data-n="${esc(sp.n)}">+ Add to my spells</button>`;
   h+=`</div>${base.html}</div>`;
   return h; }
@@ -5078,6 +5157,8 @@ ACT.castgo=(el)=>{ const ch=cur(); const sp=spellByName(el.dataset.n); const sel
   const r=_cast.apply(this,arguments); if(r&&r.ok&&sp&&sp.cc&&prev&&lc(prev)!==lc(sp.n)) r.msg+='; ended Concentration on '+prev; return r; }; }
 
 ACT.spdbonus=(el)=>{ const ch=cur(); const e=ch.spells.find(s=>lc(s.name)===lc(el.dataset.n)); if(!e) return; const on=!!el.checked; e.always=on; if(on){ e.prep=true; if(!e.src||e.src==='class'||e.src==='manual'||e.src==='file') e.src='feat'; } else { if(e.src==='feat'||e.src==='species'||e.src==='item') e.src='class'; } save(); render(); spellDetail(e.name); };
+
+ACT.spdrm=(el)=>{ const ch=cur(); const n=el.dataset.n; ch.spells=ch.spells.filter(s=>lc(s.name)!==lc(n)); closeModal(); commit(); toast('Removed '+n); };
 
 /* ===== v20.1: Dice dropdown from the top header (replaces the right-side dice rail) ===== */
 const RAIL_DICE=[4,6,8,10,12,20,100];
@@ -6534,11 +6615,11 @@ function v21HealExpr(sp,lvl,ch){ if(!sp||!sp.hd) return null; const keys=Object.
 function v21DiceText(ch,sp){ const dt=sp.dt?lc(sp.dt):'';
   if(sp.hd){ const e=v21HealExpr(sp,sp.l,ch); return e?e.replace(/\s+/g,' ')+' healing':''; }
   if(sp.dd&&!(typeof FX_ABSENT!=='undefined'&&FX_ABSENT.has(sp.n))){ const keep=typeof TOLL_HURT!=='undefined'?TOLL_HURT:false; let a;
-    if(sp.ddAlt){ TOLL_HURT=false; a=spellDmgExpr(sp,sp.l,ch); TOLL_HURT=true; const b=spellDmgExpr(sp,sp.l,ch); TOLL_HURT=keep; return a+' / '+b+(dt?' '+dt:'')+' (missing Hit Points)'; }
+    if(sp.ddAlt){ TOLL_HURT=false; a=spellDmgExpr(sp,sp.l,ch); TOLL_HURT=true; const b=spellDmgExpr(sp,sp.l,ch); TOLL_HURT=keep; return a+' / '+b+(dt?' '+dt:'')+' (if hurt)'; }
     a=spellDmgExpr(sp,sp.l,ch); if(/MOD/.test(a)) a=a.replace(/MOD/g,String(v21Mod(ch))); return a+(dt?' '+dt:''); }
   if(!sp.dd&&!sp.hd){ const t=v21CleanText(v21Text(sp)); const m=t.match(/\b(\d+d\d+(?:\s*[+−-]\s*\d+)?)\s+(Acid|Cold|Fire|Force|Lightning|Necrotic|Poison|Psychic|Radiant|Thunder|Bludgeoning|Piercing|Slashing) damage/);
     if(m&&!/mishap/i.test(t.slice(Math.max(0,m.index-200),m.index))) return m[1].replace(/\s+/g,' ')+' '+lc(m[2])+(sp.n==='Magic Missile'?' per dart':''); }
-  if(typeof FX_UTIL!=='undefined'&&FX_UTIL[sp.n]&&/\d+d\d+|\d+ Hit Points|\+\d/.test(FX_UTIL[sp.n])&&/heal|Hit Points|damage|Force|Fire|Psychic/i.test(FX_UTIL[sp.n])) return FX_UTIL[sp.n].replace(/\bMOD\b/,String(v21Mod(ch)));
+  if(typeof FX_UTIL!=='undefined'&&FX_UTIL[sp.n]&&/\d+d\d+|\d+ Hit Points|\+\d/.test(FX_UTIL[sp.n])&&/heal|Hit Points|damage|Force|Fire|Psychic/i.test(FX_UTIL[sp.n])) return FX_UTIL[sp.n].replace(/\bMOD\b/,String(v21Mod(ch))).replace(/\s*·\s*(?:melee|ranged) spell attack\b/i,'');
   return ''; }
 function v21RollText(ch,sp){ const out=[]; const dc=spellDC(ch);
   if(sp.at) out.push(sgn(spellAtk(ch)-exhPen(ch))+' to hit'+(sp.at==='m'?' (melee spell)':sp.at==='r'?' (ranged spell)':''));
@@ -6575,8 +6656,7 @@ spellRowHtml=function(d,e,hasBook){ const ch=cur(); e=e||{}; const always=!!e.al
   const chk='<svg class="spchk" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M7.6 12.4l3 3 5.8-6.2"/></svg>';
   const lock='<svg class="splock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>';
   const pre=!leveled?(always?'<span class="sppre lock" role="img" title="Always prepared" aria-label="Always prepared">'+lock+'</span>':'<span class="sppre ph" aria-hidden="true"></span>'):always?'<span class="sppre lock" role="img" title="Always prepared" aria-label="Always prepared, cannot be unprepared">'+lock+'</span>':'<button class="sppre '+(prep?'on':'')+'" data-a="prepspell" data-n="'+n+'" aria-pressed="'+prep+'" title="'+(prep?'Prepared':'Not prepared')+'" aria-label="'+(prep?'Prepared. Tap to unprepare '+esc(d.n):(hasBook?'In your spellbook, not prepared. Tap to prepare ':'Not prepared. Tap to prepare ')+esc(d.n))+'">'+chk+'</button>';
-  const rm=always?'<span class="spx ph" aria-hidden="true"></span>':'<button class="spx mini x" data-a="rmspell" data-n="'+n+'" aria-label="Remove '+esc(d.n)+'">✕</button>';
-  return '<div class="spr2 v21"><div class="spbody">'+name+tags+'</div>'+cast+pre+rm+'</div>'; };
+  return '<div class="spr2 v21"><div class="spbody">'+name+tags+'</div>'+cast+pre+'</div>'; };
 { const _ts=tabSpells; tabSpells=function(ch){ let h=_ts(ch);
    h=h.replace(/<p class="sm mut spleg">[\s\S]*?<\/p>/,'<p class="sm mut spleg"><span class="sptag conc">Concentration</span> lasts while you keep focus · <span class="sptag rit">Ritual</span> can be cast without a spell slot. Tap either tag for a plain-English explanation. Tap a spell\'s name for full details.</p>');
    return h; }; }
