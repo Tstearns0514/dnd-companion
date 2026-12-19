@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="build-id" content="e8539338db">
+<html lang="en"><head><meta charset="utf-8"><meta name="build-id" content="a8e5292872">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -1818,6 +1818,46 @@ body[data-theme=classic] .gn-tag.t-lore,body[data-theme=parchment] .gn-tag.t-lor
 .gn-catpills{display:flex;flex-wrap:wrap;gap:6px}
 .gn-catp{min-height:34px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--inp);color:var(--tx);font-size:13px;font-weight:600;cursor:pointer}
 .gn-catp.on{background:linear-gradient(135deg,var(--pri1),var(--pri2));border-color:var(--gold);color:var(--onpri,#fff)}
+
+/* ===== v21.10: weapon attack detail sheet ===== */
+main .card .crow.atk{cursor:pointer}
+main .card .crow.atk .atkhint{color:var(--gold2);font-weight:600}
+main .card .crow.atk .mchip{cursor:pointer}
+.atkd{display:flex;flex-direction:column;gap:12px}
+.atkd section{border:1px solid var(--line2);border-radius:14px;padding:12px;background:color-mix(in srgb,var(--inp) 55%,transparent)}
+.atkd-tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+.atkd-tag{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);color:var(--gold2);font-size:12.5px;font-weight:700}
+.atkd-tag.mag{border-color:#a78bfa;color:#c4b5fd}
+.atkd-tag.bad{border-color:var(--red2);color:var(--red2)}
+.atkd-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.atkd-grid>div{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--bg) 45%,transparent);border:1px solid var(--line2)}
+.atkd-grid span{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.atkd-grid b{font-size:16px;color:var(--tx);overflow-wrap:anywhere}
+.atkd-note{margin:8px 0 0;font-size:12.5px;line-height:1.45;color:var(--mut)}
+.atkd-note.ctr{text-align:center;margin-top:6px}
+.atkd section.atkd-mast{border-width:2px}
+.atkd section.atkd-mast.on{border-color:color-mix(in srgb,var(--gold) 75%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--gold) 16%,transparent),color-mix(in srgb,var(--inp) 60%,transparent));box-shadow:0 0 18px -8px var(--glow)}
+.atkd section.atkd-mast.off{border-style:dashed;border-color:color-mix(in srgb,var(--mut) 60%,transparent)}
+.atkd-mh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.atkd-ml{flex-basis:100%;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);font-weight:700}
+.atkd-mn{font-size:22px;font-weight:800;color:var(--gold2);line-height:1.1}
+.atkd-badge{margin-left:auto;display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;font-size:12.5px;font-weight:800}
+.atkd-badge.on{background:color-mix(in srgb,var(--gold) 28%,transparent);color:var(--tx);border:1px solid var(--gold)}
+.atkd-badge.off{background:color-mix(in srgb,var(--mut) 18%,transparent);color:var(--mut);border:1px dashed var(--mut)}
+.atkd-mt{margin:10px 0 0;font-size:15px;line-height:1.5;color:var(--tx)}
+.atkd-ms{margin:8px 0 0;font-size:13px;line-height:1.45;color:var(--mut);font-style:italic}
+.atkd-sec h4{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--gold2)}
+.atkd-prop{padding:8px 0;border-top:1px solid var(--line2)}
+.atkd-prop:first-of-type{border-top:0;padding-top:0}
+.atkd-prop b{display:block;font-size:15px;color:var(--tx)}
+.atkd-prop p{margin:2px 0 0;font-size:14px;line-height:1.45;color:color-mix(in srgb,var(--tx) 85%,var(--mut))}
+.atkd-sp{margin:0 0 8px;font-size:14px;line-height:1.45}
+.atkd-sp:last-child{margin-bottom:0}
+.atkd-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.atkd-acts .btn{min-height:48px;font-size:16px;font-weight:800}
+#modal[data-kind=atkdetail] .sh-b{padding-bottom:0}
+.atkd-foot{position:sticky;bottom:0;margin:0 -12px;padding:10px 12px calc(10px + var(--safe));background:var(--glass-strong);border-top:1px solid var(--line2);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.atkd-foot .atkd-note.ctr{margin-top:6px}
 </style></head>
 <body><div id="app"></div><div id="modal"></div><div id="rollcard"></div><div id="toast"></div>
 <script type="text/plain" id="pdfjs-main">/**
@@ -2814,11 +2854,11 @@ function featureRow(ch,f,label){ const r=resFor(ch,f.name); const txt=(typeof is
 ACT.cuse=(el)=>{ const ch=cur(); const r=ch.resources.find(x=>x.id===el.dataset.id); if(!r||r.used>=r.max) return; r.used++; commit(); toast(r.name+': '+(r.max-r.used)+'/'+r.max+' uses left'); };
 function combatSpellRow(x,label){ const s=x.s; return `<div class="crow sp"><div class="cmain" data-a="castopen" data-n="${esc(s.n)}"><b class="cname">${esc(s.n)}</b><div class="cmeta">${s.l?'Level '+s.l:'Cantrip'} · ${esc(s.r||s.t)}${s.cc?' · Concentration':''}</div><div class="mchips"><span class="mchip atype">${esc(label)}</span>${s.cc?'<span class="mchip">Concentration</span>':''}${s.ri?'<span class="mchip">Ritual</span>':''}</div></div><div class="cside"><button class="go cbtn" data-a="castopen" data-n="${esc(s.n)}">Cast</button></div></div>`; }
 function attackRow(a,i){ const dm=a.dice+(a.dmgBonus?sgn(a.dmgBonus):'');
-  const chips=[`<span class="mchip">${sgn(a.atk)} to hit</span>`,a.type?`<button type="button" class="mchip tlink" data-a="pvx" data-kind="info" data-v="dmg:${esc(cap(lc(a.type)))}">${esc(dm)} ${esc(a.type)} ⓘ</button>`:`<span class="mchip">${esc(dm)}</span>`];
+  const chips=[`<span class="mchip">${sgn(a.atk)} to hit</span>`,a.type?`<span class="mchip dmgc">${esc(dm)} ${esc(a.type)}</span>`:`<span class="mchip">${esc(dm)}</span>`];
   if(a.range&&a.range!=='5') chips.push(`<span class="mchip">${esc(a.range)} ft</span>`); if(a.prof===false) chips.push(`<span class="mchip bad">not proficient</span>`);
-  (a.props||[]).forEach(p=>chips.push(`<button type="button" class="mchip prop tlink" data-a="pvx" data-kind="prop" data-v="${esc(p.replace(/\s*\(.*$/,''))}">${esc(p)}</button>`));
-  if(a.mastery) chips.push(`<button type="button" class="mchip mast tlink ${a.mastered?'on':''}" data-a="pvx" data-kind="prop" data-v="${esc(a.mastery)}">${a.mastered?'Mastery':'Unmastered'}: ${esc(a.mastery)}</button>`);
-  return `<div class="crow atk"><div class="cmain" data-a="atkroll" data-i="${i}"><b class="cname">${esc(a.name)}</b><div class="cmeta">Weapon attack</div><div class="mchips">${chips.join('')}</div></div><div class="cside">${a.versatile?`<button class="mini ${a.two?'on':''}" data-a="vers" data-id="${a.src}" aria-label="Two-handed grip">2H</button>`:''}<button class="go cbtn" data-a="atkroll" data-i="${i}">Roll</button></div></div>`; }
+  (a.props||[]).forEach(p=>chips.push(`<span class="mchip prop">${esc(p)}</span>`));
+  if(a.mastery) chips.push(`<span class="mchip mast ${a.mastered?'on':''}">${a.mastered?'Mastery':'Unmastered'}: ${esc(a.mastery)}</span>`);
+  return `<div class="crow atk" data-a="atkinfo" data-i="${i}"><div class="cmain"><b class="cname">${esc(a.name)}</b><div class="cmeta">${/unarmed/i.test(a.name)?'Unarmed strike':'Weapon attack'}</div><div class="mchips">${chips.join('')}</div></div><div class="cside">${a.versatile?`<button class="mini ${a.two?'on':''}" data-a="vers" data-id="${a.src}" aria-label="Two-handed grip">2H</button>`:''}<button class="go cbtn" data-a="atkroll" data-i="${i}">Roll</button></div></div>`; }
 ACT.atkroll=(el)=>{ const ch=cur(); const a=allAttacks(ch)[+el.dataset.i]; const it=a.src&&ch.inventory.find(x=>x.id===a.src); let aa=a; if(it&&it.two){ aa=weaponAttack(ch,it,true); } rollAttack(aa); };
 ACT.vers=(el)=>{ const ch=cur(); const it=ch.inventory.find(x=>x.id===el.dataset.id); it.two=!it.two; commit(); };
 ACT.tt=(el)=>{ const ch=cur(); const t=turnState(ch); t[el.dataset.k]=!t[el.dataset.k]; commit(); };
@@ -7361,6 +7401,85 @@ function ufChoiceNames(ch,P){ const o=P.o,a=[]; if(!o) return a; Object.entries(
   const r=_a(Object.assign({},ev,{ops:rest.filter(x=>x.op!=='_hpman')}),ch,camp,o); const n=rest.filter(x=>x.op!=='_hpman').length+extra;
   return Object.assign({},r,{msg:'📄 Updated from '+ev.file+': '+n+' change'+(n===1?'':'s')+(lv?' (now level '+totalLevel(ch)+')':''),detail:ops.map(x=>x.label).filter(Boolean).join(' · ')}); }; }
 { const _ap=ACT.ufapply; ACT.ufapply=function(){ const id=UF&&UF.charId; const r=_ap.apply(this,arguments); setTimeout(()=>{ const ch=cur(); if(!ch||ch.id!==id||typeof chMissing!=='function') return; const n=chMissing(ch).length; if(n) toast('Done. '+n+' choice'+(n>1?'s':'')+' the file didn’t include — see “Needs a choice” on Play'); },600); return r; }; }
+
+/* ===== v21.10: Weapon attack detail sheet — read what the weapon, its Mastery and its properties do BEFORE attacking ===== */
+const MASTERY_PLAIN={
+ 'Cleave':'Once per turn, when you hit a creature with a melee attack using this weapon, you can make one melee attack roll with it against a second creature within 5 feet of the first that is also within your reach. On a hit, the second creature takes the weapon\u2019s damage, but you don\u2019t add your ability modifier to that damage unless the modifier is negative.',
+ 'Graze':'If your attack roll with this weapon misses a creature, you still deal damage to that creature equal to the ability modifier you used for the attack roll. The damage is the same type the weapon deals.',
+ 'Nick':'When you make the extra attack of the Light property, you can make it as part of the Attack action instead of using your Bonus Action. You can still make this extra attack only once per turn.',
+ 'Push':'If you hit a creature with this weapon and it is Large or smaller, you can push it up to 10 feet straight away from you.',
+ 'Sap':'If you hit a creature with this weapon, that creature has Disadvantage on its next attack roll before the start of your next turn.',
+ 'Slow':'If you hit a creature with this weapon and deal damage to it, you can reduce its Speed by 10 feet until the start of your next turn. If the creature is hit more than once by weapons with Slow, its Speed is still reduced by only 10 feet.',
+ 'Topple':'If you hit a creature with this weapon, you can force it to make a Constitution saving throw (DC 8 + your Proficiency Bonus + the ability modifier used for the attack). On a failed save, the creature is knocked Prone.',
+ 'Vex':'If you hit a creature with this weapon and deal damage to it, you have Advantage on your next attack roll against that creature before the end of your next turn.'
+};
+const WPROP_PLAIN={
+ 'Versatile':'Can be wielded with one hand or two hands. Using two hands deals more damage (the die shown in parentheses).',
+ 'Finesse':'You may use your Strength or your Dexterity modifier for this weapon\u2019s attack and damage rolls \u2014 use the same one for both.',
+ 'Light':'When you take the Attack action and attack with a Light weapon, you can make one extra attack later on the same turn as a Bonus Action with a different Light weapon. You don\u2019t add your ability modifier to the extra attack\u2019s damage unless it is negative.',
+ 'Thrown':'You can throw this weapon to make a ranged attack, and you can draw it as part of the attack. The numbers are its normal / long range when thrown.',
+ 'Two-Handed':'Requires two hands when you attack with it.',
+ 'Heavy':'You have Disadvantage on attack rolls with it if it is a Melee weapon and your Strength is below 13, or a Ranged weapon and your Dexterity is below 13.',
+ 'Reach':'Adds 5 feet to your reach when you attack with it, and when working out your reach for Opportunity Attacks with it.',
+ 'Loading':'You can fire only one piece of ammunition from it when you use an action, a Bonus Action, or a Reaction to fire it, no matter how many attacks you can normally make.',
+ 'Ammunition':'You can make a ranged attack with it only if you have ammunition. Each attack uses one piece; after a fight you can spend 1 minute to recover half of it (rounded down).',
+ 'Range':'Attacks beyond the normal range have Disadvantage, and you can\u2019t attack a target beyond the long range.'
+};
+function atkPropPlain(w,p){ const k=propKey(p); let t=WPROP_PLAIN[k]||(typeof propInfo==='function'?propInfo(p):'')||'';
+  if(k==='Versatile'&&w&&w.v) t='Can be wielded with one hand or two hands; using two hands deals '+w.v+' damage.';
+  if(k==='Thrown'&&w&&w.thr) t+=' Thrown range: '+w.thr+' ft.';
+  if(k==='Ammunition'&&w&&w.r&&w.r!=='5') t+=' Range: '+w.r+' ft.';
+  return t; }
+function atkPropLabel(w,p){ try{ return propLabel(w,p); }catch(e){ return p; } }
+function atkResolved(ch,i){ const a0=allAttacks(ch)[i]; if(!a0) return null; const it=a0.src?(ch.inventory||[]).find(x=>x.id===a0.src):null;
+  let a=a0; if(it&&it.two){ a=weaponAttack(ch,it,true)||a0; a.src=it.id; }
+  return {a,it,i,two:!!(it&&it.two)}; }
+function atkDetailHTML(ch,R){ const a=R.a, it=R.it, w=a.w||null; const unarmed=/unarmed/i.test(a.name||'');
+  const dm=a.dice+(a.dmgBonus?sgn(a.dmgBonus):'');
+  const cat=w?`${w.cat==='S'?'Simple':'Martial'} ${w.rg==='R'?'Ranged':'Melee'} Weapon`:(unarmed?'Unarmed Strike':'Custom attack');
+  let reach='';
+  if(w){ const ranged=w.rg==='R'; const thr=(w.p||[]).includes('Thrown');
+    if(ranged) reach=(w.r||'')+' ft (normal / long)';
+    else { reach=(w.p||[]).includes('Reach')?'10 ft (Reach)':'5 ft'; if(thr&&w.thr) reach+=' · thrown '+w.thr+' ft'; } }
+  else if(a.range) reach=a.range+' ft'; else reach='5 ft';
+  let rar=''; try{ if(it) rar=rarityOf(it)||''; }catch(e){}
+  const bonus=it?(+it.bonus||0):0;
+  const abName=(typeof ABN!=='undefined'&&ABN[a.ab])||({str:'Strength',dex:'Dexterity'}[a.ab]||'');
+  let h='<div class="atkd">';
+  /* summary header */
+  h+=`<section class="atkd-sum"><div class="atkd-tags"><span class="atkd-tag">${esc(cat)}</span>${w&&R.two?'<span class="atkd-tag">Two-handed grip</span>':''}${bonus?`<span class="atkd-tag mag">Magic ${sgn(bonus)}</span>`:''}${rar&&rar!=='Mundane'&&typeof rlab==='function'?rlab(rar):''}${a.prof===false?'<span class="atkd-tag bad">Not proficient</span>':''}</div>
+   <div class="atkd-grid"><div><span>Attack bonus</span><b>${sgn(a.atk)}</b></div><div><span>Damage</span><b>${esc(dm)} ${esc(a.type||'')}</b></div><div><span>${w&&w.rg==='R'?'Range':'Reach / Range'}</span><b>${esc(reach)}</b></div>${abName?`<div><span>Ability used</span><b>${esc(abName)}</b></div>`:''}</div>
+   ${abName?`<p class="atkd-note">Attack: d20 ${sgn(a.atk)} = ${esc(abName)} ${sgn(abMod(ch,a.ab))}${a.prof?' + Proficiency Bonus '+sgn(profBonus(ch)):' (not proficient, so no Proficiency Bonus)'}${bonus?' + magic bonus '+sgn(bonus):''}${hasFeat(ch,'Archery')&&w&&w.rg==='R'?' + Archery +2':''}${exhPen(ch)?' − Exhaustion '+exhPen(ch):''}.</p>`:''}</section>`;
+  /* mastery callout */
+  const m=a.mastery||(w&&w.m)||'';
+  if(m){ const active=w?masteryUsable(ch,w):!!a.mastered; const feat=hasMasteryFeature(ch);
+    let dc=''; if(m==='Topple'){ dc=8+profBonus(ch)+(a.ab?abMod(ch,a.ab):0); }
+    h+=`<section class="atkd-mast ${active?'on':'off'}"><div class="atkd-mh"><span class="atkd-ml">Weapon Mastery</span><b class="atkd-mn">${esc(m)}</b><span class="atkd-badge ${active?'on':'off'}">${active?'\u2713 Mastery Active':'\ud83d\udd12 Not Mastered'}</span></div>
+     <p class="atkd-mt">${esc(MASTERY_PLAIN[m]||MASTERY_INFO[m]||'')}</p>${dc?`<p class="atkd-note">Your Topple save DC with this weapon: <b>${dc}</b>.</p>`:''}
+     <p class="atkd-ms">${active?`${esc(ch.name)} has Mastery with the ${esc(w?w.n:a.name)}, so ${esc(m)} applies when you attack with it.`:`This ${esc(w?w.n:a.name)} has the ${esc(m)} Mastery, but ${esc(ch.name)} ${feat?'has not chosen this weapon for Weapon Mastery':'does not have the Weapon Mastery feature'}, so ${esc(m)} does not apply right now.`}</p></section>`;
+  } else if(!unarmed) h+=`<section class="atkd-mast off"><div class="atkd-mh"><span class="atkd-ml">Weapon Mastery</span><b class="atkd-mn">None</b></div><p class="atkd-mt">This attack has no Weapon Mastery property.</p></section>`;
+  /* properties */
+  const props=(w&&w.p)||a.props||[];
+  h+=`<section class="atkd-sec"><h4>Weapon Properties</h4>${props.length?props.map(p=>`<div class="atkd-prop"><b>${esc(w?atkPropLabel(w,p):p)}</b><p>${esc(atkPropPlain(w,p))}</p></div>`).join(''):`<p class="atkd-note">${unarmed?'An Unarmed Strike has no weapon properties. Instead of damage, you can use it to Grapple or Shove the target.':'No special properties.'}</p>`}</section>`;
+  /* special abilities / notes */
+  const sp=[];
+  if(bonus>0) sp.push(`<b>Magic weapon ${sgn(bonus)}.</b> You add ${sgn(bonus)} to both the attack roll and the damage roll.`);
+  if(w){ const fin=(w.p||[]).includes('Finesse'), ranged=w.rg==='R'; const rl=classLevel(ch,'rogue');
+    if(rl>0&&(fin||ranged)){ const d=Math.ceil(rl/2); sp.push(`<b>Sneak Attack eligible.</b> This is a ${fin?'Finesse':'Ranged'} weapon, so a Rogue can add Sneak Attack damage (${d}d6) once per turn when the attack qualifies (Advantage, or an ally of yours within 5 feet of the target) and you don\u2019t have Disadvantage.`); }
+    const pl=classLevel(ch,'paladin');
+    if(pl>=2&&w.rg==='M') sp.push(`<b>Divine Smite.</b> When you hit with this melee weapon, a Paladin can cast Divine Smite to deal extra Radiant damage (uses a spell slot and a Bonus Action, once per turn).`);
+    if((w.p||[]).includes('Versatile')) sp.push(`<b>Grip.</b> Currently held ${R.two?'with two hands ('+esc(w.v)+')':'with one hand ('+esc(w.d)+')'}. Use the 2H button on the Combat card to switch${R.two?'':' (you must have a free hand \u2014 for example, no shield)'}.`);
+    if(it&&it.two&&(w.p||[]).includes('Two-Handed')) sp.push(`<b>Two-Handed.</b> You need both hands free to attack with it.`);
+  }
+  if(it){ let md=null; try{ md=magicDef(it); }catch(e){} if(md&&(md.t||md.s)) sp.push(`<b>${esc(md.n)}${md.r?' ('+esc(md.r)+')':''}.</b> ${esc(md.t||md.s)}`);
+    if(it.notes) sp.push(`<b>Notes.</b> ${esc(it.notes)}`); }
+  if(a.manual&&a.notes) sp.push(`<b>Notes.</b> ${esc(a.notes)}`);
+  if(sp.length) h+=`<section class="atkd-sec"><h4>Special Abilities &amp; Notes</h4>${sp.map(x=>`<p class="atkd-sp">${x}</p>`).join('')}</section>`;
+  /* actions */
+  h+=`<div class="atkd-foot"><div class="atkd-acts"><button class="btn pri" data-a="atkroll" data-i="${R.i}">\u2694 Roll Attack</button><button class="btn" data-a="atkdmg" data-i="${R.i}">\ud83c\udfb2 Roll Damage</button></div><p class="atkd-note ctr">Roll Attack rolls to hit and damage together. Roll Damage rolls only the damage.</p></div></div>`;
+  return h; }
+ACT.atkinfo=(el)=>{ const ch=cur(); const R=atkResolved(ch,+el.dataset.i); if(!R) return; modal(esc(R.a.name),atkDetailHTML(ch,R),{kind:'atkdetail'}); };
+ACT.atkdmg=(el)=>{ const ch=cur(); const R=atkResolved(ch,+el.dataset.i); if(!R) return; const a=R.a; const expr=(a.dice+(a.dmgBonus?sgn(a.dmgBonus):'')).replace('+-','-'); rollDice(expr,a.name+' damage'+(a.type?' ('+a.type+')':'')); };
 
 /* v19: 2024 Player's Handbook entries — source label, custom-entry priority and the one-time "use built-in?" prompt. */
 const PHB_SRC_LABEL="2024 Player's Handbook";
