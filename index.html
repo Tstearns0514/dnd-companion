@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="build-id" content="1c8387171b">
+<html lang="en"><head><meta charset="utf-8"><meta name="build-id" content="d2da62fb71">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -1861,9 +1861,13 @@ main .card .crow.atk .mchip{cursor:pointer}
 /* ===== v21.11: Roll Damage button on the attack result card ===== */
 #rollcard .rcatkdmg{display:flex;justify-content:center;margin-top:8px}
 #rollcard .rcatkdmgbtn{min-height:44px;padding:0 16px;font-weight:800;width:100%;max-width:360px}
-/* keep the weapon sheet's Roll Attack / Roll Damage above the bottom result card */
-body.rcopen #modal[data-kind=atkdetail] .atkd-foot{bottom:var(--rcatk-h,0px)}
-body.rcopen #modal[data-kind=atkdetail] .sh-b{padding-bottom:var(--rcatk-h,0px)}
+/* ===== v21.12: the weapon sheet's Roll Attack / Roll Damage stay pinned at the bottom of the sheet (no lift when the result card shows) ===== */
+/* spell detail sheet: bottom-pinned Roll Attack / Roll Damage / Roll Healing bar */
+#modal[data-kind=cast] .sh-b{padding-bottom:0;display:flex;flex-direction:column}
+#modal[data-kind=cast] .spd{display:flex;flex-direction:column;flex:1 0 auto}
+.spd-foot{margin-top:auto}
+.spd-foot .atkd-acts.one{grid-template-columns:1fr}
+.spd-foot .spd-info{font-size:13px}
 </style></head>
 <body><div id="app"></div><div id="modal"></div><div id="rollcard"></div><div id="toast"></div>
 <script type="text/plain" id="pdfjs-main">/**
@@ -7543,6 +7547,78 @@ ACT.atkdmg=(el)=>{ const ch=cur(); const R=atkResolved(ch,+el.dataset.i); if(!R)
 ACT.atkdmgrec=(el)=>{ const ch=cur(); const rec=S.rolls.find(x=>x.id===el.dataset.id); if(!ch||!rec) return;
   const crit=!!(rec.r&&rec.r.crit&&!rec.dmgDone); rec.dmgDone=true;
   rollDice(rec.dmgExpr,rec.label+' damage'+(rec.dtype?' ('+rec.dtype+')':'')+(crit?' \u2014 critical':''),crit?{crit:true}:undefined); };
+
+/* ===== v21.12: spell detail sheet — bottom-pinned Roll Attack / Roll Damage / Roll Healing bar, like the Combat weapon sheet ===== */
+const SPR_ABIL={STR:'Strength',DEX:'Dexterity',CON:'Constitution',INT:'Intelligence',WIS:'Wisdom',CHA:'Charisma'};
+/* Spells whose damage / healing dice are only in the rules text (not in the spell data) */
+const SPR_SPECIAL={
+ 'Chromatic Orb':{dmg:(l)=>sprDice(3+Math.max(0,l-1),8),dt:'chosen type'},
+ 'Spiritual Weapon':{dmg:(l,ch)=>sprDice(1+Math.max(0,l-2),8)+sprModTxt(ch),dt:'Force'},
+ 'Flame Blade':{dmg:(l,ch)=>sprDice(3+Math.max(0,l-2),6)+sprModTxt(ch),dt:'Fire'},
+ 'Arcane Sword':{dmg:(l,ch)=>'4d12'+sprModTxt(ch),dt:'Force'},
+ 'Conjure Fey':{dmg:(l,ch)=>sprDice(3+Math.max(0,l-6),12)+sprModTxt(ch),dt:'Psychic'},
+ 'Sorcerous Burst':{dmg:(l,ch)=>{ const L=totalLevel(ch); return sprDice(L>=17?4:L>=11?3:L>=5?2:1,8); },dt:'chosen type'},
+ 'Magic Missile':{dmg:(l)=>{ const d=3+Math.max(0,l-1); return sprDice(d,4)+' + '+d; },dt:'Force',note:(l)=>(3+Math.max(0,l-1))+' darts, all hit automatically'},
+ 'Prayer of Healing':{heal:(l)=>sprDice(2+Math.max(0,l-2),8)},
+ 'Heal':{flat:(l)=>70+10*Math.max(0,l-6)}
+};
+function sprDice(n,d){ return n+'d'+d; }
+function sprMod(ch){ const ci=casterInfo(ch); return ci&&ci.ab?abMod(ch,ci.ab):0; }
+function sprModTxt(ch){ const m=sprMod(ch); return m>0?' + '+m:m<0?' - '+(-m):''; }
+function sprText(sp){ let t=''; try{ t=v21CleanText(v21Text(sp)); }catch(e){} return [t,sp.desc,sp.text,sp.d,sp.x].filter(x=>typeof x==='string').join(' '); }
+function sprIsAttack(sp){ if(sp.at) return true; if(sp.custom&&/spell attack/i.test(sprText(sp))) return true; return false; }
+function sprLevel(sp){ const sel=document.querySelector('#modal #castlv'); if(sel) return +sel.value; const lv=spSlotOptions(cur(),sp); if(window.__castLv&&lv.some(x=>x[0]===window.__castLv)) return window.__castLv; return (lv[0]||[sp.l])[0]||sp.l||0; }
+function sprDmg(ch,sp,lvl){ const S0=SPR_SPECIAL[sp.n]; lvl=lvl||sp.l;
+  if(S0&&S0.dmg) return {expr:S0.dmg(lvl,ch),dt:S0.dt||sp.dt||'',note:S0.note?S0.note(lvl):''};
+  if(sp.dd&&Object.keys(sp.dd).length){ let ex=spellDmgExpr(sp,lvl,ch); if(!ex) return null;
+    ex=String(ex).replace(/\s*\+\s*MOD/g,sprModTxt(ch)).replace(/\s*-\s*MOD/g,()=>{const m=sprMod(ch);return m>0?' - '+m:m<0?' + '+(-m):'';});
+    let note=''; if(sp.n==='Scorching Ray') note='per ray'; if(sp.n==='Eldritch Blast') note='per beam';
+    return {expr:ex.replace(/\s+/g,' ').trim(),dt:sp.dt||'',note}; }
+  if(sp.custom){ const m=sprText(sp).match(/\b(\d+d\d+(?:\s*[+-]\s*\d+)?)\s+(Acid|Cold|Fire|Force|Lightning|Necrotic|Poison|Psychic|Radiant|Thunder|Bludgeoning|Piercing|Slashing)?\s*damage/i); if(m) return {expr:m[1].replace(/\s+/g,''),dt:m[2]||'',note:''}; }
+  return null; }
+function sprLifeDisciple(ch){ try{ return featureList(ch).some(f=>/disciple of life/i.test(f.name||'')); }catch(e){ return false; } }
+function sprHeal(ch,sp,lvl){ lvl=lvl||sp.l; const S0=SPR_SPECIAL[sp.n]; let expr=null, flat=null;
+  if(sp.hd){ const keys=Object.keys(sp.hd).map(Number).sort((a,b)=>a-b); let k=null; keys.forEach(x=>{ if(x<=lvl) k=x; }); if(k===null) k=keys[0];
+    expr=String(sp.hd[k]).replace(/\s*\+\s*MOD/g,sprModTxt(ch)).replace(/\s+/g,' ').trim(); }
+  else if(S0&&S0.heal) expr=S0.heal(lvl);
+  else if(S0&&S0.flat) flat=S0.flat(lvl);
+  if(expr===null&&flat===null) return null;
+  const life=(sp.l>0&&sprLifeDisciple(ch))?(2+(lvl||sp.l)):0;
+  if(flat!==null) return {flat:flat+life,life,expr:null};
+  if(life) expr+=' + '+life;
+  return {expr,life,flat:null}; }
+function sprFootHTML(ch,sp){ const lvl=sprLevel(sp); const atk=sprIsAttack(sp); const dmg=sprDmg(ch,sp,lvl); const heal=atk?null:sprHeal(ch,sp,lvl);
+  if(!atk&&!dmg&&!heal) return '';
+  const btns=[]; let info='';
+  if(atk){ btns.push('<button class="btn pri" data-a="spatk2" data-n="'+esc(sp.n)+'">\u2694 Roll Attack</button>');
+    if(dmg) btns.push('<button class="btn" data-a="sprdmg" data-n="'+esc(sp.n)+'">\ud83c\udfb2 Roll Damage</button>');
+    info='Spell attack '+sgn(spellAtk(ch)-exhPen(ch))+(dmg?' \u00b7 Damage '+esc(dmg.expr)+(dmg.dt?' '+esc(dmg.dt):'')+(dmg.note?' ('+esc(dmg.note)+')':''):'')+(sp.l?' at level '+lvl:'');
+    info+=dmg?'. Roll Attack rolls only the d20 to hit. If it hits, tap Roll Damage.':'. Roll Attack rolls only the d20 to hit.';
+  } else if(heal){ btns.push('<button class="btn pri" data-a="sprheal" data-n="'+esc(sp.n)+'">\ud83d\udc9a Roll Healing</button>');
+    info='Healing '+(heal.flat!==null?heal.flat+' Hit Points':esc(heal.expr))+(sp.l?' at level '+lvl:'')+(heal.life?' (includes Disciple of Life +'+heal.life+')':'');
+  } else { btns.push('<button class="btn pri" data-a="sprdmg" data-n="'+esc(sp.n)+'">\ud83c\udfb2 Roll Damage</button>');
+    info=(sp.sv?esc(SPR_ABIL[sp.sv]||sp.sv)+' Save DC '+spellDC(ch)+' \u00b7 ':'')+'Damage '+esc(dmg.expr)+(dmg.dt?' '+esc(dmg.dt):'')+(dmg.note?' ('+esc(dmg.note)+')':'')+(sp.l?' at level '+lvl:'');
+  }
+  return '<div class="atkd-foot spd-foot"><div class="atkd-acts'+(btns.length===1?' one':'')+'">'+btns.join('')+'</div><p class="atkd-note ctr spd-info">'+info+'</p></div>'; }
+{ const _sdh=spellDetailHTML; spellDetailHTML=function(ch,n){ let h=_sdh(ch,n); const sp=spellByName(n); if(!sp) return h;
+  h=h.replace(/<button class="btn" data-a="spatk"[^>]*>[\s\S]*?<\/button>/,'')
+     .replace(/<button class="btn" data-a="spdmg"[^>]*>[\s\S]*?<\/button>/,'')
+     .replace(/<button class="btn" data-a="sphd"[^>]*>[\s\S]*?<\/button>/,'');
+  const f=sprFootHTML(ch,sp); if(!f) return h;
+  const i=h.lastIndexOf('</div>'); return h.slice(0,i)+f+h.slice(i); }; }
+ACT.spatk2=(el)=>{ const ch=cur(); const sp=spellByName(el.dataset.n); if(!sp) return; const mode=rollMode(); const bonus=spellAtk(ch)-exhPen(ch); const r=d20(mode,bonus);
+  const dmg=sprDmg(ch,sp,sprLevel(sp));
+  const rec={kind:'attack',label:sp.n,bonus,r,mode,dmgExpr:dmg?dmg.expr:undefined,dtype:dmg?dmg.dt:'',charId:ch.id,spell:true};
+  const go=()=>recordRoll(rec); if(window.diceAnim&&S.ui.anim!==false) window.diceAnim([{s:20,v:r.v}],go); else go(); };
+ACT.sprdmg=(el)=>{ const ch=cur(); const sp=spellByName(el.dataset.n); if(!sp) return; const dmg=sprDmg(ch,sp,sprLevel(sp)); if(!dmg) return;
+  const isAtk=sprIsAttack(sp); const crit=isAtk&&atkPendingCrit(ch,sp.n,dmg.expr); if(isAtk) atkMarkCrit(ch,sp.n);
+  rollDice(dmg.expr,sp.n+' damage'+(dmg.dt?' ('+dmg.dt+')':'')+(dmg.note?' \u2014 '+dmg.note:'')+(crit?' \u2014 critical':''),crit?{crit:true}:undefined); };
+ACT.sprheal=(el)=>{ const ch=cur(); const sp=spellByName(el.dataset.n); if(!sp) return; const h=sprHeal(ch,sp,sprLevel(sp)); if(!h) return;
+  const life=h.life?' (includes Disciple of Life +'+h.life+')':'';
+  if(h.flat!==null){ recordRoll({kind:'dice',label:sp.n+' healing'+life,expr:String(h.flat),r:{total:h.flat,rolls:[],expr:String(h.flat)}}); return; }
+  rollDice(h.expr,sp.n+' healing'+life); };
+/* Toll the Dead toggle: refresh the sheet so the bottom bar shows the right dice */
+{ const _th=ACT.tollhurt; if(_th) ACT.tollhurt=(el)=>{ _th(el); if(isModal('cast')&&window.__castN) spellDetail(window.__castN); }; }
 
 /* v19: 2024 Player's Handbook entries — source label, custom-entry priority and the one-time "use built-in?" prompt. */
 const PHB_SRC_LABEL="2024 Player's Handbook";
