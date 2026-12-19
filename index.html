@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="build-id" content="057011f854">
+<html lang="en"><head><meta charset="utf-8"><meta name="build-id" content="1398b9253d">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -1900,6 +1900,41 @@ body.rcopen #dicetray .dtfoot .btn{min-height:52px}
 body.rcopen:has(#dicetray) #rollcard{padding-top:4px;padding-bottom:calc(4px + env(safe-area-inset-bottom))}
 body.rcopen:has(#dicetray) #rollcard .rcadj{margin-top:0;padding-top:4px;gap:4px}
 body.rcopen:has(#dicetray) #rollcard .rcarow{padding-top:1px;padding-bottom:1px}
+
+/* ===== v21.14 (t669u): Class Resources open a detail sheet ===== */
+.res.resopen{cursor:pointer;border-radius:10px;margin:0 -6px;padding:6px;transition:background .15s,box-shadow .15s}
+.res.resopen:hover{background:color-mix(in srgb,var(--gold) 10%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--gold) 45%,transparent) inset}
+.res.resopen:active{background:color-mix(in srgb,var(--gold) 18%,transparent)}
+.res.resopen:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.res.resopen .rn2 b::after{content:" \203A";color:var(--gold2);font-weight:700;opacity:.8}
+#modal[data-kind=resdetail] .sh-b{padding-bottom:0;display:flex;flex-direction:column}
+#modal[data-kind=resdetail] .rsd{display:flex;flex-direction:column;flex:1 0 auto}
+#modal[data-kind=resdetail] .sh-h h2{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+.rsd-foot{margin-top:auto}
+.rsd-count{display:flex;align-items:baseline;gap:4px;flex-wrap:wrap}
+.rsd-rem{font-size:30px;font-weight:800;color:var(--gold2);line-height:1}
+.rsd-max{font-size:17px;font-weight:700}
+.rsd-left{font-size:13px;color:var(--mut);margin-left:4px}
+.rsd-bar{height:10px;border-radius:999px;background:color-mix(in srgb,var(--tx) 12%,transparent);overflow:hidden;margin:10px 0 4px}
+.rsd-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:999px}
+.rsd-pips{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 4px}
+.rsd-pips i{width:16px;height:16px;border-radius:50%;border:2px solid var(--gold);background:transparent}
+.rsd-pips i.on{background:var(--gold)}
+.rsd-grid{margin-top:8px}
+.rsd-grid b{font-size:14px!important;line-height:1.3}
+.rsd-opts{margin-top:4px}
+.rsd-note{margin-top:8px}
+.rsd-edit{display:block;margin-top:10px;font-size:13px;color:var(--mut)}
+.rsd-edit textarea{display:block;width:100%;margin-top:4px;font-size:15px}
+.rsd-savenote{margin-top:6px}
+.rsd-acts1{grid-template-columns:1fr}
+.rsd-acts3{grid-template-columns:1fr 1fr 1fr}
+.rsd-acts3 .btn,.rsd-foot .atkd-acts .btn{padding:0 6px;font-size:15px}
+.rsd-custom{display:grid;grid-template-columns:80px 1fr 1fr;gap:8px;margin-top:8px}
+.rsd-custom input{min-height:44px;width:100%}
+.rsd-custom .btn{min-height:44px;font-weight:700;font-size:14px;padding:0 6px}
+.rsd-foot button:disabled{opacity:.45}
+.rsd-acts2{grid-template-columns:1fr 1fr}
 </style></head>
 <body><div id="app"></div><div id="modal"></div><div id="rollcard"></div><div id="toast"></div>
 <script type="text/plain" id="pdfjs-main">/**
@@ -2799,7 +2834,7 @@ function tabPlay(ch){
    ${classLevel(ch,'barbarian')?`<button class="chip ${ch.raging?'on':''}" data-a="rage">🔥 Raging</button>`:''}
    ${ch.exh?`<div class="warn">Exhaustion ${ch.exh}: −${exhPen(ch)} to d20 Tests, −${ch.exh*5} ft speed${ch.exh>=6?' — you die at level 6':''}</div>`:''}</section>`;
   h+=`<section class="card"><h3>Conditions</h3><div class="chips conds">${CONDITIONS.map(c=>`<button class="chip ${ch.conditions.includes(c)?'on':''}" data-a="cond" data-v="${c}">${c}</button>`).join('')}</div></section>`;
-  if(ch.resources.length) h+=`<section class="card"><h3>Class resources</h3>${ch.resources.map(r=>`<div class="res"><div class="rn2"><b>${esc(r.name)}</b><span class="mut">${r.r==='short'?'Short Rest':'Long Rest'}${r.sr?' (+'+r.sr+' short)':''}</span></div>${r.max<=12?`<div class="pips">${pips(r.max,r.used,'respip','data-id="'+r.id+'"')}</div>`:`<div class="stp"><button data-a="resstep" data-id="${r.id}" data-v="1">−</button><b>${r.max-r.used}/${r.max}</b><button data-a="resstep" data-id="${r.id}" data-v="-1">+</button></div>`}</div>`).join('')}</section>`;
+  if(ch.resources.length) h+=`<section class="card"><h3>Class resources</h3>${ch.resources.map(r=>`<div class="res resopen" data-a="resopen" data-id="${r.id}" role="button" tabindex="0" aria-label="${esc(r.name)}: ${r.max-r.used} of ${r.max} left. Tap for details."><div class="rn2"><b>${esc(r.name)}</b><span class="mut">${r.r==='short'?'Short Rest':'Long Rest'}${r.sr?' (+'+r.sr+' short)':''}</span></div>${r.max<=12?`<div class="pips">${pips(r.max,r.used,'respip','data-id="'+r.id+'"')}</div>`:`<div class="stp"><button data-a="resstep" data-id="${r.id}" data-v="1">−</button><b>${r.max-r.used}/${r.max}</b><button data-a="resstep" data-id="${r.id}" data-v="-1">+</button></div>`}</div>`).join('')}</section>`;
   h+=`<section class="card"><h3>Hit Point Dice ${infoBtn('Hit Point Dice')}</h3><div class="hdrow">${hd.map(x=>`<div class="hdb"><b>${x.total-x.used}/${x.total}</b> d${x.die} <span class="mut">${esc(x.name)}</span></div>`).join('')}</div>
    <div class="row"><button class="btn" data-a="short">Take a Short Rest</button><button class="btn pri" data-a="long">Take a Long Rest</button></div>${hint('Short Rest (1 hour): spend Hit Point Dice to heal. Long Rest (8 hours): restores all Hit Points, spell slots and most features; lowers Exhaustion by 1. Magic item charges that recharge at dawn are restored too.')}</section>`;
   if(ch.levelPending||(!ch.milestone&&xpLevel(ch.xp)>totalLevel(ch))) h+=`<section class="card lvl"><b>Level up available!</b><button class="btn pri" data-a="levelup">Level Up</button></section>`;
@@ -8497,4 +8532,220 @@ function adaptExternalChar(raw){
     return r;
   };
 })();
+
+/* ===== v21.14 (t669u): tap any Class Resource to open a detail sheet — source, pool & recharge, what it does, bottom-pinned Use / Restore ===== */
+function rsdNorm(s){ return lc(String(s||'').replace(/[\u2018\u2019\u02bc]/g,"'")).replace(/\s+/g,' ').trim(); }
+function rsdCap(s){ s=String(s||''); return s.charAt(0).toUpperCase()+s.slice(1); }
+function rsdClsName(id){ const d=getClass(id); return (d&&d.name)||rsdCap(id); }
+function rsdSub(ch,cls){ const c=(ch.classes||[]).find(x=>x.id===cls); if(!c) return ''; let id=c.sub||((ch.choices&&ch.choices['subclass:'+cls])||[])[0]||''; let n=''; try{ const sb=id&&getSub(id); n=(sb&&sb.name)||id; }catch(e){ n=id; } return rsdNorm(String(n||'').replace(/-/g,' ')); }
+function rsdSubTitle(ch,cls){ const s=rsdSub(ch,cls); return s.replace(/\b\w/g,c=>c.toUpperCase()); }
+function rsdSpeciesName(ch){ try{ const sp=getSpecies(ch.species&&ch.species.id); return (sp&&sp.name)||''; }catch(e){ return ''; } }
+function rsdFind(ch,id){ return (ch.resources||[]).find(x=>x.id===id)||null; }
+/* canonical key for a resource name (built-in, imported or custom) */
+function rsdKey(r){ let n=rsdNorm(r.name);
+  if(/^lay on hands/.test(n)) return 'layonhands';
+  if(/^channel divinity/.test(n)) return 'channeldivinity';
+  if(/paladin's smite/.test(n)) return 'paladinssmite';
+  if(/^arcane recovery/.test(n)) return 'arcanerecovery';
+  if(/^breath weapon/.test(n)) return 'breathweapon';
+  if(/^draconic flight/.test(n)) return 'draconicflight';
+  if(/^stonecunning/.test(n)) return 'stonecunning';
+  if(/^relentless endurance/.test(n)) return 'relentlessendurance';
+  if(/^adrenaline rush/.test(n)) return 'adrenalinerush';
+  if(/^large form/.test(n)) return 'largeform';
+  if(/^giant ancestry/.test(n)||/^(cloud's jaunt|fire's burn|frost's chill|hill's tumble|stone's endurance|storm's thunder)/.test(n)) return 'giantancestry';
+  if(/^celestial revelation/.test(n)) return 'celestialrevelation';
+  if(/^healing hands/.test(n)) return 'healinghands';
+  if(/^rage/.test(n)) return 'rage';
+  if(/^second wind/.test(n)) return 'secondwind';
+  if(/^action surge/.test(n)) return 'actionsurge';
+  if(/^indomitable/.test(n)) return 'indomitable';
+  if(/^bardic inspiration/.test(n)) return 'bardicinspiration';
+  if(/^focus points|^ki points/.test(n)) return 'focuspoints';
+  if(/^sorcery points/.test(n)) return 'sorcerypoints';
+  if(/^innate sorcery/.test(n)) return 'innatesorcery';
+  if(/^wild shape/.test(n)) return 'wildshape';
+  if(/^wild companion/.test(n)) return 'wildcompanion';
+  if(/^favored enemy/.test(n)) return 'favoredenemy';
+  if(/^tireless/.test(n)) return 'tireless';
+  if(/^stroke of luck/.test(n)) return 'strokeofluck';
+  if(/^magical cunning/.test(n)) return 'magicalcunning';
+  if(/^healer's kit/.test(n)) return 'healerskit';
+  if(/^magic initiate\s*:/.test(n)) return 'magicinitiate';
+  if(/^fey[- ]touched\s*:/.test(n)) return 'feytouched';
+  if(/^(high elf|elf|drow|wood elf|elven lineage)\s*:/.test(n)) return 'elflineage';
+  if(/^(tiefling|fiendish legacy)\s*:/.test(n)) return 'tieflingspell';
+  if(/^(forest gnome|rock gnome|gnome)\s*:/.test(n)) return 'gnomespell';
+  if(/^lucky$|^lucky feat|^luck points/.test(n)) return 'lucky';
+  if(/^inspiring leader/.test(n)) return 'inspiringleader';
+  if(/^psionic energy/.test(n)) return 'psionic';
+  if(/^superiority/.test(n)) return 'superiority';
+  if(/^warding flare/.test(n)) return 'wardingflare';
+  if(/^flash of genius/.test(n)) return 'flashofgenius';
+  if(/^portent/.test(n)) return 'portent';
+  if(/^arcane ward/.test(n)) return 'arcaneward';
+  return 'custom'; }
+function rsdSpellAfter(r){ const m=String(r.name||'').split(/:\s*/); return m.length>1?m.slice(1).join(': ').trim():''; }
+const RSD_TITLE={layonhands:'Lay on Hands',channeldivinity:'Channel Divinity',paladinssmite:"Paladin's Smite",arcanerecovery:'Arcane Recovery',breathweapon:'Breath Weapon',draconicflight:'Draconic Flight',stonecunning:'Stonecunning',relentlessendurance:'Relentless Endurance',adrenalinerush:'Adrenaline Rush',largeform:'Large Form',giantancestry:'Giant Ancestry',celestialrevelation:'Celestial Revelation',healinghands:'Healing Hands',rage:'Rage',secondwind:'Second Wind',actionsurge:'Action Surge',indomitable:'Indomitable',bardicinspiration:'Bardic Inspiration',focuspoints:'Focus Points',sorcerypoints:'Sorcery Points',innatesorcery:'Innate Sorcery',wildshape:'Wild Shape',wildcompanion:'Wild Companion',favoredenemy:"Favored Enemy",tireless:'Tireless',strokeofluck:'Stroke of Luck',magicalcunning:'Magical Cunning',healerskit:"Healer's Kit"};
+function rsdTitle(r){ const k=rsdKey(r); if(RSD_TITLE[k]) return RSD_TITLE[k]+(k==='favoredenemy'&&/hunter's mark/i.test(r.name)?" (free Hunter's Mark)":'')+(k==='giantancestry'&&!/^giant ancestry/i.test(r.name)?' \u2014 '+r.name:'');
+  return String(r.name||'Resource').replace(/[\u2018\u2019]/g,"'"); }
+/* source pill */
+function rsdFeatPill(ch,featName){ const f=(ch.feats||[]).find(x=>rsdNorm(x.name).startsWith(rsdNorm(featName))); const src=String((f&&f.src)||'');
+  const bg=src.match(/Background:?\s*(.+)/i); if(bg) return 'Origin Feat ('+bg[1].trim()+')';
+  const lv=src.match(/Level\s*(\d+)/i); if(lv) return 'Level '+lv[1]+' Feat';
+  if(/origin/i.test(src)) return 'Origin Feat';
+  return f?'Feat':'Custom Resource'; }
+function rsdSource(ch,r){ const k=rsdKey(r); const a=String(r.auto||'');
+  if(k==='channeldivinity'){ if(a.startsWith('paladin:')||(!a&&classLevel(ch,'paladin')&&!classLevel(ch,'cleric'))) return 'Paladin Level 3'; if(a.startsWith('cleric:')||classLevel(ch,'cleric')) return 'Cleric Level 2'; }
+  if(a&&a.includes(':')){ const [src]=a.split(':');
+    if(src==='sp'){ const sn=rsdSpeciesName(ch); return (sn||'Species')+' Species'; }
+    const L={layonhands:1,paladinssmite:2,arcanerecovery:1,rage:1,secondwind:1,actionsurge:2,indomitable:9,bardicinspiration:1,focuspoints:2,sorcerypoints:2,innatesorcery:1,wildshape:2,wildcompanion:2,favoredenemy:1,strokeofluck:20,magicalcunning:2,draconicflight:5,largeform:5,stonecunning:1,relentlessendurance:1,adrenalinerush:1,giantancestry:1}[k];
+    return rsdClsName(src)+(L?' Level '+L:''); }
+  const clsLv={layonhands:['paladin',1],paladinssmite:['paladin',2],arcanerecovery:['wizard',1],rage:['barbarian',1],secondwind:['fighter',1],actionsurge:['fighter',2],indomitable:['fighter',9],bardicinspiration:['bard',1],focuspoints:['monk',2],sorcerypoints:['sorcerer',2],innatesorcery:['sorcerer',1],wildshape:['druid',2],wildcompanion:['druid',2],favoredenemy:['ranger',1],tireless:['ranger',10],strokeofluck:['rogue',20],magicalcunning:['warlock',2]};
+  if(clsLv[k]){ const [c,l]=clsLv[k]; return classLevel(ch,c)?rsdClsName(c)+' Level '+l:'Imported Resource'; }
+  if(['breathweapon','draconicflight','stonecunning','relentlessendurance','adrenalinerush','largeform','giantancestry','celestialrevelation','healinghands','elflineage','tieflingspell','gnomespell'].includes(k)){
+    if(k==='elflineage'){ const m=String(r.name).split(':')[0].trim(); return m+' Species'; }
+    const sn=rsdSpeciesName(ch); return (sn||'Species')+' Species'; }
+  if(k==='magicinitiate'){ const cls=String(r.name).match(/\(([^)]+)\)/); const f=(ch.feats||[]).find(x=>/magic initiate/i.test(x.name)); return f?rsdFeatPill(ch,f.name):'Magic Initiate'+(cls?' ('+cls[1]+')':''); }
+  if(k==='feytouched') return rsdFeatPill(ch,'Fey-Touched').replace('Custom Resource','Fey-Touched Feat');
+  if(k==='lucky') return rsdFeatPill(ch,'Lucky').replace('Custom Resource','Lucky Feat');
+  if(k==='inspiringleader') return rsdFeatPill(ch,'Inspiring Leader');
+  if(k==='healerskit') return 'Equipment';
+  return r.auto?'Imported Resource':'Custom Resource'; }
+/* pool-based (Hit Points) vs use-based */
+function rsdIsPool(r){ return rsdKey(r)==='layonhands'||/\bhp\b|hit points|pool/i.test(String(r.unit||'')); }
+function rsdUnit(r){ const k=rsdKey(r); if(rsdIsPool(r)) return 'Hit Points'; if(k==='healerskit') return 'uses'; if(k==='focuspoints'||k==='sorcerypoints') return 'points'; return r.max===1?'use':'uses'; }
+function rsdRecharge(r){ const k=rsdKey(r);
+  if(k==='arcanerecovery') return 'Once per day \u2014 use it on a Short Rest; available again after a Long Rest';
+  if(k==='healerskit'||r.r==='manual') return 'Not restored by rests \u2014 replace or refill when empty';
+  if(r.sr) return 'Regain 1 on a Short Rest, all on a Long Rest';
+  if(r.r==='short') return 'Short or Long Rest';
+  return 'Long Rest'; }
+function rsdAction(ch,r){ const k=rsdKey(r); const A={layonhands:'Bonus Action',paladinssmite:'Bonus Action (cast Divine Smite)',arcanerecovery:'Short Rest (after finishing it)',breathweapon:'Replaces one attack of the Attack action',draconicflight:'Bonus Action',stonecunning:'Bonus Action',adrenalinerush:'Bonus Action',largeform:'Bonus Action',giantancestry:'See boon (Bonus Action or part of a hit)',relentlessendurance:'No Action (when you drop to 0 HP)',rage:'Bonus Action',secondwind:'Bonus Action',actionsurge:'Free (on your turn)',indomitable:'No Action (when you fail a save)',bardicinspiration:'Bonus Action',innatesorcery:'Bonus Action',wildshape:'Bonus Action',wildcompanion:'Magic Action (or a Wild Shape use)',favoredenemy:'No Action (free casting)',tireless:'Magic Action',strokeofluck:'No Action',magicalcunning:'1 minute rite',healerskit:'Utilize action',celestialrevelation:'Bonus Action',healinghands:'Magic Action'};
+  if(k==='channeldivinity') return 'Magic Action or Bonus Action (depends on the option)';
+  if(['magicinitiate','feytouched','elflineage','tieflingspell','gnomespell'].includes(k)) return "The spell's own casting time";
+  return A[k]||'Depends on the feature'; }
+function rsdDC(ch,cls){ const pb=profBonus(ch); const ab={cleric:'wis',paladin:'cha',druid:'wis'}[cls]; let dc=ab?8+pb+abMod(ch,ab):0; try{ if(typeof magicSpell==='function') dc+=magicSpell(ch,'spDC')||0; }catch(e){} return dc; }
+function rsdDragonType(ch){ const o=String((ch.species&&ch.species.opt)||''); const M={Black:'Acid',Copper:'Acid',Blue:'Lightning',Bronze:'Lightning',Brass:'Fire',Gold:'Fire',Red:'Fire',Green:'Poison',Silver:'Cold',White:'Cold'}; const key=Object.keys(M).find(x=>new RegExp(x,'i').test(o)); return key?{anc:key,type:M[key]}:{anc:o,type:''}; }
+function rsdBreathDice(ch){ const l=totalLevel(ch); return (l>=17?4:l>=11?3:l>=5?2:1)+'d10'; }
+/* Channel Divinity options for this character */
+function rsdCDOptions(ch,r){ const out=[]; const a=String(r.auto||'');
+  const isPal=a.startsWith('paladin:')||(!a&&classLevel(ch,'paladin')&&!classLevel(ch,'cleric'));
+  const isCle=a.startsWith('cleric:')||(!isPal&&classLevel(ch,'cleric'));
+  if(isCle){ const l=classLevel(ch,'cleric')||totalLevel(ch); const dc=rsdDC(ch,'cleric'); const d=l>=18?4:l>=13?3:l>=7?2:1; const wm=abMod(ch,'wis');
+    out.push(['Divine Spark','Magic Action: point your Holy Symbol at a creature you can see within 30 feet. Roll '+d+'d8 and add your Wisdom modifier ('+sgn(wm)+'): either restore that many Hit Points, or the creature makes a Constitution saving throw (DC '+dc+') \u2014 on a failure it takes that much Necrotic or Radiant damage (your choice), half on a success. The dice grow at Cleric levels 7 (2d8), 13 (3d8) and 18 (4d8).']);
+    out.push(['Turn Undead','Magic Action: present your Holy Symbol. Each Undead of your choice within 30 feet must make a Wisdom saving throw (DC '+dc+'). On a failure it has the Frightened and Incapacitated conditions for 1 minute and tries to move as far from you as it can. The effect ends early on an Undead that takes damage.'+(l>=5?' Sear Undead: each Undead that fails also takes Radiant damage equal to '+Math.max(1,wm)+'d8, and that damage does not end the turn effect.':'')]);
+    const sub=rsdSub(ch,'cleric');
+    if(l>=3&&/life/.test(sub)) out.push(['Preserve Life (Life Domain)','Magic Action: expend a use of Channel Divinity to restore up to '+(5*l)+' Hit Points (5 \u00d7 Cleric level). Divide them among Bloodied creatures of your choice within 30 feet, which can include you. This cannot raise a creature above half its Hit Point maximum.']);
+    if(l>=3&&/light/.test(sub)) out.push(['Radiance of the Dawn (Light Domain)','Magic Action: present your Holy Symbol and send out a 30-foot burst of sunlight. Magical Darkness in the area is dispelled, and each creature of your choice in it makes a Constitution saving throw (DC '+dc+'), taking '+(2)+'d10 + '+l+' Radiant damage on a failure, or half on a success.']);
+    if(l>=3&&/trickery/.test(sub)) out.push(["Invoke Duplicity (Trickery Domain)",'Bonus Action: expend a use of Channel Divinity to create an illusion of yourself within 30 feet. It lasts 1 minute (Concentration). You can cast spells as though you were in its space, and you have Advantage on attack rolls against creatures within 5 feet of it while you can see it. As a Bonus Action you can move it up to 30 feet.']);
+    if(l>=3&&/war/.test(sub)){ out.push(['Guided Strike (War Domain)','When you or a creature within 30 feet misses with an attack roll, expend a use of Channel Divinity to give that roll +10.']); }
+    if(l>=3&&sub&&!/life|light|trickery|war/.test(sub)) out.push([rsdSubTitle(ch,'cleric'),'Your subclass may add more Channel Divinity options from Cleric level 3.']);
+    if(l<3&&sub) {} }
+  if(isPal){ const l=classLevel(ch,'paladin')||totalLevel(ch); const dc=rsdDC(ch,'paladin');
+    out.push(['Divine Sense','Bonus Action: open your awareness for 10 minutes. You know the location and creature type of any Celestial, Fiend or Undead within 60 feet, and you sense consecrated or desecrated places or objects in that area. It ends early if you have the Incapacitated condition.']);
+    const sub=rsdSub(ch,'paladin');
+    if(l>=3&&/ancient/.test(sub)) out.push(["Nature's Wrath (Oath of the Ancients)",'Magic Action: expend a use of Channel Divinity to conjure spectral vines around creatures of your choice that you can see within 15 feet. Each target makes a Strength or Dexterity saving throw (its choice, DC '+dc+') or has the Restrained condition for 1 minute. A Restrained creature repeats the save at the end of each of its turns, ending the effect on itself on a success.']);
+    if(l>=3&&/devotion/.test(sub)) out.push(['Sacred Weapon (Oath of Devotion)','When you take the Attack action, expend a use of Channel Divinity to imbue one Melee weapon you hold for 10 minutes: add your Charisma modifier ('+sgn(Math.max(1,abMod(ch,'cha')))+') to attack rolls with it, deal its normal damage or Radiant damage, and it sheds Bright Light in a 20-foot radius.']);
+    if(l>=3&&/vengeance/.test(sub)) out.push(['Vow of Enmity (Oath of Vengeance)','When you take the Attack action, expend a use of Channel Divinity to vow enmity against a creature you can see within 30 feet: you have Advantage on attack rolls against it for 1 minute.']);
+    if(l>=3&&/glory/.test(sub)){ out.push(['Inspiring Smite (Oath of Glory)','Right after you cast Divine Smite, expend a use of Channel Divinity to give Temporary Hit Points (2d8 + Paladin level) to creatures of your choice within 30 feet, including yourself.']); out.push(["Peerless Athlete (Oath of Glory)",'Bonus Action: for 1 hour you have Advantage on Strength (Athletics) and Dexterity (Acrobatics) checks, and your Long and High Jumps increase by 10 feet.']); }
+    if(l>=3&&sub&&!/ancient|devotion|vengeance|glory/.test(sub)) out.push([rsdSubTitle(ch,'paladin'),'Your oath may add more Channel Divinity options from Paladin level 3.']);
+    if(l>=9) out.push(['Abjure Foes','Magic Action: awe creatures of your choice within 60 feet (up to your Charisma modifier). Each makes a Wisdom saving throw (DC '+dc+') or is Frightened for 1 minute.']); }
+  return out; }
+/* plain-English "what it does" paragraphs */
+function rsdWhat(ch,r){ const k=rsdKey(r); const pb=profBonus(ch); const out=[]; const sp=rsdSpellAfter(r);
+  switch(k){
+    case 'layonhands': { const l=classLevel(ch,'paladin')||totalLevel(ch);
+      out.push('You have a pool of healing power holding '+r.max+' Hit Points (5 \u00d7 your Paladin level'+(classLevel(ch,'paladin')?' '+l:'')+'). As a Bonus Action, touch a creature \u2014 including yourself \u2014 and restore any number of Hit Points, up to what remains in the pool.');
+      out.push('Instead of healing, you can spend 5 Hit Points from the pool to remove the Poisoned condition from the creature you touch; those 5 points do not also restore Hit Points.');
+      if(l>=14) out.push('Restoring Touch: you can also remove Blinded, Charmed, Deafened, Frightened, Paralyzed or Stunned, spending 5 Hit Points from the pool for each condition.');
+      break; }
+    case 'channeldivinity': out.push('You channel divine energy to create one of the effects below. Each use of Channel Divinity creates one effect. Uses come back one at a time on a Short Rest and all at once on a Long Rest.'); break;
+    case 'paladinssmite': out.push("You always have Divine Smite prepared. This is your free casting of it: once per Long Rest you can cast Divine Smite without spending a spell slot. Divine Smite is a Bonus Action taken right after you hit with a melee weapon or Unarmed Strike, and adds 2d8 Radiant damage (more with a higher slot, and +1d8 against Fiends and Undead)."); break;
+    case 'arcanerecovery': { const l=classLevel(ch,'wizard')||totalLevel(ch); const n=Math.ceil(l/2);
+      out.push('Once per day, when you finish a Short Rest, you can recover expended spell slots whose levels add up to '+n+' or less (half your Wizard level'+(classLevel(ch,'wizard')?' '+l:'')+', rounded up). None of the recovered slots can be level 6 or higher.');
+      const ex=[]; for(let s=Math.min(n,5);s>=1;s--){ const c=Math.floor(n/s); if(s===Math.min(n,5)||n%s===0) ex.push(c===1?'one level '+s+' slot':c+' level '+s+' slots'); }
+      if(n>=3) ex.push('one level 2 slot plus one level 1 slot');
+      out.push('For '+esc(ch.name)+' (Wizard '+l+'): recover up to '+n+' slot level'+(n===1?'':'s')+' \u2014 for example '+ex.join(', or ')+'.');
+      out.push('After using it, you cannot use Arcane Recovery again until you finish a Long Rest.'); break; }
+    case 'breathweapon': { const dt=rsdDragonType(ch); const dc=8+abMod(ch,'con')+pb;
+      out.push('When you take the Attack action on your turn, you can replace one of your attacks with a breath of '+(dt.type||'elemental')+' energy'+(dt.anc?' ('+dt.anc+' ancestry)':'')+'. Choose a 15-foot Cone or a 30-foot Line that is 5 feet wide.');
+      out.push('Each creature in the area makes a Dexterity saving throw against DC '+dc+' (8 + Constitution modifier '+sgn(abMod(ch,'con'))+' + Proficiency Bonus '+sgn(pb)+'). On a failure it takes '+rsdBreathDice(ch)+' '+(dt.type||'')+' damage; on a success, half as much. The damage grows at character levels 5 (2d10), 11 (3d10) and 17 (4d10).');
+      out.push('You can use it a number of times equal to your Proficiency Bonus ('+pb+') per Long Rest.'); break; }
+    case 'draconicflight': out.push('From character level 5, as a Bonus Action you sprout spectral wings and gain a Fly Speed equal to your Speed for 10 minutes. Once per Long Rest.'); break;
+    case 'stonecunning': out.push('As a Bonus Action, you gain Tremorsense with a range of 60 feet for 10 minutes, as long as you are on a stone surface or touching one. You can use it a number of times equal to your Proficiency Bonus ('+pb+') per Long Rest.'); break;
+    case 'relentlessendurance': out.push('When you are reduced to 0 Hit Points but not killed outright, you can drop to 1 Hit Point instead. Once per Long Rest.'); break;
+    case 'adrenalinerush': out.push('As a Bonus Action, you can take the Dash action and gain Temporary Hit Points equal to your Proficiency Bonus ('+pb+'). Uses equal your Proficiency Bonus, and you regain them on a Short or Long Rest.'); break;
+    case 'largeform': out.push('From character level 5, as a Bonus Action you become Large for 10 minutes (or until you end it). You have Advantage on Strength checks, and your Speed increases by 10 feet. Once per Long Rest.'); break;
+    case 'giantancestry': { const o=String((ch.species&&ch.species.opt)||r.name||''); const G={"cloud's jaunt":"Cloud's Jaunt: as a Bonus Action, teleport up to 30 feet to an unoccupied space you can see.","fire's burn":"Fire's Burn: when you hit with an attack roll and deal damage, add 1d10 Fire damage.", "frost's chill":"Frost's Chill: when you hit and deal damage, add 1d6 Cold damage and reduce the target's Speed by 10 feet until the start of your next turn.","hill's tumble":"Hill's Tumble: when you hit a Large or smaller creature and deal damage, it makes a Strength saving throw or is knocked Prone.","stone's endurance":"Stone's Endurance: as a Reaction when you take damage, roll 1d12 + Constitution modifier and reduce the damage by that amount.","storm's thunder":"Storm's Thunder: as a Reaction when a creature within 60 feet hits you, deal 1d8 Thunder damage to it."};
+      const key=Object.keys(G).find(x=>rsdNorm(o).includes(x)||rsdNorm(r.name).includes(x));
+      out.push('Your giant ancestry gives you a supernatural boon'+(key?':':'')+' '+(key?G[key]:'chosen from Cloud\u2019s Jaunt, Fire\u2019s Burn, Frost\u2019s Chill, Hill\u2019s Tumble, Stone\u2019s Endurance or Storm\u2019s Thunder.'));
+      out.push('You can use it a number of times equal to your Proficiency Bonus ('+pb+') per Long Rest.'); break; }
+    case 'celestialrevelation': out.push('As a Bonus Action, transform for 1 minute: Heavenly Wings (Fly Speed), Inner Radiance (shed light and deal extra Radiant damage), or Necrotic Shroud (frighten nearby enemies). Once per Long Rest.'); break;
+    case 'healinghands': out.push('As a Magic Action, touch a creature and roll a number of d4s equal to your Proficiency Bonus; it regains that many Hit Points. Once per Long Rest.'); break;
+    case 'rage': { const l=classLevel(ch,'barbarian'); out.push('As a Bonus Action (if you are not wearing Heavy armor), enter a Rage: Resistance to Bludgeoning, Piercing and Slashing damage, bonus Rage damage on Strength attacks, and Advantage on Strength checks and saves. You cannot cast or concentrate on spells while raging. A Rage lasts until the end of your next turn and can be extended, up to 10 minutes.');
+      out.push('You regain one use on a Short Rest and all uses on a Long Rest.'); break; }
+    case 'secondwind': out.push('As a Bonus Action, regain Hit Points equal to 1d10 + your Fighter level. Uses come back one at a time on a Short Rest and all on a Long Rest. From Fighter level 2, Tactical Mind lets you spend a use to add 1d10 to a failed ability check.'); break;
+    case 'actionsurge': out.push('On your turn, take one additional action (except the Magic action). Once per Short or Long Rest (twice from Fighter level 17).'); break;
+    case 'indomitable': out.push('If you fail a saving throw, reroll it with a bonus equal to your Fighter level; you must use the new roll. Once per Long Rest (more at higher levels).'); break;
+    case 'bardicinspiration': { const l=classLevel(ch,'bard'); const die=l>=15?'d12':l>=10?'d10':l>=5?'d8':'d6'; out.push('As a Bonus Action, give a creature within 60 feet that can see or hear you a Bardic Inspiration die ('+die+'). Within the next hour, it can roll the die and add it to one failed d20 Test. Uses equal your Charisma modifier (minimum 1)'+(l>=5?', regained on a Short or Long Rest':', regained on a Long Rest')+'.'); break; }
+    case 'focuspoints': out.push("Monk's Focus: spend Focus Points to fuel Flurry of Blows, Patient Defense and Step of the Wind (1 each), and later Stunning Strike. All Focus Points come back on a Short or Long Rest."); break;
+    case 'sorcerypoints': out.push('Spend Sorcery Points on Metamagic to change your spells, or convert them to and from spell slots. Sorcery Points come back on a Long Rest.'); break;
+    case 'innatesorcery': out.push('As a Bonus Action, unleash your innate magic for 1 minute: your Sorcerer spell save DC increases by 1, and you have Advantage on attack rolls with Sorcerer spells. Twice per Long Rest.'); break;
+    case 'wildshape': out.push('As a Bonus Action, take the form of a Beast you know. You regain one use on a Short Rest and all uses on a Long Rest. You can also spend a use to cast Find Familiar (Wild Companion).'); break;
+    case 'wildcompanion': out.push('As a Magic Action, expend a spell slot or a use of Wild Shape to cast Find Familiar without material components.'); break;
+    case 'favoredenemy': out.push("You always have Hunter's Mark prepared and can cast it without a spell slot a number of times shown for your Ranger level. Free castings come back on a Long Rest."); break;
+    case 'tireless': out.push('As a Magic Action, give yourself Temporary Hit Points equal to 1d8 + your Wisdom modifier. Uses equal your Wisdom modifier (minimum 1) per Long Rest. A Short Rest also lowers your Exhaustion by 1.'); break;
+    case 'strokeofluck': out.push('If you miss with an attack roll, turn the miss into a hit. Or, if you fail a d20 Test, treat the d20 roll as a 20. Once per Short or Long Rest.'); break;
+    case 'magicalcunning': out.push('Perform a 1-minute rite: regain expended Pact Magic spell slots, up to half your maximum (rounded up). Once per Long Rest.'); break;
+    case 'healerskit': out.push("A Healer's Kit has 10 uses. As a Utilize action, expend one use to stabilize a creature that has 0 Hit Points without needing a Wisdom (Medicine) check. It is equipment, not a class feature, so rests do not refill it."); break;
+    case 'magicinitiate': out.push('Magic Initiate lets you cast '+(sp||'its level 1 spell')+' once without a spell slot. You regain the ability to do so on a Long Rest. You can also cast it with any spell slots you have.'); break;
+    case 'feytouched': out.push('Fey-Touched lets you cast '+(sp||'its spell')+' once without a spell slot, regained on a Long Rest. You can also cast it with spell slots of the right level.'); break;
+    case 'elflineage': out.push('Your Elven lineage gives you '+(sp||'a spell')+' and lets you cast it once without a spell slot, regained on a Long Rest. You can also cast it with spell slots.'); break;
+    case 'tieflingspell': case 'gnomespell': out.push('Your species lets you cast '+(sp||'this spell')+' once without a spell slot, regained on a Long Rest. You can also cast it with spell slots.'); break;
+    case 'lucky': out.push('You have Luck Points equal to your Proficiency Bonus ('+pb+'). Spend one to give yourself Advantage on a d20 roll, or to give an attacker Disadvantage. All come back on a Long Rest.'); break;
+    default: break; }
+  return out; }
+function rsdCustomNote(r){ return String(r.note||r.desc||r.summary||r.text||'').trim(); }
+function rsdHTML(ch,r){ const k=rsdKey(r); const rem=Math.max(0,r.max-r.used); const pool=rsdIsPool(r); const unit=rsdUnit(r);
+  let h='<div class="atkd rsd">';
+  /* pool & recharge summary */
+  const pct=r.max?Math.round(rem/r.max*100):0;
+  let meter='';
+  if(pool||r.max>12) meter='<div class="rsd-bar" role="meter" aria-valuemin="0" aria-valuemax="'+r.max+'" aria-valuenow="'+rem+'"><i style="width:'+pct+'%"></i></div>';
+  else meter='<div class="rsd-pips" aria-hidden="true">'+Array.from({length:r.max},(_,i)=>'<i class="'+(i<rem?'on':'')+'"></i>').join('')+'</div>';
+  h+='<section class="atkd-sum rsd-sum"><div class="rsd-count"><b class="rsd-rem">'+rem+'</b><span class="rsd-max"> / '+r.max+' '+esc(unit)+'</span><span class="rsd-left">'+(pool?'remaining':'left')+'</span></div>'+meter+
+    '<div class="atkd-grid rsd-grid"><div><span>Action</span><b>'+esc(rsdAction(ch,r))+'</b></div><div><span>Recharges on</span><b>'+esc(rsdRecharge(r))+'</b></div></div></section>';
+  /* what it does */
+  const what=rsdWhat(ch,r);
+  h+='<section class="atkd-sec"><h4>What it does</h4>';
+  if(what.length) h+=what.map(t=>'<p class="atkd-sp">'+t+'</p>').join('');
+  const opts=k==='channeldivinity'?rsdCDOptions(ch,r):[];
+  if(opts.length) h+='<div class="rsd-opts">'+opts.map(([n,t])=>'<div class="atkd-prop"><b>'+esc(n)+'</b><p>'+esc(t)+'</p></div>').join('')+'</div>';
+  const note=rsdCustomNote(r);
+  if(note) h+='<p class="atkd-sp rsd-note"><b>Note:</b> '+esc(note)+'</p>';
+  if(!what.length&&!opts.length) h+='<p class="atkd-sp">'+(note?'':'This is '+(r.auto?'an imported':'a custom')+' resource. Track its uses here: each Use spends one, and Restore or a rest brings them back. ')+'You can add your own note below to remember what it does.</p>';
+  if(!r.auto) h+='<label class="rsd-edit">Edit note<textarea id="rsd_note" rows="2" placeholder="What does this resource do?">'+esc(note)+'</textarea></label><button class="btn sm rsd-savenote" data-a="rsdnote" data-id="'+r.id+'">Save note</button>';
+  h+='</section>';
+  /* bottom action bar */
+  const dis=(c)=>c?' disabled':'';
+  let btns='';
+  if(pool){ btns='<button class="btn pri" data-a="rsdspend" data-id="'+r.id+'" data-v="1"'+dis(rem<=0)+'>Spend 1</button><button class="btn pri" data-a="rsdspend" data-id="'+r.id+'" data-v="5"'+dis(rem<=0)+'>Spend 5</button><button class="btn" data-a="rsdrestore" data-id="'+r.id+'" data-v="all"'+dis(r.used<=0)+'>Restore All</button>';
+    h+='<div class="atkd-foot rsd-foot"><div class="atkd-acts rsd-acts3">'+btns+'</div><div class="rsd-custom"><input id="rsd_amt" type="number" inputmode="numeric" min="1" max="'+r.max+'" placeholder="Amount" aria-label="Custom amount"><button class="btn" data-a="rsdspend" data-id="'+r.id+'" data-v="custom"'+dis(rem<=0)+'>Spend amount</button><button class="btn" data-a="rsdrestore" data-id="'+r.id+'" data-v="custom">Restore amount</button></div></div>';
+  } else { btns='<button class="btn pri" data-a="rsdspend" data-id="'+r.id+'" data-v="1"'+dis(rem<=0)+'>Use 1</button><button class="btn" data-a="rsdrestore" data-id="'+r.id+'" data-v="1"'+dis(r.used<=0)+'>Restore 1</button>'+(r.used>0&&r.max>1?'<button class="btn" data-a="rsdrestore" data-id="'+r.id+'" data-v="all">Reset to Full</button>':'');
+    const n=2+(r.used>0&&r.max>1?1:0);
+    h+='<div class="atkd-foot rsd-foot"><div class="atkd-acts rsd-acts'+n+'">'+btns+'</div><p class="atkd-note ctr">'+rem+' of '+r.max+' '+esc(unit)+' left. Changes show on your sheet right away.</p></div>'; }
+  h+='</div>'; return h; }
+function rsdOpen(id,refresh){ const ch=cur(); const r=rsdFind(ch,id); if(!r) return; window.__rsdId=id;
+  const t=esc(rsdTitle(r))+' <span class="atkd-src rsd-src">'+esc(rsdSource(ch,r))+'</span>';
+  if(refresh&&isModal('resdetail')) sheetRefresh(t,rsdHTML(ch,r)); else modal(t,rsdHTML(ch,r),{kind:'resdetail'}); }
+ACT.resopen=(el)=>{ rsdOpen(el.dataset.id); };
+function rsdAmt(r,custom){ if(!custom) return 1; const el=document.getElementById('rsd_amt'); const v=el?parseInt(el.value,10):NaN; return v>0?v:1; }
+ACT.rsdspend=(el)=>{ const ch=cur(); const r=rsdFind(ch,el.dataset.id); if(!r) return; const v=el.dataset.v==='custom'?rsdAmt(r,true):(+el.dataset.v||1); r.used=clamp(r.used+v,0,r.max); commit(); rsdOpen(r.id,true); };
+ACT.rsdrestore=(el)=>{ const ch=cur(); const r=rsdFind(ch,el.dataset.id); if(!r) return; if(el.dataset.v==='all') r.used=0; else { const v=el.dataset.v==='custom'?rsdAmt(r,true):(+el.dataset.v||1); r.used=clamp(r.used-v,0,r.max); } commit(); rsdOpen(r.id,true); };
+ACT.rsdnote=(el)=>{ const ch=cur(); const r=rsdFind(ch,el.dataset.id); if(!r) return; const t=document.getElementById('rsd_note'); r.note=t?t.value.trim():''; commit(); rsdOpen(r.id,true); if(typeof toast==='function') toast('Note saved'); };
+/* keyboard: Enter / Space opens the focused resource row */
+document.addEventListener('keydown',e=>{ const t=e.target; if(!t||!t.classList||!t.classList.contains('resopen')) return; if(e.key==='Enter'||e.key===' '){ e.preventDefault(); rsdOpen(t.dataset.id); } });
+/* the resource name used to open the older feature preview; now the whole row opens the resource detail sheet */
+{ const _ar=window.afterRender; window.afterRender=function(){ if(_ar) _ar.apply(this,arguments); try{ document.querySelectorAll('main .res.resopen .rn2 b[data-a="pvx"]').forEach(b=>{ delete b.dataset.a; delete b.dataset.kind; delete b.dataset.v; b.classList.remove('tapinfo'); b.removeAttribute('role'); b.removeAttribute('tabindex'); b.removeAttribute('aria-label'); }); }catch(e){ console.error(e); } }; }
 </script></body></html>
