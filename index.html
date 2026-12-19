@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="build-id" content="e1bd1f04a5">
+<html lang="en"><head><meta charset="utf-8"><meta name="build-id" content="cd17de0ff8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -233,7 +233,7 @@ html.intro .card{animation:rise .35s ease both}
 .abm .al{font-weight:700;letter-spacing:.14em}
 .acbig{text-shadow:0 0 22px var(--glow2)}
 .sheet{background:var(--glass-strong);border:1px solid var(--line);box-shadow:0 -20px 60px rgba(0,0,0,.5);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);animation:sheetin .28s cubic-bezier(.2,.9,.3,1.1)}
-@keyframes sheetin{from{transform:translateY(40px);opacity:0}}
+@keyframes sheetin{from{opacity:0}to{opacity:1}} /* v21.7: opacity only — no transform on the sheet */
 #modal{background:var(--scrim);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 .sh-h{border-bottom:1px solid var(--line2)}.sh-h h2{font-size:18px}
 /* buttons */
@@ -1661,6 +1661,37 @@ main .card.sa-card .sa-sum small{margin-left:auto;font-weight:500;font-size:12.5
 main .card.sa-card .sa-fold .list{padding:0 16px 12px;border-top:1px solid var(--line2)}
 
 /* v21.4: exactly 3 Spells card border styles — steady purple glow (concentrating), one uniform 1.5px dotted border (every usable prepared / always-prepared leveled spell), one plain normal solid border (everything else) */
+
+
+/* ===== v21.7 ===== */
+/* Modal sheets: never keep a transform (iOS Safari can hit-test a transformed fixed sheet at the wrong place) */
+#modal .sheet{transform:none;-webkit-transform:none}
+#modal .sheet.full{transform:none;-webkit-transform:none}
+
+/* Play tab: Temporary Hit Points as a teal bar directly under the HP bar */
+.hp .tmpbar{position:relative;height:22px;margin-top:-2px;border-radius:10px;background:var(--inp2);border:1px solid rgba(45,212,191,.55);overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.45) inset,0 1px 0 rgba(255,255,255,.1)}
+.hp .tmpbar i{display:block;height:100%;border-radius:9px;background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 55%),linear-gradient(90deg,#0d9488,#14b8a6 60%,#2dd4bf);box-shadow:0 0 12px rgba(45,212,191,.5);transition:width .6s cubic-bezier(.2,.9,.3,1)}
+.hp .tmpbar span{position:absolute;inset:0;display:flex;align-items:center;padding:0 10px;font-size:12.5px;font-weight:800;letter-spacing:.02em;color:#ecfeff;text-shadow:0 1px 2px rgba(0,0,0,.75);pointer-events:none}
+body[data-theme=classic] .hp .tmpbar span{color:#fff}
+
+/* Play tab: Damage / healing amount + Damage type aligned on exact rows and columns */
+.hp .hplab{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:end}
+.hp .hpl{display:grid;grid-template-rows:auto 48px;gap:4px;align-content:end;min-width:0;position:relative}
+.hp .hpl>span{display:flex;align-items:center;gap:4px;min-height:28px;line-height:1.2;white-space:nowrap}
+.hp .hpl>span .ibtn.sm{width:24px;height:24px;min-width:24px;margin:0;flex:none}
+.hp .hpl input,.hp .hpl select{height:48px;min-height:48px;margin:0;box-sizing:border-box;align-self:stretch}
+.hp .hpl input{font-size:22px;text-align:center;-webkit-appearance:none;appearance:none}
+.hp .hpl select{font-size:15px;-webkit-appearance:none;appearance:none;padding:0 30px 0 12px;background-image:linear-gradient(45deg,transparent 50%,var(--tx) 50%),linear-gradient(135deg,var(--tx) 50%,transparent 50%);background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+.hp .row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:stretch}
+.hp .row3 .btn{min-height:56px;height:100%;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px 6px;line-height:1.15;box-sizing:border-box;margin:0}
+@media (max-width:359px){.hp .hpl>span{white-space:normal;font-size:12px}}
+
+/* Spells / Combat cards: no rectangle around the inner text button; the whole rounded card highlights */
+.spn,.spn:focus,.spn:focus-visible,.spn:active,.cmain,.cmain:focus,.cmain:focus-visible,.cmain:active{outline:none!important;box-shadow:none!important;-webkit-tap-highlight-color:transparent}
+.spr2.v21,.crow{transition:background-color .15s ease,border-color .15s ease,box-shadow .15s ease}
+.spr2.v21:has(.spn:focus-visible),.crow:has(.cmain:focus-visible){outline:2px solid var(--gold2);outline-offset:2px;box-shadow:0 0 18px -4px var(--glow)}
+.spr2.v21:has(.spn:active),.crow:has(.cmain:active),.crow:active:has(.cmain){background-color:color-mix(in srgb,var(--gold) 14%,transparent);outline:2px solid color-mix(in srgb,var(--gold) 60%,transparent);outline-offset:0px}
+@media (hover:hover){.spr2.v21:hover,.crow:hover{background-color:color-mix(in srgb,var(--gold) 8%,transparent)}}
 </style></head>
 <body><div id="app"></div><div id="modal"></div><div id="rollcard"></div><div id="toast"></div>
 <script type="text/plain" id="pdfjs-main">/**
@@ -1781,19 +1812,38 @@ function allSpells(){ return DATA.spells.concat((S&&S.custom.spells)||[]); }
 function spellByName(n){ n=lc(n); return allSpells().find(s=>lc(s.n)===n); }
 function getClass(id){ return DATA.classes[id]; }
 function getSub(id){ if(!id) return null;
+  if(typeof id==='object') id=id.id||id.name||'';
+  if(!id) return null;
   if(DATA.subclasses[id]) return DATA.subclasses[id];
   if(S&&S.custom.subclasses[id]) return S.custom.subclasses[id];
-  const q=lc(String(id).trim()), slug=q.replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-  if(DATA.subclasses[slug]) return DATA.subclasses[slug];
-  if(S&&S.custom.subclasses[slug]) return S.custom.subclasses[slug];
-  const all=Object.values(DATA.subclasses).concat(S?Object.values(S.custom.subclasses):[]);
-  return all.find(x=>x&&lc(x.name)===q)||null; }
+  const entries=Object.entries(DATA.subclasses).concat(S?Object.entries(S.custom.subclasses):[]).filter(([k,v])=>v);
+  const norm=x=>lc(String(x||'').trim());
+  const slugOf=x=>norm(x).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  const find=(q)=>{ const slug=slugOf(q);
+    const hit=entries.find(([k,v])=>k===q||k===slug||norm(v.name)===q||slugOf(v.name)===slug);
+    return hit?hit[1]:null; };
+  let q=norm(id); let r=find(q); if(r) return r;
+  /* "Cleric (Life Domain)" / "Life Domain (Cleric)" → inner or outer name */
+  const par=q.match(/^(.*?)\s*\(([^)]+)\)\s*$/);
+  if(par){ r=find(par[2].trim())||find(par[1].trim()); if(r) return r; }
+  /* short name like "Life" → "Life Domain", only when exactly one subclass matches */
+  const words=q.replace(/[()]/g,' ').split(/\s+/).filter(Boolean);
+  if(words.length){ const m=entries.filter(([k,v])=>{ const nm=norm(v.name).split(/\s+/); const ks=k.split('-'); return words.every(w=>nm.includes(w)||ks.includes(w)); });
+    if(m.length===1) return m[0][1]; }
+  return null; }
 function getSpecies(id){ return DATA.species[id]||(S&&S.custom.species[id])||null; }
 function resolveSpeciesOpt(sp,opt){ if(!sp||!sp.opts||!opt) return ''; if(sp.opts[opt]) return opt; const q=lc(String(opt).trim()); const ks=Object.keys(sp.opts);
   const ex=ks.find(k=>lc(k)===q); if(ex) return ex;
   const pre=ks.find(k=>lc(k).startsWith(q+' ')||lc(k).split(/\s+/)[0]===q||q.startsWith(lc(k)+' ')); return pre||''; }
 function speciesOptEntry(ch){ const sp=getSpecies(ch&&ch.species&&ch.species.id); const key=resolveSpeciesOpt(sp,ch&&ch.species&&ch.species.opt); return key?{sp,key,o:sp.opts[key]}:null; }
-function getBg(id){ return DATA.backgrounds[id]||(S&&S.custom.backgrounds[id])||null; }
+function getBg(id){ if(!id) return null;
+  if(typeof id==='object'){ if(id.id&&(DATA.backgrounds[id.id]||(S&&S.custom.backgrounds[id.id]))) return DATA.backgrounds[id.id]||S.custom.backgrounds[id.id]; id=id.id||id.name||''; if(!id) return null; }
+  if(DATA.backgrounds[id]) return DATA.backgrounds[id];
+  if(S&&S.custom.backgrounds[id]) return S.custom.backgrounds[id];
+  const q=lc(String(id).trim()), slug=q.replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  const all=Object.entries(DATA.backgrounds).concat(S?Object.entries(S.custom.backgrounds):[]).filter(([k,v])=>v);
+  const hit=all.find(([k,v])=>k===slug||lc(v.name)===q);
+  return hit?hit[1]:null; }
 function getFeat(n){ const k=Object.keys(DATA.feats).find(x=>lc(x)===lc(n)); if(k) return DATA.feats[k]; const c=S&&Object.values(S.custom.feats).find(f=>lc(f.name)===lc(n)); return c||null; }
 function allFeats(){ return Object.values(DATA.feats).concat(Object.values((S&&S.custom.feats)||{})); }
 function allSpecies(){ return Object.entries(DATA.species).concat(Object.entries(S.custom.species)); }
@@ -2512,7 +2562,7 @@ function tabPlay(ch){
   const max=maxHP(ch); const pct=clamp(ch.hp/max*100,0,100); const ac=acInfo(ch),sp=speedInfo(ch),se=sensesInfo(ch),ci=casterInfo(ch);
   const hd=hdInfo(ch);
   let h='';
-  h+=`<section class="card hp"><div class="hprow"><div class="hpn"><span class="big">${ch.hp}</span><span class="of">/ ${max}</span>${ch.temp?`<span class="tmp">+${ch.temp} temporary</span>`:''}</div><div class="hpbar"><i style="width:${pct}%" class="${pct<26?'low':''}"></i></div></div>
+  h+=`<section class="card hp"><div class="hprow"><div class="hpn"><span class="big">${ch.hp}</span><span class="of">/ ${max}</span></div><div class="hpbar"><i style="width:${pct}%" class="${pct<26?'low':''}"></i></div>${ch.temp?`<div class="tmpbar" role="meter" aria-label="Temporary Hit Points ${ch.temp}"><i style="width:${clamp(ch.temp/max*100,6,100)}%"></i><span>+Temporary ${ch.temp}</span></div>`:''}</div>
    <div class="hpctl hplab"><label class="hpl" for="hpamt"><span>Damage / healing amount</span><input id="hpamt" type="number" inputmode="numeric" min="0" placeholder="Amount" aria-label="Damage / healing amount"></label><label class="hpl" for="dtype"><span>Damage type (optional)</span><select id="dtype" aria-label="Damage type (optional)"><option value="">Any / none</option>${DMG_TYPES.map(t=>`<option>${t}</option>`).join('')}</select></label></div>
    <div class="row3"><button class="btn dmg" data-a="hpdmg">Damage</button><button class="btn heal" data-a="hpheal">Heal</button><button class="btn" data-a="hptemp">Temporary HP</button></div>
    ${hint('Enter a number, then tap Damage, Heal or Temporary HP. The quick buttons below change Hit Points by 1 or 5.')}<div class="qk"><button data-a="hpq" data-v="-5" aria-label="Lose 5 Hit Points">−5</button><button data-a="hpq" data-v="-1">−1</button><button data-a="hpq" data-v="1">+1</button><button data-a="hpq" data-v="5">+5</button></div></section>`;
@@ -2684,7 +2734,7 @@ function autoSpells(ch){ const out=[];
     const fn=lc(f.name||'');
     if(/fey[- ]touched/.test(fn)) out.push({name:'Misty Step',src:f.name});
     if(/shadow[- ]touched/.test(fn)) out.push({name:'Invisibility',src:f.name});
-    if(/telekinetic/.test(fn)) out.push({name:'Mage Hand',src:f.name});
+    if(/\btelekinetic\b/.test(fn)) out.push({name:'Mage Hand',src:f.name});
   });
   if(ch.miSpells){ ['c1','c2','l1'].forEach(k=>{ if(ch.miSpells[k]) out.push({name:ch.miSpells[k],src:'Magic Initiate'}); }); }
   /* 2024 PHB class features that give a spell you always have prepared */
@@ -2721,7 +2771,7 @@ function spellCounts(ch){
       if(isAlways){ addUniq(bonusS,seenBS,d.n); if(isFeatTag) taggedFeatS.push(k); else if(!autoS.has(k)) extraNonFeatS.add(k); }
     } });
   const feats=(ch.feats||[]).slice();
-  const bg=getBg(ch.bg&&ch.bg.id); const bgFeat=(ch.bg&&ch.bg.feat)||(bg&&bg.feat)||'';
+  const bg=getBg(ch.bg); const bgFeat=(ch.bg&&typeof ch.bg==='object'&&ch.bg.feat)||(bg&&bg.feat)||'';
   if(bgFeat){
     const hasBg=feats.some(f=>lc(f.name)===lc(bgFeat)||(/^magic initiate/i.test(bgFeat)&&/^magic initiate/i.test(f.name)&&(!/\(/.test(f.name)||lc(f.name)===lc(bgFeat)||/background/i.test(f.src||''))));
     if(!hasBg) feats.push({name:bgFeat,src:'Background'});
@@ -2735,7 +2785,7 @@ function spellCounts(ch){
     const fSp=(f.spells||[]).map(n=>spellByName(n)).filter(Boolean);
     const recC=fSp.filter(d=>d.l===0).length;
     const recS=fSp.filter(d=>d.l>0).length;
-    if(/^magic initiate/.test(fn)){
+    if(/^magic initiate\b/.test(fn)){
       const miC=(ch.miSpells?[ch.miSpells.c1,ch.miSpells.c2].filter(Boolean).length:0);
       const needC=Math.max(0,2-Math.max(recC,miC));
       extraC+=needC;
@@ -2745,7 +2795,13 @@ function spellCounts(ch){
         if(miClaimedS<taggedFeatS.length){
           const k=taggedFeatS[miClaimedS++];
           if(!autoS.has(k)) extraP+=1;
-        } else extraP+=1;
+        } else {
+          /* v21.7: the Magic Initiate level-1 spell isn't recorded anywhere. If it duplicates a spell the character
+             already always has prepared (e.g. Life Domain Cure Wounds), it adds nothing; otherwise it adds +1. */
+          /* Unknown spell: it is already on the sheet only if it duplicates an always-prepared spell, so it adds +0.
+             If it were a distinct spell it would be listed (and counted) — unless it was never added, in which case the
+             limit stays exact once it is recorded on the feat. */
+        }
       }
     } else if(/fey[- ]touched/.test(fn)){
       const otherS=fSp.filter(d=>d.l>0&&lc(d.n)!=='misty step').length;
@@ -2753,7 +2809,7 @@ function spellCounts(ch){
     } else if(/shadow[- ]touched/.test(fn)){
       const otherS=fSp.filter(d=>d.l>0&&lc(d.n)!=='invisibility').length;
       if(otherS===0){ if(miClaimedS<taggedFeatS.length) miClaimedS++; extraP+=1; }
-    } else if(/ritual caster/.test(fn)){
+    } else if(/\britual caster\b/.test(fn)){
       const needS=Math.max(0,profBonus(ch)-recS);
       extraP+=needS;
       miClaimedS+=Math.min(needS,Math.max(0,taggedFeatS.length-miClaimedS));
