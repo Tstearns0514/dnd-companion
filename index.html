@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="build-id" content="89a39e5aa8">
+<html lang="en"><head><meta charset="utf-8"><meta name="build-id" content="057011f854">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -1868,6 +1868,38 @@ main .card .crow.atk .mchip{cursor:pointer}
 .spd-foot{margin-top:auto}
 .spd-foot .atkd-acts.one{grid-template-columns:1fr}
 .spd-foot .spd-info{font-size:13px}
+/* ===== v21.13: "Cast" confirmation banner in the spell sheet after casting a spell that has attack / damage / healing rolls ===== */
+.spdcast{display:flex;flex-direction:column;gap:2px;margin:0 0 10px;padding:9px 12px;border-radius:12px;border:1px solid var(--gold);background:color-mix(in srgb,var(--gold) 16%,var(--bg2));color:var(--tx)}
+.spdcast b{font-size:16px;color:var(--gold)}
+.spdcast span{font-size:13.5px;font-weight:700}
+.spdcast small{font-size:12.5px;opacity:.85}
+/* ===== v21.13: source note pill beside each Special Ability ===== */
+.atkd-src{display:inline-block;margin:0 0 0 4px;padding:1px 7px;border-radius:999px;border:1px solid var(--line2);background:color-mix(in srgb,var(--tx) 7%,transparent);color:var(--mut,var(--tx));opacity:.85;font-size:11.5px;font-weight:600;line-height:1.5;white-space:nowrap;vertical-align:1px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+
+/* ===== v21.13 (t667u): the Dice dropdown keeps exactly the same size and layout after rolling (no compact mode while the result card shows) ===== */
+body.rcopen #dicetray{padding:10px 14px 14px}
+body.rcopen #dicetray .dthead{margin-bottom:8px}
+body.rcopen #dicetray .dtdice{grid-template-columns:repeat(4,1fr);gap:6px}
+body.rcopen #dicetray .dtdie{min-height:56px;border-radius:14px}
+body.rcopen #dicetray .dtdie svg{width:28px;height:28px}
+body.rcopen #dicetray .dtdie span{font-size:15px}
+body.rcopen #dicetray .dtbadge{top:4px;right:6px;min-width:24px;height:24px;line-height:24px;font-size:14px}
+body.rcopen #dicetray .dtrows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px;overflow-x:visible;justify-content:stretch}
+body.rcopen #dicetray .dtrow{flex:none;padding:3px 4px}
+body.rcopen #dicetray .dtpm{width:48px;height:48px}
+body.rcopen #dicetray .dtcnt{min-width:58px;font-size:17px}
+body.rcopen #dicetray .dtline{margin-top:10px}
+body.rcopen #dicetray .dtmode button{min-height:48px}
+body.rcopen #dicetray .dtcustom{margin-top:8px;display:block}
+body.rcopen #dicetray .dtcustom label{display:block;margin:0 0 4px;white-space:normal}
+body.rcopen #dicetray .dtcustom .row{display:flex}
+body.rcopen #dicetray .dtcustom input,body.rcopen #dicetray .dtcustom .btn{min-height:48px}
+body.rcopen #dicetray .dtexpr{display:block}
+body.rcopen #dicetray .dtfoot .btn{min-height:52px}
+/* the bottom result card tightens its own vertical spacing while the Dice dropdown is open, so it sits fully below the unchanged dropdown */
+body.rcopen:has(#dicetray) #rollcard{padding-top:4px;padding-bottom:calc(4px + env(safe-area-inset-bottom))}
+body.rcopen:has(#dicetray) #rollcard .rcadj{margin-top:0;padding-top:4px;gap:4px}
+body.rcopen:has(#dicetray) #rollcard .rcarow{padding-top:1px;padding-bottom:1px}
 </style></head>
 <body><div id="app"></div><div id="modal"></div><div id="rollcard"></div><div id="toast"></div>
 <script type="text/plain" id="pdfjs-main">/**
@@ -5577,11 +5609,12 @@ function rcHold(c){ clearTimeout(c._t); c._t=0; } /* v20.2: the bottom results s
 { const _sr=showRollCard; showRollCard=function(rec){ _sr(rec); const c=$('#rollcard'); if(!c) return;
    if(!rec||!rec.rcadj){ RC.st=rcStateFrom(rec); RC.addOpen=false; }
    if(RC.st){ c.insertAdjacentHTML('beforeend',rcAdjHTML()); c.classList.add('hasadj'); } else c.classList.remove('hasadj');
-   c.classList.add('bottom'); clearTimeout(c._t); c._t=0; rcSync(); }; }
+   c.classList.add('bottom'); clearTimeout(c._t); c._t=0; rcSync(); requestAnimationFrame(()=>requestAnimationFrame(rcSync)); setTimeout(rcSync,380); }; }
 /* keep the top dropdown clear of the bottom results card */
 function rcSync(){ const c=document.getElementById('rollcard'); const t=document.getElementById('dicetray'); const on=!!(c&&c.classList.contains('show'));
   document.body.classList.toggle('rcopen',on);
-  if(t){ if(on){ const top=parseFloat(t.style.top)||0; const rt=window.innerHeight-c.offsetHeight; /* final position (the slide-up transition may still be running) */ t.style.maxHeight=Math.max(180,Math.floor(rt-top-8))+'px'; } else t.style.maxHeight=''; } }
+  if(t){ t.style.maxHeight=''; /* v21.13: never shrink the dropdown; only cap it if it would otherwise reach the results card */
+    if(on){ const top=parseFloat(t.style.top)||0; const rt=window.innerHeight-c.offsetHeight; /* final position (the slide-up transition may still be running) */ const avail=Math.floor(rt-top-8); if(t.scrollHeight>avail+1) t.style.maxHeight=Math.max(180,avail)+'px'; } } }
 { const _hr=ACT.hideroll; ACT.hideroll=(el)=>{ if(_hr) _hr(el); else $('#rollcard').classList.remove('show'); rcSync(); }; }
 window.addEventListener('resize',()=>setTimeout(rcSync,50));
 function rcReroll(){ const s=RC.st; if(!s) return; const expr=rcExpr(s); const r=rollExpr(expr); if(!r) return; const rec={kind:'dice',label:'Dice: '+rcLabel(s),expr,r,rcadj:true}; recordRoll(rec); }
@@ -7548,6 +7581,41 @@ ACT.atkdmgrec=(el)=>{ const ch=cur(); const rec=S.rolls.find(x=>x.id===el.datase
   const crit=!!(rec.r&&rec.r.crit&&!rec.dmgDone); rec.dmgDone=true;
   rollDice(rec.dmgExpr,rec.label+' damage'+(rec.dtype?' ('+rec.dtype+')':'')+(crit?' \u2014 critical':''),crit?{crit:true}:undefined); };
 
+/* ===== v21.13 (t666u): a short source note beside each Special Ability explaining where the character got it ===== */
+function atkSrcFeatRec(ch,n){ const k=lc(n); return (ch.feats||[]).find(f=>lc(f.name||'').startsWith(k))||null; }
+function atkSrcFeatCat(n){ try{ const k=lc(n); const f=allFeats().find(x=>lc(x.name||x.n||'')===k)||allFeats().find(x=>k.startsWith(lc(x.name||x.n||''))); return f?(f.cat||''):''; }catch(e){ return ''; } }
+function atkSrcClassName(id){ try{ const d=getClass(id); return (d&&d.name)||id; }catch(e){ return id; } }
+function atkSrcBgName(ch){ try{ const b=ch.background; const id=typeof b==='string'?b:(b&&(b.id||b.name))||''; if(!id) return ''; const d=typeof getBg==='function'?getBg(id):null; return (d&&d.name)||(typeof b==='object'&&b&&b.name)||id.replace(/[-_]/g,' ').replace(/\b\w/g,c=>c.toUpperCase()); }catch(e){ return ''; } }
+function atkSrcFeatNote(ch,n){ const rec=atkSrcFeatRec(ch,n); const src=String((rec&&rec.src)||''); const cat=atkSrcFeatCat(n); const origin=cat==='origin';
+  let m=src.match(/^Background(?::\s*(.+))?/i); if(m){ const bg=(m[1]||'').trim()||atkSrcBgName(ch); return 'Origin Feat'+(bg&&!/^background$/i.test(bg)?' ('+bg+')':''); }
+  m=src.match(/^Species(?::\s*(.+))?/i); if(m) return 'Origin Feat'+(m[1]?' ('+m[1].trim()+')':' (Species)');
+  m=src.match(/Level\s*(\d+)/i); if(m) return 'Level '+m[1]+' Feat';
+  if(origin) return totalLevel(ch)>=4?'Feat':'Origin Feat';
+  return totalLevel(ch)>=4?'Level 4 Feat':'Feat'; }
+function atkSrcStyleNote(ch,styleName){ const rec=atkSrcFeatRec(ch,styleName)||(ch.feats||[]).find(f=>/fighting style/i.test(f.name||''))||null; const src=String((rec&&rec.src)||'');
+  if(/^Background/i.test(src)||atkSrcFeatCat(styleName)==='origin'||/fighting style feat/i.test(src)) return 'Fighting Style Feat';
+  const m=src.match(/\(([^)]+)\)/); let cls=m?m[1].trim():'';
+  if(!cls){ const c=(ch.classes||[]).find(x=>['fighter','paladin','ranger'].includes(x.id)); if(c) cls=atkSrcClassName(c.id); }
+  if(!cls) return 'Fighting Style';
+  const id=lc(cls); const lv=/additional/i.test(src)?7:(id==='fighter'?1:2);
+  const lm=src.match(/Level\s*(\d+)/i);
+  return cls+' Level '+(lm?lm[1]:lv)+' \u00b7 Fighting Style'; }
+function atkSrcNote(ch,title){ const t=title.replace(/\.$/,'').trim();
+  if(/^Magic weapon/i.test(t)) return 'Magic Weapon';
+  if(/^Notes$/i.test(t)) return 'Weapon Note';
+  if(/^Sneak Attack/i.test(t)) return 'Rogue Level 1';
+  if(/^Divine Smite/i.test(t)) return 'Paladin Level 2';
+  if(/^Assassinate/i.test(t)){ const s=atkSubName(ch,'rogue'); return (s?s.replace(/\b\w/g,c=>c.toUpperCase()):'Assassin')+' Level 3'; }
+  if(/^Rage$/i.test(t)) return 'Barbarian Level 1';
+  if(/^Reckless Attack$/i.test(t)) return 'Barbarian Level 2';
+  let m=t.match(/^Fighting Style:\s*(.+)$/i); if(m) return atkSrcStyleNote(ch,m[1].trim());
+  m=t.match(/^(.+?)\s+—\s+/); const featName=m?m[1].trim():t;
+  if(atkSrcFeatRec(ch,featName)) return atkSrcFeatNote(ch,featName);
+  return ''; }
+{ const _adh=atkDetailHTML; atkDetailHTML=function(ch,R){ let h=_adh(ch,R);
+  try{ h=h.replace(/(<p class="atkd-sp"><b>)([\s\S]*?)(<\/b>)/g,(all,a,title,c)=>{ const note=atkSrcNote(ch,title.replace(/<[^>]+>/g,'').replace(/&amp;/g,'&')); return note?a+title+c+' <span class="atkd-src">'+esc(note)+'</span>':all; }); }catch(e){ console.warn('atkSrcNote',e); }
+  return h; }; }
+
 /* ===== v21.12: spell detail sheet — bottom-pinned Roll Attack / Roll Damage / Roll Healing bar, like the Combat weapon sheet ===== */
 const SPR_ABIL={STR:'Strength',DEX:'Dexterity',CON:'Constitution',INT:'Intelligence',WIS:'Wisdom',CHA:'Charisma'};
 /* Spells whose damage / healing dice are only in the rules text (not in the spell data) */
@@ -7628,6 +7696,42 @@ function sprCloseDiceBox(){
   document.body.classList.remove('rcopen'); }
 { let lastCur=null; const _r=render; render=function(){ let id=null; try{ id=S?S.cur:null; }catch(e){}
   if(lastCur!==null&&id!==lastCur) sprCloseDiceBox(); lastCur=id; return _r.apply(this,arguments); }; }
+
+/* ===== v21.13 (t665u): Cast plays the spell animation and, for spells with an attack / damage / healing roll, keeps the spell sheet open with Roll Attack / Roll Damage / Roll Healing ready ===== */
+const SPRC={done:null};
+function sprcHasRoll(ch,sp){ if(!sp) return false; try{ const lvl=sp.l||0;
+  if(sprIsAttack(sp)) return true; if(sprDmg(ch,sp,lvl)) return true; if(!sprIsAttack(sp)&&sprHeal(ch,sp,lvl)) return true; }catch(e){} return false; }
+/* while a cast is "done" and the slot picker hasn't been touched, rolls use the level that was actually cast */
+{ const _sl=sprLevel; sprLevel=function(sp){ const d=SPRC.done; if(d&&sp&&d.n===sp.n&&d.lock&&d.charId===((cur()||{}).id)) return d.lvl;
+  return _sl.apply(this,arguments); }; }
+function sprcBannerHTML(ch,sp){ const d=SPRC.done; if(!d||d.n!==sp.n||d.charId!==ch.id) return '';
+  const head=sp.l?('Cast at Level '+d.lvl):'Cast!';
+  const bits=[]; if(sp.l) bits.push(d.pact?'Pact slot used':'Level '+d.lvl+' spell slot used'); else bits.push('Cantrip');
+  if(sp.cc&&lc(ch.conc||'')===lc(sp.n)) bits.push('Concentrating');
+  const next=sprIsAttack(sp)?'Now roll to hit with Roll Attack, then Roll Damage.':(sprHeal(ch,sp,d.lvl||sp.l)&&!sprDmg(ch,sp,d.lvl||sp.l)?'Now tap Roll Healing.':'Now tap Roll Damage.');
+  return '<div class="spdcast" role="status"><b>\u2728 '+esc(head)+'</b><span>'+esc(bits.join(' \u00b7 '))+'</span><small>'+esc(next)+'</small></div>'; }
+{ const _sdh=spellDetailHTML; spellDetailHTML=function(ch,n){ let h=_sdh(ch,n); const sp=spellByName(n); if(!sp) return h;
+  const b=sprcBannerHTML(ch,sp); if(!b) return h; const i=h.indexOf('<div class="spd">'); return i<0?b+h:h.slice(0,i+17)+b+h.slice(i+17); }; }
+/* changing the slot picker after a cast = preparing another cast: clear the "Cast" banner and follow the picker again */
+document.addEventListener('change',e=>{ const el=e.target; if(el&&el.dataset&&el.dataset.a3==='castlv'&&SPRC.done){ SPRC.done=null; } },true);
+/* opening a spell sheet starts fresh (no leftover "Cast" banner from an earlier cast) */
+{ const _co=ACT.castopen; ACT.castopen=function(el){ SPRC.done=null; return _co.apply(this,arguments); }; }
+{ const _cm=closeModal; closeModal=function(){ SPRC.done=null; return _cm.apply(this,arguments); }; }
+
+function sprcAfterCast(sp,lvl,pact){ const ch=cur();
+  SPRC.done={n:sp.n,lvl:sp.l?lvl:(sp.l||0),lock:true,pact:!!pact,charId:ch.id};
+  window.__castLv=sp.l?lvl:null;
+  spellDetail(sp.n);
+  try{ const b=document.querySelector('#modal .sh-b'); if(b) b.scrollTop=0; }catch(e){} }
+{ const _cg=ACT.castgo; ACT.castgo=function(el){ const ch=cur(); const sp=spellByName(el.dataset.n);
+  if(!sp||!sprcHasRoll(ch,sp)) return _cg.apply(this,arguments);
+  const sel=document.querySelector('#modal #castlv'); const lvl=sel?+sel.value:(sp.l?(window.__castLv||sp.l):0); const ci=casterInfo(ch);
+  const ev={type:'cast',spell:sp.n,level:lvl}; let pact=false;
+  if(sp.l>0&&ci.pact&&lvl===ci.pact.lvl&&(ci.slots[lvl-1]||0)-(ch.slotsUsed[lvl-1]||0)<=0){ ev.pact=true; pact=true; }
+  SPRC.done=null;
+  const res=fire(ev,{src:'play'});
+  if(!res||res.ok===false||res.pending){ if(!isModal('cast')) spellDetail(sp.n); return res; }
+  sprcAfterCast(sp,lvl,pact); return res; }; }
 
 /* v19: 2024 Player's Handbook entries — source label, custom-entry priority and the one-time "use built-in?" prompt. */
 const PHB_SRC_LABEL="2024 Player's Handbook";
