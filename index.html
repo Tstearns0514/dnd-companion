@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="build-id" content="154ac46778">
+<html lang="en"><head><meta charset="utf-8"><meta name="build-id" content="fa16803c0b">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -1572,19 +1572,16 @@ main .card.spcard .spr2.v21{display:grid;grid-template-columns:48px minmax(0,1fr
   padding:12px 10px 12px 10px;margin:10px 0 0;border:1px solid var(--line2);border-radius:14px;
   background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(0,0,0,.08)),color-mix(in srgb,var(--inp) 55%,transparent);
   box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 3px 10px rgba(0,0,0,.18);box-sizing:border-box}
-main .card.spcard .spr2.v21:last-child{border-bottom:1px solid var(--line2);margin-bottom:2px}
+main .card.spcard .spr2.v21:last-child{margin-bottom:2px} /* v21.4: don't force a solid bottom edge on a dotted last card */
 main .card.spcard .spr2.v21 .spbody{grid-area:n}
 main .card.spcard .spr2.v21 .spcast{grid-area:c}
 main .card.spcard .spr2.v21 .sppre{grid-area:p}
 main .card.spcard .spr2.v21 .spx{grid-area:x}
 main .card.spcard .spr2.v21 .spn{padding:0 2px 0 0}
 main .card.spcard .spr2.v21 .spchips{padding:0}
-main .card.spcard .spr2.v21.v211unprep{background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(0,0,0,.1)),color-mix(in srgb,var(--inp) 30%,transparent);border-style:solid;border-color:color-mix(in srgb,var(--line2) 70%,transparent)}
-main .card.spcard .spr2.v21.v211prep.v212book{border-style:dotted;border-width:1.5px;border-color:color-mix(in srgb,var(--gold) 68%,var(--line2))}
-main .card.spcard .spr2.v21.v211unprep .spn b{color:color-mix(in srgb,var(--tx) 78%,var(--mut))}
-main .card.spcard .spr2.v21.v211unprep .v211ic{opacity:.72;filter:saturate(.7)}
-main .card.spcard .spr2.v21.v211prep{border-color:color-mix(in srgb,var(--gold) 38%,var(--line2))}
-main .card.spcard .spr2.v21.v211always{border-color:color-mix(in srgb,var(--gold) 30%,var(--line2))}
+/* v21.4: unprepared leveled spells & cantrips use the plain normal card border/background (same as Combat cards) */
+main .card.spcard .spr2.v21.v211unprep{border-style:solid;border-width:1px;border-color:var(--line2)}
+main .card.spcard .spr2.v21.v211dotted:not(.v211conc){border-style:dotted;border-width:1.5px;border-color:color-mix(in srgb,var(--tx) 55%,var(--line2))}
 main .card.spcard .spr2.v21.v211conc{border-color:#b48cff;box-shadow:0 0 0 1px rgba(180,140,255,.45),0 0 16px -4px rgba(180,140,255,.6),0 1px 0 rgba(255,255,255,.06) inset}
 main .card.spcard .spr2.v21.v211conc .spn b::after{content:"Concentrating";display:inline-block;margin-left:8px;padding:0 8px;border-radius:999px;border:1px solid #b48cff;font-size:11px;font-weight:700;line-height:1.6;color:#d3bdff;vertical-align:2px;letter-spacing:.02em}
 body[data-theme=classic] main .card.spcard .spr2.v21{background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(235,218,185,.35));border-color:rgba(130,90,40,.22)}
@@ -1615,7 +1612,7 @@ main .card.spcard .spr2.v21 .v211side .sppre.ph,main .card.spcard .spr2.v21 .v21
 /* ===== v21.3: concentrating spell has a steady, subtle, semi-transparent purple glow (zero blinking/animation) ===== */
 main .card.spcard .spr2.v21.v211conc,main .card.spcard .spr2.v21.v211prep.v212book.v211conc{border:1.5px solid rgba(190,152,255,.78);background:linear-gradient(180deg,rgba(180,140,255,.15),rgba(140,95,235,.08)),color-mix(in srgb,var(--inp) 55%,transparent);box-shadow:0 0 0 1px rgba(180,140,255,.35),0 0 18px 2px rgba(170,125,255,.38),0 0 32px 4px rgba(145,95,255,.18),inset 0 0 16px rgba(180,140,255,.16);animation:none}
 main .card.spcard .spr2.v21.v211conc .spn b::after{box-shadow:0 0 8px rgba(180,140,255,.38);animation:none}
-body[data-theme=classic] main .card.spcard .spr2.v21.v211prep.v212book{border-style:dotted;border-width:1.5px;border-color:rgba(155,105,30,.72)}
+body[data-theme=classic] main .card.spcard .spr2.v21.v211dotted:not(.v211conc){border-style:dotted;border-width:1.5px;border-color:rgba(70,50,30,.6)}
 body[data-theme=classic] main .card.spcard .spr2.v21.v211conc,body[data-theme=classic] main .card.spcard .spr2.v21.v211prep.v212book.v211conc{border:1.5px solid rgba(130,80,220,.78);background:linear-gradient(180deg,rgba(155,110,245,.16),rgba(130,85,220,.08)),linear-gradient(180deg,rgba(255,255,255,.5),rgba(235,218,185,.35));box-shadow:0 0 0 1px rgba(130,80,220,.3),0 0 16px 2px rgba(135,85,230,.32),inset 0 0 14px rgba(155,110,245,.14);animation:none}
 
 /* ===== v21.2: every Combat and Spells item card is the same fixed height (148px); extra text is clamped and shown in full when the card is opened ===== */
@@ -1659,6 +1656,8 @@ main .card.sa-card .sa-sum::after{content:"▾";font-size:14px;color:var(--mut);
 main .card.sa-card .sa-fold[open] .sa-sum::after{transform:rotate(180deg)}
 main .card.sa-card .sa-sum small{margin-left:auto;font-weight:500;font-size:12.5px}
 main .card.sa-card .sa-fold .list{padding:0 16px 12px;border-top:1px solid var(--line2)}
+
+/* v21.4: exactly 3 Spells card border styles — steady purple glow (concentrating), one uniform 1.5px dotted border (every usable prepared / always-prepared leveled spell), one plain normal solid border (everything else) */
 </style></head>
 <body><div id="app"></div><div id="modal"></div><div id="rollcard"></div><div id="toast"></div>
 <script type="text/plain" id="pdfjs-main">/**
@@ -6803,30 +6802,27 @@ function v211Insert(h,cls,icon){ const i=h.indexOf('>'); if(i<0) return h; const
 { const _cs=combatSpellRow; combatSpellRow=function(x,label){ const h=_cs(x,label);
    return v211Insert(h,'v211c',v211IconHtml(v211SpellIcon(x.s),'')); }; }
 
-/* ===== v21.2 / v21.3: Spells tab order (Concentrating → prepared / always prepared → unprepared), steady transparent glow on the concentrating spell, dotted border on prepared/usable spellbook spells ===== */
+/* ===== v21.2 / v21.3 / v21.4: Spells tab order inside each level category: Concentrating (glow) → usable / prepared / always prepared (dotted) → not prepared (normal); steady transparent glow on the concentrating spell ===== */
 function v212InBook(ch,d,e){ if(!ch||!d||!(d.l>0)) return false; if(e&&e.book) return true;
   const casters=ch.classes.filter(c=>{ const x=getClass(c.id); return x&&x.cast!=='none'; });
   return casters.length>0&&casters.every(c=>c.id==='wizard'); }
 function v212IsConc(ch,d){ return !!(ch&&ch.conc&&d&&d.cc&&lc(ch.conc)===lc(d.n)); }
-/* 0 = concentrating, 1 = prepared / always prepared (cantrips are always ready), 2 = not prepared */
+/* v21.4: 3 tiers — 0 = concentrating (glow), 1 = every leveled spell that can be cast right now (prepared or always prepared → dotted), 2 = normal (unprepared leveled spells, cantrips) */
 function v212Tier(ch,x){ const d=x.d, e=x.e||{}; if(v212IsConc(ch,d)) return 0;
-  if(e.always||!(d.l>0)||e.prep) return 1; return 2; }
-/* v21.3: mark prepared/usable spellbook spells so they get the dotted border; unprepared spellbook spells stay plain normal solid */
+  if(d.l>0&&(e.always||e.prep)) return 1; return 2; }
+/* v21.4: mark every prepared / always-prepared leveled spell (usable right now, not concentrating) with the one uniform dotted border */
 { const _sr=spellRowHtml; spellRowHtml=function(d,e,hasBook){ let h=_sr(d,e,hasBook); e=e||{}; const ch=cur();
-   if(d.l>0&&!e.always&&e.prep&&v212InBook(ch,d,e)) h=h.replace(' v211prep',' v211prep v212book');
+   if(d.l>0&&(e.always||e.prep)&&!v212IsConc(ch,d)) h=h.replace(/class="([^"]*)"/,(m,c)=>'class="'+c+(c.includes('v212book')?'':' v212book')+' v211dotted"');
    return h; }; }
-/* order inside each category: concentrating first, prepared next, unprepared last, A–Z within each tier */
+/* order inside each category: concentrating first, dotted next, normal last, A–Z within each tier */
 { const _ts=tabSpells; tabSpells=function(ch){ const h=_ts(ch);
    if(!/spr2/.test(h)) return h;
-   const info={}; const au=autoSpells(ch);
-   ch.spells.forEach(e=>{ const d=spellByName(e.name); if(!d){ info[lc(e.name)]={d:{n:e.name,l:0,cc:0},e}; return; }
-     const a=au.find(x=>lc(x.name)===lc(e.name)); info[lc(d.n)]={d,e:(a&&!e.always)?Object.assign({},e,{always:true,prep:true}):e}; });
-   au.forEach(a=>{ const d=spellByName(a.name); if(d&&!info[lc(d.n)]) info[lc(d.n)]={d,e:{name:a.name,prep:true,always:true}}; });
    const tpl=document.createElement('template'); tpl.innerHTML=h;
    tpl.content.querySelectorAll('section.card.spcard').forEach(sec=>{
      const rows=[...sec.children].filter(x=>x.classList.contains('spr2')); if(rows.length<2) return;
-     const keyed=rows.map((r,i)=>{ const b=r.querySelector('.spn b'); const x=b&&info[lc(b.textContent.trim())];
-       return {r,i,t:x?v212Tier(ch,x):1,n:b?b.textContent.trim():''}; });
+     const keyed=rows.map((r,i)=>{ const b=r.querySelector('.spn b'); const c=r.classList;
+       const t=c.contains('v211conc')?0:(c.contains('v211dotted')&&!c.contains('v211unprep'))?1:2;
+       return {r,i,t,n:b?b.textContent.trim():''}; });
      keyed.sort((a,b)=>a.t-b.t||a.n.localeCompare(b.n)||a.i-b.i);
      keyed.forEach(k=>{ k.r.dataset.v212tier=k.t; sec.appendChild(k.r); }); });
    const box=document.createElement('div'); box.appendChild(tpl.content); return box.innerHTML; }; }
