@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="build-id" content="d2da62fb71">
+<html lang="en"><head><meta charset="utf-8"><meta name="build-id" content="89a39e5aa8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -7619,6 +7619,15 @@ ACT.sprheal=(el)=>{ const ch=cur(); const sp=spellByName(el.dataset.n); if(!sp) 
   rollDice(h.expr,sp.n+' healing'+life); };
 /* Toll the Dead toggle: refresh the sheet so the bottom bar shows the right dice */
 { const _th=ACT.tollhurt; if(_th) ACT.tollhurt=(el)=>{ _th(el); if(isModal('cast')&&window.__castN) spellDetail(window.__castN); }; }
+
+/* ===== v21.12 (t663u): switching characters closes the whole dice box (Dice dropdown, bottom roll result card, 3D dice overlay) ===== */
+function sprCloseDiceBox(){
+  try{ const ov=document.getElementById('dice3d'); if(ov){ ov.click(); if(ov.isConnected) ov.remove(); } }catch(e){}
+  try{ if(typeof dtClose==='function'&&typeof RAIL!=='undefined'&&RAIL.open) dtClose(); }catch(e){}
+  const c=document.getElementById('rollcard'); if(c) c.classList.remove('show');
+  document.body.classList.remove('rcopen'); }
+{ let lastCur=null; const _r=render; render=function(){ let id=null; try{ id=S?S.cur:null; }catch(e){}
+  if(lastCur!==null&&id!==lastCur) sprCloseDiceBox(); lastCur=id; return _r.apply(this,arguments); }; }
 
 /* v19: 2024 Player's Handbook entries — source label, custom-entry priority and the one-time "use built-in?" prompt. */
 const PHB_SRC_LABEL="2024 Player's Handbook";
