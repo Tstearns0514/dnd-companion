@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="build-id" content="1398b9253d">
+<html lang="en"><head><meta charset="utf-8"><meta name="build-id" content="d5215eedac">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -2370,6 +2370,30 @@ function syncResources(ch){
   const prev={};(ch.resources||[]).forEach(r=>{if(r.auto) prev[r.auto]=r;});
   const auto=want.map(w=>{const p=prev[w.key];return {id:p?p.id:uid(),auto:w.key,name:w.name,max:w.max,used:p?Math.min(p.used,w.max):0,r:w.r,sr:w.sr};});
   ch.resources=auto.concat(keep);
+  dedupeResources(ch); // v21.15
+}
+/* ---- v21.15 (t670u): merge duplicate Class Resource rows (built-in vs imported) ---- */
+function resCanon(name){
+  let n=String(name||'').replace(/[\u2018\u2019\u02BC\u2032\u0060\u00B4]/g,"'").toLowerCase().replace(/\s+/g,' ').trim();
+  n=n.replace(/\s*\([^)]*\)/g,'').replace(/\s+/g,' ').trim(); // drop parenthetical suffix, e.g. "(free cast)"
+  if(/^paladin's smite\b/.test(n)) return "paladin's smite"; // "Paladin’s Smite: Divine Smite" == "Paladin's Smite (free cast)"
+  return n;
+}
+function dedupeResources(ch){
+  if(!ch||!Array.isArray(ch.resources)) return ch;
+  const out=[], at={};
+  ch.resources.forEach(r=>{
+    if(!r||!r.name){ out.push(r); return; }
+    const k=resCanon(r.name);
+    if(at[k]==null){ at[k]=out.length; out.push(r); return; }
+    let keep=out[at[k]], drop=r;
+    if(!keep.auto&&drop.auto){ const t=keep; keep=drop; drop=t; out[at[k]]=keep; } // built-in row wins (keeps its id, name, max)
+    const used=Math.max(+keep.used||0, +drop.used||0); // never lose a spent use from either row
+    keep.used=Math.max(0, Math.min(used, +keep.max||used));
+    if(drop.note&&!keep.note) keep.note=drop.note;
+  });
+  ch.resources=out;
+  return ch;
 }
 /* ---- hp / damage ---- */
 function applyDamageTo(ch,amount,type){
@@ -8331,7 +8355,8 @@ function adaptExternalChar(raw){
       const rem=info.remaining!=null?+info.remaining:max;
       const used=Math.max(0,max-rem);
       const rn=lc(rName);
-      const existing=ch.resources.find(r=>lc(r.name)===rn||lc(r.name).startsWith(rn+' ')||lc(r.name).startsWith(rn+'(')||rn.startsWith(lc(r.name)));
+      const rc=typeof resCanon==='function'?resCanon(rName):rn;
+      const existing=ch.resources.find(r=>lc(r.name)===rn||lc(r.name).startsWith(rn+' ')||lc(r.name).startsWith(rn+'(')||rn.startsWith(lc(r.name))||(typeof resCanon==='function'&&resCanon(r.name)===rc));
       if(existing){
         existing.max=max;
         existing.used=Math.min(used,max);
@@ -8343,6 +8368,7 @@ function adaptExternalChar(raw){
       }
     });
   }
+  if(typeof dedupeResources==='function') dedupeResources(ch); // v21.15
 
   // Familiar / Companions
   ch.companions=[];
@@ -8494,7 +8520,7 @@ function adaptExternalChar(raw){
           }
         });
       } else if(op.op==='ext_resources'){
-        ch.resources=clone(op.resources||[]);
+        ch.resources=clone(op.resources||[]); syncResources(ch); // v21.15: re-sync + merge duplicates
       } else if(op.op==='ext_gnotes'){
         ch.generalNotes=Array.isArray(ch.generalNotes)?ch.generalNotes:[];
         const have=new Set(ch.generalNotes.map(n=>lc(n.title||'')));
