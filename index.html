@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="build-id" content="a8e5292872">
+<html lang="en"><head><meta charset="utf-8"><meta name="build-id" content="1c8387171b">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -1858,6 +1858,12 @@ main .card .crow.atk .mchip{cursor:pointer}
 #modal[data-kind=atkdetail] .sh-b{padding-bottom:0}
 .atkd-foot{position:sticky;bottom:0;margin:0 -12px;padding:10px 12px calc(10px + var(--safe));background:var(--glass-strong);border-top:1px solid var(--line2);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .atkd-foot .atkd-note.ctr{margin-top:6px}
+/* ===== v21.11: Roll Damage button on the attack result card ===== */
+#rollcard .rcatkdmg{display:flex;justify-content:center;margin-top:8px}
+#rollcard .rcatkdmgbtn{min-height:44px;padding:0 16px;font-weight:800;width:100%;max-width:360px}
+/* keep the weapon sheet's Roll Attack / Roll Damage above the bottom result card */
+body.rcopen #modal[data-kind=atkdetail] .atkd-foot{bottom:var(--rcatk-h,0px)}
+body.rcopen #modal[data-kind=atkdetail] .sh-b{padding-bottom:var(--rcatk-h,0px)}
 </style></head>
 <body><div id="app"></div><div id="modal"></div><div id="rollcard"></div><div id="toast"></div>
 <script type="text/plain" id="pdfjs-main">/**
@@ -2735,7 +2741,8 @@ ACT.rollcheck=(el)=>{ const ch=cur(); const t=el.dataset.t,k=el.dataset.k; let b
   if(mode==='d'&&rollMode()!=='d') l+=' (Disadv: armor)';
   rollD20(l,b,{mode}); };
 function rollAttack(a,twoHanded){ const ch=cur(); const mode=rollMode(); const r=d20(mode,a.atk);
-  const dmgExpr=(a.dice+(a.dmgBonus?sgn(a.dmgBonus):'')).replace('+-','-'); const dmg=rollExpr(dmgExpr,{crit:r.crit}); const rec={kind:'attack',label:a.name,bonus:a.atk,r,mode,dmg,dmgExpr,dtype:a.type};
+  /* v21.11: Roll Attack rolls ONLY the d20 to hit. Damage is rolled separately when the player taps Roll Damage. */
+  const dmgExpr=(a.dice+(a.dmgBonus?sgn(a.dmgBonus):'')).replace('+-','-'); const rec={kind:'attack',label:a.name,bonus:a.atk,r,mode,dmgExpr,dtype:a.type,charId:ch.id};
   const go=()=>recordRoll(rec); if(window.diceAnim&&S.ui.anim!==false) window.diceAnim([{s:20,v:r.v}],go); else go(); }
 /* ---- Play tab ---- */
 function pips(n,used,act,extra){ let h=''; for(let i=0;i<n;i++) h+=`<button class="pip ${i<used?'used':''}" data-a="${act}" data-i="${i}" ${extra||''} aria-label="pip ${i+1}"></button>`; return h; }
@@ -3617,7 +3624,7 @@ window.__audDebug=()=>({state:AUD.ctx&&AUD.ctx.state,silent:!!(_silentEl&&!_sile
     for(let i=0;i<n;i++) for(let j=i+1;j<n;j++){ const a=dice[i],b=dice[j]; const dx=b.x-a.x,dy=b.y-a.y,dd=Math.hypot(dx,dy)||1,mn=a.r+b.r; if(dd<mn){ const nx=dx/dd,ny=dy/dd,o=(mn-dd)/2; a.x-=nx*o; a.y-=ny*o; b.x+=nx*o; b.y+=ny*o; const rv=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny; if(rv<0){ const imp=-rv*0.85; a.vx-=imp*nx; a.vy-=imp*ny; b.vx+=imp*nx; b.vy+=imp*ny; if(imp>150&&el<T*0.9){ tick(imp/1500); } } } }
     // wobble after landing
     const wob=el>T?Math.exp(-(el-T)/110)*Math.sin((el-T)/38):0;
-    dice.forEach(d=>{ let q=d.q; if(el>=T) q=d.tq; if(wob) q=qmul(qaxis([1,0.4,0],wob*0.16),q); const m=qmat(q); const sc=1+d.z/700;
+    dice.forEach(d=>{ let q=d.q; if(el>=T) q=d.tq; if(wob) q=qmul(qaxis([1,0.4,0],wob*0.16),q); const m=qmat(q); const sc=1; /* v21.11: keep each die the same size while it flies and after it lands (no shrink on landing) */
      d.m.el.style.transform=css(m,d.x,d.y,d.z*0.5)+` scale(${sc.toFixed(3)})`; d.shd.style.cssText=`width:${(d.r*2.1*(1+d.z/500)).toFixed(0)}px;height:${(d.r*1.1*(1+d.z/500)).toFixed(0)}px;transform:translate(${(d.x-d.r*1.05*(1+d.z/500)+d.z*0.25).toFixed(1)}px,${(d.y-d.r*0.2+d.z*0.4).toFixed(1)}px);opacity:${(0.7/(1+d.z/150)).toFixed(2)}`;
      d.m.sh.fm.forEach((f,i)=>{ const wn=V(m[0][0]*f.n.x+m[0][1]*f.n.y+m[0][2]*f.n.z,m[1][0]*f.n.x+m[1][1]*f.n.y+m[1][2]*f.n.z,m[2][0]*f.n.x+m[2][1]*f.n.y+m[2][2]*f.n.z); const b=0.5+0.75*Math.max(0,dot(wn,LIGHT)); const fe=d.m.faces[i]; const key=(b*20|0); if(fe._b!==key){ fe._b=key; fe.style.filter=`brightness(${b.toFixed(2)})`; } }); });
     if(el<T+380) requestAnimationFrame(frame); else land(); };
@@ -7434,6 +7441,42 @@ function atkPropLabel(w,p){ try{ return propLabel(w,p); }catch(e){ return p; } }
 function atkResolved(ch,i){ const a0=allAttacks(ch)[i]; if(!a0) return null; const it=a0.src?(ch.inventory||[]).find(x=>x.id===a0.src):null;
   let a=a0; if(it&&it.two){ a=weaponAttack(ch,it,true)||a0; a.src=it.id; }
   return {a,it,i,two:!!(it&&it.two)}; }
+
+/* ===== v21.11: attack-related feats, Fighting Styles and class features for the Special Abilities section (dynamic for every character) ===== */
+function atkSubName(ch,cls){ const c=(ch.classes||[]).find(x=>x.id===cls); if(!c) return ''; let id=c.sub||((ch.choices&&ch.choices['subclass:'+cls])||[])[0]||''; let n=''; try{ const sb=id&&getSub(id); n=(sb&&sb.name)||id; }catch(e){ n=id; } return lc(n||''); }
+function atkFeatLines(ch,a,R){ const out=[]; const w=a.w||null; const it=R.it;
+  const props=(w&&w.p)||a.props||[]; const has=p=>props.includes(p);
+  const ranged=!!(w&&w.rg==='R'); const melee=!ranged; const weapon=!!w||!!a.manual;
+  const dtype=lc(a.type||(w&&w.t)||''); const pb=profBonus(ch); const nm=w?w.n:(a.name||'');
+  const twoGrip=!!(R.two||has('Two-Handed')); const thrown=has('Thrown');
+  const shield=!!equippedShield(ch);
+  const feat=(n)=>hasFeat(ch,n);
+  if(feat('Shield Master')&&melee&&weapon){ const dc=8+abMod(ch,'str')+pb;
+    out.push(`<b>Shield Master \u2014 Shield Bash.</b> Once per turn when you hit a creature within 5 feet with a melee weapon attack as part of the Attack action while holding a Shield, you can bash it with your shield: it must make a Strength saving throw (DC ${dc}) or be pushed 5 feet away or knocked Prone.${thrown?' (Applies when you use this weapon for a melee attack within 5 feet, not when you throw it.)':''}${shield?'':` <i>Requires a Shield equipped \u2014 ${esc(ch.name)} has no Shield equipped right now.</i>`}`);
+    if(shield) out.push(`<b>Shield Master \u2014 Interpose Shield.</b> If you are subjected to an effect that lets you make a Dexterity saving throw to take only half damage, you can take a Reaction to take no damage instead if you succeed, as long as you are holding a Shield.`); }
+  if(feat('Savage Attacker')&&weapon) out.push(`<b>Savage Attacker.</b> Once per turn when you hit with a weapon, you can roll the weapon\u2019s damage dice twice and use either roll.`);
+  if(feat('Dual Wielder')&&melee&&weapon&&!has('Two-Handed')) out.push(`<b>Dual Wielder.</b> When you attack with a Light weapon, you can make one extra attack as a Bonus Action with a different melee weapon that lacks the Two-Handed property (no ability modifier to damage unless negative).${has('Light')?'':' This weapon is not Light, so it can be the Bonus Action weapon but does not trigger the extra attack.'}`);
+  if(feat('Great Weapon Master')&&has('Heavy')&&weapon) out.push(`<b>Great Weapon Master.</b> When you hit with a Heavy weapon as part of the Attack action on your turn, you deal extra damage equal to your Proficiency Bonus (+${pb}). Also, immediately after you score a Critical Hit or reduce a creature to 0 HP with a weapon, you can make one attack with a weapon as a Bonus Action.`);
+  if(feat('Sharpshooter')&&ranged) out.push(`<b>Sharpshooter.</b> Your ranged attacks ignore Half Cover and Three-Quarters Cover, you have no Disadvantage on ranged attacks beyond normal range, and being within 5 feet of an enemy doesn\u2019t give your ranged attacks Disadvantage.`);
+  if(feat('Crossbow Expert')&&/crossbow/i.test(nm)) out.push(`<b>Crossbow Expert.</b> You ignore the Loading property of Crossbows, being within 5 feet of an enemy doesn\u2019t give your Crossbow attacks Disadvantage, and the Light-property extra attack with a Light Crossbow can add your ability modifier to damage.`);
+  if(feat('Polearm Master')&&melee&&(/^(quarterstaff|spear)$/i.test(nm)||(has('Heavy')&&has('Reach')))) out.push(`<b>Polearm Master.</b> Right after you take the Attack action and attack with this weapon, you can use a Bonus Action to make a melee attack with its opposite end (d4 Bludgeoning, same ability modifier). While holding it, you can use a Reaction to attack a creature that enters your reach with it.`);
+  if(feat('Charger')&&melee) out.push(`<b>Charger.</b> If you move at least 10 feet in a straight line toward a target right before hitting it with a melee attack as part of the Attack action, choose: +1d8 damage, or push the target up to 10 feet (Large or smaller). Once per turn.`);
+  if(feat('Crusher')&&dtype==='bludgeoning') out.push(`<b>Crusher.</b> Once per turn, a hit with this weapon can move the target 5 feet to an unoccupied space (if it is no more than one size larger than you). A Critical Hit with this weapon gives Advantage on attack rolls against that creature until the start of your next turn.`);
+  if(feat('Piercer')&&dtype==='piercing') out.push(`<b>Piercer.</b> Once per turn, when you hit with this weapon you can reroll one of its damage dice (you must use the new roll). A Critical Hit with this weapon adds one extra damage die.`);
+  if(feat('Slasher')&&dtype==='slashing') out.push(`<b>Slasher.</b> Once per turn, a hit with this weapon can reduce the target\u2019s Speed by 10 feet until the start of your next turn. A Critical Hit with this weapon gives the target Disadvantage on attack rolls until the start of your next turn.`);
+  const STYLES=['dueling','archery','two-weapon fighting','great weapon fighting','thrown weapon fighting'];
+  const style=(n)=>(ch.feats||[]).some(f=>lc(f.name)===lc(n)&&(/fighting style/i.test(f.src||'')||STYLES.includes(lc(n))));
+  if(style('Dueling')&&melee&&weapon&&!twoGrip) out.push(`<b>Fighting Style: Dueling.</b> While holding this melee weapon in one hand and no other weapons, you gain +2 to damage rolls with it.`);
+  if(style('Archery')&&ranged) out.push(`<b>Fighting Style: Archery.</b> You gain +2 to attack rolls with ranged weapons (already included in the attack bonus above).`);
+  if(style('Two-Weapon Fighting')&&melee&&has('Light')) out.push(`<b>Fighting Style: Two-Weapon Fighting.</b> When you make the extra attack of the Light property, you can add your ability modifier to that attack\u2019s damage if you aren\u2019t already adding it.`);
+  if(style('Great Weapon Fighting')&&melee&&weapon&&(twoGrip||has('Versatile'))) out.push(`<b>Fighting Style: Great Weapon Fighting.</b> When you roll damage for an attack with a melee weapon held in two hands, you can treat any 1 or 2 on a damage die as a 3.${has('Versatile')&&!twoGrip?' (Use the two-handed grip.)':''}`);
+  if(style('Thrown Weapon Fighting')&&thrown) out.push(`<b>Fighting Style: Thrown Weapon Fighting.</b> When you hit with a ranged attack roll using a thrown weapon, you gain +2 to the damage roll.`);
+  const rl=classLevel(ch,'rogue');
+  if(rl>=3&&/assassin/.test(atkSubName(ch,'rogue'))&&w&&(has('Finesse')||ranged)) out.push(`<b>Assassinate.</b> You have Advantage on attack rolls against any creature that hasn\u2019t taken a turn in combat yet (first round). If your Sneak Attack hits during the first round, the target takes extra damage equal to your Rogue level (+${rl}), of the weapon\u2019s damage type.`);
+  const bl=classLevel(ch,'barbarian');
+  if(bl>=1&&melee&&weapon&&a.ab==='str'){ const rd=bl>=16?4:bl>=9?3:2; out.push(`<b>Rage.</b> ${ch.raging?'You are Raging: ':'While Raging, '}this Strength-based melee attack deals +${rd} damage.`); }
+  if(bl>=2&&a.ab==='str') out.push(`<b>Reckless Attack.</b> On your turn, when you make your first attack roll, you can attack recklessly: Advantage on Strength-based attack rolls this turn, but attack rolls against you have Advantage until your next turn.`);
+  return out; }
 function atkDetailHTML(ch,R){ const a=R.a, it=R.it, w=a.w||null; const unarmed=/unarmed/i.test(a.name||'');
   const dm=a.dice+(a.dmgBonus?sgn(a.dmgBonus):'');
   const cat=w?`${w.cat==='S'?'Simple':'Martial'} ${w.rg==='R'?'Ranged':'Melee'} Weapon`:(unarmed?'Unarmed Strike':'Custom attack');
@@ -7474,12 +7517,32 @@ function atkDetailHTML(ch,R){ const a=R.a, it=R.it, w=a.w||null; const unarmed=/
   if(it){ let md=null; try{ md=magicDef(it); }catch(e){} if(md&&(md.t||md.s)) sp.push(`<b>${esc(md.n)}${md.r?' ('+esc(md.r)+')':''}.</b> ${esc(md.t||md.s)}`);
     if(it.notes) sp.push(`<b>Notes.</b> ${esc(it.notes)}`); }
   if(a.manual&&a.notes) sp.push(`<b>Notes.</b> ${esc(a.notes)}`);
+  try{ atkFeatLines(ch,a,R).forEach(x=>sp.push(x)); }catch(e){ console.warn('atkFeatLines',e); }
   if(sp.length) h+=`<section class="atkd-sec"><h4>Special Abilities &amp; Notes</h4>${sp.map(x=>`<p class="atkd-sp">${x}</p>`).join('')}</section>`;
   /* actions */
-  h+=`<div class="atkd-foot"><div class="atkd-acts"><button class="btn pri" data-a="atkroll" data-i="${R.i}">\u2694 Roll Attack</button><button class="btn" data-a="atkdmg" data-i="${R.i}">\ud83c\udfb2 Roll Damage</button></div><p class="atkd-note ctr">Roll Attack rolls to hit and damage together. Roll Damage rolls only the damage.</p></div></div>`;
+  h+=`<div class="atkd-foot"><div class="atkd-acts"><button class="btn pri" data-a="atkroll" data-i="${R.i}">\u2694 Roll Attack</button><button class="btn" data-a="atkdmg" data-i="${R.i}">\ud83c\udfb2 Roll Damage</button></div><p class="atkd-note ctr">Roll Attack rolls only the d20 to hit. If it hits, tap Roll Damage.</p></div></div>`;
   return h; }
 ACT.atkinfo=(el)=>{ const ch=cur(); const R=atkResolved(ch,+el.dataset.i); if(!R) return; modal(esc(R.a.name),atkDetailHTML(ch,R),{kind:'atkdetail'}); };
-ACT.atkdmg=(el)=>{ const ch=cur(); const R=atkResolved(ch,+el.dataset.i); if(!R) return; const a=R.a; const expr=(a.dice+(a.dmgBonus?sgn(a.dmgBonus):'')).replace('+-','-'); rollDice(expr,a.name+' damage'+(a.type?' ('+a.type+')':'')); };
+function atkDmgExpr(a){ return (a.dice+(a.dmgBonus?sgn(a.dmgBonus):'')).replace('+-','-'); }
+/* v21.11: the most recent weapon attack roll (only if it is the very last roll, same character and same weapon) decides critical damage */
+function atkPendingCrit(ch,name,expr){ const last=S.rolls&&S.rolls[0]; if(!last||last.kind!=='attack'||last.dmgDone||last.charId!==ch.id||last.label!==name) return false;
+  if(expr&&last.dmgExpr&&last.dmgExpr!==expr) return false; return !!(last.r&&last.r.crit); }
+function atkMarkCrit(ch,name){ const last=S.rolls&&S.rolls[0]; if(last&&last.kind==='attack'&&last.charId===ch.id&&last.label===name) last.dmgDone=true; }
+function atkRollDamageFor(ch,a){ const expr=atkDmgExpr(a); const crit=atkPendingCrit(ch,a.name,expr); atkMarkCrit(ch,a.name);
+  rollDice(expr,a.name+' damage'+(a.type?' ('+a.type+')':'')+(crit?' \u2014 critical':''),crit?{crit:true}:undefined); }
+ACT.atkdmg=(el)=>{ const ch=cur(); const R=atkResolved(ch,+el.dataset.i); if(!R) return; atkRollDamageFor(ch,R.a); };
+/* Roll Damage right on the attack result card, so it is one tap away after Roll Attack */
+{ const _sr=showRollCard; showRollCard=function(rec){ _sr(rec); const c=$('#rollcard'); if(!c||!rec) return;
+   document.documentElement.style.setProperty('--rcatk-h', c.classList.contains('show')?(c.offsetHeight+6)+'px':'0px');
+   c.querySelectorAll('.rcatkdmg').forEach(x=>x.remove());
+   if(rec.kind!=='attack'||rec.dmg||!rec.dmgExpr) return;
+   const crit=!!(rec.r&&rec.r.crit);
+   const row=document.createElement('div'); row.className='rcatkdmg';
+   row.innerHTML='<button type="button" class="btn pri rcatkdmgbtn" data-a="atkdmgrec" data-id="'+esc(rec.id||'')+'">\ud83c\udfb2 Roll Damage ('+esc(rec.dmgExpr)+(crit?' crit \u2014 doubled dice':'')+')</button>';
+   const cp=c.querySelector('.rccopyrow'); if(cp) cp.insertAdjacentElement('afterend',row); else { const rc=c.querySelector('.rc'); if(rc) rc.insertAdjacentElement('afterend',row); else c.appendChild(row); } }; }
+ACT.atkdmgrec=(el)=>{ const ch=cur(); const rec=S.rolls.find(x=>x.id===el.dataset.id); if(!ch||!rec) return;
+  const crit=!!(rec.r&&rec.r.crit&&!rec.dmgDone); rec.dmgDone=true;
+  rollDice(rec.dmgExpr,rec.label+' damage'+(rec.dtype?' ('+rec.dtype+')':'')+(crit?' \u2014 critical':''),crit?{crit:true}:undefined); };
 
 /* v19: 2024 Player's Handbook entries — source label, custom-entry priority and the one-time "use built-in?" prompt. */
 const PHB_SRC_LABEL="2024 Player's Handbook";
