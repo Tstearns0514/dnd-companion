@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="build-id" content="cd17de0ff8">
+<html lang="en"><head><meta charset="utf-8"><meta name="build-id" content="3214857092">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -1692,6 +1692,132 @@ body[data-theme=classic] .hp .tmpbar span{color:#fff}
 .spr2.v21:has(.spn:focus-visible),.crow:has(.cmain:focus-visible){outline:2px solid var(--gold2);outline-offset:2px;box-shadow:0 0 18px -4px var(--glow)}
 .spr2.v21:has(.spn:active),.crow:has(.cmain:active),.crow:active:has(.cmain){background-color:color-mix(in srgb,var(--gold) 14%,transparent);outline:2px solid color-mix(in srgb,var(--gold) 60%,transparent);outline-offset:0px}
 @media (hover:hover){.spr2.v21:hover,.crow:hover{background-color:color-mix(in srgb,var(--gold) 8%,transparent)}}
+
+/* ===== v21.8: 5 New Themes · Blue Temp HP Bar & FX · Whole-Card Spell Highlights · Aligned Conditions · General Notes Journal ===== */
+
+/* --- 5 New Themes --- */
+body[data-theme=crimson]{--bg:#17060a;--bg2:#230910;--bgimg:radial-gradient(1100px 650px at 88% -10%,rgba(244,63,94,.28),transparent 60%),radial-gradient(900px 600px at -10% 40%,rgba(245,158,11,.16),transparent 60%),radial-gradient(800px 600px at 50% 120%,rgba(159,18,57,.24),transparent 60%),linear-gradient(180deg,#1a070c,#0f0407);
+ --card:linear-gradient(160deg,rgba(92,20,36,.62),rgba(42,10,18,.78));--cardc:#2d0c16;--card2:rgba(116,28,46,.52);--inp:rgba(20,5,9,.74);--inp2:#120408;--bar:rgba(26,8,13,.86);--sel:rgba(244,63,94,.2);--line:rgba(251,113,133,.28);--line2:rgba(251,113,133,.14);
+ --tx:#fff1f2;--mut:#e0aeb8;--gold:#f43f5e;--gold2:#fbbf24;--head1:#fde68a;--head2:#fda4af;--pri1:#be123c;--pri2:#881337;--onpri:#fff;--glow:rgba(244,63,94,.52);--glow2:rgba(251,191,36,.42);--combat-bg:rgba(76,10,24,.94);--glass-strong:rgba(34,9,16,.95);--toast:rgba(24,6,11,.94);--t-roll:rgba(244,63,94,.14);--t-roll-b:rgba(251,113,133,.42);--t-pl:rgba(251,191,36,.12);--t-pl-b:rgba(251,191,36,.4);--cls:#fb7185;color-scheme:dark}
+
+body[data-theme=ocean]{--bg:#04111d;--bg2:#081c2e;--bgimg:radial-gradient(1100px 650px at 85% -10%,rgba(56,189,248,.26),transparent 60%),radial-gradient(900px 600px at -10% 40%,rgba(45,212,191,.18),transparent 60%),radial-gradient(800px 600px at 50% 120%,rgba(2,132,199,.2),transparent 60%),linear-gradient(180deg,#051524,#030b14);
+ --card:linear-gradient(160deg,rgba(12,56,88,.6),rgba(6,28,48,.78));--cardc:#09253d;--card2:rgba(16,74,114,.52);--inp:rgba(3,14,25,.74);--inp2:#020d17;--bar:rgba(6,22,38,.86);--sel:rgba(56,189,248,.2);--line:rgba(125,211,252,.27);--line2:rgba(125,211,252,.13);
+ --tx:#eef9ff;--mut:#9ec6de;--gold:#38bdf8;--gold2:#5eead4;--head1:#bae6fd;--head2:#99f6e4;--pri1:#0284c7;--pri2:#0f766e;--onpri:#fff;--glow:rgba(56,189,248,.5);--glow2:rgba(94,234,212,.4);--combat-bg:rgba(36,16,32,.93);--glass-strong:rgba(6,26,44,.95);--toast:rgba(4,17,29,.94);--t-roll:rgba(56,189,248,.14);--t-roll-b:rgba(56,189,248,.42);--t-pl:rgba(45,212,191,.14);--t-pl-b:rgba(94,234,212,.42);--cls:#38bdf8;color-scheme:dark}
+
+body[data-theme=shadowfell]{--bg:#0c0d14;--bg2:#141622;--bgimg:radial-gradient(1100px 650px at 85% -10%,rgba(165,180,252,.2),transparent 60%),radial-gradient(900px 600px at -10% 40%,rgba(103,232,249,.12),transparent 60%),radial-gradient(800px 600px at 50% 120%,rgba(100,116,139,.18),transparent 60%),linear-gradient(180deg,#0f111a,#08090f);
+ --card:linear-gradient(160deg,rgba(34,38,58,.64),rgba(18,20,32,.78));--cardc:#191c2b;--card2:rgba(46,52,78,.54);--inp:rgba(10,11,18,.76);--inp2:#080910;--bar:rgba(15,17,26,.88);--sel:rgba(165,180,252,.18);--line:rgba(148,163,184,.28);--line2:rgba(148,163,184,.14);
+ --tx:#eef0f8;--mut:#9aa3b8;--gold:#a5b4fc;--gold2:#67e8f9;--head1:#e2e8f0;--head2:#c7d2fe;--pri1:#4f46e5;--pri2:#334155;--onpri:#fff;--glow:rgba(165,180,252,.45);--glow2:rgba(103,232,249,.35);--combat-bg:rgba(40,16,30,.93);--glass-strong:rgba(18,20,32,.96);--toast:rgba(12,13,20,.95);--t-roll:rgba(165,180,252,.14);--t-roll-b:rgba(165,180,252,.4);--t-pl:rgba(103,232,249,.12);--t-pl-b:rgba(103,232,249,.38);--cls:#a5b4fc;color-scheme:dark}
+
+body[data-theme=emerald]{--bg:#051610;--bg2:#09241a;--bgimg:radial-gradient(1100px 650px at 85% -10%,rgba(16,185,129,.26),transparent 60%),radial-gradient(900px 600px at -10% 35%,rgba(251,191,36,.16),transparent 60%),radial-gradient(800px 600px at 50% 120%,rgba(4,120,87,.22),transparent 60%),linear-gradient(180deg,#061c14,#030f0b);
+ --card:linear-gradient(160deg,rgba(14,68,50,.62),rgba(7,34,24,.78));--cardc:#0b2c20;--card2:rgba(18,86,62,.52);--inp:rgba(4,18,13,.74);--inp2:#03110c;--bar:rgba(6,26,19,.86);--sel:rgba(16,185,129,.2);--line:rgba(52,211,153,.28);--line2:rgba(251,191,36,.15);
+ --tx:#effcf6;--mut:#a7cfc0;--gold:#10b981;--gold2:#fbbf24;--head1:#fde68a;--head2:#6ee7b7;--pri1:#047857;--pri2:#065f46;--onpri:#fff;--glow:rgba(16,185,129,.48);--glow2:rgba(251,191,36,.38);--combat-bg:rgba(48,18,16,.93);--glass-strong:rgba(7,30,22,.95);--toast:rgba(5,22,16,.94);--t-roll:rgba(16,185,129,.14);--t-roll-b:rgba(52,211,153,.4);--t-pl:rgba(251,191,36,.14);--t-pl-b:rgba(251,191,36,.42);--cls:#10b981;color-scheme:dark}
+
+body[data-theme=parchment]{--bg:#f8efe0;--bg2:#fdf8ee;--bgimg:radial-gradient(900px 600px at 80% -10%,rgba(255,255,255,.72),transparent 60%),radial-gradient(800px 600px at 0% 100%,rgba(159,18,57,.12),transparent 60%),linear-gradient(180deg,#faf3e6,#efe0c6);
+ --card:linear-gradient(160deg,rgba(255,253,248,.95),rgba(250,241,224,.94));--cardc:#fdf8ee;--card2:rgba(240,226,202,.88);--inp:#fffdf9;--inp2:#f1e3ca;--bar:rgba(250,241,224,.95);--sel:rgba(159,18,57,.12);--line:rgba(138,76,46,.3);--line2:rgba(138,76,46,.16);
+ --tx:#2e1f14;--mut:#6e5340;--gold:#9f1239;--gold2:#9a3412;--head1:#7f1d1d;--head2:#9a3412;--pri1:#9f1239;--pri2:#7c2d12;--onpri:#fff;--glow:rgba(159,18,57,.28);--glow2:rgba(180,83,9,.22);--red:#b91c1c;--red2:#b91c1c;--red-tx:#7f1d1d;--green:#15803d;--green2:#166534;--blue:#1d4ed8;--warn:#a16207;--crit:#b45309;--crit2:#d97706;
+ --t-ok:rgba(21,128,61,.1);--t-ok-b:rgba(21,128,61,.35);--t-bad:rgba(185,28,28,.08);--t-bad-b:rgba(185,28,28,.35);--t-warn:rgba(161,98,7,.1);--t-warn-b:rgba(161,98,7,.4);--t-roll:rgba(159,18,57,.08);--t-roll-b:rgba(159,18,57,.32);--t-pl:rgba(180,83,9,.1);--t-pl-b:rgba(180,83,9,.38);
+ --combat-bg:rgba(252,235,232,.97);--glass-strong:rgba(253,248,238,.97);--toast:rgba(46,31,20,.94);--scrim:rgba(46,28,16,.45);--star:transparent;--cls:#9f1239;color-scheme:light;
+ --rar-common:#665f55;--rar-uncommon:#14803c;--rar-rare:#1d4fd7;--rar-very-rare:#7a24c9;--rar-legendary:#b45309;--rar-artifact:#9f1239}
+body[data-theme=parchment] #toast{color:#fff9f0}
+body[data-theme=parchment] .mini.on,body[data-theme=parchment] .gtseg button.on .cnt2,body[data-theme=parchment] .spr2 .sppre.on{color:#fff}
+body[data-theme=parchment] .hpn .big{background:none;color:var(--tx);filter:none}
+body[data-theme=parchment] .iic{filter:saturate(1.25) brightness(.65)}
+body[data-theme=parchment] .coin{color:var(--mut)!important}
+body[data-theme=parchment] .card{background:linear-gradient(180deg,#fffdf9,var(--bg2)) padding-box,linear-gradient(150deg,rgba(159,18,57,.22),rgba(138,76,46,.16)) border-box;box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 2px 6px rgba(60,30,15,.1),0 10px 24px -12px rgba(60,30,15,.18)}
+body[data-theme=parchment] .card h3{background:none;-webkit-background-clip:initial;background-clip:initial;color:#7f1d1d}
+body[data-theme=parchment] .line b,body[data-theme=parchment] .ab b,body[data-theme=parchment] .stat b{text-shadow:none}
+body[data-theme=parchment] .crow,body[data-theme=parchment] main .card.spcard .spr2.v21{background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(243,228,204,.42));border-color:rgba(138,76,46,.24)}
+body[data-theme=parchment] input,body[data-theme=parchment] select,body[data-theme=parchment] textarea{background:#fffefb;box-shadow:0 1px 3px rgba(60,30,15,.1) inset}
+body[data-theme=parchment] .v211ic{border-color:rgba(138,76,46,.42)}
+body[data-theme=parchment] main .card.spcard .spr2.v21.v211dotted:not(.v211conc){border-style:dotted;border-width:2px;border-color:rgba(147,51,234,.92)}
+body[data-theme=parchment] main .card.spcard .spr2.v21.v211conc,body[data-theme=parchment] main .card.spcard .spr2.v21.v211prep.v212book.v211conc{border:1.5px solid rgba(130,80,220,.82);background:linear-gradient(180deg,rgba(155,110,245,.16),rgba(130,85,220,.08)),linear-gradient(180deg,rgba(255,255,255,.65),rgba(243,228,204,.42));box-shadow:0 0 0 1px rgba(130,80,220,.32),0 0 16px 2px rgba(135,85,230,.32),inset 0 0 14px rgba(155,110,245,.14);animation:none}
+body[data-theme=parchment] .hp .tmpbar span{color:#fff}
+
+/* Theme picker compact polish for 9 themes */
+.themes{gap:9px}
+.thm{min-height:84px;cursor:pointer}
+.thm .sw{min-height:48px}
+.thm b{font-size:12px;padding:7px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* --- Deliverable 5: Full Blue Temporary HP Bar + Blue Gain/Hit FX --- */
+.hp .hprow{position:relative}
+.hp .tmpbar{border:1px solid rgba(59,130,246,.68);background:var(--inp2);box-shadow:0 2px 6px rgba(0,0,0,.45) inset,0 1px 0 rgba(255,255,255,.12)}
+.hp .tmpbar i{background:linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,0) 55%),linear-gradient(90deg,#1d4ed8,#2563eb 45%,#3b82f6 80%,#60a5fa);box-shadow:0 0 14px rgba(59,130,246,.58);transition:width .55s cubic-bezier(.2,.9,.3,1)}
+.hp .tmpbar span{color:#eff6ff;text-shadow:0 1px 2px rgba(0,0,0,.8)}
+body[data-theme=classic] .hp .tmpbar,body[data-theme=parchment] .hp .tmpbar{background:#1e293b;border-color:#2563eb}
+@keyframes tmpglow{0%{box-shadow:0 0 0 2px rgba(59,130,246,.95),0 0 32px rgba(59,130,246,.65)}100%{box-shadow:inherit}}
+@keyframes tmpbarglow{0%{filter:brightness(1.75) drop-shadow(0 0 10px #60a5fa)}100%{}}
+@keyframes tmphit{0%{box-shadow:0 0 0 2px rgba(96,165,250,.95),0 0 28px rgba(37,99,235,.7)}50%{box-shadow:0 0 0 3px rgba(147,197,253,.8),0 0 20px rgba(59,130,246,.5)}100%{box-shadow:inherit}}
+@keyframes tmpbarhit{0%{background:#93c5fd;filter:brightness(1.65)}100%{}}
+@keyframes tmpfloat{0%{opacity:0;transform:translateY(6px) scale(.85)}18%{opacity:1;transform:translateY(-2px) scale(1.06)}100%{opacity:0;transform:translateY(-24px) scale(.96)}}
+.card.hp.tmpglow{animation:tmpglow .65s ease-out}
+.card.hp.tmpglow .tmpbar i{animation:tmpbarglow .65s ease-out}
+.card.hp.tmphit{animation:tmphit .6s ease-out}
+.card.hp.tmphit .tmpbar i{animation:tmpbarhit .6s ease-out}
+.hp .tmpdelta{position:absolute;right:8px;top:2px;z-index:4;padding:3px 9px;border-radius:999px;font-size:12.5px;font-weight:800;letter-spacing:.02em;color:#eff6ff;pointer-events:none;animation:tmpfloat .85s ease-out forwards}
+.hp .tmpdelta.gain{background:linear-gradient(135deg,#2563eb,#60a5fa);box-shadow:0 0 14px rgba(59,130,246,.75)}
+.hp .tmpdelta.hit{background:linear-gradient(135deg,#1e40af,#3b82f6);border:1px solid #93c5fd;box-shadow:0 0 14px rgba(96,165,250,.75)}
+
+/* --- Deliverable 6: Spells & Cantrips Exact Combat-Tab Whole-Card Highlight --- */
+.spr2.v21,.crow{cursor:pointer;transition:background-color .15s ease,border-color .15s ease,box-shadow .15s ease}
+.spr2.v21 .spn,.spr2.v21 .spn:hover,.spr2.v21 .spn:focus,.spr2.v21 .spn:focus-visible,.spr2.v21 .spn:active,
+.crow .cmain,.crow .cmain:hover,.crow .cmain:focus,.crow .cmain:focus-visible,.crow .cmain:active{outline:none!important;box-shadow:none!important;border-color:transparent!important;filter:none!important;background:none!important;-webkit-tap-highlight-color:transparent}
+.spr2.v21:has(.spn:focus-visible),.crow:has(.cmain:focus-visible){outline:2px solid var(--gold2);outline-offset:2px;box-shadow:0 0 18px -4px var(--glow)}
+.spr2.v21:active:not(:has(.v211side button:active)),.crow:active:not(:has(.cside button:active)){background-color:color-mix(in srgb,var(--gold) 16%,transparent);outline:2px solid color-mix(in srgb,var(--gold) 65%,transparent);outline-offset:0px}
+@media (hover:hover){
+  .spr2.v21:hover:not(:has(.v211side button:hover)),.crow:hover:not(:has(.cside button:hover)){background-color:color-mix(in srgb,var(--gold) 10%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--gold) 42%,transparent),0 4px 16px -4px color-mix(in srgb,var(--glow) 45%,transparent)}
+  .spr2.v21.v211conc:hover:not(:has(.v211side button:hover)){box-shadow:0 0 0 1px rgba(190,152,255,.55),0 0 22px 3px rgba(170,125,255,.48),inset 0 0 16px rgba(180,140,255,.2)}
+}
+
+/* --- Deliverable 4: Conditions Clean 2-Column Grid with Vertically Aligned Info Icons --- */
+.chips.conds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.chips.conds .ibwrap{display:flex;align-items:center;gap:4px;min-width:0;width:100%;padding:3px 6px 3px 3px;border-radius:14px;background:var(--inp);border:1px solid var(--line);box-sizing:border-box;transition:border-color .15s ease,background-color .15s ease}
+.chips.conds .ibwrap:has(.chip.on){border-color:var(--gold);background:color-mix(in srgb,var(--pri2) 28%,var(--inp))}
+.chips.conds .ibwrap .chip{flex:1;min-width:0;min-height:38px;padding:6px 9px;border-radius:10px;border:1px solid transparent;background:transparent;justify-content:flex-start;text-align:left;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:none}
+.chips.conds .ibwrap .chip.on{background:linear-gradient(135deg,var(--pri1),var(--pri2));border-color:color-mix(in srgb,var(--gold) 65%,white 10%);color:var(--onpri,#fff);box-shadow:0 4px 12px -4px var(--glow)}
+.chips.conds .ibwrap .ibtn.sm{width:26px;height:26px;min-width:26px;margin:0;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-size:12px;line-height:1;padding:0;background:color-mix(in srgb,var(--cardc) 70%,transparent);border-color:color-mix(in srgb,var(--gold) 45%,var(--line))}
+.chips.conds .ibwrap .ibtn.sm::before{inset:-6px}
+@media (max-width:340px){.chips.conds{grid-template-columns:1fr}}
+
+/* --- Deliverable 2: Polished General Notes Journal --- */
+.gn-card{display:flex;flex-direction:column;gap:10px}
+.gn-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.gn-top-l{display:flex;align-items:center;gap:8px;min-width:0}
+.gn-top-l h3{margin:0}
+.gn-cnt{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 7px;border-radius:999px;font-size:12px;font-weight:800;color:var(--gold2);background:color-mix(in srgb,var(--gold) 15%,var(--inp));border:1px solid color-mix(in srgb,var(--gold) 35%,transparent)}
+.gn-add{min-height:38px;padding:6px 14px;font-size:14px;font-weight:700;border-radius:12px;flex:none}
+.gn-filters{display:flex;flex-wrap:wrap;gap:6px}
+.gn-flt{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:4px 11px;border-radius:999px;border:1px solid var(--line);background:var(--inp);color:var(--mut);font-size:12.5px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.gn-flt span{font-size:11px;opacity:.85}
+.gn-flt.on{background:linear-gradient(135deg,var(--pri1),var(--pri2));border-color:color-mix(in srgb,var(--gold) 65%,white 10%);color:var(--onpri,#fff)}
+.gn-list{display:flex;flex-direction:column;gap:10px}
+.gn-item{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--inp) 72%,transparent);border:1px solid var(--line);box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 4px 12px rgba(0,0,0,.16)}
+.gn-item.pinned{border-color:color-mix(in srgb,var(--gold) 65%,var(--line));background:linear-gradient(160deg,color-mix(in srgb,var(--gold) 10%,var(--inp)),color-mix(in srgb,var(--inp) 82%,transparent))}
+body[data-theme=classic] .gn-item,body[data-theme=parchment] .gn-item{background:rgba(255,253,248,.86);box-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 2px 8px rgba(60,35,15,.08)}
+.gn-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.gn-hl{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;flex:1}
+.gn-title{display:block;width:100%;font-family:var(--fd);font-size:16px;font-weight:700;line-height:1.3;color:var(--tx);overflow-wrap:anywhere;margin-top:2px}
+.gn-tag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;border:1px solid var(--line);background:color-mix(in srgb,var(--gold) 14%,transparent);color:var(--gold2)}
+.gn-tag.t-session{background:rgba(56,189,248,.16);border-color:rgba(56,189,248,.42);color:#7dd3fc}
+.gn-tag.t-npc{background:rgba(244,114,182,.16);border-color:rgba(244,114,182,.42);color:#f9a8d4}
+.gn-tag.t-quest{background:rgba(251,191,36,.16);border-color:rgba(251,191,36,.42);color:#fde68a}
+.gn-tag.t-lore{background:rgba(167,139,250,.18);border-color:rgba(167,139,250,.45);color:#ddd6fe}
+body[data-theme=classic] .gn-tag.t-session,body[data-theme=parchment] .gn-tag.t-session{color:#0369a1}
+body[data-theme=classic] .gn-tag.t-npc,body[data-theme=parchment] .gn-tag.t-npc{color:#9d174d}
+body[data-theme=classic] .gn-tag.t-quest,body[data-theme=parchment] .gn-tag.t-quest{color:#92400e}
+body[data-theme=classic] .gn-tag.t-lore,body[data-theme=parchment] .gn-tag.t-lore{color:#5b21b6}
+.gn-pinbadge{display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:700;background:color-mix(in srgb,var(--gold) 22%,transparent);color:var(--gold2);border:1px solid color-mix(in srgb,var(--gold) 45%,transparent)}
+.gn-acts{display:flex;align-items:center;gap:4px;flex:none}
+.gn-btn{min-height:32px;min-width:32px;padding:4px 8px;font-size:12.5px;border-radius:9px}
+.gn-body{font-size:14.5px;line-height:1.55;color:color-mix(in srgb,var(--tx) 90%,var(--mut));white-space:pre-wrap;overflow-wrap:anywhere;padding-top:2px;border-top:1px solid var(--line2)}
+.gn-meta{font-size:11.5px;color:var(--mut);display:flex;justify-content:flex-end}
+.gn-empty{text-align:center;padding:20px 14px;border-radius:14px;border:1px dashed var(--line);background:color-mix(in srgb,var(--inp) 45%,transparent);display:flex;flex-direction:column;align-items:center;gap:10px}
+.gn-empty p{margin:0;font-size:14px;color:var(--mut);max-width:300px;line-height:1.45}
+.gn-mcat{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.gn-mcat>span{font-size:13px;font-weight:600;color:var(--mut)}
+.gn-catpills{display:flex;flex-wrap:wrap;gap:6px}
+.gn-catp{min-height:34px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--inp);color:var(--tx);font-size:13px;font-weight:600;cursor:pointer}
+.gn-catp.on{background:linear-gradient(135deg,var(--pri1),var(--pri2));border-color:var(--gold);color:var(--onpri,#fff)}
 </style></head>
 <body><div id="app"></div><div id="modal"></div><div id="rollcard"></div><div id="toast"></div>
 <script type="text/plain" id="pdfjs-main">/**
@@ -1854,8 +1980,10 @@ function allArmors(){ return DATA.armors.concat(S.custom.items.filter(i=>i.kind=
 function weaponByName(n){ n=lc(n); return allWeapons().find(w=>lc(w.n)===n); }
 function armorByName(n){ n=lc(n); return allArmors().find(a=>lc(a.n)===n); }
 function singular(n){ return n.replace(/ies$/,'y').replace(/ves$/,'f').replace(/(ch|sh|x|ss)es$/,'$1').replace(/s$/,''); }
+const GEAR_ALIASES={'holy symbol':'holy symbol','map and scroll case':'case, map or scroll','map & scroll case':'case, map or scroll','scroll and map case':'case, map or scroll','dice set':'dice','gaming set (dice)':'dice'};
 function findItemDef(name){
-  const n=lc(name).replace(/^(an?|the|some|my)\s+/,'').trim(); if(!n) return null;
+  const raw=lc(name).replace(/^(an?|the|some|my)\s+/,'').trim(); if(!raw) return null;
+  const n=GEAR_ALIASES[raw]||raw;
   const cands=[n,singular(n)];
   const pool=[].concat(allWeapons().map(w=>({n:w.n,w:w.w,c:w.c,kind:'weapon',ref:w})),allArmors().map(a=>({n:a.n,w:a.w,c:a.c,kind:a.ty==='S'?'shield':'armor',ref:a})),DATA.gear.map(g=>({n:g.n,w:g.w,c:g.c,kind:g.tool?'tool':'gear',note:g.note})),S.custom.items.filter(i=>i.kind==='gear').map(i=>({n:i.data.n,w:i.data.w,c:i.data.c||0,kind:'gear'})));
   for(const c of cands){ const e=pool.find(p=>lc(p.n)===c); if(e) return e; }
@@ -2078,16 +2206,29 @@ const TAB_IDS=['play','skills','combat','spells','gear','notes'];
 function blankChar(){
   return {id:uid(),name:'New Hero',player:'',classes:[{id:'fighter',level:1,sub:''}],species:{id:'human',opt:'',size:'Medium'},bg:{id:'soldier',feat:''},
     base:{str:10,dex:10,con:10,int:10,wis:10,cha:10},bgBonus:{},asi:{},misc:{},abMethod:'manual',skills:{},saves:{},languages:['Common'],tools:[],weaponProf:[],extraArmor:[],
-    hpMode:'auto',hpMaxManual:10,hpBonus:0,hpGains:[],hp:10,temp:0,hdUsed:{},death:{s:0,f:0},insp:false,exh:0,conditions:[],conc:'',raging:false,
+    hpMode:'auto',hpMaxManual:10,hpBonus:0,hpGains:[],hp:10,temp:0,tempMax:0,hdUsed:{},death:{s:0,f:0},insp:false,exh:0,conditions:[],conc:'',raging:false,
     xp:0,milestone:true,ac:{override:'',bonus:0,mageArmor:false},speed:{base:'',fly:0,swim:0,climb:0,burrow:0},senses:[],dvOverride:'',defenses:{res:[],imm:[],vul:[],cond:[]},
     spells:[],slotsUsed:Array(9).fill(0),pactUsed:0,spellAb:'',resources:[],attacks:[],inventory:[],coins:{cp:0,sp:0,ep:0,gp:0,pp:0},masteries:[],feats:[],customFeatures:[],
-    size:'Medium',journal:[],quests:'',npcs:'',alignment:'',appearance:'',backstory:'',notes:'',campId:'',pending:{}};
+    size:'Medium',journal:[],generalNotes:[],quests:'',npcs:'',alignment:'',appearance:'',backstory:'',notes:'',campId:'',pending:{}};
+}
+function migrateCharV218(c){
+  if(!c) return c;
+  if((+c.temp||0)>0){ if(!(+c.tempMax>0)) c.tempMax=+c.temp; else if(+c.tempMax<+c.temp) c.tempMax=+c.temp; } else { c.tempMax=0; }
+  if(!Array.isArray(c.generalNotes)) c.generalNotes=[];
+  if(!c.generalNotes.length&&typeof c.notes==='string'&&c.notes.trim()){
+    const txt=c.notes.trim();
+    const lines=txt.split(/\r?\n/);
+    const first=lines[0].trim();
+    const hasHeading=lines.length>1&&first.length>0&&first.length<=60&&!/[.!?]$/.test(first);
+    c.generalNotes.push({id:uid(),title:hasHeading?first.replace(/^#+\s*/,''):'General Notes',tag:'General',pinned:false,body:hasHeading?lines.slice(1).join('\n').trim():txt,ts:now(),updated:now()});
+  }
+  return c;
 }
 function loadState(){
   let s=null; try{ s=JSON.parse(localStorage.getItem(LS_KEY)||'null'); }catch(e){}
   if(!s||!s.chars){ s={v:2,chars:{},order:[],cur:'',camps:{},curCamp:'',custom:CUSTOM_DEFAULT(),rolls:[],ui:{tab:'play'}}; }
   s.custom=Object.assign(CUSTOM_DEFAULT(),s.custom||{}); s.rolls=s.rolls||[]; s.camps=s.camps||{}; s.ui=s.ui||{tab:'play'}; if(!TAB_IDS.includes(s.ui.tab)) s.ui.tab='play'; // the old Adventure tab (campaign system) was removed; campaign data in s.camps is kept untouched but ignored
-  Object.values(s.chars).forEach(c=>{ const b=blankChar(); for(const k in b) if(c[k]===undefined) c[k]=b[k]; if(c.skills&&c.skills['from Arcana']!=null){ c.skills.Arcana=Math.max(c.skills.Arcana||0,c.skills['from Arcana']); delete c.skills['from Arcana']; } }); // v14: Warlock skill list typo fix
+  Object.values(s.chars).forEach(c=>{ const b=blankChar(); for(const k in b) if(c[k]===undefined) c[k]=b[k]; if(c.skills&&c.skills['from Arcana']!=null){ c.skills.Arcana=Math.max(c.skills.Arcana||0,c.skills['from Arcana']); delete c.skills['from Arcana']; } migrateCharV218(c); }); // v14+v21.8
   S=s; try{ S.settings=Object.assign(DEFAULT_SETTINGS(),JSON.parse(localStorage.getItem(LS_SET)||'{}')); for(const k of ['audio']) S.settings[k]=Object.assign(DEFAULT_SETTINGS()[k],S.settings[k]||{}); }catch(e){ S.settings=DEFAULT_SETTINGS(); }
 }
 let saveErr=false;
@@ -2119,7 +2260,7 @@ function applyDamageTo(ch,amount,type){
   const imm=d.imm.some(x=>lc(x.t)===t),res=d.res.some(x=>lc(x.t)===t),vul=d.vul.some(x=>lc(x.t)===t);
   if(imm){ a=0; notes.push('immune'); } else { if(res){a=Math.floor(a/2);notes.push('resistant');} if(vul){a=a*2;notes.push('vulnerable');} }
   let rem=a;let tempAbs=0;
-  if(ch.temp>0){ tempAbs=Math.min(ch.temp,rem); ch.temp-=tempAbs; rem-=tempAbs; }
+  if(ch.temp>0){ tempAbs=Math.min(ch.temp,rem); ch.temp-=tempAbs; rem-=tempAbs; if(ch.temp<=0){ ch.temp=0; ch.tempMax=0; } }
   const max=maxHP(ch);let dead=false;
   if(ch.hp<=0&&rem>0){ ch.death.f=Math.min(3,ch.death.f+1); notes.push('damage while at 0 HP: death save failure'); }
   else if(rem>=ch.hp+max&&rem>0){ ch.hp=0; dead=true; notes.push('massive damage'); }
@@ -2131,7 +2272,7 @@ function applyDamageTo(ch,amount,type){
 function healChar(ch,amount){ const max=maxHP(ch); const was=ch.hp; ch.hp=Math.min(max,ch.hp+amount); if(was<=0&&ch.hp>0){ ch.death={s:0,f:0}; ch.conditions=ch.conditions.filter(c=>c!=='Unconscious'); } return ch.hp-was; }
 /* ---- rests ---- */
 function longRest(ch){
-  ch.hp=maxHP(ch); ch.temp=0; ch.death={s:0,f:0}; ch.hdUsed={}; if(ch.exh>0) ch.exh--; ch.slotsUsed=Array(9).fill(0); ch.pactUsed=0; ch.conc=''; ch.raging=false;
+  ch.hp=maxHP(ch); ch.temp=0; ch.tempMax=0; ch.death={s:0,f:0}; ch.hdUsed={}; if(ch.exh>0) ch.exh--; ch.slotsUsed=Array(9).fill(0); ch.pactUsed=0; ch.conc=''; ch.raging=false;
   ch.conditions=ch.conditions.filter(c=>c!=='Unconscious');
   (ch.resources||[]).forEach(r=>{ r.used=0; });
   if(ch.species&&ch.species.id==='human') ch.insp=true;
@@ -2314,7 +2455,7 @@ APPLY.damage=(ev,ch,camp)=>{
   return {ok:true,msg,detail};
 };
 APPLY.heal=(ev,ch)=>{ const amt=Math.floor(+ev.amount||0); const g=healChar(ch,amt); return {ok:true,msg:'Healed '+g+' HP — HP '+ch.hp+'/'+maxHP(ch)}; };
-APPLY.temp_hp=(ev,ch)=>{ const a=Math.floor(+ev.amount||0); const old=ch.temp; ch.temp=Math.max(ch.temp,a); return {ok:true,msg:'Temporary HP: '+ch.temp+(old>a?' (kept higher '+old+')':'')}; };
+APPLY.temp_hp=(ev,ch)=>{ const a=Math.floor(+ev.amount||0); const old=ch.temp||0; ch.temp=Math.max(old,a); if(ch.temp>0){ if(old===0||a>old) ch.tempMax=ch.temp; else ch.tempMax=Math.max(ch.tempMax||0,ch.temp); } else ch.tempMax=0; return {ok:true,msg:'Temporary HP: '+ch.temp+' / '+(ch.tempMax||ch.temp)+(old>a?' (kept higher '+old+')':'')}; };
 APPLY.xp=(ev,ch,camp)=>{ const a=Math.floor(+ev.amount||0); const before=xpLevel(ch.xp); ch.xp+=a; const after=xpLevel(ch.xp); const lv=totalLevel(ch);
   const ready=after>lv; return {ok:true,msg:'Gained '+a+' XP (total '+ch.xp+')'+(ready&&!ch.milestone?' — enough for level '+after+'!':''),levelReady:ready}; };
 APPLY.coins=(ev,ch)=>{
@@ -2465,7 +2606,7 @@ const EMO={'✕':'close','⚠':'warn','🔊':'speaker','⚔':'swords','📄':'sc
 const EMO_RE=new RegExp('('+Object.keys(EMO).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')\\uFE0F?','g');
 function emo(html){ if(S&&S.ui&&S.ui.emoji===true) return html; return String(html).split(/(<textarea[\s\S]*?<\/textarea>|<option[\s\S]*?<\/option>|<select[^>]*>|<[^>]*>)/).map((p,i)=>i%2?p:p.replace(EMO_RE,(m,k)=>ic(EMO[k],'em'))).join(''); }
 /* ---- themes ---- */
-const UI_THEMES=[['arcane','Arcane',['#0a0920','#c084fc','#7dd3fc','#f0abfc']],['ember','Ember',['#140707','#fb923c','#fcd34d','#dc2626']],['verdant','Verdant',['#03140f','#34d399','#bef264','#5eead4']],['classic','Classic parchment',['#efe3c8','#8b5a2b','#7a3412','#2a1d12']]];
+const UI_THEMES=[['arcane','Arcane',['#0a0920','#c084fc','#7dd3fc','#f0abfc']],['ember','Ember',['#140707','#fb923c','#fcd34d','#dc2626']],['verdant','Verdant',['#03140f','#34d399','#bef264','#5eead4']],['classic','Classic parchment',['#efe3c8','#8b5a2b','#7a3412','#2a1d12']],['crimson','Crimson Forge',['#17060a','#f43f5e','#fbbf24','#9f1239']],['ocean','Ocean Depths',['#04111d','#38bdf8','#5eead4','#0284c7']],['shadowfell','Shadowfell',['#0c0d14','#a5b4fc','#94a3b8','#67e8f9']],['emerald','Emerald Grove',['#051610','#10b981','#fbbf24','#047857']],['parchment','Warm Parchment',['#f8efe0','#9f1239','#b45309','#2e1f14']]];
 const CLASS_COL={barbarian:'#ef4444',bard:'#ec4899',cleric:'#fbbf24',druid:'#22c55e',fighter:'#f97316',monk:'#06b6d4',paladin:'#facc15',ranger:'#84cc16',rogue:'#94a3b8',sorcerer:'#f43f5e',warlock:'#a855f7',wizard:'#60a5fa'};
 function classColor(ch){ const c=ch&&ch.classes&&ch.classes[0]; return (c&&CLASS_COL[c.id])||'#a78bfa'; }
 function applyTheme(){ try{ const b=document.body; if(!b) return; const t=(S.settings&&S.settings.theme)||'arcane'; if(b.dataset.theme!==t){ b.dataset.theme=t; const m=document.querySelector('meta[name=theme-color]'); if(m) m.content=(UI_THEMES.find(x=>x[0]===t)||UI_THEMES[0])[2][0]; }
@@ -2562,7 +2703,7 @@ function tabPlay(ch){
   const max=maxHP(ch); const pct=clamp(ch.hp/max*100,0,100); const ac=acInfo(ch),sp=speedInfo(ch),se=sensesInfo(ch),ci=casterInfo(ch);
   const hd=hdInfo(ch);
   let h='';
-  h+=`<section class="card hp"><div class="hprow"><div class="hpn"><span class="big">${ch.hp}</span><span class="of">/ ${max}</span></div><div class="hpbar"><i style="width:${pct}%" class="${pct<26?'low':''}"></i></div>${ch.temp?`<div class="tmpbar" role="meter" aria-label="Temporary Hit Points ${ch.temp}"><i style="width:${clamp(ch.temp/max*100,6,100)}%"></i><span>+Temporary ${ch.temp}</span></div>`:''}</div>
+  h+=`<section class="card hp"><div class="hprow"><div class="hpn"><span class="big">${ch.hp}</span><span class="of">/ ${max}</span></div><div class="hpbar"><i style="width:${pct}%" class="${pct<26?'low':''}"></i></div>${ch.temp?(()=>{const tmax=Math.max(ch.temp||0,ch.tempMax||0);const tpct=tmax?clamp(ch.temp/tmax*100,0,100):0;return `<div class="tmpbar" role="meter" aria-valuenow="${ch.temp}" aria-valuemin="0" aria-valuemax="${tmax}" aria-label="Temporary Hit Points ${ch.temp} of ${tmax}"><i style="width:${tpct}%"></i><span>+Temporary ${ch.temp} / ${tmax}</span></div>`;})():''}</div>
    <div class="hpctl hplab"><label class="hpl" for="hpamt"><span>Damage / healing amount</span><input id="hpamt" type="number" inputmode="numeric" min="0" placeholder="Amount" aria-label="Damage / healing amount"></label><label class="hpl" for="dtype"><span>Damage type (optional)</span><select id="dtype" aria-label="Damage type (optional)"><option value="">Any / none</option>${DMG_TYPES.map(t=>`<option>${t}</option>`).join('')}</select></label></div>
    <div class="row3"><button class="btn dmg" data-a="hpdmg">Damage</button><button class="btn heal" data-a="hpheal">Heal</button><button class="btn" data-a="hptemp">Temporary HP</button></div>
    ${hint('Enter a number, then tap Damage, Heal or Temporary HP. The quick buttons below change Hit Points by 1 or 5.')}<div class="qk"><button data-a="hpq" data-v="-5" aria-label="Lose 5 Hit Points">−5</button><button data-a="hpq" data-v="-1">−1</button><button data-a="hpq" data-v="1">+1</button><button data-a="hpq" data-v="5">+5</button></div></section>`;
@@ -2574,7 +2715,7 @@ function tabPlay(ch){
    <span class="ibwrap"><button class="chip ${ch.conc?'on':''}" data-a="conc">${ch.conc?'Concentrating: '+esc(ch.conc):'Concentration'}</button>${infoBtn('Concentration')}</span>
    ${classLevel(ch,'barbarian')?`<button class="chip ${ch.raging?'on':''}" data-a="rage">🔥 Raging</button>`:''}
    ${ch.exh?`<div class="warn">Exhaustion ${ch.exh}: −${exhPen(ch)} to d20 Tests, −${ch.exh*5} ft speed${ch.exh>=6?' — you die at level 6':''}</div>`:''}</section>`;
-  h+=`<section class="card"><h3>Conditions</h3><div class="chips">${CONDITIONS.map(c=>`<button class="chip ${ch.conditions.includes(c)?'on':''}" data-a="cond" data-v="${c}">${c}</button>`).join('')}</div></section>`;
+  h+=`<section class="card"><h3>Conditions</h3><div class="chips conds">${CONDITIONS.map(c=>`<button class="chip ${ch.conditions.includes(c)?'on':''}" data-a="cond" data-v="${c}">${c}</button>`).join('')}</div></section>`;
   if(ch.resources.length) h+=`<section class="card"><h3>Class resources</h3>${ch.resources.map(r=>`<div class="res"><div class="rn2"><b>${esc(r.name)}</b><span class="mut">${r.r==='short'?'Short Rest':'Long Rest'}${r.sr?' (+'+r.sr+' short)':''}</span></div>${r.max<=12?`<div class="pips">${pips(r.max,r.used,'respip','data-id="'+r.id+'"')}</div>`:`<div class="stp"><button data-a="resstep" data-id="${r.id}" data-v="1">−</button><b>${r.max-r.used}/${r.max}</b><button data-a="resstep" data-id="${r.id}" data-v="-1">+</button></div>`}</div>`).join('')}</section>`;
   h+=`<section class="card"><h3>Hit Point Dice ${infoBtn('Hit Point Dice')}</h3><div class="hdrow">${hd.map(x=>`<div class="hdb"><b>${x.total-x.used}/${x.total}</b> d${x.die} <span class="mut">${esc(x.name)}</span></div>`).join('')}</div>
    <div class="row"><button class="btn" data-a="short">Take a Short Rest</button><button class="btn pri" data-a="long">Take a Long Rest</button></div>${hint('Short Rest (1 hour): spend Hit Point Dice to heal. Long Rest (8 hours): restores all Hit Points, spell slots and most features; lowers Exhaustion by 1. Magic item charges that recharge at dawn are restored too.')}</section>`;
@@ -2932,7 +3073,7 @@ ACT.idel=(el)=>{ const ch=cur(); ch.inventory=ch.inventory.filter(x=>x.id!==el.d
 /* ---- Notes ---- */
 function tabNotes(ch){
   const seg=S.ui.nseg||'journal'; let h=`<div class="seg">${[['journal','Journal'],['features','Features'],['notes','Quests & NPCs']].map(([k,l])=>`<button class="${seg===k?'on':''}" data-a="nseg" data-v="${k}">${l}</button>`).join('')}</div>`;
-  if(seg==='journal'){ h+=`<section class="card"><h3>Session Journal</h3><textarea id="jn" placeholder="Write a session note…" rows="3"></textarea><button class="btn pri" data-a="jadd">Add entry</button></section>${ch.journal.map(j=>`<section class="card"><div class="row"><b>${stamp(j.ts)}</b><button class="mini x" data-a="jdel" data-id="${j.id}" aria-label="Delete entry">✕</button></div><p class="pre">${esc(j.text)}</p></section>`).join('')||'<p class="mut" style="text-align:center;margin:8px 0">No journal entries yet.</p>'}<section class="card"><h3>General Notes</h3><textarea data-b="notes" data-live rows="5" placeholder="Character notes, reminders, imported notes…">${esc(ch.notes||'')}</textarea></section>`; }
+  if(seg==='journal'){ h+=generalNotesHtml(ch)+`<section class="card"><h3>Session Journal</h3><textarea id="jn" placeholder="Write a session note…" rows="3"></textarea><div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn pri" data-a="jadd">Add entry</button></div></section>${ch.journal.map(j=>`<section class="card"><div class="row"><b>${stamp(j.ts)}</b><button class="mini x" data-a="jdel" data-id="${j.id}" aria-label="Delete entry">✕</button></div><p class="pre">${esc(j.text)}</p></section>`).join('')||'<p class="mut" style="text-align:center;margin:8px 0">No journal entries yet.</p>'}`; }
   else if(seg==='features'){ const fl=featureList(ch),ft=feats(ch);
     h+=`<section class="card"><h3>Feats</h3>${ft.map(f=>`<div class="feat"><b>${esc(f.name)}</b> <small class="mut">${esc(f.src||'')}</small><div class="sm">${esc(f.sum||'')}</div></div>`).join('')||'<p class="mut">None</p>'}<button class="btn" data-a="addfeat">Add feat</button></section>`;
     h+=`<section class="card"><h3>Features & traits</h3>${fl.map(f=>`<div class="feat"><b>${esc(f.name)}</b> <small class="mut">${esc(f.src)}${f.act?' · '+{A:'Action',B:'Bonus Action',R:'Reaction'}[f.act]:''}</small><div class="sm">${esc(f.sum)}</div></div>`).join('')||'<p class="mut">None</p>'}<button class="btn" data-a="addfeature">Add custom feature</button></section>`; }
@@ -2942,6 +3083,82 @@ function tabNotes(ch){
 ACT.nseg=(el)=>{ S.ui.nseg=el.dataset.v; save(); render(); };
 ACT.jadd=()=>{ const v=$('#jn').value.trim(); if(!v) return; cur().journal.unshift({id:uid(),ts:now(),text:v}); commit(); };
 ACT.jdel=(el)=>{ const ch=cur(); ch.journal=ch.journal.filter(j=>j.id!==el.dataset.id); commit(); };
+const GN_TAGS=['General','Session','NPC','Quest','Lore'];
+function gnSyncLegacy(ch){
+  if(!ch) return;
+  ch.notes=(ch.generalNotes||[]).map(n=>(n.title?n.title+'\n':'')+(n.body||'')).join('\n\n');
+}
+function generalNotesHtml(ch){
+  if(typeof migrateCharV218==='function') migrateCharV218(ch);
+  const all=(ch.generalNotes||[]).slice();
+  const flt=S.ui.gnflt||'All';
+  const sorted=all.slice().sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||((b.updated||b.ts||0)-(a.updated||a.ts||0)));
+  const shown=flt==='All'?sorted:sorted.filter(n=>(n.tag||'General')===flt);
+  const filters=['All'].concat(GN_TAGS).map(t=>{
+    const cnt=t==='All'?all.length:all.filter(n=>(n.tag||'General')===t).length;
+    return `<button class="gn-flt ${flt===t?'on':''}" data-a="gnflt" data-v="${t}">${t}${cnt?` <span>${cnt}</span>`:''}</button>`;
+  }).join('');
+  const cards=shown.map(n=>{
+    const tag=n.tag||'General';
+    return `<article class="gn-item ${n.pinned?'pinned':''}" data-gnid="${esc(n.id)}">`+
+      `<div class="gn-head"><div class="gn-hl"><span class="gn-tag t-${lc(tag)}">${esc(tag)}</span>`+
+      `${n.pinned?'<span class="gn-pinbadge" aria-label="Pinned">Pinned</span>':''}`+
+      `<strong class="gn-title">${esc(n.title||'Untitled note')}</strong></div>`+
+      `<div class="gn-acts">`+
+      `<button class="mini gn-btn ${n.pinned?'on':''}" data-a="gnpin" data-id="${esc(n.id)}" aria-label="${n.pinned?'Unpin note':'Pin note'}" title="${n.pinned?'Unpin':'Pin'}">📌</button>`+
+      `<button class="mini gn-btn" data-a="gnedit" data-id="${esc(n.id)}" aria-label="Edit note">Edit</button>`+
+      `<button class="mini x gn-btn" data-a="gndel" data-id="${esc(n.id)}" aria-label="Delete note">✕</button>`+
+      `</div></div>`+
+      `${n.body?`<div class="gn-body">${esc(n.body)}</div>`:''}`+
+      `<div class="gn-meta">${n.updated&&n.updated!==n.ts?'Edited '+stamp(n.updated):'Added '+stamp(n.ts||now())}</div></article>`;
+  }).join('');
+  return `<section class="card gn-card">`+
+    `<div class="gn-top"><div class="gn-top-l"><h3>General Notes</h3><span class="gn-cnt">${all.length}</span></div>`+
+    `<button class="btn pri gn-add" data-a="gnnew">+ New note</button></div>`+
+    `<div class="gn-filters" role="tablist" aria-label="Filter notes by category">${filters}</div>`+
+    `<div class="gn-list">${cards||`<div class="gn-empty"><p>${all.length?'No notes in this category yet.':'Keep campaign lore, NPC leads, quest reminders, and character notes neatly organized here.'}</p><button class="btn" data-a="gnnew">Write your first note</button></div>`}</div></section>`;
+}
+function gnModal(note){
+  const n=note||{id:'',title:'',tag:'General',pinned:false,body:''};
+  const isEdit=!!n.id;
+  modal(isEdit?'Edit note':'New note',`
+    <label>Title<input id="gn_t" value="${esc(n.title)}" placeholder="e.g. Tavern lead, Magic shop, Session 4 recap…"></label>
+    <div class="gn-mcat"><span>Category</span><div class="gn-catpills">${GN_TAGS.map(t=>`<button type="button" class="gn-catp ${(n.tag||'General')===t?'on':''}" data-a="gncat" data-v="${t}">${t}</button>`).join('')}</div><input type="hidden" id="gn_g" value="${esc(n.tag||'General')}"></div>
+    <label>Note<textarea id="gn_b" rows="6" placeholder="Write details, reminders, clues, or lore…">${esc(n.body||'')}</textarea></label>
+    <label class="sw"><input type="checkbox" id="gn_p" ${n.pinned?'checked':''}> Pin to top</label>
+    <div class="row" style="justify-content:flex-end;gap:8px;margin-top:8px">
+      <button class="btn" data-a="close">Cancel</button>
+      <button class="btn pri" data-a="gnsave" data-id="${esc(n.id||'')}">${isEdit?'Save changes':'Save note'}</button>
+    </div>`,{kind:'note'});
+}
+ACT.gnflt=(el)=>{ S.ui.gnflt=el.dataset.v||'All'; save(); render(); };
+ACT.gnnew=()=>{ gnModal(null); };
+ACT.gnedit=(el)=>{ const ch=cur(); const n=(ch.generalNotes||[]).find(x=>x.id===el.dataset.id); if(n) gnModal(n); };
+ACT.gncat=(el)=>{ const inp=$('#gn_g'); if(inp) inp.value=el.dataset.v; document.querySelectorAll('.gn-catp').forEach(b=>b.classList.toggle('on',b.dataset.v===el.dataset.v)); };
+ACT.gnsave=(el)=>{
+  const ch=cur(); if(!Array.isArray(ch.generalNotes)) ch.generalNotes=[];
+  const title=($('#gn_t')&&$('#gn_t').value||'').trim();
+  const body=($('#gn_b')&&$('#gn_b').value||'').trim();
+  const tag=($('#gn_g')&&$('#gn_g').value)||'General';
+  const pinned=!!($('#gn_p')&&$('#gn_p').checked);
+  if(!title&&!body){ toast('Enter a title or note text'); return; }
+  const id=el.dataset.id||'';
+  if(id){
+    const n=ch.generalNotes.find(x=>x.id===id);
+    if(n){ n.title=title||'Untitled note'; n.body=body; n.tag=tag; n.pinned=pinned; n.updated=now(); }
+  } else {
+    ch.generalNotes.unshift({id:uid(),title:title||'Untitled note',body,tag,pinned,ts:now(),updated:now()});
+  }
+  gnSyncLegacy(ch); closeModal(); commit();
+};
+ACT.gnpin=(el)=>{ const ch=cur(); const n=(ch.generalNotes||[]).find(x=>x.id===el.dataset.id); if(!n) return; n.pinned=!n.pinned; n.updated=now(); gnSyncLegacy(ch); commit(); };
+ACT.gndel=(el)=>{ const ch=cur(); ch.generalNotes=(ch.generalNotes||[]).filter(x=>x.id!==el.dataset.id); gnSyncLegacy(ch); commit(); };
+document.addEventListener('click',e=>{
+  const card=e.target&&e.target.closest&&e.target.closest('.spr2.v21');
+  if(!card) return;
+  if(e.target.closest('.v211side, button, a, input, select')) return;
+  const spn=card.querySelector('.spn'); if(spn) spn.click();
+});
 ACT.addfeat=()=>{ const o=allFeats().filter(f=>f.cat!=='epic-boon'||totalLevel(cur())>=19); modal('Add feat',`<select id="nf">${o.map(f=>`<option>${esc(f.name)}</option>`).join('')}</select><label>Or custom name<input id="nfc"></label><div class="row"><button class="btn pri" data-a="nfgo">Add</button></div>`,{kind:'feat'}); };
 ACT.nfgo=()=>{ const n=$('#nfc').value.trim()||$('#nf').value; cur().feats.push({name:n,src:'Added'}); closeModal(); commit(); };
 ACT.addfeature=()=>{ modal('Custom feature',`<label>Name<input id="cf_n"></label><label>Summary<textarea id="cf_s"></textarea></label><label>Action type<select id="cf_a"><option value="">Passive</option><option value="A">Action</option><option value="B">Bonus Action</option><option value="R">Reaction</option></select></label><button class="btn pri" data-a="cfgo">Add</button>`,{kind:'feat'}); };
@@ -2962,8 +3179,8 @@ ACT.importfile=()=>{};
 document.addEventListener('change',e=>{ const el=e.target; if(el.dataset&&el.dataset.a==='importfile'&&el.files[0]){ const f=el.files[0]; const rd=new FileReader(); rd.onload=()=>{ try{ doImport(JSON.parse(rd.result)); }catch(err){ toast('Import failed: '+err.message); } }; rd.readAsText(f); el.value=''; } });
 async function importPortraits(d){ if(!d||!d.portraits) return; for(const [k,v] of Object.entries(d.portraits)){ try{ const b=await (await fetch(v)).blob(); await IDB.put('img',k,b); APCACHE[k]=URL.createObjectURL(b); }catch(e){} } }
 function doImport(d){ importPortraits(d); const st=d.state||d; if(!st.chars&&!st.id) throw new Error('Not a dnd-sheet backup'); let n=0;
-  if(st.chars){ Object.values(st.chars).forEach(c=>{ if(S.chars[c.id]){ c.id=uid(); } const b=blankChar(); for(const k in b) if(c[k]===undefined) c[k]=b[k]; S.chars[c.id]=c; S.order.push(c.id); n++; }); Object.entries(st.camps||{}).forEach(([k,v])=>{ if(!S.camps[k]) S.camps[k]=v; }); Object.entries((st.custom||{}).subclasses||{}).forEach(([k,v])=>S.custom.subclasses[k]=v); ['backgrounds','species','feats'].forEach(x=>Object.entries((st.custom||{})[x]||{}).forEach(([k,v])=>S.custom[x][k]=v)); S.custom.spells=S.custom.spells.concat(((st.custom||{}).spells||[]).filter(s=>!S.custom.spells.some(o=>o.n===s.n))); S.custom.items=S.custom.items.concat(((st.custom||{}).items||[])); const first=Object.values(st.chars)[0]; if(first) S.cur=first.id; }
-  else { const c=st; if(S.chars[c.id]) c.id=uid(); S.chars[c.id]=c; S.order.push(c.id); S.cur=c.id; n=1; }
+  if(st.chars){ Object.values(st.chars).forEach(c=>{ if(S.chars[c.id]){ c.id=uid(); } const b=blankChar(); for(const k in b) if(c[k]===undefined) c[k]=b[k]; if(typeof migrateCharV218==='function') migrateCharV218(c); S.chars[c.id]=c; S.order.push(c.id); n++; }); Object.entries(st.camps||{}).forEach(([k,v])=>{ if(!S.camps[k]) S.camps[k]=v; }); Object.entries((st.custom||{}).subclasses||{}).forEach(([k,v])=>S.custom.subclasses[k]=v); ['backgrounds','species','feats'].forEach(x=>Object.entries((st.custom||{})[x]||{}).forEach(([k,v])=>S.custom[x][k]=v)); S.custom.spells=S.custom.spells.concat(((st.custom||{}).spells||[]).filter(s=>!S.custom.spells.some(o=>o.n===s.n))); S.custom.items=S.custom.items.concat(((st.custom||{}).items||[])); const first=Object.values(st.chars)[0]; if(first) S.cur=first.id; }
+  else { const c=st; const b=blankChar(); for(const k in b) if(c[k]===undefined) c[k]=b[k]; if(typeof migrateCharV218==='function') migrateCharV218(c); if(S.chars[c.id]) c.id=uid(); S.chars[c.id]=c; S.order.push(c.id); S.cur=c.id; n=1; }
   save(); closeModal(); render(); toast('Imported '+n+' character'+(n===1?'':'s')); }
 ACT.about=()=>modal('About',`<p><b>Adventurer's Sheet</b> — an offline 2024-rules (5.5e) character sheet, builder and level-up helper. Everything is stored on this device only.</p><p class="sm">This work includes material from the System Reference Document 5.2 (“SRD 5.2”) by Wizards of the Coast LLC, available at <u>https://dnd.wizards.com/resources/systems-reference-document</u>. The SRD 5.2 is licensed under the Creative Commons Attribution 4.0 International License, available at <u>https://creativecommons.org/licenses/by/4.0/legalcode</u>.</p><p class="sm">Built-in rules data (classes, species, backgrounds, feats, spells, equipment, monsters) comes from SRD 5.2. Feature and trait descriptions in this app are short original paraphrases, not rulebook text. Content outside the SRD (other subclasses, species, backgrounds, spells) is not included — add your own under Menu → Custom content.</p><p class="sm">This app is unofficial and not affiliated with or endorsed by Wizards of the Coast. </p><p class="sm"><b>Fair dice: crypto RNG.</b> Every roll — the dice tray, the dice rail, skills, attacks, damage and ability-score rolls — comes from the browser's cryptographic random generator (<code>crypto.getRandomValues</code>) with rejection sampling, so every face is exactly equally likely. The number is decided first; the 3D animation then lands on it.</p><p class="sm">The app never sends anything over the network.</p>`,{kind:'about'});
 
@@ -4035,7 +4252,11 @@ const PHB_FEATS={
   Lucky:{name:'Lucky',cat:'origin',sum:'Gain Luck Points equal to your Proficiency Bonus (regained on a Long Rest) to give yourself Advantage on a d20 test or impose Disadvantage on an attack against you.'+S24},
   Musician:{name:'Musician',cat:'origin',sum:'Gain proficiency with three Musical Instruments, and play after a Short or Long Rest to grant Heroic Inspiration to allies up to your Proficiency Bonus.'+S24},
   'Tavern Brawler':{name:'Tavern Brawler',cat:'origin',sum:'Your Unarmed Strikes deal 1d4 + Strength damage, reroll 1s on unarmed damage, can push a target 5 feet once per turn, and you are proficient with improvised weapons.'+S24},
-  Tough:{name:'Tough',cat:'origin',sum:'Your Hit Point maximum increases by twice your character level, and rises by +2 every time you gain a level.'+S24}
+  Tough:{name:'Tough',cat:'origin',sum:'Your Hit Point maximum increases by twice your character level, and rises by +2 every time you gain a level.'+S24},
+  'Inspiring Leader':{name:'Inspiring Leader',cat:'general',sum:'Increase Wisdom or Charisma by 1 (max 20). After a Short or Long Rest, give up to six allies within 30 feet Temporary Hit Points equal to your level plus the chosen ability modifier.'+S24},
+  'Fey-Touched':{name:'Fey-Touched',cat:'general',sum:'Increase Intelligence, Wisdom, or Charisma by 1 (max 20). Always have Misty Step and one level 1 Divination or Enchantment spell prepared, each castable once per Long Rest without a spell slot.'+S24},
+  'Dual Wielder':{name:'Dual Wielder',cat:'general',sum:'Increase Strength or Dexterity by 1 (max 20). After attacking with a Light weapon, make one extra Bonus Action attack with a different non-Two-Handed melee weapon, and draw or stow two such weapons at once.'+S24},
+  'Shield Master':{name:'Shield Master',cat:'general',sum:'Increase Strength by 1 (max 20). Once per turn after hitting with a melee attack while holding a Shield, bash the target (Strength save or pushed 5 feet or knocked Prone), and use your Reaction to take no damage on a successful Dexterity save.'+S24}
 };
 Object.keys(PHB_FEATS).forEach(k=>{ if(!DATA.feats[k]) DATA.feats[k]=PHB_FEATS[k]; });
 /* ---- 16 Iconic 2024 PHB Subclasses ---- */
@@ -4104,6 +4325,13 @@ const PHB_SUBS={
     {lvl:10,name:'Moonlight Step',act:'B',sum:'Teleport up to 30 feet as a Bonus Action and gain Advantage on your next attack.'+S24},
     {lvl:14,name:'Lunar Form',act:'',sum:'Deal extra Radiant damage once per turn in Wild Shape and bring an ally along with Moonlight Step.'+S24}
   ],spells:{3:['Cure Wounds','Moonbeam','Starry Wisp'],5:['Conjure Animals'],7:['Fount of Moonlight'],9:['Mass Cure Wounds']}},
+  'oath-of-ancients':{name:'Oath of the Ancients',cls:'paladin',feats:[
+    {lvl:3,name:'Oath of the Ancients Spells',act:'',sum:'Always-prepared nature and warding spells as you gain Paladin levels.'+S24},
+    {lvl:3,name:"Nature’s Wrath",act:'A',sum:'Channel Divinity: conjure spectral vines around creatures of your choice within 15 feet; targets that fail a Strength save are Restrained for 1 minute (repeating the save at the end of each turn).'+S24},
+    {lvl:7,name:'Aura of Warding',act:'',sum:'You and your allies within your Aura of Protection have Resistance to Necrotic, Psychic, and Radiant damage.'+S24},
+    {lvl:15,name:'Undying Sentinel',act:'',sum:'Once per Long Rest, when you drop to 0 Hit Points and are not killed outright, drop to 1 Hit Point instead and regain Hit Points equal to three times your Paladin level; you cannot be aged magically.'+S24},
+    {lvl:20,name:'Elder Champion',act:'B',sum:'Once per Long Rest (or by expending a level 5 spell slot), transform for 1 minute to regain 10 Hit Points each turn, cast Paladin Action spells as a Bonus Action, and give foes in your Aura Disadvantage on saves against your spells and Channel Divinity.'+S24}
+  ],spells:{3:['Ensnaring Strike','Speak with Animals'],5:['Misty Step','Moonbeam'],9:['Plant Growth','Protection from Energy'],13:['Ice Storm','Stoneskin'],17:['Commune with Nature','Tree Stride']}},
   'oath-of-vengeance':{name:'Oath of Vengeance',cls:'paladin',feats:[
     {lvl:3,name:'Oath of Vengeance Spells',act:'',sum:'Always-prepared pursuit and smiting spells.'+S24},
     {lvl:3,name:'Vow of Enmity',act:'',sum:'Channel Divinity: when you take the Attack action, gain Advantage on attack rolls against one creature within 30 feet for 1 minute.'+S24},
@@ -4154,6 +4382,9 @@ const PHB_SUBS={
   ],spells:{3:['Calm Emotions','Faerie Fire','Misty Step','Phantasmal Force','Sleep'],5:['Blink','Plant Growth'],7:['Dominate Beast','Greater Invisibility'],9:['Dominate Person','Seeming']}}
 };
 Object.keys(PHB_SUBS).forEach(k=>{ if(!DATA.subclasses[k]) DATA.subclasses[k]=PHB_SUBS[k]; });
+if(Array.isArray(DATA.gear)&&!DATA.gear.some(g=>lc(g.n)==='holy symbol')){
+  DATA.gear.push({n:'Holy Symbol',w:1,c:5,note:'Sacred amulet, emblem, or reliquary used as a Cleric or Paladin spellcasting focus.'});
+}
 })();
 
 /* ===== Preview-before-choose: one reusable bottom sheet for any list you pick from ===== */
@@ -5821,7 +6052,7 @@ ACT.inspreroll=(el)=>{ const ch=cur(); const rec=S.rolls.find(r=>r.id===el.datas
 /* ===== UI polish & micro-animations (v14). Every effect is skipped when the device asks for reduced motion. =====
    1 button press bounce (CSS) · 2 tab slide/fade · 3 cards rising in · 4 HP bar red flash / green glow · 5 level-up burst + sound
    6 equip sparkle · 7 stat count-up · 8 dice-rail pool pop (dicerail.js) · 9 checkbox / proficiency-dot / pip pop · 10 toast slide-in (CSS) */
-const POL={tab:null,char:null,hp:null,stats:{},slots:{},tapped:null};
+const POL={tab:null,char:null,hp:null,temp:null,stats:{},slots:{},tapped:null};
 function polReduced(){ try{ return matchMedia('(prefers-reduced-motion: reduce)').matches||(S.settings&&S.settings.reduceMotion); }catch(e){ return false; } }
 const TAB_ORDER=['play','skills','combat','spells','gear','notes'];
 // remember what was tapped so the re-rendered copy can "pop"
@@ -5832,8 +6063,18 @@ function polAfter(){ const ch=cur(); const m=document.querySelector('main'); if(
  const charChanged=POL.char!==ch.id; const tabChanged=POL.tab!==tab;
  if(!red&&!charChanged&&tabChanged&&POL.tab&&!window.__pgTap){ const dir=TAB_ORDER.indexOf(tab)>TAB_ORDER.indexOf(POL.tab)?'r':'l'; m.classList.remove('tabin-l','tabin-r','cardsin'); void m.offsetWidth; m.classList.add('tabin-'+dir,'cardsin'); [...m.querySelectorAll(':scope > section, :scope > .card, :scope > div.seg ~ section')].slice(0,8).forEach((s,i)=>s.style.setProperty('--d',(i*45)+'ms')); clearTimeout(POL.tt); POL.tt=setTimeout(()=>m.classList.remove('tabin-l','tabin-r','cardsin'),700); }
  // HP flash / glow
- const hpCard=m.querySelector('.card.hp'); if(hpCard&&!charChanged&&POL.hp!=null&&ch.hp!==POL.hp&&!red){ const cls=ch.hp<POL.hp?'hpflash':'hpglow'; hpCard.classList.add(cls); setTimeout(()=>hpCard&&hpCard.classList.remove(cls),650); const big=hpCard.querySelector('.hpn .big'); if(big){ big.dataset.final=String(ch.hp); polCount(big,POL.hp,ch.hp); } }
- POL.hp=ch.hp;
+ const hpCard=m.querySelector('.card.hp');
+ if(hpCard&&!charChanged&&POL.hp!=null&&ch.hp!==POL.hp&&!red){ const cls=ch.hp<POL.hp?'hpflash':'hpglow'; hpCard.classList.add(cls); setTimeout(()=>hpCard&&hpCard.classList.remove(cls),650); const big=hpCard.querySelector('.hpn .big'); if(big){ big.dataset.final=String(ch.hp); polCount(big,POL.hp,ch.hp); } }
+ const curTmp=ch.temp||0;
+ if(hpCard&&!charChanged&&POL.temp!=null&&curTmp!==POL.temp&&!red){
+   const gained=curTmp>POL.temp; const tcls=gained?'tmpglow':'tmphit';
+   hpCard.classList.remove('tmpglow','tmphit'); void hpCard.offsetWidth; hpCard.classList.add(tcls);
+   setTimeout(()=>hpCard&&hpCard.classList.remove(tcls),700);
+   const diff=curTmp-POL.temp;
+   const fl=document.createElement('span'); fl.className='tmpdelta '+(gained?'gain':'hit'); fl.textContent=(gained?'+':'\u2212')+Math.abs(diff)+' Temp';
+   const row=hpCard.querySelector('.hprow'); if(row){ row.appendChild(fl); setTimeout(()=>fl.remove(),900); }
+ }
+ POL.hp=ch.hp; POL.temp=curTmp;
  // stat count-up (AC, Initiative, Speed, PB, Passive Perception, DC, ability modifiers …)
  const newStats={}; m.querySelectorAll('.stat b, .abm b').forEach((b,i)=>{ const lab=(b.parentElement.querySelector('span')||{}).textContent||('#'+i); const key=tab+'|'+lab; const txt=b.textContent.trim(); const mm=txt.match(/^([+-]?)(\d+)(.*)$/); newStats[key]=txt; const old=POL.stats[key]; if(!red&&!charChanged&&!tabChanged&&old&&old!==txt&&mm){ const om=old.match(/^([+-]?)(\d+)/); if(om){ b.dataset.final=txt; b.dataset.sign=mm[1]; b.classList.add('statpop'); polCount(b,+(om[1]==='-'?-om[2]:om[2]),+(mm[1]==='-'?-mm[2]:mm[2]),mm[3]); setTimeout(()=>b.classList.remove('statpop'),500); } } });
  Object.assign(POL.stats,newStats);
