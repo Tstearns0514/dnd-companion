@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="build-id" content="3214857092">
+<html lang="en"><head><meta charset="utf-8"><meta name="build-id" content="e8539338db">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -2708,7 +2708,7 @@ function tabPlay(ch){
    <div class="row3"><button class="btn dmg" data-a="hpdmg">Damage</button><button class="btn heal" data-a="hpheal">Heal</button><button class="btn" data-a="hptemp">Temporary HP</button></div>
    ${hint('Enter a number, then tap Damage, Heal or Temporary HP. The quick buttons below change Hit Points by 1 or 5.')}<div class="qk"><button data-a="hpq" data-v="-5" aria-label="Lose 5 Hit Points">−5</button><button data-a="hpq" data-v="-1">−1</button><button data-a="hpq" data-v="1">+1</button><button data-a="hpq" data-v="5">+5</button></div></section>`;
   if(ch.hp<=0) h+=`<section class="card"><h3>Death Saving Throws ${infoBtn('Death Saving Throws')}</h3><div class="ds"><div><span>Successes</span>${pips(3,ch.death.s,'dss')}</div><div><span>Failures</span>${pips(3,ch.death.f,'dsf')}</div></div><button class="btn" data-a="dsroll">Roll a Death Saving Throw</button>${hint('Roll a d20 on your turn: 10 or higher is a success, 9 or lower a failure. Three successes: stable. Three failures: you die.')}</section>`;
-  h+=`<section class="stats">${[['AC',ac.total,'Armor Class'],['Initiative',sgn(initBonus(ch)),'Initiative'],['Speed',sp.total+' ft','Speed'],['Proficiency Bonus',sgn(profBonus(ch)),'Proficiency Bonus'],['Passive Perception',se.pp,'Passive Perception'],ci.ab?['Spell Save DC',spellDC(ch),'Spell Save DC']:['Hit Point Dice',hd.map(x=>(x.total-x.used)+'d'+x.die).join(' '),'Hit Point Dice']].map(([l,v,g])=>`<div class="stat"><b>${v}</b><span>${l}</span>${infoBtn(g)}</div>`).join('')}</section>`;
+  h+=`<section class="stats">${[['AC',ac.total,'Armor Class'],['Initiative',sgn(initBonus(ch))+(ch.initAdv?' Adv':''),'Initiative'],['Speed',sp.total+' ft','Speed'],['Proficiency Bonus',sgn(profBonus(ch)),'Proficiency Bonus'],['Passive Perception',se.pp,'Passive Perception'],ci.ab?['Spell Save DC',spellDC(ch),'Spell Save DC']:['Hit Point Dice',hd.map(x=>(x.total-x.used)+'d'+x.die).join(' '),'Hit Point Dice']].map(([l,v,g])=>`<div class="stat"><b>${v}</b><span>${l}</span>${infoBtn(g)}</div>`).join('')}</section>`;
   h+=`<p class="hint ctr">Tap any stat to see what it means. Tap a skill on the Skills tab to roll it.</p>`;
   h+=`<section class="card flags"><span class="ibwrap"><button class="chip ${ch.insp?'on':''}" data-a="insp">★ Heroic Inspiration</button>${infoBtn('Heroic Inspiration')}</span>
    <div class="exh"><span>Exhaustion ${infoBtn('Exhaustion')}</span><button data-a="exh" data-v="-1">−</button><b>${ch.exh}</b><button data-a="exh" data-v="1">+</button></div>
@@ -2758,11 +2758,11 @@ function tabSkills(ch){
   h+=`<section class="card"><h3>Skills</h3><div class="list">${SKILLS.map(s=>`<button class="line" data-a="rollcheck" data-t="skill" data-k="${s[0]}"><span class="pmark" data-m="${pmk(skillMult(ch,s[0]))}"></span><span>${s[0]} <small>${s[1].toUpperCase()}</small>${s[0]==='Stealth'&&typeof stealthDisadv==='function'&&stealthDisadv(ch)?' <em class="sdis">Disadv. (armor)</em>':''}</span><b>${sgn(skillBonus(ch,s))}</b></button>`).join('')}</div><p class="mut sm">● proficient · ◆ expertise · ◐ half (Jack of All Trades). Tap to roll.</p></section>`;
   h+=`<section class="card"><h3>Senses</h3><div class="stats three"><div class="stat"><b>${se.pp}</b><span>Passive Perception</span></div><div class="stat"><b>${se.pi}</b><span>Passive Insight</span></div><div class="stat"><b>${se.pinv}</b><span>Passive Investigation</span></div></div><p>${se.list.length?se.list.map(esc).join(' · '):'<span class="mut">No special senses</span>'}</p></section>`;
   h+=`<section class="card"><h3>Proficiencies & languages</h3><p><b>Armor:</b> ${[...profArmor(ch)].map(cap).join(', ')||'None'}</p><p><b>Weapons:</b> ${esc(weaponProfText(ch))}</p><p><b>Tools:</b> ${esc(ch.tools.join(', ')||'None')}</p><p><b>Languages:</b> ${esc(ch.languages.join(', ')||'None')}</p></section>`;
-  h+=`<button class="btn" data-a="rollinit">Roll initiative (${sgn(initBonus(ch))})</button>`;
+  h+=`<button class="btn" data-a="rollinit">Roll initiative (${sgn(initBonus(ch))}${ch.initAdv?' · Adv':''})</button>`;
   return h;
 }
 function weaponProfText(ch){ const s=new Set(); ch.classes.forEach((c,i)=>{ const d=getClass(c.id); if(d&&i===0) d.wpn.forEach(w=>s.add(w)); else if(d&&/martial/i.test(d.mcprof)) { s.add('Martial Weapons'); } }); (ch.weaponProf||[]).forEach(w=>s.add(w)); return [...s].join(', ')||'None'; }
-ACT.rollinit=()=>rollD20('Initiative',initBonus(cur()));
+ACT.rollinit=()=>rollD20('Initiative',initBonus(cur()),cur().initAdv?'adv':undefined);
 /* ---- Combat tab ---- */
 function tabCombat(ch){
   const seg=S.ui.cseg||'actions';
@@ -7379,4 +7379,751 @@ function phbPrompt(){ const L=phbConflicts(); if(!L.length||isModal()) return;
 ACT.phbuse=()=>{ const L=phbConflicts(); const set=new Set(L.map(s=>lc(s.n))); S.custom.phbReplaced=(S.custom.phbReplaced||[]).concat(clone(L)); S.custom.spells=S.custom.spells.filter(s=>!set.has(lc(s.n))); save(); closeModal(); render(); toast('Now using the built-in '+L.length+' spell'+(L.length>1?'s':'')); };
 ACT.phbkeep=()=>{ S.custom.phbKeep=(S.custom.phbKeep||[]).concat(phbConflicts().map(s=>s.n)); save(); closeModal(); toast('Kept your custom spells'); };
 setTimeout(()=>{ try{ phbPrompt(); }catch(e){ console.warn(e); } },1800);
+
+/* ===== v21.9: External character JSON schema adapter =====
+   Auto-detects external character JSON files (class, level, ability_scores, armor_configuration,
+   spellcasting, inventory, features, familiar, roleplay, etc.) and adapts them into native
+   dnd-sheet characters for BOTH Menu -> Import (JSON) and Menu -> Update from file. */
+
+function isExternalCharJSON(obj){
+  if(!obj||typeof obj!=='object'||Array.isArray(obj)) return false;
+  if(obj.classes||obj.state||obj.chars) return false;
+  return typeof obj.class==='string'&&obj.level!=null&&!!obj.ability_scores&&
+    !!(obj.source_character_id||obj.armor_configuration||obj.spellcasting||obj.inventory||obj.skill_checks||obj.hp);
+}
+
+function extMatchClass(name){
+  const q=lc(String(name||'').trim());
+  const all=Object.entries(DATA.classes||{});
+  const hit=all.find(([id,d])=>id===q||lc(d.name)===q);
+  return hit?hit[0]:(q.replace(/[^a-z0-9]+/g,'-')||'fighter');
+}
+
+function extMatchSubclass(clsId,name){
+  if(!name) return '';
+  const q=lc(String(name).trim());
+  const slug=q.replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  const norm=s=>lc(String(s||'')).replace(/\bof the\b/g,'of').replace(/[^a-z0-9]+/g,' ').trim();
+  const qn=norm(q);
+  const subs=allSubs(clsId);
+  let hit=subs.find(([id,s])=>id===q||id===slug||lc(s.name)===q||norm(s.name)===qn);
+  if(!hit) hit=subs.find(([id,s])=>lc(s.name).includes(q)||q.includes(lc(s.name)));
+  return hit?hit[0]:'';
+}
+
+function extMatchSpecies(spRaw){
+  const nm=typeof spRaw==='object'&&spRaw?(spRaw.name||''):String(spRaw||'');
+  const lin=typeof spRaw==='object'&&spRaw?(spRaw.lineage||spRaw.subrace||''):'';
+  const sz=(typeof spRaw==='object'&&spRaw&&spRaw.size)||'Medium';
+  const q=lc(nm.trim());
+  const all=Object.entries(DATA.species||{}).concat(Object.entries((S&&S.custom&&S.custom.species)||{}));
+  const hit=all.find(([id,d])=>d&&(id===q||lc(d.name)===q));
+  const id=hit?hit[0]:'human';
+  const def=hit?hit[1]:getSpecies(id);
+  let opt='';
+  if(lin&&def){
+    opt=(typeof resolveSpeciesOpt==='function'?resolveSpeciesOpt(def,lin):'')||lin;
+  }
+  return {id,opt,size:sz};
+}
+
+function extMatchBg(bgRaw){
+  const nm=typeof bgRaw==='object'&&bgRaw?(bgRaw.name||bgRaw.id||''):String(bgRaw||'');
+  const q=lc(nm.trim());
+  const slug=q.replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  const all=Object.entries(DATA.backgrounds||{}).concat(Object.entries((S&&S.custom&&S.custom.backgrounds)||{}));
+  const hit=all.find(([id,d])=>d&&(id===q||id===slug||lc(d.name)===q));
+  const id=hit?hit[0]:(slug||'acolyte');
+  const def=hit?hit[1]:getBg(id);
+  return {id,feat:def&&def.feat?def.feat:''};
+}
+
+function extMatchFeat(name){
+  const raw=String(name||'').trim();
+  const base=raw.replace(/\s*\([^)]*\)\s*$/,'').trim();
+  const all=allFeats();
+  const exact=all.find(f=>lc(f.name||f.n)===lc(raw));
+  if(exact) return exact.name||exact.n;
+  const byBase=all.find(f=>lc(f.name||f.n)===lc(base));
+  return byBase?raw:raw;
+}
+
+function extAdaptCompanion(o,type){
+  if(!o||typeof o!=='object'||typeof cmpTemplate!=='function') return null;
+  const kind=type||o.type||'familiar';
+  const c=cmpTemplate(kind==='familiar'?'familiar':kind==='mount'?'mount':'custom');
+  c.type=kind;
+  c.name=o.name||c.name||'Companion';
+  c.species=o.form||o.species||c.species||'';
+  c.size=o.size||c.size||'Tiny';
+  c.creatureType=o.creature_type||o.creatureType||c.creatureType||'Fey';
+  c.sex=o.sex||'';
+  c.appearance=o.appearance||'';
+  if(o.dismissed===true||/dismiss/i.test(String(o.status||''))) c.status='dismissed';
+  else if(/stabl/i.test(String(o.status||''))) c.status='stabled';
+  else c.status='active';
+  const ab=o.ability_scores||o.abilities||o.ab;
+  if(ab&&typeof CMP_AB!=='undefined'){
+    CMP_AB.forEach(k=>{
+      const v=ab[k]??ab[k.toUpperCase()]??ab[cap(k)];
+      const n=typeof v==='object'&&v?v.score:v;
+      if(+n>0) c.ab[k]=+n;
+    });
+  }
+  if(o.armor_class!=null) c.ac=+o.armor_class;
+  else if(o.ac!=null) c.ac=+o.ac;
+  const hp=o.hp;
+  if(hp&&typeof hp==='object'){
+    c.hpMax=+hp.max||c.hpMax||1;
+    c.hp=hp.current!=null?+hp.current:c.hpMax;
+    c.temp=+(hp.temporary||hp.temp||0);
+  } else if(o.hpMax!=null){
+    c.hpMax=+o.hpMax; c.hp=o.hp!=null?+o.hp:c.hpMax; c.temp=+(o.temp||0);
+  }
+  const sp={};
+  if(o.speed_ft!=null) sp.walk=+o.speed_ft;
+  if(o.fly_speed_ft) sp.fly=+o.fly_speed_ft;
+  if(o.swim_speed_ft) sp.swim=+o.swim_speed_ft;
+  if(o.climb_speed_ft) sp.climb=+o.climb_speed_ft;
+  if(Object.keys(sp).length) c.speeds=sp;
+  if(o.skills&&typeof o.skills==='object') c.skills=Object.assign({},o.skills);
+  const senses=[];
+  if(o.darkvision_ft) senses.push('Darkvision '+o.darkvision_ft+' ft.');
+  if(o.blindsight_ft) senses.push('Blindsight '+o.blindsight_ft+' ft.');
+  if(o.passive_perception!=null) senses.push('Passive Perception '+o.passive_perception);
+  if(o.telepathy_ft) senses.push('Telepathy '+o.telepathy_ft+' ft.');
+  if(senses.length) c.senses=senses.join(' · ');
+  if(Array.isArray(o.features)&&o.features.length) c.traits=o.features.join('\n');
+  else if(typeof o.traits==='string') c.traits=o.traits;
+  if(Array.isArray(o.conditions)) c.conditions=o.conditions.slice();
+  const bx=o.bond_xp??o.bondXP??(o.bond&&typeof o.bond==='object'?o.bond.xp:null);
+  if(bx!=null) c.bond.xp=+bx||0;
+  if(o.bond_progression&&Array.isArray(o.bond_progression.ranks)&&o.bond_progression.ranks.length){
+    const tplRanks=c.bond.ranks||[];
+    c.bond.ranks=o.bond_progression.ranks.map((r,idx)=>{
+      const base=tplRanks[idx]||{};
+      return {n:r.rank!=null?+r.rank:(idx+1),name:r.name||base.name||('Rank '+(idx+1)),xp:+r.xp||0,benefit:r.benefit||base.benefit||'',fx:base.fx||[]};
+    });
+  }
+  if(o.bond_progression&&Array.isArray(o.bond_progression.award_history)){
+    c.bond.history=o.bond_progression.award_history.map(h=>({
+      ts:Date.now(),xp:+h.xp||0,reason:(h.time?h.time+': ':'')+(h.reason||'')
+    }));
+  }
+  // Mark already-unlocked ranks as applied with empty fx because imported stats already reflect unlocked bond benefits
+  c.bond.applied=[];
+  const curRank=(o.bond_level!=null?+o.bond_level:0);
+  (c.bond.ranks||[]).forEach((r,idx)=>{
+    if((curRank>0&&r.n<=curRank)||(curRank===0&&(c.bond.xp||0)>=(+r.xp||0))){
+      c.bond.applied.push({key:String(r.n),fx:[],benefit:r.benefit||''});
+    }
+  });
+  const noteParts=[];
+  if(o.status) noteParts.push('Status: '+o.status);
+  if(o.standing_orders) noteParts.push('Standing orders: '+o.standing_orders);
+  if(o.current_location||o.location) noteParts.push('Location: '+(o.current_location||o.location));
+  if(o.last_report) noteParts.push('Last report: '+o.last_report);
+  if(o.relationship) noteParts.push('Relationship: '+o.relationship);
+  if(o.notes) noteParts.push(typeof o.notes==='string'?o.notes:JSON.stringify(o.notes));
+  c.notes=noteParts.join('\n\n');
+  return c;
+}
+
+function extBuildNotes(raw){
+  const notes=[];
+  const addNote=(title,tag,body,pinned)=>{
+    const b=String(body||'').trim();
+    if(!b) return;
+    notes.push({id:uid(),title,tag:tag||'General',pinned:!!pinned,body:b,ts:now(),updated:now()});
+  };
+  // 1. Roleplay & Personality
+  if(raw.roleplay&&typeof raw.roleplay==='object'){
+    const rp=raw.roleplay;
+    const lines=[];
+    if(rp.title) lines.push('Title: '+rp.title);
+    if(rp.alignment) lines.push('Alignment: '+rp.alignment);
+    if(rp.faith) lines.push('Faith: '+rp.faith);
+    if(Array.isArray(rp.personality)&&rp.personality.length) lines.push('Personality: '+rp.personality.join(', '));
+    else if(typeof rp.personality==='string'&&rp.personality) lines.push('Personality: '+rp.personality);
+    if(rp.beliefs) lines.push('Beliefs: '+rp.beliefs);
+    if(rp.known_ambition) lines.push('Ambition: '+rp.known_ambition);
+    if(rp.habits) lines.push('Habits: '+rp.habits);
+    if(rp.dynamic) lines.push('Party dynamic: '+rp.dynamic);
+    if(rp.history) lines.push('\nHistory:\n'+rp.history);
+    if(rp.physical_appearance) lines.push('\nAppearance:\n'+rp.physical_appearance);
+    addNote('Roleplay & Personality','General',lines.join('\n'),true);
+  }
+  // 2. Active Effects & Temporary HP
+  const effLines=[];
+  if(raw.temporary_hp_source) effLines.push('Temporary HP source: '+raw.temporary_hp_source);
+  if(Array.isArray(raw.active_effects)&&raw.active_effects.length){
+    raw.active_effects.forEach(e=>effLines.push('• '+(typeof e==='string'?e:(e.name||e.effect||JSON.stringify(e)))));
+  }
+  if(Array.isArray(raw.active_species_effects)&&raw.active_species_effects.length){
+    raw.active_species_effects.forEach(e=>effLines.push('• '+(typeof e==='string'?e:JSON.stringify(e))));
+  }
+  if(effLines.length) addNote('Active Effects & Temporary HP','Session',effLines.join('\n'),false);
+  // 3. Location & Status
+  const stLines=[];
+  if(raw.current_location) stLines.push('Location: '+raw.current_location);
+  if(raw.rest_status&&typeof raw.rest_status==='object'){
+    Object.entries(raw.rest_status).forEach(([k,v])=>{ if(v!=null&&v!=='') stLines.push(k.replace(/_/g,' ')+': '+v); });
+  } else if(typeof raw.rest_status==='string'&&raw.rest_status) stLines.push('Rest status: '+raw.rest_status);
+  if(raw.last_long_rest_completed) stLines.push('Last long rest: '+raw.last_long_rest_completed);
+  if(raw.next_long_rest_eligible) stLines.push('Next long rest eligible: '+raw.next_long_rest_eligible);
+  if(stLines.length) addNote('Location & Campaign Status','Session',stLines.join('\n'),false);
+  // 4. Off-person gear (wagon / horses / loaned)
+  const gearBlocks=[];
+  const fmtGearArr=(label,arr)=>{
+    if(!Array.isArray(arr)||!arr.length) return;
+    const items=arr.map(x=>{
+      if(typeof x==='string') return '• '+x;
+      const nm=x.name||x.item||'Item';
+      const q=x.quantity??x.qty;
+      const nt=x.notes?(' — '+x.notes):'';
+      return '• '+nm+(q!=null&&q!==1?' (×'+q+')':'')+nt;
+    });
+    gearBlocks.push(label+':\n'+items.join('\n'));
+  };
+  fmtGearArr('On wagon',raw.owned_gear_on_wagon);
+  fmtGearArr('On riding horses',raw.owned_gear_on_riding_horses);
+  fmtGearArr('Deployed / loaned',raw.owned_gear_deployed_or_loaned);
+  if(gearBlocks.length) addNote('Off-Person Gear (Wagon & Mounts)','Lore',gearBlocks.join('\n\n'),false);
+  return notes;
+}
+
+function adaptExternalChar(raw){
+  const ch=blankChar();
+  const clsId=extMatchClass(raw.class);
+  const lvl=Math.max(1,Math.min(20,+raw.level||1));
+  const subId=extMatchSubclass(clsId,raw.subclass);
+  const clsDef=getClass(clsId);
+
+  ch.name=String(raw.name||'Imported Hero').trim();
+  if(raw.source_character_id) ch.sourceId=String(raw.source_character_id);
+  ch.classes=[{id:clsId,level:lvl,sub:subId}];
+  ch.species=extMatchSpecies(raw.species);
+  ch.size=ch.species.size||'Medium';
+  ch.bg=extMatchBg(raw.background);
+  ch.choices={};
+
+  // Ability scores: base, bgBonus, asi, misc
+  const baseSrc=raw.base_scores||raw.ability_scores||{};
+  const bgSrc=raw.background_bonuses||{};
+  const finalSrc=raw.ability_scores||baseSrc;
+  ch.base={}; ch.bgBonus={}; ch.asi={}; ch.misc={};
+  AB.forEach(k=>{
+    const b=+(baseSrc[k]??baseSrc[k.toUpperCase()]??10);
+    const bg=+(bgSrc[k]??bgSrc[k.toUpperCase()]??0);
+    const fin=+(finalSrc[k]??finalSrc[k.toUpperCase()]??(b+bg));
+    ch.base[k]=b;
+    if(bg) ch.bgBonus[k]=bg;
+    const diff=fin-(b+bg);
+    if(diff>0){
+      const capped=Math.min(20,b+bg+diff);
+      const asiAdd=capped-(b+bg);
+      if(asiAdd>0) ch.asi[k]=asiAdd;
+      if(fin>20) ch.misc[k]=fin-20;
+    } else if(diff<0){
+      ch.misc[k]=diff;
+    }
+  });
+
+  // Saving throws
+  ch.saves={};
+  if(raw.saving_throws&&typeof raw.saving_throws==='object'){
+    AB.forEach(k=>{
+      const sv=raw.saving_throws[k]||raw.saving_throws[k.toUpperCase()];
+      if(sv&&(sv.proficient===true||sv===true)) ch.saves[k]=true;
+    });
+  } else if(clsDef&&clsDef.saves){
+    clsDef.saves.forEach(k=>ch.saves[k]=true);
+  }
+
+  // Skills & expertise
+  ch.skills={};
+  const expertiseSkills=[];
+  if(raw.skill_checks&&typeof raw.skill_checks==='object'){
+    Object.entries(raw.skill_checks).forEach(([sk,v])=>{
+      const m=typeof v==='object'&&v?(+v.proficiency_multiplier||0):(+v||0);
+      if(m>0){
+        ch.skills[sk]=m;
+        if(m>=2) expertiseSkills.push(sk);
+      }
+    });
+  }
+  if(expertiseSkills.length){
+    if(clsId==='rogue'||clsId==='bard'||clsId==='ranger') ch.choices['expertise:'+clsId]=expertiseSkills.slice();
+    else if(clsId==='wizard') ch.choices['scholar:wizard']=expertiseSkills.slice();
+  }
+
+  // Proficiencies & languages
+  if(Array.isArray(raw.languages)&&raw.languages.length){
+    ch.languages=raw.languages.slice();
+    if(clsId==='rogue'){
+      const extraLangs=raw.languages.filter(l=>!/^(common|thieves'?\s*cant)$/i.test(l));
+      if(extraLangs.length) ch.choices['langs:rogue']=[extraLangs[0]];
+    }
+  }
+  if(Array.isArray(raw.tool_proficiencies)) ch.tools=raw.tool_proficiencies.slice();
+  if(Array.isArray(raw.weapon_proficiencies)){
+    ch.weaponProf=raw.weapon_proficiencies.map(w=>{
+      const l=lc(w);
+      if(l==='simple') return 'Simple Weapons';
+      if(l==='martial') return 'Martial Weapons';
+      return w;
+    });
+  }
+  if(Array.isArray(raw.armor_training)){
+    ch.extraArmor=raw.armor_training.map(a=>{
+      const l=lc(a);
+      if(l.startsWith('shield')) return 'shield';
+      if(l.startsWith('light')) return 'light';
+      if(l.startsWith('medium')) return 'medium';
+      if(l.startsWith('heavy')) return 'heavy';
+      return l;
+    });
+  }
+
+  // Divine Order / Primal Order detection
+  const classFeatText=(raw.features&&Array.isArray(raw.features.class)?raw.features.class:[]).map(f=>typeof f==='string'?f:(f.name+' '+(f.summary||''))).join(' \n ');
+  if(clsId==='cleric'){
+    if(/\bThaumaturge\b/i.test(classFeatText)){ ch.order='Thaumaturge'; ch.choices['order:cleric']=['Thaumaturge']; }
+    else if(/\bProtector\b/i.test(classFeatText)){ ch.order='Protector'; ch.choices['order:cleric']=['Protector']; }
+  } else if(clsId==='druid'){
+    if(/\bMagician\b/i.test(classFeatText)){ ch.order='Magician'; ch.choices['porder:druid']=['Magician']; }
+    else if(/\bWarden\b/i.test(classFeatText)){ ch.order='Warden'; ch.choices['porder:druid']=['Warden']; }
+  }
+  if(subId) ch.choices['subclass:'+clsId]=[subId];
+
+  // Weapon Masteries
+  ch.masteries=Array.isArray(raw.masteries)?raw.masteries.slice():[];
+  if(ch.masteries.length) ch.choices['mastery:'+clsId]=ch.masteries.slice();
+
+  // Feats (including Magic Initiate, Fey-Touched, Fighting Style)
+  ch.feats=[];
+  const bgDef=getBg(ch.bg);
+  const bgFeatName=bgDef&&bgDef.feat?bgDef.feat:'';
+  const seenFeat=new Set();
+  const addFeat=(name,src,extra)=>{
+    const nm=extMatchFeat(name);
+    const key=lc(nm);
+    if(seenFeat.has(key)) return;
+    seenFeat.add(key);
+    ch.feats.push(Object.assign({name:nm,src:src||'Imported'},extra||{}));
+  };
+  const scRaw=raw.spellcasting||{};
+  const rawCantrips=scRaw.cantrips||{};
+  const rawAlways=scRaw.always_prepared||{};
+
+  (raw.feat_names||[]).forEach(fn=>{
+    const isBg=bgFeatName&&(lc(fn)===lc(bgFeatName)||(/^magic initiate/i.test(bgFeatName)&&/^magic initiate/i.test(fn)));
+    const src=isBg?('Background: '+(bgDef?bgDef.name:ch.bg.id)):('Level '+lvl);
+    const extra={};
+    // Attach Magic Initiate spells
+    if(/^magic initiate/i.test(fn)){
+      const miCKey=Object.keys(rawCantrips).find(k=>/magic initiate/i.test(k));
+      const miSKey=Object.keys(rawAlways).find(k=>/magic initiate/i.test(k));
+      const miC=miCKey&&Array.isArray(rawCantrips[miCKey])?rawCantrips[miCKey]:[];
+      const miS=miSKey&&Array.isArray(rawAlways[miSKey])?rawAlways[miSKey]:[];
+      const allMi=miC.concat(miS);
+      if(allMi.length) extra.spells=allMi.slice();
+      if(miC.length||miS.length){
+        ch.miSpells={c1:miC[0]||'',c2:miC[1]||'',l1:miS[0]||''};
+      }
+    }
+    // Attach Fey-Touched / Shadow-Touched spells
+    if(/fey[- ]touched/i.test(fn)){
+      const ftKey=Object.keys(rawAlways).find(k=>/fey[- ]touched/i.test(k));
+      if(ftKey&&Array.isArray(rawAlways[ftKey])) extra.spells=rawAlways[ftKey].slice();
+    }
+    if(/shadow[- ]touched/i.test(fn)){
+      const stKey=Object.keys(rawAlways).find(k=>/shadow[- ]touched/i.test(k));
+      if(stKey&&Array.isArray(rawAlways[stKey])) extra.spells=rawAlways[stKey].slice();
+    }
+    addFeat(fn,src,extra);
+  });
+
+  // Fighting Style detection (progression.selections.fighting_style, raw.fighting_style, armor_configuration, class features)
+  const fsNames=['Defense','Dueling','Archery','Great Weapon Fighting','Two-Weapon Fighting','Protection','Interception','Blind Fighting','Thrown Weapon Fighting','Unarmed Fighting','Blessed Warrior','Druidic Warrior'];
+  let fsFound=(raw.progression&&raw.progression.selections&&raw.progression.selections.fighting_style)||raw.fighting_style||'';
+  if(!fsFound&&raw.armor_configuration&&/\bDefense\b/i.test(raw.armor_configuration)) fsFound='Defense';
+  if(!fsFound){
+    fsFound=fsNames.find(n=>new RegExp('Fighting Style[:\\s-]+'+n,'i').test(classFeatText))||'';
+  }
+  if(fsFound){
+    const matchedFS=fsNames.find(n=>lc(n)===lc(fsFound))||fsFound;
+    addFeat(matchedFS,'Fighting Style ('+(clsDef?clsDef.name:clsId)+')');
+  }
+
+  // Spells (cantrips, prepared, always_prepared, spellbook, slots)
+  ch.spells=[];
+  const isWiz=clsId==='wizard';
+  const spellMap=new Map();
+  const upsertSpell=(rawName,patch)=>{
+    const sp=spellByName(rawName);
+    const nm=sp?sp.n:String(rawName||'').trim();
+    if(!nm) return;
+    const key=lc(nm);
+    if(spellMap.has(key)){
+      const ex=spellMap.get(key);
+      if(patch.prep) ex.prep=true;
+      if(patch.always) ex.always=true;
+      if(patch.book) ex.book=true;
+      if(patch.src&&(!ex.src||ex.src==='book'||ex.src==='class')) ex.src=patch.src;
+    } else {
+      const entry={name:nm,prep:!!patch.prep};
+      if(patch.always) entry.always=true;
+      if(patch.book) entry.book=true;
+      if(patch.src) entry.src=patch.src;
+      spellMap.set(key,entry);
+      ch.spells.push(entry);
+    }
+  };
+
+  if(scRaw&&typeof scRaw==='object'){
+    if(scRaw.ability) ch.spellAb=lc(scRaw.ability);
+    // Cantrips
+    if(Array.isArray(rawCantrips)){
+      rawCantrips.forEach(n=>upsertSpell(n,{prep:false,src:'class'}));
+    } else if(rawCantrips&&typeof rawCantrips==='object'){
+      Object.entries(rawCantrips).forEach(([srcKey,arr])=>{
+        if(!Array.isArray(arr)) return;
+        const isSpecies=/high elf|drow|wood elf|elf|tiefling|gnome|species/i.test(srcKey);
+        const isFeat=/magic initiate|fey[- ]touched|shadow[- ]touched|telekinetic/i.test(srcKey);
+        if(/high elf/i.test(srcKey)&&arr[0]) ch.highElfCantrip=arr[0];
+        arr.forEach(n=>upsertSpell(n,{
+          prep:false,
+          always:isSpecies||isFeat,
+          src:isSpecies?'species':isFeat?srcKey:'class'
+        }));
+      });
+    }
+    // Spellbook (Wizard)
+    if(Array.isArray(scRaw.spellbook)){
+      scRaw.spellbook.forEach(n=>upsertSpell(n,{prep:false,book:true,src:'book'}));
+    }
+    // Prepared class spells
+    const prepList=Array.isArray(scRaw.prepared_class)?scRaw.prepared_class:(Array.isArray(scRaw.prepared)?scRaw.prepared:[]);
+    prepList.forEach(n=>upsertSpell(n,{prep:true,book:isWiz?true:undefined,src:'class'}));
+    // Always prepared spells
+    if(Array.isArray(rawAlways)){
+      rawAlways.forEach(n=>upsertSpell(n,{prep:true,always:true,src:'always'}));
+    } else if(rawAlways&&typeof rawAlways==='object'){
+      Object.entries(rawAlways).forEach(([srcKey,arr])=>{
+        if(!Array.isArray(arr)) return;
+        const isSpecies=/high elf|drow|wood elf|elf|tiefling|gnome|species/i.test(srcKey);
+        arr.forEach(n=>upsertSpell(n,{
+          prep:true,
+          always:true,
+          src:isSpecies?'species':srcKey
+        }));
+      });
+    }
+    // Spell slots used
+    ch.slotsUsed=Array(9).fill(0);
+    if(scRaw.slots&&typeof scRaw.slots==='object'){
+      Object.entries(scRaw.slots).forEach(([lvKey,info])=>{
+        const idx=(+lvKey)-1;
+        if(idx>=0&&idx<9&&info&&info.max!=null&&info.remaining!=null){
+          ch.slotsUsed[idx]=Math.max(0,(+info.max)-(+info.remaining));
+        }
+      });
+    }
+    if(typeof scRaw.concentration==='string'&&scRaw.concentration.trim()){
+      ch.conc=scRaw.concentration.trim();
+    }
+  }
+
+  // HP, Temp HP, Hit Dice, Speed, Darkvision, Initiative Advantage
+  ch.hpMode='auto';
+  const hd=clsDef?clsDef.hd:8;
+  ch.hpGains=[];
+  for(let i=0;i<lvl;i++) ch.hpGains.push({cls:clsId,val:i===0?hd:avgHp(hd)});
+  if(raw.hp&&typeof raw.hp==='object'){
+    const targetMax=+(raw.hp.max||maxHP(ch));
+    const calc=maxHP(ch);
+    if(calc!==targetMax) ch.hpBonus=(ch.hpBonus||0)+(targetMax-calc);
+    ch.hp=raw.hp.current!=null?+raw.hp.current:targetMax;
+    ch.temp=+(raw.hp.temporary||raw.hp.temp||0);
+    ch.tempMax=ch.temp>0?ch.temp:0;
+  } else {
+    ch.hp=maxHP(ch);
+  }
+  if(raw.hit_dice&&raw.hit_dice.max!=null&&raw.hit_dice.remaining!=null){
+    ch.hdUsed[clsId]=Math.max(0,(+raw.hit_dice.max)-(+raw.hit_dice.remaining));
+  }
+  if(raw.initiative_advantage) ch.initAdv=true;
+  if(raw.speed_ft!=null&&+raw.speed_ft>0){
+    const spDef=getSpecies(ch.species.id);
+    if(!spDef||+raw.speed_ft!==(spDef.speed||30)) ch.speed.base=+raw.speed_ft;
+  }
+  if(raw.darkvision_ft!=null){
+    const spDef=getSpecies(ch.species.id);
+    if(!spDef||+raw.darkvision_ft!==(spDef.dv||0)) ch.dvOverride=+raw.darkvision_ft;
+  }
+  ch.conditions=Array.isArray(raw.conditions)?raw.conditions.slice():[];
+  ch.exh=+raw.exhaustion||0;
+  ch.insp=!!raw.heroic_inspiration;
+
+  // Currency
+  if(raw.currency&&typeof raw.currency==='object'){
+    ['cp','sp','ep','gp','pp'].forEach(k=>{ ch.coins[k]=+(raw.currency[k]||0); });
+  }
+
+  // Inventory
+  ch.inventory=[];
+  if(Array.isArray(raw.inventory)){
+    raw.inventory.forEach(entry=>{
+      if(typeof entry==='string'){ ch.inventory.push(makeItem(entry,1)); return; }
+      if(!entry||typeof entry!=='object') return;
+      const nm=String(entry.name||entry.item||'Item').trim();
+      const qty=entry.quantity!=null?+entry.quantity:(entry.qty!=null?+entry.qty:1);
+      const uw=entry.unit_weight_lb!=null?+entry.unit_weight_lb:(entry.weight_lb!=null?+entry.weight_lb:null);
+      const noteParts=[];
+      if(entry.notes) noteParts.push(String(entry.notes));
+      const it=makeItem(nm,qty,uw,noteParts.length?{notes:noteParts.join(' · ')}:{});
+      // Keep exact custom/keepsake name while retaining ref for known items
+      if(it.name!==nm){
+        const def=findItemDef(nm);
+        if(!def||lc(def.n)!==lc(nm)) it.name=nm;
+      }
+      if(entry.total_weight_lb===0&&entry.unit_weight_lb>0&&/anchored|deployed|wagon/i.test(nm+' '+(entry.notes||''))){
+        it.w=0;
+      }
+      ch.inventory.push(it);
+    });
+  }
+
+  // Auto-equip armor, shield, and weapons from armor_configuration & attacks
+  const acfg=lc(raw.armor_configuration||'');
+  if(acfg&&!/^no armor\b/.test(acfg)){
+    const armors=ch.inventory.filter(i=>i.kind==='armor');
+    const matchedArmor=armors.find(a=>acfg.includes(lc(a.ref||a.name))||acfg.includes(lc(a.name).replace(/\s+armor$/,'')));
+    if(matchedArmor) matchedArmor.eq=true;
+    if(/\bshield\b/.test(acfg)){
+      const sh=ch.inventory.find(i=>i.kind==='shield');
+      if(sh) sh.eq=true;
+    }
+  }
+  if(Array.isArray(raw.attacks)){
+    raw.attacks.forEach(atk=>{
+      const wn=lc(atk&&(atk.weapon||atk.name)||'');
+      if(!wn||wn==='unarmed strike') return;
+      const wItem=ch.inventory.find(i=>i.kind==='weapon'&&(lc(i.ref||i.name)===wn||lc(i.name)===wn));
+      if(wItem) wItem.eq=true;
+    });
+  }
+
+  // Resources (sync built-in auto resources first, then merge/add from raw.features.resources)
+  syncResources(ch);
+  const rawRes=(raw.features&&raw.features.resources)||raw.resources||{};
+  if(rawRes&&typeof rawRes==='object'&&!Array.isArray(rawRes)){
+    Object.entries(rawRes).forEach(([rName,info])=>{
+      if(!info||typeof info!=='object') return;
+      const max=+info.max||1;
+      const rem=info.remaining!=null?+info.remaining:max;
+      const used=Math.max(0,max-rem);
+      const rn=lc(rName);
+      const existing=ch.resources.find(r=>lc(r.name)===rn||lc(r.name).startsWith(rn+' ')||lc(r.name).startsWith(rn+'(')||rn.startsWith(lc(r.name)));
+      if(existing){
+        existing.max=max;
+        existing.used=Math.min(used,max);
+      } else {
+        const rst=lc(info.reset||'');
+        const rType=/short/.test(rst)&&!/long/.test(rst)?'short':/consumable|manual/.test(rst)?'manual':'long';
+        const sr=/short rest restores one/.test(rst)?1:0;
+        ch.resources.push({id:uid(),name:rName,max,used:Math.min(used,max),r:rType,sr});
+      }
+    });
+  }
+
+  // Familiar / Companions
+  ch.companions=[];
+  if(scRaw&&scRaw.familiar&&typeof scRaw.familiar==='object'){
+    const fam=extAdaptCompanion(scRaw.familiar,'familiar');
+    if(fam) ch.companions.push(fam);
+  }
+  if(Array.isArray(raw.companions)){
+    raw.companions.forEach(x=>{ const c=extAdaptCompanion(x,x&&x.type); if(c) ch.companions.push(c); });
+  }
+
+  // Structured General Notes (v21.8) + backstory/appearance
+  ch.generalNotes=extBuildNotes(raw);
+  if(raw.roleplay&&raw.roleplay.history) ch.backstory=raw.roleplay.history;
+  if(raw.roleplay&&raw.roleplay.physical_appearance) ch.appearance=raw.roleplay.physical_appearance;
+  if(raw.roleplay&&raw.roleplay.alignment) ch.alignment=raw.roleplay.alignment;
+  if(typeof gnSyncLegacy==='function') gnSyncLegacy(ch);
+
+  if(typeof migrateCharV218==='function') migrateCharV218(ch);
+  return ch;
+}
+
+/* ---- Hook autoSpells so High Elf swapped cantrip (ch.highElfCantrip) replaces default Prestidigitation ---- */
+(function(){
+  if(typeof autoSpells!=='function') return;
+  const _as=autoSpells;
+  autoSpells=function(ch){
+    const list=_as(ch);
+    if(ch&&ch.highElfCantrip&&ch.species&&ch.species.id==='elf'&&/high elf/i.test(ch.species.opt||'')){
+      const swapped=spellByName(ch.highElfCantrip);
+      const targetName=swapped?swapped.n:ch.highElfCantrip;
+      let replaced=false;
+      const out=list.map(a=>{
+        if(lc(a.name)==='prestidigitation'&&/elf/i.test(a.src||'')){
+          replaced=true;
+          return {name:targetName,src:a.src};
+        }
+        return a;
+      });
+      if(!replaced&&!out.some(a=>lc(a.name)===lc(targetName))){
+        out.push({name:targetName,src:'Elf (High Elf)'});
+      }
+      const seen=new Set();
+      return out.filter(a=>{ const k=lc(a.name); if(seen.has(k)) return false; seen.add(k); return true; });
+    }
+    return list;
+  };
+})();
+
+/* ---- Hook doImport (Menu -> Import JSON) to auto-detect & adapt external character JSON ---- */
+(function(){
+  if(typeof doImport!=='function') return;
+  const _imp=doImport;
+  doImport=function(d){
+    if(isExternalCharJSON(d)){
+      return _imp(adaptExternalChar(d));
+    }
+    if(Array.isArray(d)&&d.length&&d.every(isExternalCharJSON)){
+      const chars={};
+      d.forEach(x=>{ const c=adaptExternalChar(x); chars[c.id]=c; });
+      return _imp({chars});
+    }
+    if(d&&Array.isArray(d.characters)&&d.characters.length&&d.characters.every(isExternalCharJSON)){
+      const chars={};
+      d.characters.forEach(x=>{ const c=adaptExternalChar(x); chars[c.id]=c; });
+      return _imp({chars});
+    }
+    return _imp(d);
+  };
+})();
+
+/* ---- Hook Update from file (ufFromJSON / ufRows / APPLY.file_update) ---- */
+(function(){
+  if(typeof ufFromJSON!=='function') return;
+  const _ufj=ufFromJSON;
+  ufFromJSON=function(obj,ch){
+    if(!isExternalCharJSON(obj)) return _ufj(obj,ch);
+    const adapted=adaptExternalChar(obj);
+    const P=_ufj(adapted,ch);
+    P.extAdapted=adapted;
+    return P;
+  };
+
+  const _ufr=ufRows;
+  ufRows=function(ch,P){
+    const R=_ufr(ch,P);
+    const ex=P&&P.extAdapted;
+    if(!ex) return R;
+    // Mark all adapted companions as selected by default on external update
+    R.forEach(r=>{ if(r.op&&(r.op.op==='addcompanion'||r.op.op==='updcompanion')) r.on=true; });
+    // Temp HP
+    if((ex.temp||0)!==(ch.temp||0)||(ex.tempMax||0)!==(ch.tempMax||0)){
+      R.push({id:'rx_tmp',g:'Hit Points',label:'Temporary HP',old:(ch.temp||0)+' / '+(ch.tempMax||0),nw:(ex.temp||0)+' / '+(ex.tempMax||0),op:{op:'ext_temp',temp:ex.temp||0,tempMax:ex.tempMax||0},on:true});
+    }
+    // Equipped gear (armor, shield, weapons)
+    const eqNames=ex.inventory.filter(i=>i.eq).map(i=>i.name);
+    const curEqNames=(ch.inventory||[]).filter(i=>i.eq).map(i=>i.name);
+    if(eqNames.length&&JSON.stringify(eqNames.slice().sort())!==JSON.stringify(curEqNames.slice().sort())){
+      R.push({id:'rx_eq',g:'Equipment',label:'Equipped gear',old:curEqNames.join(', ')||'None',nw:eqNames.join(', '),op:{op:'ext_equip',names:eqNames},on:true});
+    }
+    // Resources
+    if(ex.resources&&ex.resources.length){
+      R.push({id:'rx_res',g:'Features & Feats',label:'Resource pools',old:(ch.resources||[]).length+' tracked',nw:ex.resources.length+' tracked',op:{op:'ext_resources',resources:clone(ex.resources)},on:true});
+    }
+    // Structured General Notes
+    if(ex.generalNotes&&ex.generalNotes.length){
+      R.push({id:'rx_gn',g:'Notes',label:'General Notes cards',old:(ch.generalNotes||[]).length+' cards',nw:ex.generalNotes.length+' cards from file',op:{op:'ext_gnotes',notes:clone(ex.generalNotes)},on:true});
+    }
+    // Extra character metadata (initAdv, highElfCantrip, miSpells, saves, tools, slotsUsed, sourceId, insp)
+    R.push({id:'rx_meta',g:'Basics',label:'Character details & spellcasting sync',old:'current',nw:'synced from file',op:{op:'ext_meta',meta:{
+      initAdv:!!ex.initAdv,
+      highElfCantrip:ex.highElfCantrip||'',
+      miSpells:ex.miSpells?clone(ex.miSpells):null,
+      saves:clone(ex.saves),
+      tools:clone(ex.tools),
+      slotsUsed:clone(ex.slotsUsed),
+      hdUsed:clone(ex.hdUsed),
+      insp:!!ex.insp,
+      sourceId:ex.sourceId||'',
+      spellAb:ex.spellAb||'',
+      conc:ex.conc||'',
+      asi:clone(ex.asi),
+      bgBonus:clone(ex.bgBonus),
+      base:clone(ex.base),
+      misc:clone(ex.misc),
+      feats:clone(ex.feats),
+      targetHpMax:maxHP(ex),
+      targetHp:ex.hp,
+    }},on:true});
+    R.forEach((r,k)=>r.id='r'+k);
+    return R;
+  };
+
+  const _ufa=APPLY.file_update;
+  APPLY.file_update=function(ev,ch,camp,o){
+    const ops=ev.ops||[];
+    const extOps=ops.filter(x=>x&&String(x.op||'').startsWith('ext_'));
+    const stdOps=ops.filter(x=>!x||!String(x.op||'').startsWith('ext_'));
+    const r=_ufa(Object.assign({},ev,{ops:stdOps}),ch,camp,o);
+    extOps.forEach(op=>{
+      if(op.op==='ext_temp'){
+        ch.temp=+op.temp||0;
+        ch.tempMax=+op.tempMax||ch.temp;
+      } else if(op.op==='ext_equip'){
+        const want=new Set((op.names||[]).map(lc));
+        (ch.inventory||[]).forEach(i=>{
+          if(i.kind==='armor'||i.kind==='shield'||i.kind==='weapon'){
+            i.eq=want.has(lc(i.name))||want.has(lc(i.ref||''));
+          }
+        });
+      } else if(op.op==='ext_resources'){
+        ch.resources=clone(op.resources||[]);
+      } else if(op.op==='ext_gnotes'){
+        ch.generalNotes=Array.isArray(ch.generalNotes)?ch.generalNotes:[];
+        const have=new Set(ch.generalNotes.map(n=>lc(n.title||'')));
+        (op.notes||[]).forEach(n=>{
+          const idx=ch.generalNotes.findIndex(x=>lc(x.title||'')===lc(n.title||''));
+          if(idx>=0) ch.generalNotes[idx]=Object.assign(ch.generalNotes[idx],{body:n.body,tag:n.tag,updated:now()});
+          else if(!have.has(lc(n.title||''))) ch.generalNotes.push(Object.assign(clone(n),{id:uid()}));
+        });
+        if(typeof gnSyncLegacy==='function') gnSyncLegacy(ch);
+      } else if(op.op==='ext_meta'){
+        const m=op.meta||{};
+        ch.initAdv=!!m.initAdv;
+        if(m.highElfCantrip) ch.highElfCantrip=m.highElfCantrip;
+        if(m.miSpells) ch.miSpells=clone(m.miSpells);
+        if(m.saves) ch.saves=clone(m.saves);
+        if(m.tools) ch.tools=clone(m.tools);
+        if(m.slotsUsed) ch.slotsUsed=clone(m.slotsUsed);
+        if(m.hdUsed) ch.hdUsed=clone(m.hdUsed);
+        ch.insp=!!m.insp;
+        if(m.sourceId) ch.sourceId=m.sourceId;
+        if(m.spellAb) ch.spellAb=m.spellAb;
+        ch.conc=m.conc||'';
+        if(m.base) ch.base=clone(m.base);
+        if(m.bgBonus) ch.bgBonus=clone(m.bgBonus);
+        if(m.asi) ch.asi=clone(m.asi);
+        if(m.misc) ch.misc=clone(m.misc);
+        if(Array.isArray(m.feats)&&m.feats.length) ch.feats=clone(m.feats);
+        if(m.targetHpMax!=null&&ch.hpMode!=='manual'){
+          ch.hpBonus=(ch.hpBonus||0)+(m.targetHpMax-maxHP(ch));
+          if(m.targetHp!=null) ch.hp=Math.min(+m.targetHp,maxHP(ch));
+        }
+      }
+    });
+    if(typeof migrateCharV218==='function') migrateCharV218(ch);
+    return r;
+  };
+})();
 </script></body></html>
