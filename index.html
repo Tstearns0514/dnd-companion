@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="build-id" content="290b786f26">
+<html lang="en"><head><meta charset="utf-8"><meta name="build-id" content="514cbe154d">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -3241,7 +3241,7 @@ function spellPicker(){ const ch=cur(); const f=S.ui.sp; const ci=casterInfo(ch)
   const mine=ch.classes.filter(c=>getClass(c.id)&&getClass(c.id).cast!=='none').map(c=>c.id);
   const letters={bard:'B',cleric:'C',druid:'D',paladin:'P',ranger:'R',sorcerer:'S',warlock:'L',wizard:'W'};
   let list=allSpells().filter(s=>{ if(f.lvl!=='all'&&s.l!==+f.lvl) return false; if(f.q&&!lc(s.n).includes(lc(f.q))) return false; if(f.cls==='mine'){ const L=mine.map(m=>letters[m]); if(L.length&&!L.some(x=>(s.c||'').includes(x))&&!(s.custom)) return false; } else if(f.cls!=='all'&&!(s.c||'').includes(f.cls)) return false; if(!s.custom&&ci.isCaster&&s.l>maxL) return false; return true; }).sort((a,b)=>a.l-b.l||a.n.localeCompare(b.n));
-  const have=new Set(ch.spells.map(s=>lc(s.name)));
+  const have=new Set(ch.spells.map(s=>lc(s.name)).concat(autoSpells(ch).map(a=>lc(a.name))));
   const total=list.length; list=list.slice(0,80);
   const html=`<div class="row"><input id="spq" placeholder="Search spells" value="${esc(f.q)}" data-s="ui.sp.q" class="live" data-fn="spq"></div>
    <div class="row"><select data-s="ui.sp.cls" data-fn="spq2"><option value="mine" ${f.cls==='mine'?'selected':''}>My class lists</option><option value="all" ${f.cls==='all'?'selected':''}>All spells</option>${Object.entries(letters).map(([n,l])=>`<option value="${l}" ${f.cls===l?'selected':''}>${cap(n)}</option>`).join('')}</select>
@@ -3257,7 +3257,9 @@ function spellAddWarning(ch,sp){ const sc=spellCounts(ch); if(autoSpells(ch).som
 ACT.pickspell=(el)=>{ const ch=cur(); const sp=spellByName(el.dataset.n); const isBonus=!!(S.ui.sp&&S.ui.sp.bonus);
   const isWiz=ch.classes.some(c=>c.id==='wizard');
   const add=(prepOverride)=>{ const prep=isBonus?true:(prepOverride!=null?prepOverride:(sp.l>0?true:false));
-    ch.spells.push({name:sp.n,prep,always:isBonus||undefined,book:(!isBonus&&isWiz&&sp.l>0)?true:undefined,src:isBonus?'feat':'manual'}); save(); toast('Added '+sp.n+(isBonus?' (always prepared)':(!prep&&isWiz&&sp.l>0?' to spellbook':''))); spellPicker(); render(); };
+    if(Array.isArray(ch.removedAutoSpells)) ch.removedAutoSpells=ch.removedAutoSpells.filter(x=>lc(x)!==lc(sp.n));
+    if(!ch.spells.some(s=>lc(s.name)===lc(sp.n))) ch.spells.push({name:sp.n,prep,always:isBonus||undefined,book:(!isBonus&&isWiz&&sp.l>0)?true:undefined,src:isBonus?'feat':'manual'});
+    save(); toast('Added '+sp.n+(isBonus?' (always prepared)':(!prep&&isWiz&&sp.l>0?' to spellbook':''))); spellPicker(); render(); };
   if(isBonus){ add(true); return; }
   if(isWiz&&sp.l>0){ const sc=spellCounts(ch); if(sc.prepared.n>=sc.prepared.max&&(!sc.book||sc.book.n<sc.book.max)){ add(false); return; } }
   const w=spellAddWarning(ch,sp); if(w){ confirmBox('Over your limit',w,'Add anyway',()=>{ add(); }); return; } add(); };
@@ -5677,7 +5679,7 @@ function spellDetailHTML(ch,n){ const sp=spellByName(n); const e=spEntry(ch,n); 
   const isAuto=autoSpells(ch).some(a=>lc(a.name)===lc(sp.n));
   if(e&&e.always) h+=`<p class="hint">Always prepared (${esc(e.src||'feature')}) — it doesn't count against your class limits.</p>`;
   if(e&&!isAuto) h+=`<label class="sw" style="margin:4px 0"><input type="checkbox" data-a="spdbonus" data-n="${esc(sp.n)}" ${e.always||e.src==='feat'||e.src==='species'||e.src==='item'?'checked':''}> Bonus spell (species, feat, or item — always prepared)</label>`;
-  if(e&&!e.always) h+=`<button class="btn bad" data-a="spdrm" data-n="${esc(sp.n)}">Remove spell</button>`;
+  if(e&&(!e.always||!sp.l)) h+=`<button class="btn bad" data-a="spdrm" data-n="${esc(sp.n)}">${sp.l?'Remove spell':'Remove cantrip'}</button>`;
   if(!e) h+=`<button class="btn" data-a="spdadd" data-n="${esc(sp.n)}">+ Add to my spells</button>`;
   h+=`</div>${base.html}</div>`;
   return h; }
@@ -5689,7 +5691,7 @@ ACT.spdprep=(el)=>{ const ch=cur(); const e=ch.spells.find(s=>lc(s.name)===lc(el
   const go=()=>{ e.prep=!e.prep; save(); render(); spellDetail(e.name); };
   if(!e.prep&&sc.prepared.n>=sc.prepared.max){ confirmBox('Over your prepared-spell limit','You already have '+sc.prepared.n+' of '+sc.prepared.max+' prepared spells. Preparing <b>'+esc(e.name)+'</b> makes '+(sc.prepared.n+1)+'. Unprepare another spell first to stay within the rules, or prepare it anyway (your DM may allow it).','Prepare anyway',go); return; }
   go(); };
-ACT.spdadd=(el)=>{ const ch=cur(); const sp=spellByName(el.dataset.n); const add=()=>{ ch.spells.push({name:sp.n,prep:sp.l>0,src:'class'}); save(); render(); spellDetail(sp.n); }; const w=spellAddWarning(ch,sp); if(w){ confirmBox('Over your limit',w,'Add anyway',add); return; } add(); };
+ACT.spdadd=(el)=>{ const ch=cur(); const sp=spellByName(el.dataset.n); const add=()=>{ if(Array.isArray(ch.removedAutoSpells)) ch.removedAutoSpells=ch.removedAutoSpells.filter(x=>lc(x)!==lc(sp.n)); if(!ch.spells.some(s=>lc(s.name)===lc(sp.n))) ch.spells.push({name:sp.n,prep:sp.l>0,src:'class'}); save(); render(); spellDetail(sp.n); }; const w=spellAddWarning(ch,sp); if(w){ confirmBox('Over your limit',w,'Add anyway',add); return; } add(); };
 ACT.castritual=(el)=>{ const sp=spellByName(el.dataset.n); closeModal(); fire({type:'cast',spell:sp.n,level:sp.l,ritual:true},{src:'play'}); };
 ACT.castgo=(el)=>{ const ch=cur(); const sp=spellByName(el.dataset.n); const sel=$('#castlv'); const lvl=sel?+sel.value:(sp.l||0); const ci=casterInfo(ch);
   const ev={type:'cast',spell:sp.n,level:lvl}; if(sp.l>0&&ci.pact&&lvl===ci.pact.lvl&&(ci.slots[lvl-1]||0)-(ch.slotsUsed[lvl-1]||0)<=0) ev.pact=true; closeModal(); fire(ev,{src:'play'}); };
@@ -5700,7 +5702,12 @@ ACT.castgo=(el)=>{ const ch=cur(); const sp=spellByName(el.dataset.n); const sel
 
 ACT.spdbonus=(el)=>{ const ch=cur(); const e=ch.spells.find(s=>lc(s.name)===lc(el.dataset.n)); if(!e) return; const on=!!el.checked; e.always=on; if(on){ e.prep=true; if(!e.src||e.src==='class'||e.src==='manual'||e.src==='file') e.src='feat'; } else { if(e.src==='feat'||e.src==='species'||e.src==='item') e.src='class'; } save(); render(); spellDetail(e.name); };
 
-ACT.spdrm=(el)=>{ const ch=cur(); const n=el.dataset.n; ch.spells=ch.spells.filter(s=>lc(s.name)!==lc(n)); closeModal(); commit(); toast('Removed '+n); };
+ACT.spdrm=(el)=>{ const ch=cur(); const n=el.dataset.n; const sp=spellByName(n); const nm=sp?sp.n:n;
+  const wasAuto=autoSpells(ch).some(a=>lc(a.name)===lc(nm));
+  ch.spells=ch.spells.filter(s=>lc(s.name)!==lc(nm));
+  if(wasAuto){ ch.removedAutoSpells=ch.removedAutoSpells||[]; if(!ch.removedAutoSpells.some(x=>lc(x)===lc(nm))) ch.removedAutoSpells.push(nm); }
+  if(ch.conc&&lc(ch.conc)===lc(nm)){ ch.conc=''; if(typeof V21_CONC!=='undefined'&&V21_CONC&&lc(V21_CONC.spell||'')===lc(nm)) V21_CONC=null; }
+  closeModal(); commit(); toast('Removed '+nm); };
 
 /* ===== v20.1: Dice dropdown from the top header (replaces the right-side dice rail) ===== */
 const RAIL_DICE=[4,6,8,10,12,20,100];
@@ -7357,7 +7364,7 @@ function v21LongHTML(){ const ch=cur(); const max=maxHP(ch); const ci=casterInfo
 ACT.long=()=>{ V21R.kind='long'; V21R.he=null; modal('Long Rest',v21LongHTML(),{kind:'long'}); };
 document.addEventListener('change',e=>{ const el=e.target; if(el.dataset&&el.dataset.a3==='grhe'){ V21R.he=el.value; const p=document.querySelector('.heprev'); if(p){ const curv=v21HighElfCantrip(cur()); p.innerHTML=el.value!==curv?'Preview: <b>'+esc(curv)+'</b> is replaced by <b>'+esc(el.value)+'</b>.':'Keeping <b>'+esc(curv)+'</b>.'; } } });
 ACT.grlonggo=()=>{ const ch=cur(); let swap='';
-  if(v21IsHighElf(ch)&&V21R.he){ const old=v21HighElfCantrip(ch); if(V21R.he!==old){ ch.lineageCantrip=V21R.he;
+  if(v21IsHighElf(ch)&&V21R.he){ const old=v21HighElfCantrip(ch); if(V21R.he!==old){ ch.lineageCantrip=V21R.he; if(Array.isArray(ch.removedAutoSpells)) ch.removedAutoSpells=ch.removedAutoSpells.filter(x=>lc(x)!==lc(V21R.he));
      const i=ch.spells.findIndex(s=>lc(s.name)===lc(old)); if(i>=0){ const e=ch.spells[i]; if(!ch.spells.some(s=>lc(s.name)===lc(V21R.he))) ch.spells[i]=Object.assign({},e,{name:V21R.he}); else ch.spells.splice(i,1); }
      else if(!ch.spells.some(s=>lc(s.name)===lc(V21R.he))&&!autoSpells(ch).some(a=>lc(a.name)===lc(V21R.he))) ch.spells.push({name:V21R.he,prep:false,src:'species',always:true});
      swap=old+' → '+V21R.he; } }
@@ -8560,9 +8567,12 @@ function adaptExternalChar(raw){
         out.push({name:targetName,src:'Elf (High Elf)'});
       }
       const seen=new Set();
-      return out.filter(a=>{ const k=lc(a.name); if(seen.has(k)) return false; seen.add(k); return true; });
+      const dedup=out.filter(a=>{ const k=lc(a.name); if(seen.has(k)) return false; seen.add(k); return true; });
+      const rem=ch&&Array.isArray(ch.removedAutoSpells)&&ch.removedAutoSpells.length?new Set(ch.removedAutoSpells.map(x=>lc(x))):null;
+      return rem?dedup.filter(a=>!rem.has(lc(a.name))):dedup;
     }
-    return list;
+    const rem=ch&&Array.isArray(ch.removedAutoSpells)&&ch.removedAutoSpells.length?new Set(ch.removedAutoSpells.map(x=>lc(x))):null;
+    return rem?list.filter(a=>!rem.has(lc(a.name))):list;
   };
 })();
 
