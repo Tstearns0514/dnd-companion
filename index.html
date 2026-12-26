@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="build-id" content="c83511cb4d">
+<html lang="en"><head><meta charset="utf-8"><meta name="build-id" content="7d3d4a1d94">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -2094,6 +2094,121 @@ body[data-theme=classic] .cx-quest,body[data-theme=classic] .cx-npc,body[data-th
 .exh .ibtn{position:relative}
 .flags .ibwrap .ibtn,.flags .exh .ibtn{position:relative;z-index:1}
 .flags .ibtn::before{inset:-8px}
+
+/* ===== v21.20: Info sheet visual upgrade (themed hero header, status / live value badges, rule effect cards, keyword pills, source footer) ===== */
+.pvx-sheet.ix{--ixa:#f5c451;--ixa2:#fde68a;position:absolute;overflow:hidden;
+ border-color:color-mix(in srgb,var(--ixa) 55%,var(--line));
+ box-shadow:0 -20px 60px -20px rgba(0,0,0,.8),0 0 0 1px color-mix(in srgb,var(--ixa) 45%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--ixa) 28%,transparent),inset 0 1px 0 color-mix(in srgb,var(--ixa) 55%,transparent),0 0 44px -8px color-mix(in srgb,var(--ixa) 45%,transparent)}
+.pvx-sheet.ix[data-tone=violet]{--ixa:#a78bfa;--ixa2:#e879f9}
+.pvx-sheet.ix[data-tone=crimson]{--ixa:#fb7185;--ixa2:#fda4af}
+.pvx-sheet.ix[data-tone=amber]{--ixa:#f59e0b;--ixa2:#fcd34d}
+.pvx-sheet.ix[data-tone=teal]{--ixa:#2dd4bf;--ixa2:#5eead4}
+.pvx-sheet.ix[data-tone=gold]{--ixa:#f5c451;--ixa2:#fde68a}
+.pvx-sheet.ix[data-tone=cyan]{--ixa:#38bdf8;--ixa2:#7dd3fc}
+.pvx-sheet.ix[data-tone=steel]{--ixa:#93b4dc;--ixa2:#cbdcf3}
+.pvx-sheet.ix[data-tone=bronze]{--ixa:#d9a05b;--ixa2:#f0c58a}
+body[data-theme=classic] .pvx-sheet.ix,body[data-theme=parchment] .pvx-sheet.ix{--ixa:#9a6a12;--ixa2:#7a4f0a}
+body[data-theme=classic] .pvx-sheet.ix[data-tone=violet],body[data-theme=parchment] .pvx-sheet.ix[data-tone=violet]{--ixa:#6d28d9;--ixa2:#a21caf}
+body[data-theme=classic] .pvx-sheet.ix[data-tone=crimson],body[data-theme=parchment] .pvx-sheet.ix[data-tone=crimson]{--ixa:#be123c;--ixa2:#9f1239}
+body[data-theme=classic] .pvx-sheet.ix[data-tone=amber],body[data-theme=parchment] .pvx-sheet.ix[data-tone=amber]{--ixa:#b45309;--ixa2:#92400e}
+body[data-theme=classic] .pvx-sheet.ix[data-tone=teal],body[data-theme=parchment] .pvx-sheet.ix[data-tone=teal]{--ixa:#0f766e;--ixa2:#115e59}
+body[data-theme=classic] .pvx-sheet.ix[data-tone=cyan],body[data-theme=parchment] .pvx-sheet.ix[data-tone=cyan]{--ixa:#0369a1;--ixa2:#075985}
+body[data-theme=classic] .pvx-sheet.ix[data-tone=steel],body[data-theme=parchment] .pvx-sheet.ix[data-tone=steel]{--ixa:#3b5b84;--ixa2:#2c4668}
+body[data-theme=classic] .pvx-sheet.ix[data-tone=bronze],body[data-theme=parchment] .pvx-sheet.ix[data-tone=bronze]{--ixa:#8a5520;--ixa2:#6f4216}
+.pvx-sheet.ix::before{content:"";position:absolute;left:0;right:0;top:0;height:190px;pointer-events:none;z-index:0;
+ background:radial-gradient(120% 100% at 12% -20%,color-mix(in srgb,var(--ixa) 38%,transparent),transparent 62%),radial-gradient(80% 90% at 95% -30%,color-mix(in srgb,var(--ixa2) 22%,transparent),transparent 60%),linear-gradient(180deg,color-mix(in srgb,var(--ixa) 14%,transparent),transparent)}
+.pvx-sheet.ix::after{content:"";position:absolute;left:50%;top:0;transform:translateX(-50%);width:46px;height:4px;border-radius:0 0 4px 4px;background:linear-gradient(90deg,var(--ixa),var(--ixa2));opacity:.9;z-index:2;pointer-events:none}
+.pvx-sheet.ix>*{position:relative;z-index:1}
+.pvx-sheet.ix .pvx-h.ix-h{align-items:center;gap:12px;padding:18px 16px 12px;border-bottom:1px solid color-mix(in srgb,var(--ixa) 30%,var(--line2));background:transparent}
+.ix-icon{flex:0 0 auto;width:50px;height:50px;border-radius:15px;display:grid;place-items:center;color:color-mix(in srgb,var(--ixa) 80%,var(--tx));
+ background:linear-gradient(150deg,color-mix(in srgb,var(--ixa) 30%,transparent),color-mix(in srgb,var(--ixa2) 12%,transparent));
+ border:1px solid color-mix(in srgb,var(--ixa) 60%,transparent);box-shadow:0 0 18px -2px color-mix(in srgb,var(--ixa) 55%,transparent),inset 0 1px 0 rgba(255,255,255,.18)}
+.ix-icon svg{width:28px;height:28px}
+.pvx-h.ix-h>div:not(.ix-icon){flex:1;min-width:0}
+.pvx-h.ix-h h2{margin:5px 0 0;font-size:24px;line-height:1.15;color:var(--tx);text-shadow:0 0 18px color-mix(in srgb,var(--ixa) 45%,transparent);overflow-wrap:anywhere}
+body[data-theme=classic] .pvx-h.ix-h h2,body[data-theme=parchment] .pvx-h.ix-h h2{text-shadow:none}
+.ix-eye{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ix-eye>span{display:inline-block;padding:3px 9px;border-radius:999px;font-size:10.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:color-mix(in srgb,var(--ixa) 78%,var(--tx));background:color-mix(in srgb,var(--ixa) 16%,transparent);border:1px solid color-mix(in srgb,var(--ixa) 45%,transparent)}
+.ix-eye>span.ix-eye-sub{color:var(--mut);background:transparent;border-color:var(--line);font-weight:700}
+.pvx-sheet.ix .pvx-h .ib{border-color:color-mix(in srgb,var(--ixa) 35%,var(--line));min-width:44px;min-height:44px}
+.pvx-sheet.ix .pvx-b{padding:14px 16px 16px}
+/* summary callout */
+.pvx-sheet.ix .ix-sum{position:relative;display:block;font-size:15.5px;line-height:1.5;margin:0 0 12px;padding:12px 14px 12px 16px;border-radius:14px;color:var(--tx);
+ background:linear-gradient(135deg,color-mix(in srgb,var(--ixa) 18%,transparent),color-mix(in srgb,var(--ixa2) 7%,transparent));
+ border:1px solid color-mix(in srgb,var(--ixa) 38%,transparent);border-left:4px solid var(--ixa);box-shadow:0 6px 18px -12px color-mix(in srgb,var(--ixa) 70%,transparent)}
+.ix-sum-h{display:block;font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:color-mix(in srgb,var(--ixa) 78%,var(--tx));margin-bottom:4px}
+/* condition / inspiration status bar */
+.ix-status{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--tx) 5%,transparent);border:1px solid var(--line)}
+.ix-status.on{background:color-mix(in srgb,var(--ixa) 14%,transparent);border-color:color-mix(in srgb,var(--ixa) 50%,transparent)}
+.ix-pill{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;font-size:13.5px;font-weight:800;color:var(--mut);background:color-mix(in srgb,var(--tx) 7%,transparent);border:1px solid var(--line);min-width:0}
+.ix-pill .ix-dot{width:9px;height:9px;border-radius:50%;background:var(--mut);flex:0 0 auto;opacity:.7}
+.ix-pill.on{color:color-mix(in srgb,var(--ixa) 70%,var(--tx));background:color-mix(in srgb,var(--ixa) 18%,transparent);border-color:color-mix(in srgb,var(--ixa) 60%,transparent)}
+.ix-pill.on .ix-dot{background:var(--ixa);opacity:1;box-shadow:0 0 0 3px color-mix(in srgb,var(--ixa) 28%,transparent),0 0 10px var(--ixa)}
+.ix-act{min-height:44px;padding:8px 14px;border-radius:12px;font-weight:800;font-size:14px;cursor:pointer;color:#1a1206;border:1px solid color-mix(in srgb,var(--ixa) 80%,transparent);
+ background:linear-gradient(160deg,color-mix(in srgb,var(--ixa2) 92%,#fff),var(--ixa));box-shadow:0 6px 16px -8px color-mix(in srgb,var(--ixa) 90%,transparent)}
+.ix-act.clear{color:var(--tx);background:transparent;border-color:color-mix(in srgb,var(--ixa) 60%,transparent);box-shadow:none}
+body[data-theme=classic] .ix-act:not(.clear),body[data-theme=parchment] .ix-act:not(.clear){color:#fffaf0}
+.ix-step{display:inline-flex;align-items:center;gap:4px;padding:3px;border-radius:12px;border:1px solid color-mix(in srgb,var(--ixa) 45%,var(--line));background:color-mix(in srgb,var(--ixa) 8%,transparent)}
+.ix-step button{width:44px;height:44px;border-radius:10px;font-size:22px;font-weight:800;cursor:pointer;color:var(--tx);background:color-mix(in srgb,var(--ixa) 18%,transparent);border:1px solid color-mix(in srgb,var(--ixa) 40%,transparent)}
+.ix-step button[disabled]{opacity:.35;cursor:default}
+.ix-step b{min-width:30px;text-align:center;font-size:20px;color:color-mix(in srgb,var(--ixa) 75%,var(--tx))}
+.ix-note{margin:6px 0 0;font-size:13px;color:var(--mut);line-height:1.4}
+.ix-status+.ix-note{margin:-6px 0 12px;padding:0 4px}
+/* live value hero badge */
+.ix-hero{display:flex;gap:12px;align-items:stretch;margin:0 0 12px;padding:12px;border-radius:16px;border:1px solid color-mix(in srgb,var(--ixa) 40%,transparent);
+ background:linear-gradient(140deg,color-mix(in srgb,var(--ixa) 14%,transparent),color-mix(in srgb,var(--tx) 3%,transparent))}
+.ix-val{flex:0 0 auto;min-width:92px;max-width:42%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:10px 12px;border-radius:14px;text-align:center;
+ background:radial-gradient(circle at 50% 20%,color-mix(in srgb,var(--ixa) 34%,transparent),color-mix(in srgb,var(--ixa) 10%,transparent));
+ border:1px solid color-mix(in srgb,var(--ixa) 65%,transparent);box-shadow:0 0 22px -4px color-mix(in srgb,var(--ixa) 70%,transparent),inset 0 1px 0 rgba(255,255,255,.16)}
+.ix-val small{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:color-mix(in srgb,var(--ixa) 70%,var(--tx));line-height:1.2}
+.ix-val b{font-size:32px;line-height:1.05;font-weight:900;color:var(--tx);text-shadow:0 0 16px color-mix(in srgb,var(--ixa) 60%,transparent);overflow-wrap:anywhere}
+body[data-theme=classic] .ix-val b,body[data-theme=parchment] .ix-val b{text-shadow:none}
+.ix-break{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.ix-break-h{font-size:10.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--mut)}
+.ix-parts{display:flex;flex-wrap:wrap;gap:6px}
+.ix-part{display:inline-flex;flex-direction:column;align-items:flex-start;padding:4px 9px;border-radius:10px;background:color-mix(in srgb,var(--tx) 6%,transparent);border:1px solid var(--line);line-height:1.2}
+.ix-part b{font-size:15px;color:var(--tx)}
+.ix-part small{font-size:11px;color:var(--mut)}
+.pvx-sheet.ix .pvcalc.ix-calc{border-color:color-mix(in srgb,var(--ixa) 30%,var(--line));border-left:4px solid var(--ixa);border-radius:14px}
+.pvx-sheet.ix .pvcalc-eq>b{color:color-mix(in srgb,var(--ixa) 80%,var(--tx))}
+/* rules */
+.pvx-sheet.ix h4.pvh4.ix-rh{display:flex;align-items:center;gap:8px;margin:14px 0 8px;font-size:12px;letter-spacing:.1em;color:color-mix(in srgb,var(--ixa) 75%,var(--tx))}
+.pvx-sheet.ix h4.pvh4.ix-rh::before{content:"";width:18px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--ixa),var(--ixa2))}
+.ix-rules{display:flex;flex-direction:column;gap:8px}
+.ix-rules .ix-lead{margin:0 0 2px;font-size:13.5px;color:var(--mut);font-style:italic}
+.ix-rule{position:relative;padding:10px 12px 10px 14px;border-radius:12px;border:1px solid color-mix(in srgb,var(--ixa) 26%,var(--line));border-left:4px solid var(--ixa);
+ background:linear-gradient(90deg,color-mix(in srgb,var(--ixa) 9%,transparent),color-mix(in srgb,var(--tx) 3%,transparent) 70%)}
+.ix-rule-t{font-weight:800;font-size:15px;margin:0 0 3px;color:color-mix(in srgb,var(--ixa) 62%,var(--tx));letter-spacing:.01em}
+.ix-rule p{margin:.2em 0;line-height:1.5}
+.ix-rule ul,.ix-rule ol{margin:.3em 0 .3em 1.1em}
+.ix-rule-plain{border-left-color:color-mix(in srgb,var(--ixa) 60%,transparent)}
+.pvx-sheet.ix .pvtext p.pvscale{border-left-color:var(--ixa)}
+/* keyword pills */
+.ix-kw{display:inline;padding:0 5px;border-radius:6px;font-weight:700;white-space:nowrap;--kw:var(--ixa);color:color-mix(in srgb,var(--kw) 70%,var(--tx));background:color-mix(in srgb,var(--kw) 16%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--kw) 38%,transparent)}
+.ix-kw-adv{--kw:#34d399}.ix-kw-dis{--kw:#fb7185}.ix-kw-crit{--kw:#fbbf24}.ix-kw-zero{--kw:#f59e0b}.ix-kw-save{--kw:#a78bfa}.ix-kw-atk{--kw:#f87171}.ix-kw-chk{--kw:#60a5fa}.ix-kw-conc{--kw:#38bdf8}.ix-kw-incap{--kw:#c084fc}.ix-kw-res{--kw:#2dd4bf}.ix-kw-imm{--kw:#2dd4bf}.ix-kw-vul{--kw:#fb923c}.ix-kw-cond{--kw:#e879f9}
+body[data-theme=classic] .ix-kw-adv,body[data-theme=parchment] .ix-kw-adv{--kw:#15803d}
+body[data-theme=classic] .ix-kw-dis,body[data-theme=parchment] .ix-kw-dis{--kw:#be123c}
+body[data-theme=classic] .ix-kw-crit,body[data-theme=parchment] .ix-kw-crit{--kw:#a16207}
+body[data-theme=classic] .ix-kw-zero,body[data-theme=parchment] .ix-kw-zero{--kw:#b45309}
+body[data-theme=classic] .ix-kw-save,body[data-theme=parchment] .ix-kw-save{--kw:#6d28d9}
+body[data-theme=classic] .ix-kw-atk,body[data-theme=parchment] .ix-kw-atk{--kw:#b91c1c}
+body[data-theme=classic] .ix-kw-chk,body[data-theme=parchment] .ix-kw-chk{--kw:#1d4ed8}
+body[data-theme=classic] .ix-kw-conc,body[data-theme=parchment] .ix-kw-conc{--kw:#0369a1}
+body[data-theme=classic] .ix-kw-incap,body[data-theme=parchment] .ix-kw-incap{--kw:#7e22ce}
+body[data-theme=classic] .ix-kw-res,body[data-theme=parchment] .ix-kw-res,body[data-theme=classic] .ix-kw-imm,body[data-theme=parchment] .ix-kw-imm{--kw:#0f766e}
+body[data-theme=classic] .ix-kw-vul,body[data-theme=parchment] .ix-kw-vul{--kw:#c2410c}
+body[data-theme=classic] .ix-kw-cond,body[data-theme=parchment] .ix-kw-cond{--kw:#a21caf}
+/* source footer pill */
+.ix-src{display:flex;justify-content:center;margin:16px 0 2px}
+.ix-src span{display:inline-block;padding:4px 12px;border-radius:999px;font-size:11.5px;font-weight:700;letter-spacing:.04em;color:var(--mut);border:1px solid var(--line);background:color-mix(in srgb,var(--tx) 4%,transparent)}
+/* footer */
+.pvx-sheet.ix .pvx-f.ix-f{border-top:1px solid color-mix(in srgb,var(--ixa) 28%,var(--line2));padding:10px 16px calc(12px + env(safe-area-inset-bottom))}
+.pvx-sheet.ix .pvx-btns .btn{min-height:50px;font-weight:800;border-radius:14px}
+.pvx-sheet.ix .pvx-btns .btn:not(.pri){border-color:color-mix(in srgb,var(--ixa) 40%,var(--line))}
+.pvx-sheet.ix .pvtip{border-left:3px solid var(--ixa);padding-left:8px}
+@media(max-width:360px){.ix-hero{flex-direction:column}.ix-val{max-width:none}.ix-icon{width:44px;height:44px}}
+
+.ix-eq{align-self:center;font-weight:800;font-size:16px;color:var(--mut);padding:0 1px}
 </style></head>
 <body><div id="app"></div><div id="modal"></div><div id="rollcard"></div><div id="toast"></div>
 <script type="text/plain" id="pdfjs-main">/**
@@ -9976,4 +10091,209 @@ function cxAddWizardSpell(ch,sp,copiedFlag){
   const row='<label class="sw cx-copiedrow" style="margin:4px 0"><input type="checkbox" data-a="spcopied" data-n="'+esc(sp.n)+'" '+(on?'checked':'')+'> Copied / purchased into Spellbook</label>';
   const i=h.indexOf('<button class="btn bad" data-a="spdrm"'); if(i>=0) h=h.slice(0,i)+row+h.slice(i); else h=h.replace('</div>',row+'</div>'); return h; }; }
 ACT.spcopied=(el)=>{ const ch=cur(); const e=ch.spells.find(s=>lc(s.name)===lc(el.dataset.n)); if(!e) return; const on=!!el.checked; if(on){ e.copied=true; if(!e.src||e.src==='manual'||e.src==='class'){ e._src0=e.src||''; e.src='copied'; } } else { delete e.copied; if(e.src==='copied') e.src=e._src0||'manual'; delete e._src0; } e.book=true; save(); render(); spellDetail(e.name); };
+
+/* ===== v21.20: Info sheet visual upgrade — themed hero header, live status / value badges, rule effect cards, keyword highlights, source footer ===== */
+(function(){
+ if(typeof renderPreviewSheet!=='function') return;
+ const IX_KINDS={info:1,gloss:1,prop:1,mastery:1,feat:1,spell:1,skill:1,species:1,bg:1,subclass:1,lang:1,opt:1,monster:1,eqopt:1};
+ const IX_SVG={
+  mind:'<path d="M9.5 3.5A3 3 0 0 0 6 6.4 2.8 2.8 0 0 0 4.5 11a2.8 2.8 0 0 0 1.6 4.6A3 3 0 0 0 12 17.5v-13a2.6 2.6 0 0 0-2.5-1z"/><path d="M14.5 3.5A3 3 0 0 1 18 6.4 2.8 2.8 0 0 1 19.5 11a2.8 2.8 0 0 1-1.6 4.6A3 3 0 0 1 12 17.5"/><path d="M8 9.5h2M14 12.5h2"/>',
+  body:'<circle cx="12" cy="4.5" r="2"/><path d="M5 9.5c2.2-1 4.6-1.5 7-1.5s4.8.5 7 1.5"/><path d="M12 8v6M12 14l-3 7M12 14l3 7"/>',
+  drop:'<path d="M12 3s6 6.4 6 10.5a6 6 0 0 1-12 0C6 9.4 12 3 12 3z"/><path d="M9.5 14a2.5 2.5 0 0 0 2.5 2.5"/>',
+  eyeoff:'<path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.5"/><path d="M4 4l16 16"/>',
+  ear:'<path d="M7 9a5 5 0 0 1 10 0c0 3-2.5 3.5-3 5.5S13 19 10.5 19 8 17 8 16"/><path d="M10 9a2 2 0 0 1 4 0c0 1.5-1.5 1.8-1.5 3"/>',
+  link:'<path d="M10 14a4 4 0 0 0 5.7 0l2.3-2.3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0L6 12.3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  ghost:'<path d="M5 20V10a7 7 0 0 1 14 0v10l-2.3-1.8L14.3 20 12 18.2 9.7 20l-2.4-1.8z"/><circle cx="9.5" cy="10.5" r="1"/><circle cx="14.5" cy="10.5" r="1"/>',
+  fatigue:'<rect x="3" y="8" width="15" height="9" rx="2"/><path d="M21 11v3"/><path d="M6.5 11v3"/>',
+  alert:'<path d="M12 3.5 21 19.5H3z"/><path d="M12 9.5v4.5M12 16.8v.2"/>',
+  star:'<path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.3L12 17.1l-5.7 3.1 1.2-6.3L2.8 9.5l6.4-.8z"/>',
+  shield:'<path d="M12 3l7.5 3v5.5c0 4.6-3.1 8.2-7.5 9.5-4.4-1.3-7.5-4.9-7.5-9.5V6z"/><path d="M12 7.5v9"/>',
+  bolt:'<path d="M13 2.5 5 13.5h6l-1 8 8-11h-6z"/>',
+  boot:'<path d="M7 3h5v9l5 2.5c1.5.8 2.5 1.8 2.5 3.5v2H4.5V16L7 13.5z"/><path d="M4.5 17.5h15"/>',
+  heart:'<path d="M12 20.5S3.5 15.3 3.5 9.3A4.6 4.6 0 0 1 12 6.8a4.6 4.6 0 0 1 8.5 2.5c0 6-8.5 11.2-8.5 11.2z"/>',
+  dice:'<rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><circle cx="8.5" cy="8.5" r="1.2"/><circle cx="15.5" cy="15.5" r="1.2"/><circle cx="12" cy="12" r="1.2"/>',
+  target:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',
+  skull:'<path d="M5 11a7 7 0 0 1 14 0v3.5l-2 1.5v3h-10v-3l-2-1.5z"/><circle cx="9" cy="11.5" r="1.6"/><circle cx="15" cy="11.5" r="1.6"/>',
+  sparkle:'<path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z"/><path d="M19 16.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>',
+  focus:'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3"/><circle cx="12" cy="12" r="2"/>',
+  slots:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><path d="M16.5 13.5v6M13.5 16.5h6"/>',
+  sword:'<path d="M14.5 3.5H20v5.5L9.5 19.5 4.5 14.5z"/><path d="M4 20l3-3"/><path d="M6.5 12.5l5 5"/>',
+  crown:'<path d="M3.5 18.5h17l1-11-5.5 4-4-6.5-4 6.5-5.5-4z"/><path d="M4.5 21h15"/>',
+  flame:'<path d="M12 2.5c1 3.5 5 5.5 5 10.5a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.2 1.5 1 2.5 2 3 .2-3-.5-6 1-9z"/>',
+  book:'<path d="M4 4.5h6a3 3 0 0 1 2 1 3 3 0 0 1 2-1h6v14h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4z"/><path d="M12 5.5v14"/>',
+  scroll:'<path d="M6 4h12v14a2 2 0 0 0 2 2H8a2 2 0 0 1-2-2z"/><path d="M6 4a2 2 0 0 0-2 2v1h2"/><path d="M9.5 9h5M9.5 12.5h5"/>',
+  coin:'<ellipse cx="12" cy="7" rx="7.5" ry="3"/><path d="M4.5 7v5c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V7"/><path d="M4.5 12v5c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-5"/>',
+  bag:'<path d="M6 8h12l1.5 12h-15z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>',
+  gem:'<path d="M7 3.5h10l4 5.5-9 11.5L3 9z"/><path d="M3 9h18M9.5 3.5 8 9l4 11.5L16 9l-1.5-5.5"/>',
+  flag:'<path d="M5.5 21V3.5"/><path d="M5.5 4.5h12l-2.5 4 2.5 4h-12"/>',
+  moon:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',
+  paw:'<circle cx="6" cy="10" r="1.8"/><circle cx="9.5" cy="6" r="1.8"/><circle cx="14.5" cy="6" r="1.8"/><circle cx="18" cy="10" r="1.8"/><path d="M12 10.5c-3 0-5.5 3-5.5 5.5 0 1.8 1.5 3 3 2.5l2.5-.8 2.5.8c1.5.5 3-.7 3-2.5 0-2.5-2.5-5.5-5.5-5.5z"/>'
+ };
+ function ixIcon(n){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(IX_SVG[n]||IX_SVG.book)+'</svg>'; }
+ const IX_COND={Charmed:['mind','violet','Mental condition'],Frightened:['mind','violet','Mental condition'],Stunned:['mind','violet','Mental condition'],Incapacitated:['mind','violet','Mental condition'],Unconscious:['moon','violet','Mental condition'],
+  Blinded:['eyeoff','amber','Physical condition'],Deafened:['ear','teal','Physical condition'],Grappled:['link','amber','Physical condition'],Paralyzed:['bolt','crimson','Physical condition'],Petrified:['gem','amber','Physical condition'],
+  Poisoned:['drop','crimson','Physical condition'],Prone:['body','amber','Physical condition'],Restrained:['link','crimson','Physical condition'],Invisible:['ghost','teal','Physical condition']};
+ const IX_STAT={ab:['target','Ability score'],save:['shield','Saving throw'],skill:['target','Skill'],ac:['shield','Defense'],init:['bolt','Combat stat'],speed:['boot','Movement'],pb:['star','Proficiency'],pp:['eyeoff','Senses'],pi:['eyeoff','Senses'],pinv:['eyeoff','Senses'],hd:['dice','Rest and healing'],hp:['heart','Hit Points'],death:['skull','At 0 Hit Points'],spelldc:['sparkle','Spellcasting'],spellatk:['sparkle','Spellcasting'],carry:['bag','Gear'],currency:['coin','Gear'],attune:['gem','Magic items'],armor:['shield','Armor training']};
+ const IX_STAT_ICON_FIX={pp:'target',pi:'target',pinv:'target'};
+ function ixTheme(kind,v,c){
+  const key=String(v||''); const [k,a]=key.split(/:(.*)/s);
+  const T=(tone,icon,eye)=>({tone,icon,eye});
+  if(kind==='info'){
+   if(k==='cond'){ const m=IX_COND[a]||['alert','crimson','Condition']; return T(m[1],m[0],m[2]); }
+   if(k==='exh') return T('amber','fatigue','Condition');
+   if(k==='insp') return T('gold','star','Heroic Inspiration');
+   if(IX_STAT[k]) return T('gold',IX_STAT_ICON_FIX[k]||IX_STAT[k][0],IX_STAT[k][1]);
+   if(k==='conc') return T('cyan','focus','Spell rule');
+   if(k==='ritual'||k==='slots'||k==='school'||k==='comp') return T('cyan',k==='slots'?'slots':'sparkle',k==='school'?'School of magic':k==='comp'?'Spell component':'Spell rule');
+   if(k==='feature') return T('bronze','crown',(c&&c.sub)||'Feature');
+   if(k==='dmg') return T('bronze','flame','Damage type');
+   if(k==='cmp') return T('bronze','paw','Companions');
+   if(k==='gloss') return ixTheme('gloss',a,c);
+   return T('gold','book',(c&&c.sub)||'Info');
+  }
+  if(kind==='gloss'){ const n=key.replace(/\s*\[.*\]$/,'');
+   if(IX_COND[n]){ const m=IX_COND[n]; return T(m[1],m[0],m[2]); }
+   if(n==='Exhaustion') return T('amber','fatigue','Condition');
+   if(n==='Heroic Inspiration') return T('gold','star','Heroic Inspiration');
+   if(/^(Concentration|Ritual|Spell|Spell Attack|Spellcasting Focus|Cantrip|Magic|Magical Effect)$/.test(n)) return T('cyan','sparkle','Spell rule');
+   if(/^(Weapon|Weapon Attack|Improvised Weapons|Unarmed Strike|Reach|Opportunity Attacks)$/.test(n)) return T('steel','sword','Weapon rule');
+   if(/Condition/.test(key)) return T('crimson','alert','Condition');
+   return T('gold','book','Rules');
+  }
+  if(kind==='prop'){ const mast=/^(Cleave|Graze|Nick|Push|Sap|Slow|Topple|Vex|Mastery Properties)$/.test(key); return T('steel','sword',mast?'Weapon Mastery':'Weapon property'); }
+  if(kind==='mastery') return T('steel','sword','Weapon Mastery');
+  if(kind==='feat') return T('bronze','crown',(c&&c.sub)||'Feat');
+  if(kind==='spell') return T('cyan','sparkle',(c&&c.sub)||'Spell');
+  if(kind==='skill') return T('gold','target',(c&&c.sub)||'Skill');
+  if(kind==='species') return T('bronze','paw','Species');
+  if(kind==='bg') return T('bronze','scroll','Background');
+  if(kind==='subclass') return T('bronze','crown','Subclass');
+  if(kind==='monster') return T('crimson','skull','Monster');
+  if(kind==='lang') return T('gold','book','Language');
+  return T('bronze','scroll',(c&&c.sub)||'Details');
+ }
+ /* ---- keyword highlights (text nodes only) ---- */
+ const IX_KW=[
+  ['crit','Automatic Critical Hits?'],['crit','Critical Hits?'],
+  ['dis','Disadvantage'],['adv','Advantage'],
+  ['zero','Speed (?:is|becomes) 0'],['zero','Speed 0'],
+  ['save','Death Saving Throws?'],['save','saving throws?'],['save','D20 Tests?'],
+  ['atk','attack rolls?'],['chk','ability checks?'],
+  ['conc','Concentration'],['incap','Incapacitated'],
+  ['res','Resistance'],['res','\\b[Rr]esists?\\b'],['imm','Immunity'],['imm','immune'],['vul','[Vv]ulnerab(?:le|ility)'],
+  ['cond','Blinded|Charmed|Deafened|Frightened|Grappled|Paralyzed|Petrified|Poisoned|Prone|Restrained|Stunned|Unconscious|Invisible']
+ ];
+ const IX_KW_RE=new RegExp(IX_KW.map(x=>'('+x[1]+')').join('|'),'g');
+ function ixHL(root){
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(n){ const p=n.parentElement; if(!p||p.closest('.ix-kw,button,svg,summary,.ix-src,.ix-status,.ix-hero,h4,.ix-rule-t')) return NodeFilter.FILTER_REJECT; return /[A-Za-z]/.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_SKIP; }});
+  const nodes=[]; let n; while((n=walker.nextNode())) nodes.push(n);
+  nodes.forEach(node=>{
+   const s=node.nodeValue; IX_KW_RE.lastIndex=0; if(!IX_KW_RE.test(s)) return;
+   IX_KW_RE.lastIndex=0; const frag=document.createDocumentFragment(); let last=0,m;
+   while((m=IX_KW_RE.exec(s))){
+    if(m.index>last) frag.appendChild(document.createTextNode(s.slice(last,m.index)));
+    let cls=''; for(let i=0;i<IX_KW.length;i++){ if(m[i+1]!==undefined){ cls=IX_KW[i][0]; break; } }
+    const sp=document.createElement('span'); sp.className='ix-kw ix-kw-'+cls; sp.textContent=m[0]; frag.appendChild(sp); last=m.index+m[0].length;
+   }
+   if(last<s.length) frag.appendChild(document.createTextNode(s.slice(last)));
+   node.parentNode.replaceChild(frag,node);
+  });
+ }
+ /* ---- rule effect cards ---- */
+ function ixLead(p){ const f=p.firstElementChild; if(!f||f!==p.firstChild&&!(p.firstChild.nodeType===3&&!p.firstChild.nodeValue.trim())) return null;
+  if(f.tagName==='B'&&f.firstElementChild&&f.firstElementChild.tagName==='I'&&f.children.length===1) return f;
+  if(f.tagName==='STRONG'&&f.firstElementChild&&(f.firstElementChild.tagName==='EM'||f.firstElementChild.tagName==='I')) return f;
+  return null; }
+ function ixCards(container){
+  const kids=[...container.children]; if(!kids.length||container.querySelector('.ix-rule')) return;
+  const out=document.createElement('div'); out.className='ix-rules'; let card=null, any=false;
+  kids.forEach(el=>{
+   if(el.tagName!=='P'&&el.tagName!=='UL'&&el.tagName!=='OL'&&el.tagName!=='TABLE'){ out.appendChild(el); card=null; return; }
+   const lead=el.tagName==='P'?ixLead(el):null;
+   if(lead){ any=true; card=document.createElement('div'); card.className='ix-rule'; const h=document.createElement('div'); h.className='ix-rule-t'; h.textContent=lead.textContent.replace(/\.\s*$/,'').trim(); card.appendChild(h); lead.remove();
+     el.innerHTML=el.innerHTML.replace(/^\s+/,''); card.appendChild(el); out.appendChild(card); return; }
+   if(card&&el.tagName!=='P'){ card.appendChild(el); return; }
+   if(el.tagName==='P'&&/^\s*While you have the .+ condition, you experience the following effects?\.\s*$/.test(el.textContent)){ el.className=(el.className+' ix-lead').trim(); out.appendChild(el); card=null; return; }
+   card=document.createElement('div'); card.className='ix-rule ix-rule-plain'; card.appendChild(el); out.appendChild(card);
+  });
+  while(container.firstChild) container.removeChild(container.firstChild); container.appendChild(out);
+  container.classList.add('ix-ruled'); container.dataset.named=any?'1':'0';
+ }
+ /* ---- status bars ---- */
+ function ixStatusCond(ch,name){
+  const on=ch.conditions.includes(name);
+  return '<div class="ix-status'+(on?' on':'')+'" data-ix-status="cond"><span class="ix-pill'+(on?' on':'')+'"><i class="ix-dot"></i>'+(on?'Active on '+esc(ch.name):'Not Active')+'</span><button type="button" class="ix-act'+(on?' clear':'')+'" data-a="ixcond" data-v="'+esc(name)+'">'+(on?'Clear Condition':'Apply Condition')+'</button></div>';
+ }
+ function ixStatusExh(ch){
+  const e=ch.exh||0;
+  return '<div class="ix-status'+(e?' on':'')+'" data-ix-status="exh"><span class="ix-pill'+(e?' on':'')+'"><i class="ix-dot"></i>'+(e?'Level '+e+' of 6 · Active on '+esc(ch.name):'Level 0 · Not Active')+'</span><span class="ix-step"><button type="button" data-a="ixexh" data-v="-1" aria-label="Remove 1 Exhaustion level" '+(e<=0?'disabled':'')+'>−</button><b aria-live="polite">'+e+'</b><button type="button" data-a="ixexh" data-v="1" aria-label="Add 1 Exhaustion level" '+(e>=6?'disabled':'')+'>+</button></span></div>'
+   +(e?'<p class="ix-note">−'+(2*e)+' on every D20 Test · Speed −'+(5*e)+' ft'+(e>=6?' · Level 6 is death':'')+'</p>':'');
+ }
+ function ixStatusInsp(ch){
+  const on=!!ch.insp;
+  return '<div class="ix-status'+(on?' on':'')+'" data-ix-status="insp"><span class="ix-pill'+(on?' on':'')+'"><i class="ix-dot"></i>'+(on?'Active · '+esc(ch.name)+' has Heroic Inspiration':'Not Ready · no Heroic Inspiration')+'</span><button type="button" class="ix-act'+(on?' clear':'')+'" data-a="ixinsp">'+(on?'Spend Heroic Inspiration':'Gain Heroic Inspiration')+'</button></div>';
+ }
+ function ixHero(calc,label){
+  const eq=calc.querySelector('.pvcalc-eq'); if(!eq) return false;
+  const b=eq.querySelector(':scope > b'); if(!b) return false;
+  const val=b.textContent.trim();
+  const parts=[...eq.querySelectorAll(':scope > span')].map(s=>{ const sm=s.querySelector('small'); const lab=sm?sm.textContent.trim():''; const num=s.textContent.replace(sm?sm.textContent:'','').trim(); return '<span class="ix-part"><b>'+esc(num)+'</b>'+(lab?'<small>'+esc(lab)+'</small>':'')+'</span>'; });
+  const notes=[...calc.querySelectorAll(':scope > p')].map(p=>'<p class="ix-note">'+p.innerHTML+'</p>').join('');
+  const hero=document.createElement('div'); hero.className='ix-hero';
+  hero.innerHTML='<div class="ix-val"><small>'+esc(label)+'</small><b>'+esc(val)+'</b></div><div class="ix-break"><span class="ix-break-h">How this is worked out</span><div class="ix-parts"><span class="ix-eq" aria-hidden="true">=</span>'+(parts.join('')||'<span class="ix-part"><b>'+esc(val)+'</b></span>')+'</div>'+notes+'</div>';
+  calc.replaceWith(hero); return true;
+ }
+ const IX_LABEL={ab:'Score',save:'Saving throw',skill:'Bonus',ac:'Armor Class',init:'Initiative',speed:'Speed',pb:'Proficiency Bonus',pp:'Passive score',pi:'Passive score',pinv:'Passive score',hp:'Maximum Hit Points',spelldc:'Spell Save DC',spellatk:'Spell attack',carry:'Capacity',currency:'Total value'};
+ function ixDecorate(){
+  const e=document.getElementById('pvx'); if(!e||!PVX) return;
+  const sheet=e.querySelector('.pvx-sheet'); if(!sheet) return;
+  const kind=PVX.kind;
+  if(!IX_KINDS[kind]){ sheet.classList.remove('ix'); delete sheet.dataset.tone; return; }
+  const ch=cur(); const c=(PVK[kind]||(()=>({})))(PVX.v,PVX.arg)||{};
+  const th=ixTheme(kind,PVX.v,c);
+  sheet.classList.add('ix'); sheet.dataset.tone=th.tone; sheet.dataset.ixkind=kind;
+  /* header */
+  const h=sheet.querySelector('.pvx-h');
+  if(h&&!h.classList.contains('ix-h')){
+   const small=h.querySelector('small'); const sub=small?small.textContent.trim():'';
+   const eye=th.eye||sub; const showSub=sub&&sub!=='Preview'&&sub.length>3&&!/^(Rules explanation|Weapon property|Details|Preview)$/i.test(sub)&&lc(sub)!==lc(eye)&&!lc(eye).includes(lc(sub))&&!lc(sub).includes(lc(eye));
+   h.classList.add('ix-h');
+   const ic=document.createElement('div'); ic.className='ix-icon'; ic.innerHTML=ixIcon(th.icon); h.insertBefore(ic,h.firstChild);
+   if(small){ small.className='ix-eye'; small.innerHTML='<span>'+esc(eye)+'</span>'+(showSub?'<span class="ix-eye-sub">'+esc(sub)+'</span>':''); }
+  }
+  const body=sheet.querySelector('.pvx-b'); if(!body) return;
+  const [k,a]=String(PVX.v||'').split(/:(.*)/s);
+  /* summary callout */
+  body.querySelectorAll('.pvbeg,.pvsum').forEach(p=>{ p.classList.add('ix-sum'); if(!p.querySelector('.ix-sum-h')) p.insertAdjacentHTML('afterbegin','<span class="ix-sum-h">In plain words</span>'); });
+  /* status + live values */
+  if(ch&&kind==='info'){
+   const calc=body.querySelector('.pvcalc');
+   if(k==='cond'&&calc){ calc.outerHTML=ixStatusCond(ch,a); }
+   else if(k==='exh'&&calc){ calc.outerHTML=ixStatusExh(ch); }
+   else if(k==='insp'&&calc){ calc.outerHTML=ixStatusInsp(ch); }
+   else if(calc&&IX_LABEL[k]){ ixHero(calc,IX_LABEL[k]); }
+   else if(calc){ calc.classList.add('ix-calc'); }
+  } else body.querySelectorAll('.pvcalc').forEach(x=>x.classList.add('ix-calc'));
+  /* rules headings + source */
+  const sources=new Set();
+  body.querySelectorAll('h4.pvh4').forEach(h4=>{ h4.classList.add('ix-rh'); h4.querySelectorAll('small').forEach(sm=>{ const t=sm.textContent.replace(/[()]/g,'').trim(); if(t) sources.add(t); sm.remove(); }); });
+  body.querySelectorAll('.phbsrc').forEach(p=>{ sources.add('2024 Player’s Handbook'); });
+  /* rule cards */
+  if(kind!=='spell') body.querySelectorAll('.pvtext').forEach(ixCards);
+  else body.querySelectorAll('.pvtext').forEach(ixCards);
+  if(kind==='gloss'&&!body.querySelector('.ix-src-note')){ const d=body.querySelector('details.pvfull'); if(d) sources.add('SRD 5.2.1'); }
+  /* keyword highlights */
+  ixHL(body);
+  /* source footer pill */
+  if(!sources.size&&/^(prop|mastery|feat)$/.test(kind)&&body.querySelector('.pvtext')) sources.add('SRD 5.2.1');
+  if(sources.size&&!body.querySelector('.ix-src')){ body.insertAdjacentHTML('beforeend','<div class="ix-src"><span>Source: '+esc([...sources].join(' · '))+'</span></div>'); }
+  const f=sheet.querySelector('.pvx-f'); if(f) f.classList.add('ix-f');
+ }
+ const _rps=renderPreviewSheet;
+ renderPreviewSheet=function(){ const r=_rps.apply(this,arguments); try{ ixDecorate(); }catch(err){ console.error(err); } return r; };
+ function ixRefresh(){ const b=document.querySelector('#pvx .pvx-b'); const st=b?b.scrollTop:0; render(); renderPreviewSheet(); const b2=document.querySelector('#pvx .pvx-b'); if(b2) b2.scrollTop=st; }
+ ACT.ixcond=(el)=>{ const ch=cur(); if(!ch) return; const n=el.dataset.v; runEvent({type:'condition',name:n,on:!ch.conditions.includes(n)},{src:'play',silent:true}); save(); ixRefresh(); };
+ ACT.ixexh=(el)=>{ const ch=cur(); if(!ch) return; ch.exh=clamp((ch.exh||0)+ +el.dataset.v,0,6); save(); ixRefresh(); };
+ ACT.ixinsp=()=>{ const ch=cur(); if(!ch) return; ch.insp=!ch.insp; save(); ixRefresh(); };
+})();
 </script></body></html>
