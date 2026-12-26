@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="build-id" content="7d3d4a1d94">
+<html lang="en"><head><meta charset="utf-8"><meta name="build-id" content="b67cf7c92f">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -2209,6 +2209,104 @@ body[data-theme=classic] .ix-kw-cond,body[data-theme=parchment] .ix-kw-cond{--kw
 @media(max-width:360px){.ix-hero{flex-direction:column}.ix-val{max-width:none}.ix-icon{width:44px;height:44px}}
 
 .ix-eq{align-self:center;font-weight:800;font-size:16px;color:var(--mut);padding:0 1px}
+
+/* ===== v21.21: Table play (Turn strip, Party Overview, Death Saves tray, Recent Rolls, Copy Status) ===== */
+.tp-quick{display:flex;justify-content:flex-end;gap:8px;margin:0 0 8px}
+.tp-quick-r{margin-top:-4px}
+.tp-partychip,.tp-copystatus{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid color-mix(in srgb,var(--acc,#a78bfa) 55%,var(--line));background:color-mix(in srgb,var(--acc,#a78bfa) 14%,var(--bg2));color:var(--txt);font-weight:600;font-size:14px}
+.tp-partychip span{display:inline-block;min-width:22px;padding:0 6px;border-radius:999px;background:var(--acc,#a78bfa);color:var(--bg,#111);font-size:12px;line-height:20px;text-align:center}
+.tp-quick + .tp-quick{margin-top:-2px}
+/* turn strip */
+.tp-turn{margin:0 0 10px;padding:10px 12px;border-radius:16px;border:1px solid color-mix(in srgb,var(--acc,#a78bfa) 50%,var(--line));background:linear-gradient(180deg,color-mix(in srgb,var(--acc,#a78bfa) 16%,var(--bg2)),var(--bg2));box-shadow:0 0 18px -6px color-mix(in srgb,var(--acc,#a78bfa) 70%,transparent),0 0 0 1px rgba(255,255,255,.04) inset}
+.tp-turn-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.tp-turn-h>b{font-size:16px;letter-spacing:.02em}
+.tp-turn-h .mut{flex:1}
+.tp-next{min-height:40px;padding:6px 12px;border-radius:12px;border:1px solid var(--acc,#a78bfa);background:color-mix(in srgb,var(--acc,#a78bfa) 28%,var(--bg2));color:var(--txt);font-weight:700}
+.tp-pills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tp-pill{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:54px;padding:4px 2px;border-radius:12px;border:1px solid var(--green2,var(--green,#3fb950));background:var(--t-ok,color-mix(in srgb,#3fb950 18%,var(--bg2)));color:var(--txt)}
+.tp-pill b{font-size:13px;line-height:1.15;text-align:center}
+.tp-pill span{font-size:12px;color:var(--mut)}
+.tp-pill.used{background:var(--inp2);border-color:var(--line);color:var(--mut);box-shadow:0 2px 5px rgba(0,0,0,.3) inset}
+.tp-pill.ready{box-shadow:0 0 10px -4px var(--green2,var(--green,#3fb950))}
+.tp-move{display:grid;grid-template-columns:auto 1fr auto 1fr;align-items:center;gap:6px;margin-top:8px}
+.tp-move-l{font-weight:600;font-size:14px}
+.tp-mv{min-height:44px;min-width:56px;border-radius:10px;border:1px solid var(--line);background:var(--inp);color:var(--txt);font-weight:600}
+.tp-mvval{grid-column:3;min-height:44px;border-radius:10px;border:1px solid color-mix(in srgb,var(--acc,#a78bfa) 45%,var(--line));background:var(--bg2);color:var(--txt);white-space:nowrap;padding:0 8px}
+.tp-move{grid-template-columns:auto minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr)}
+.tp-mvval b{font-size:17px}
+.tp-move.spent .tp-mvval{border-color:var(--line);color:var(--mut)}
+/* death saves */
+.tp-ds{border:1px solid #d9485a;background:linear-gradient(180deg,color-mix(in srgb,#b3122b 22%,var(--bg2)),var(--bg2));box-shadow:0 0 22px -6px rgba(220,50,70,.75),0 0 0 1px rgba(255,210,120,.18) inset}
+.tp-ds.is-stable{border-color:#3fb950;box-shadow:0 0 22px -6px rgba(63,185,80,.7)}
+.tp-ds.is-dead{border-color:#7a1a26}
+.tp-ds-h{display:flex;align-items:center;gap:6px}
+.tp-ds-h b{font-size:18px;color:color-mix(in srgb,#ff8a8a 60%,var(--txt))}
+.tp-ds-state{display:inline-block;margin:4px 0 8px;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:600;border:1px solid #d9485a;color:var(--txt)}
+.tp-ds-state.stable{border-color:#3fb950}
+.tp-ds-rows{display:grid;gap:6px}
+.tp-ds-row{display:grid;grid-template-columns:84px minmax(0,1fr) 44px;align-items:center;gap:8px}
+.tp-ds-row>span{font-weight:600}
+.tp-orbs{display:flex;gap:10px}
+.tp-orb{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--inp2);padding:0}
+.tp-orb.s.on{background:radial-gradient(circle at 35% 30%,#9ff0b0,#2ea043);border-color:#7ee08f;box-shadow:0 0 14px 2px rgba(63,185,80,.75)}
+.tp-orb.f.on{background:radial-gradient(circle at 35% 30%,#ff9a9a,#b3122b);border-color:#ff7b7b;box-shadow:0 0 14px 2px rgba(220,50,70,.8);border-radius:10px;transform:rotate(45deg) scale(.86)}
+.tp-ds-acts{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,.8fr);gap:6px;margin-top:10px}
+.tp-ds-acts .btn{min-height:46px;padding:6px 4px;white-space:nowrap;font-size:14px}
+.tp-ds-roll{font-size:13px}
+.tp-ds-hint{margin:8px 0 0}
+/* party */
+.tp-group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.tp-group .btn{min-height:48px;white-space:normal}
+.tp-il{display:flex;flex-direction:column;align-items:center;justify-content:center;border-color:#d4a93a!important;background:color-mix(in srgb,#d4a93a 18%,var(--bg2))!important}
+.tp-il small{font-weight:400;color:var(--mut)}
+.tp-confirm{margin:0 0 12px;padding:10px 12px;border-radius:14px;border:1px solid var(--acc,#a78bfa);background:color-mix(in srgb,var(--acc,#a78bfa) 10%,var(--bg2))}
+.tp-confirm p{margin:4px 0;font-size:14px}
+.tp-confirm ul{margin:4px 0 8px;padding-left:18px;font-size:14px}
+.tp-pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tp-pcard{display:flex;flex-direction:column;gap:6px;min-width:0;padding:8px;border-radius:14px;border:1px solid var(--line);background:var(--bg2)}
+.tp-pcard.active{border-color:var(--acc,#a78bfa);box-shadow:0 0 14px -6px var(--acc,#a78bfa)}
+.tp-pcard.down{border-color:#d9485a}
+.tp-pc-top{display:flex;gap:8px;align-items:center;min-width:0}
+.tp-pc-port{width:44px;height:44px;flex:none;border-radius:10px;overflow:hidden}
+.tp-pc-port>*{width:100%!important;height:100%!important}
+.tp-pc-id{display:flex;flex-direction:column;min-width:0}
+.tp-pc-id b{overflow-wrap:anywhere}
+.tp-pc-id span{font-size:12px;color:var(--mut)}
+.tp-pc-cur{font-size:11px;font-style:normal;color:var(--acc,#a78bfa);font-weight:700}
+.tp-pc-hpbar{height:8px;border-radius:6px;background:var(--inp2);overflow:hidden}
+.tp-pc-hpbar i{display:block;height:100%;background:#3fb950}
+.tp-pc-hpbar i.low{background:#d9485a}
+.tp-pc-hp span{font-size:12px}
+.tp-tmp{font-style:normal;color:#6cb6ff;font-weight:600}
+.tp-pc-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;text-align:center}
+.tp-pc-stats div{display:flex;flex-direction:column;padding:3px 1px;border-radius:8px;background:var(--inp2)}
+.tp-pc-stats b{font-size:16px}
+.tp-pc-stats span{font-size:10px;color:var(--mut);line-height:1.1}
+.tp-pc-tag{font-size:12px}
+.tp-pc-tag.conc{color:#c9a6ff;font-weight:600}
+.tp-pc-tag.down{color:#ff8a8a;font-weight:600}
+.tp-pc-conds{display:flex;flex-wrap:wrap;gap:4px}
+.tp-pc-conds span{font-size:11px;padding:1px 6px;border-radius:999px;border:1px solid #d9485a}
+.tp-pc-slots{display:flex;flex-wrap:wrap;gap:4px}
+.tp-pc-slots span{font-size:11px;padding:1px 6px;border-radius:6px;background:var(--inp2)}
+.tp-pc-slots span.empty{opacity:.55}
+.tp-switch{margin-top:auto;min-height:42px}
+/* recent rolls */
+#dicetray{position:fixed}
+#dicetray .tp-histbtn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg2);color:var(--txt);font-size:13px;font-weight:600;white-space:nowrap;flex:none}
+#dicetray .tp-histbtn.on{border-color:var(--acc,#a78bfa);background:color-mix(in srgb,var(--acc,#a78bfa) 22%,var(--bg2))}
+#dicetray .tp-histn{display:inline-block;min-width:20px;padding:0 5px;border-radius:999px;background:var(--acc,#a78bfa);color:var(--bg,#111);font-size:12px;line-height:20px;text-align:center}
+#dicetray .dthead .mut{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#dicetray .tp-histov{position:absolute;left:0;right:0;bottom:0;top:62px;z-index:4;overflow:auto;-webkit-overflow-scrolling:touch;padding:8px 12px 12px;background:var(--bg2);border-radius:0 0 22px 22px}
+.tp-hrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:center;padding:7px 8px;margin-bottom:6px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--acc,#a78bfa) 6%,var(--bg2))}
+.tp-hmain{min-width:0}
+.tp-hl{font-weight:600;overflow-wrap:anywhere}
+.tp-hl em{font-style:normal;font-size:12px;color:var(--acc,#a78bfa)}
+.tp-hd{overflow-wrap:anywhere}
+.tp-htot{font-size:22px;grid-column:2;grid-row:1}
+.tp-hacts{grid-column:1 / -1;display:flex;gap:6px;justify-content:flex-end}
+.tp-hbtn{min-height:38px;padding:4px 12px;border-radius:10px;border:1px solid var(--line);background:var(--inp);color:var(--txt);font-weight:600}
+.tp-histempty{padding:20px 0}
 </style></head>
 <body><div id="app"></div><div id="modal"></div><div id="rollcard"></div><div id="toast"></div>
 <script type="text/plain" id="pdfjs-main">/**
@@ -10295,5 +10393,191 @@ ACT.spcopied=(el)=>{ const ch=cur(); const e=ch.spells.find(s=>lc(s.name)===lc(e
  ACT.ixcond=(el)=>{ const ch=cur(); if(!ch) return; const n=el.dataset.v; runEvent({type:'condition',name:n,on:!ch.conditions.includes(n)},{src:'play',silent:true}); save(); ixRefresh(); };
  ACT.ixexh=(el)=>{ const ch=cur(); if(!ch) return; ch.exh=clamp((ch.exh||0)+ +el.dataset.v,0,6); save(); ixRefresh(); };
  ACT.ixinsp=()=>{ const ch=cur(); if(!ch) return; ch.insp=!ch.insp; save(); ixRefresh(); };
+})();
+
+/* ===== v21.21: Table play — Turn Action Economy strip, Party Overview & group actions, Death Saving Throws tray,
+   Recent Rolls inside the Dice dropdown, one-tap DM status snapshot ===== */
+(function(){
+const TP={histOpen:false,partyConfirm:null};
+const tpEsc=(s)=>esc(String(s==null?'':s));
+function tpCls(ch){ try{ return ch.classes.map(c=>{const d=getClass(c.id);return (d?d.name:c.id)+' '+c.level;}).join(' / '); }catch(e){ return ''; } }
+function tpDeath(ch){ if(!ch.death||typeof ch.death!=='object') ch.death={s:0,f:0}; ch.death.s=+ch.death.s||0; ch.death.f=+ch.death.f||0; return ch.death; }
+
+/* ---------------- 1. Turn Action Economy strip ---------------- */
+function tpTurn(ch){ const t=turnState(ch); if(t.m==null||!isFinite(+t.m)) t.m=0; return t; }
+function tpTurnStrip(ch){
+  const t=tpTurn(ch); const sp=Math.max(0,speedInfo(ch).total|0); const used=Math.max(0,+t.m||0); const left=Math.max(0,sp-used);
+  const pill=(k,l)=>'<button type="button" class="tp-pill '+(t[k]?'used':'ready')+'" data-a="tt" data-k="'+k+'" aria-pressed="'+(!!t[k])+'" aria-label="'+l+': '+(t[k]?'Used':'Ready')+'. Tap to toggle."><b>'+l+'</b><span>'+(t[k]?'Used':'Ready')+'</span></button>';
+  return '<section class="tp-turn" aria-label="Turn Action Economy">'
+   +'<div class="tp-turn-h"><b>Turn</b><span class="mut sm">Tap to mark used</span><button type="button" class="tp-next" data-a="nextturn" aria-label="Next Turn: reset Action, Bonus Action, Reaction and Movement">Next Turn ↻</button></div>'
+   +'<div class="tp-pills">'+pill('a','Action')+pill('b','Bonus Action')+pill('r','Reaction')+'</div>'
+   +'<div class="tp-move '+(left<=0?'spent':'')+'"><span class="tp-move-l">Movement</span>'
+   +'<button type="button" class="tp-mv" data-a="mv" data-v="5" aria-label="Spend 5 feet of Movement">−5 ft</button>'
+   +'<button type="button" class="tp-mvval" data-a="tpmvspend" aria-label="Movement '+left+' of '+sp+' feet left. Tap to spend 5 feet."><b>'+left+'</b> / '+sp+' ft</button>'
+   +'<button type="button" class="tp-mv" data-a="mv" data-v="-5" aria-label="Restore 5 feet of Movement">+5 ft</button></div>'
+   +'</section>';
+}
+ART_HOOKS.push(()=>{ try{ const m=document.getElementById('main'); if(m&&(S.ui.tab||'play')==='combat'){ const ts=m.querySelector(':scope > .tp-turn'); if(ts&&m.firstElementChild!==ts) m.insertBefore(ts,m.firstElementChild); const ds=m.querySelector(':scope > .tp-ds'); if(ts&&ds&&ts.nextElementSibling!==ds) ts.insertAdjacentElement('afterend',ds); } }catch(e){ console.error(e); } });
+ACT.tpmvspend=()=>{ const ch=cur(); const t=tpTurn(ch); const sp=Math.max(0,speedInfo(ch).total|0); t.m=(+t.m||0)>=sp?0:Math.min(sp,(+t.m||0)+5); commit(); };
+{ const _tc=tabCombat; tabCombat=function(ch){ let h=_tc(ch);
+   h=h.replace(/<section class="card turn">[\s\S]*?data-a="nextturn">[^<]*<\/button><\/section>/,'');
+   const death=(+ch.hp||0)<=0?tpDeathHTML(ch,'combat'):'';
+   return tpTurnStrip(ch)+death+h; }; }
+
+/* ---------------- 3. Death Saving Throws tray ---------------- */
+function tpDeathHTML(ch,where){
+  const d=tpDeath(ch); const stable=d.s>=3&&d.f<3; const dead=d.f>=3;
+  const orb=(kind,i)=>{ const on=i<(kind==='s'?d.s:d.f); return '<button type="button" class="tp-orb '+kind+(on?' on':'')+'" data-a="'+(kind==='s'?'dss':'dsf')+'" data-i="'+i+'" aria-pressed="'+on+'" aria-label="'+(kind==='s'?'Success':'Failure')+' '+(i+1)+(on?' marked':'')+'"></button>'; };
+  const state=dead?'<span class="tp-ds-state dead">Three failures — the character has died</span>':stable?'<span class="tp-ds-state stable">Stable — three successes</span>':'<span class="tp-ds-state">Unconscious at 0 Hit Points</span>';
+  return '<section class="card tp-ds '+(dead?'is-dead':stable?'is-stable':'')+'" data-where="'+where+'" aria-label="Death Saving Throws">'
+   +'<div class="tp-ds-h"><b>Death Saving Throws</b>'+infoBtn('Death Saving Throws')+'</div>'+state
+   +'<div class="tp-ds-rows"><div class="tp-ds-row"><span>Successes</span><div class="tp-orbs">'+[0,1,2].map(i=>orb('s',i)).join('')+'</div><b>'+d.s+' / 3</b></div>'
+   +'<div class="tp-ds-row"><span>Failures</span><div class="tp-orbs">'+[0,1,2].map(i=>orb('f',i)).join('')+'</div><b>'+d.f+' / 3</b></div></div>'
+   +'<div class="tp-ds-acts"><button type="button" class="btn pri tp-ds-roll" data-a="dsroll"'+(dead?' disabled':'')+'>🎲 Roll Death Save</button>'
+   +'<button type="button" class="btn" data-a="tpdsstable"'+(stable||dead?' disabled':'')+'>Stabilize</button>'
+   +'<button type="button" class="btn" data-a="tpdsreset">Reset</button></div>'
+   +'<p class="tp-ds-hint mut sm">Roll a d20 on your turn: 10 or higher is a success, 9 or lower is a failure. Natural 20: regain 1 Hit Point. Natural 1: two failures. You can also tap the markers for physical dice.</p>'
+   +'</section>';
+}
+ACT.tpdsstable=()=>{ const ch=cur(); const d=tpDeath(ch); d.s=3; commit(); toast('Stabilized — no more Death Saving Throws needed'); };
+ACT.tpdsreset=()=>{ const ch=cur(); ch.death={s:0,f:0}; commit(); toast('Death Saving Throws reset'); };
+ACT.dsroll=()=>{ const ch=cur(); const d=tpDeath(ch);
+  if(d.f>=3) return toast('Three failures — the character has died');
+  const r=d20('n',0); recordRoll({kind:'d20',label:'Death Saving Throw',bonus:0,r,mode:'n'});
+  if(r.v===20){ ch.hp=1; ch.death={s:0,f:0}; ch.conditions=(ch.conditions||[]).filter(c=>c!=='Unconscious'); commit(); toast('🎉 Natural 20! '+ch.name+' regains 1 Hit Point and is back up!',4200); return; }
+  let msg;
+  if(r.v===1){ d.f=Math.min(3,d.f+2); msg='Natural 1 — two failures ('+d.f+' / 3)'; }
+  else if(r.v>=10){ d.s=Math.min(3,d.s+1); msg='Rolled '+r.v+' — success ('+d.s+' / 3)'; }
+  else { d.f=Math.min(3,d.f+1); msg='Rolled '+r.v+' — failure ('+d.f+' / 3)'; }
+  if(d.f>=3) msg+=' — the character has died'; else if(d.s>=3) msg+=' — Stable!';
+  commit(); toast(msg,3400); };
+{ const _tpl=tabPlay; tabPlay=function(ch){ let h=_tpl(ch);
+   if((+ch.hp||0)<=0){ const re=/<section class="card"><h3>Death Saving Throws[\s\S]*?<\/section>/; const nh=tpDeathHTML(ch,'play'); h=re.test(h)?h.replace(re,nh):nh+h; }
+   return '<div class="tp-quick">'+tpPartyChip()+tpCopyRow()+'</div>'+h; }; }
+
+/* ---------------- 2. Party Overview & group actions ---------------- */
+function tpParty(){ const all=S.order.map(id=>S.chars[id]).filter(Boolean); const real=all.filter(c=>!c.sample); return real.length?real:all; }
+function tpPartyChip(){ const n=tpParty().length; return '<button type="button" class="tp-partychip" data-a="tpParty" aria-label="Open Party Overview">👥 Party <span>'+n+'</span></button>'; }
+function tpCopyRow(){ return '<button type="button" class="tp-copystatus" data-a="tpcopystatus" aria-label="Copy Status for your Dungeon Master">📋 Copy Status</button>'; }
+function tpIL(ch){ return (ch.resources||[]).find(r=>/^inspiring\s+leader/i.test(String(r.name||'')))||null; }
+function tpILAmount(ch){ return Math.max(0,totalLevel(ch)+Math.max(abMod(ch,'wis'),abMod(ch,'cha'))); }
+function tpILCaster(){ const list=tpParty().map(c=>({c,r:tpIL(c)})).filter(x=>x.r); if(!list.length) return null; list.sort((a,b)=>tpILAmount(b.c)-tpILAmount(a.c)); return list[0]; }
+function tpSlots(ch){ const ci=casterInfo(ch); const out=[]; ci.slots.forEach((n,i)=>{ if(n>0) out.push({lvl:i+1,left:Math.max(0,n-((ch.slotsUsed||[])[i]||0)),max:n}); });
+  if(ci.pact&&ci.pact.n>0) out.push({lvl:ci.pact.lvl,left:Math.max(0,ci.pact.n-(+ch.pactUsed||0)),max:ci.pact.n,pact:true}); return out; }
+function tpPartyCard(ch){
+  const max=maxHP(ch); const pct=clamp((+ch.hp||0)/max*100,0,100); const ac=acInfo(ch).total; const pp=sensesInfo(ch).pp;
+  const slots=tpSlots(ch); const conds=(ch.conditions||[]).slice(); const active=ch.id===S.cur;
+  return '<article class="tp-pcard'+(active?' active':'')+(ch.hp<=0?' down':'')+'" data-id="'+ch.id+'">'
+   +'<div class="tp-pc-top"><div class="tp-pc-port">'+portraitHTML(ch)+'</div><div class="tp-pc-id"><b>'+tpEsc(ch.name)+'</b><span>'+tpEsc(tpCls(ch))+'</span>'+(active?'<em class="tp-pc-cur">Current</em>':'')+'</div></div>'
+   +'<div class="tp-pc-hp"><div class="tp-pc-hpbar"><i style="width:'+pct+'%" class="'+(pct<26?'low':'')+'"></i></div><span><b>'+ch.hp+'</b> / '+max+' HP'+(ch.temp?' <em class="tp-tmp">+'+ch.temp+' Temporary</em>':'')+'</span></div>'
+   +'<div class="tp-pc-stats"><div><b>'+ac+'</b><span>Armor Class</span></div><div><b>'+pp+'</b><span>Passive Perception</span></div><div><b>'+(ch.exh||0)+'</b><span>Exhaustion</span></div></div>'
+   +(ch.conc?'<div class="tp-pc-tag conc">Concentrating: '+tpEsc(ch.conc)+'</div>':'')
+   +(conds.length?'<div class="tp-pc-conds">'+conds.map(c=>'<span>'+tpEsc(c)+'</span>').join('')+'</div>':'<div class="tp-pc-tag mut">No conditions</div>')
+   +(slots.length?'<div class="tp-pc-slots">'+slots.map(s=>'<span'+(s.left<=0?' class="empty"':'')+'>'+(s.pact?'Pact ':'')+'Level '+s.lvl+': <b>'+s.left+'</b>/'+s.max+'</span>').join('')+'</div>':'')
+   +(ch.hp<=0?'<div class="tp-pc-tag down">Dying · Death Saves '+(tpDeath(ch).s)+' successes, '+tpDeath(ch).f+' failures</div>':'')
+   +'<button type="button" class="btn '+(active?'':'pri')+' tp-switch" data-a="tpswitch" data-id="'+ch.id+'"'+(active?' disabled':'')+'>'+(active?'Current character':'Switch')+'</button>'
+   +'</article>';
+}
+function tpShortPreview(ch){ const rs=(ch.resources||[]).filter(r=>(r.r==='short'&&r.used>0)||(r.sr&&r.used>0)).map(r=>r.name); const ci=casterInfo(ch); if(ci.pact&&ch.pactUsed>0) rs.push('Pact Magic slots'); return rs; }
+function tpConfirmHTML(kind){
+  const party=tpParty();
+  if(kind==='short') return '<div class="tp-confirm"><b>Party Short Rest</b><p>Restores Short Rest resources (and Long Rest resources that regain uses on a Short Rest) plus Warlock Pact Magic slots for everyone. Hit Point Dice are spent per character on the Play tab.</p><ul>'
+    +party.map(c=>{ const rs=tpShortPreview(c); return '<li><b>'+tpEsc(c.name)+'</b>: '+(rs.length?'restores '+tpEsc(rs.join(', ')):'nothing spent to restore')+'</li>'; }).join('')+'</ul>'
+    +'<div class="row"><button class="btn" data-a="tpcancel">Cancel</button><button class="btn pri" data-a="tpshortgo">Take Party Short Rest</button></div></div>';
+  if(kind==='long') return '<div class="tp-confirm"><b>Party Long Rest</b><p>Restores all Hit Points, Hit Point Dice, spell slots and resources, clears Temporary Hit Points and Concentration, and lowers Exhaustion by 1 for everyone.</p><ul>'
+    +party.map(c=>'<li><b>'+tpEsc(c.name)+'</b>: '+c.hp+' → '+maxHP(c)+' HP'+(c.exh?', Exhaustion '+c.exh+' → '+(c.exh-1):'')+'</li>').join('')+'</ul>'
+    +'<div class="row"><button class="btn" data-a="tpcancel">Cancel</button><button class="btn pri" data-a="tplonggo">Take Party Long Rest</button></div></div>';
+  return '';
+}
+function tpPartyHTML(){
+  const party=tpParty(); const il=tpILCaster();
+  let h='<div class="tp-party">';
+  h+='<div class="tp-group" role="group" aria-label="Group actions"><button type="button" class="btn" data-a="tpshort">Party Short Rest</button><button type="button" class="btn" data-a="tplong">Party Long Rest</button>'
+   +(il?'<button type="button" class="btn tp-il" data-a="tpil"'+((il.r.max-il.r.used)<=0?' disabled':'')+'>Inspiring Leader (+'+tpILAmount(il.c)+' Temporary Hit Points to Party)<small>'+tpEsc(il.c.name)+' · '+Math.max(0,il.r.max-il.r.used)+' / '+il.r.max+' left</small></button>':'')
+   +'<button type="button" class="btn" data-a="tpcopyparty">📋 Copy Party Snapshot</button></div>';
+  if(TP.partyConfirm) h+=tpConfirmHTML(TP.partyConfirm);
+  h+='<div class="tp-pgrid">'+party.map(tpPartyCard).join('')+'</div>';
+  if(!party.length) h+='<p class="mut">No saved characters yet.</p>';
+  return h+'</div>';
+}
+function tpPartyOpen(refresh){ const t='Party Overview <span class="mut sm">'+tpParty().length+' characters</span>'; if(refresh&&isModal('tpparty')) sheetRefresh(t,tpPartyHTML()); else modal(t,tpPartyHTML(),{kind:'tpparty'}); }
+ACT.tpParty=()=>{ TP.partyConfirm=null; tpPartyOpen(false); };
+ACT.tpswitch=(el)=>{ const id=el.dataset.id; if(!S.chars[id]) return; S.cur=id; const c=cur(); if(c.campId&&S.camps[c.campId]) S.curCamp=c.campId; save(); closeModal(); render(); toast('Switched to '+c.name); };
+ACT.tpshort=()=>{ TP.partyConfirm='short'; tpPartyOpen(true); };
+ACT.tplong=()=>{ TP.partyConfirm='long'; tpPartyOpen(true); };
+ACT.tpcancel=()=>{ TP.partyConfirm=null; tpPartyOpen(true); };
+ACT.tpshortgo=()=>{ tpParty().forEach(c=>{ try{ syncResources(c); }catch(e){} shortRest(c,{}); }); TP.partyConfirm=null; save(); render(); tpPartyOpen(true); toast('Party Short Rest complete'); };
+ACT.tplonggo=()=>{ tpParty().forEach(c=>{ try{ syncResources(c); }catch(e){} longRest(c); if(c.turn) c.turn={a:false,b:false,r:false,m:0,slotSpell:false}; }); TP.partyConfirm=null; save(); render(); tpPartyOpen(true); toast('Party Long Rest complete'); };
+ACT.tpil=()=>{ const il=tpILCaster(); if(!il) return; if(il.r.max-il.r.used<=0) return toast('Inspiring Leader has no uses left until a rest');
+  const thp=tpILAmount(il.c); tpParty().forEach(c=>{ c.temp=Math.max(+c.temp||0,thp); c.tempMax=Math.max(+c.tempMax||0,c.temp); });
+  il.r.used=clamp((+il.r.used||0)+1,0,il.r.max); save(); render(); tpPartyOpen(true); toast('Inspiring Leader: +'+thp+' Temporary Hit Points to the party'); };
+{ const _menu=ACT.menu; ACT.menu=function(){ _menu.apply(this,arguments); try{ const col=document.querySelector('#modal .col'); if(col&&!col.querySelector('[data-a="tpParty"]')) col.insertAdjacentHTML('afterbegin','<button class="btn tp-menuparty" data-a="tpParty">👥 Party Overview</button>'); }catch(e){ console.error(e); } }; }
+
+/* ---------------- 5. DM status snapshot ---------------- */
+function tpStatusText(ch){
+  const L=[]; const max=maxHP(ch);
+  L.push(ch.name+' — '+tpCls(ch));
+  L.push('Hit Points: '+ch.hp+' / '+max+(ch.temp?' · Temporary Hit Points: '+ch.temp+(ch.tempMax?' / '+Math.max(ch.temp,ch.tempMax):''):''));
+  L.push('Armor Class: '+acInfo(ch).total+' · Passive Perception: '+sensesInfo(ch).pp);
+  const conds=(ch.conditions||[]).slice(); if(ch.exh>0) conds.push('Exhaustion '+ch.exh);
+  if(conds.length) L.push('Conditions: '+conds.join(', '));
+  if(ch.hp<=0){ const d=tpDeath(ch); L.push('Death Saving Throws: '+d.s+' successes, '+d.f+' failures'+(d.f>=3?' (dead)':d.s>=3?' (stable)':'')); }
+  if(ch.conc) L.push('Concentrating on '+ch.conc);
+  const slots=tpSlots(ch); if(slots.length) L.push('Spell Slots: '+slots.map(s=>(s.pact?'Pact Magic (Level '+s.lvl+')': 'Level '+s.lvl)+' '+s.left+'/'+s.max).join(', '));
+  const res=(ch.resources||[]).filter(r=>r.max>0); if(res.length) L.push('Resources: '+res.map(r=>r.name+' '+Math.max(0,r.max-r.used)+'/'+r.max).join(', '));
+  const t=ch.turn; if(t&&(t.a||t.b||t.r||(+t.m||0)>0)){ const sp=Math.max(0,speedInfo(ch).total|0); L.push('Turn: Action '+(t.a?'Used':'Ready')+', Bonus Action '+(t.b?'Used':'Ready')+', Reaction '+(t.r?'Used':'Ready')+', Movement '+Math.max(0,sp-(+t.m||0))+' / '+sp+' ft'); }
+  if(ch.insp) L.push('Heroic Inspiration: yes');
+  return L.join('\n');
+}
+function tpPartyText(){ const party=tpParty(); return 'Party Status ('+party.length+' characters)\n\n'+party.map(tpStatusText).join('\n\n'); }
+async function tpCopy(text,msg){ let ok=false;
+  try{ if(navigator.clipboard&&navigator.clipboard.writeText&&window.isSecureContext){ await navigator.clipboard.writeText(text); ok=true; } }catch(e){ ok=false; }
+  if(!ok&&typeof v21FallbackCopy==='function') ok=v21FallbackCopy(text);
+  toast(ok?msg:'Copy failed — long-press to copy',ok?2600:5000); return ok; }
+window.tpStatusText=tpStatusText; window.tpPartyText=tpPartyText;
+ACT.tpcopystatus=()=>{ const ch=cur(); if(ch) tpCopy(tpStatusText(ch),'Copied status for '+ch.name); };
+ACT.tpcopyparty=()=>tpCopy(tpPartyText(),'Copied status for the party');
+
+/* ---------------- 4. Recent Rolls history ---------------- */
+function tpHist(){ if(!S.ui) S.ui={}; if(!Array.isArray(S.ui.rollHistory)) S.ui.rollHistory=[]; return S.ui.rollHistory; }
+function tpHistEntry(rec){
+  const e={id:rec.id||uid(),ts:rec.ts||now(),kind:rec.kind||'dice',label:String(rec.label||'Roll'),formula:'',dice:'',total:'',tag:'',mode:rec.mode||'n',bonus:rec.bonus,expr:rec.expr||''};
+  const r=rec.r||{};
+  if(rec.kind==='d20'||rec.kind==='attack'){ e.formula='1d20'+(rec.bonus?sgn(rec.bonus):''); e.dice=(r.all||[r.v]).join(', '); e.total=r.total;
+    const tags=[]; if(rec.mode==='a') tags.push('Advantage'); if(rec.mode==='d') tags.push('Disadvantage'); if(r.crit) tags.push(rec.kind==='attack'?'Critical Hit':'Natural 20'); if(r.fumble) tags.push('Natural 1'); e.tag=tags.join(' · ');
+    if(rec.kind==='attack') e.label=rec.label+' — to hit'; }
+  else if(rec.kind==='dice'){ e.formula=rec.expr||''; e.dice=(r.rolls||[]).map(x=>'['+(x.rs||[]).join(', ')+']').join(' '); e.total=r.total;
+    const t=String(rec.label||''); const m=t.match(/\((Advantage|Disadvantage)\)/); if(m) e.tag=m[1]; }
+  else if(rec.kind==='cast'){ e.formula=rec.lvl?'Level '+rec.lvl:'Cantrip'; e.total='Cast'; }
+  else { e.formula=rec.expr||''; e.total=r.total!=null?r.total:''; }
+  if(rec.dmg){ e.dmg=rec.dmg.total; }
+  return e;
+}
+function tpHistText(e){ return e.label+': '+e.total+(e.formula?' ('+e.formula+(e.dice?' → '+e.dice:'')+')':'')+(e.tag?' · '+e.tag:''); }
+{ const _pr=pushRoll; pushRoll=function(r){ const out=_pr.apply(this,arguments); try{ const top=S.rolls[0]; const h=tpHist(); h.unshift(tpHistEntry(top||r||{})); S.ui.rollHistory=h.slice(0,15); tpHistSync(); }catch(e){ console.error(e); } return out; }; }
+function tpHistBtnHTML(){ const n=tpHist().length; return '<button type="button" class="tp-histbtn'+(TP.histOpen?' on':'')+'" data-a="tphisttoggle" aria-expanded="'+TP.histOpen+'" aria-label="Recent Rolls ('+n+')">Recent Rolls <b class="tp-histn">'+n+'</b></button>'; }
+function tpHistListHTML(){ const h=tpHist();
+  if(!h.length) return '<p class="mut ctr tp-histempty">No rolls yet. Roll something and it will appear here.</p>';
+  return h.map((e,i)=>{ let tm=''; try{ tm=stamp(e.ts); }catch(x){}
+    return '<div class="tp-hrow" data-i="'+i+'"><div class="tp-hmain"><div class="tp-hl">'+tpEsc(e.label)+(e.tag?' <em>'+tpEsc(e.tag)+'</em>':'')+'</div><div class="tp-hd mut sm">'+tpEsc(e.formula)+(e.dice?' · '+tpEsc(e.dice):'')+(e.dmg!=null?' · Damage '+e.dmg:'')+(tm?' · '+tpEsc(tm):'')+'</div></div>'
+     +'<b class="tp-htot">'+tpEsc(e.total)+'</b><div class="tp-hacts">'+(e.kind==='cast'?'':'<button type="button" class="tp-hbtn" data-a="tphreroll" data-i="'+i+'" aria-label="Re-roll '+tpEsc(e.label)+'">Re-roll</button>')+'<button type="button" class="tp-hbtn" data-a="tphcopy" data-i="'+i+'" aria-label="Copy '+tpEsc(e.label)+'">Copy</button></div></div>'; }).join('');
+}
+function tpHistSync(){ const t=document.getElementById('dicetray'); if(!t) return;
+  const b=t.querySelector('.tp-histbtn'); if(b){ b.outerHTML=tpHistBtnHTML(); }
+  const ov=t.querySelector('.tp-histov'); if(ov&&TP.histOpen){ const sc=ov.scrollTop; ov.innerHTML=tpHistListHTML(); ov.scrollTop=sc; } }
+function tpHistApply(){ const t=document.getElementById('dicetray'); if(!t) return;
+  const head=t.querySelector('.dthead'); if(head&&!head.querySelector('.tp-histbtn')){ const x=head.querySelector('.dtx'); if(x) x.insertAdjacentHTML('beforebegin',tpHistBtnHTML()); else head.insertAdjacentHTML('beforeend',tpHistBtnHTML()); }
+  let ov=t.querySelector('.tp-histov');
+  if(TP.histOpen){ if(!ov){ ov=document.createElement('div'); ov.className='tp-histov'; ov.setAttribute('role','region'); ov.setAttribute('aria-label','Recent Rolls'); t.appendChild(ov); } ov.innerHTML=tpHistListHTML(); t.classList.add('tp-histopen'); }
+  else { if(ov) ov.remove(); t.classList.remove('tp-histopen'); } }
+{ const _dt=dtRender; dtRender=function(){ _dt.apply(this,arguments); try{ tpHistApply(); }catch(e){ console.error(e); } }; }
+{ const _du=dtUpdate; dtUpdate=function(){ _du.apply(this,arguments); try{ tpHistApply(); }catch(e){ console.error(e); } }; }
+{ const _dc=dtClose; dtClose=function(){ TP.histOpen=false; return _dc.apply(this,arguments); }; }
+ACT.tphisttoggle=()=>{ TP.histOpen=!TP.histOpen; tpHistApply(); };
+ACT.tphreroll=(el)=>{ const e=tpHist()[+el.dataset.i]; if(!e) return;
+  if(e.kind==='dice'&&e.expr) rollDice(e.expr,e.label);
+  else if(e.kind==='d20'||e.kind==='attack') rollD20(e.label.replace(/ — to hit$/,''),+e.bonus||0,{mode:e.mode||'n'});
+  else if(e.expr) rollDice(e.expr,e.label); };
+ACT.tphcopy=(el)=>{ const e=tpHist()[+el.dataset.i]; if(!e) return; tpCopy(tpHistText(e),'Copied roll'); };
 })();
 </script></body></html>
