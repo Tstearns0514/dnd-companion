@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="build-id" content="6f4c4332c9">
+<html lang="en"><head><meta charset="utf-8"><meta name="build-id" content="32654ca528">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -2314,6 +2314,72 @@ body[data-theme=classic] .ix-kw-cond,body[data-theme=parchment] .ix-kw-cond{--kw
 #dicetray .dtfoot .btn.dtclear:hover{filter:brightness(1.06);border-color:#92400e}
 #dicetray .dtfoot .btn.dtclear:active{background:linear-gradient(180deg,#f59e0b,#d97706);border-color:#78350f;color:#2a1402;box-shadow:inset 0 2px 5px rgba(120,53,15,.45)}
 #dicetray .dtfoot .btn.dtclear:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+
+/* ===== v21.23: Unified Dice Box ===== */
+#dicetray.ubx,#dicetray{border:1.5px solid color-mix(in srgb,var(--acc,#a78bfa) 45%,var(--line));border-top:0;box-shadow:0 26px 56px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.10),inset 0 0 0 1px rgba(255,255,255,.04)}
+@media (min-width:600px){#dicetray{border-top:1.5px solid color-mix(in srgb,var(--acc,#a78bfa) 45%,var(--line))}}
+#dicetray .ub-spacer{flex:1}
+#dicetray .ub-hidden{display:none!important}
+#dicetray .dthead{padding-bottom:8px;border-bottom:1px solid color-mix(in srgb,var(--line) 80%,transparent);margin-bottom:10px}
+#dicetray .dtdie{border:1px solid var(--line);background:linear-gradient(180deg,color-mix(in srgb,var(--card2,var(--bg2)) 92%,#fff 4%),var(--bg2));box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 2px 6px rgba(0,0,0,.18);transition:background .15s,border-color .15s,box-shadow .15s,transform .1s}
+#dicetray .dtdie svg.ub-die{width:34px;height:34px;fill:none;stroke:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+#dicetray .dtdie.sel{border-color:var(--acc,#a78bfa);box-shadow:0 0 0 1.5px color-mix(in srgb,var(--acc,#a78bfa) 55%,transparent),inset 0 1px 0 rgba(255,255,255,.12)}
+#dicetray .dtbadge{cursor:pointer}
+/* Quick Roll */
+#dicetray .ub-quick{margin-top:10px;padding-top:8px;border-top:1px solid color-mix(in srgb,var(--line) 80%,transparent)}
+#dicetray .ub-qlabel{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;font-size:11.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--mut)}
+#dicetray .ub-qlabel small{font-weight:500;letter-spacing:0;text-transform:none;font-size:12px}
+#dicetray .ub-qbtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#dicetray .ub-q{min-height:44px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(180deg,color-mix(in srgb,var(--card2,var(--bg2)) 92%,#fff 4%),var(--bg2));color:var(--txt);font-weight:700;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:4px 4px;white-space:nowrap;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+#dicetray .ub-q i{font-style:normal;font-size:11px}
+#dicetray .ub-q i.qn{color:#2dd4bf}#dicetray .ub-q i.qa{color:#34d399}#dicetray .ub-q i.qd{color:#fb7185}
+/* Result stage */
+#dicetray .ub-stage{box-sizing:border-box;height:124px;min-height:124px;max-height:124px;margin-top:10px;padding:9px 11px;border-radius:16px;border:1.5px solid color-mix(in srgb,var(--line) 90%,transparent);background:linear-gradient(135deg,color-mix(in srgb,var(--acc,#a78bfa) 8%,var(--bg2)),var(--bg2));box-shadow:inset 0 1px 0 rgba(255,255,255,.07);display:flex;flex-direction:column;overflow:hidden}
+#dicetray .ub-stage.has-result{border-color:rgba(251,191,36,.55);background:radial-gradient(circle at 18% 28%,rgba(251,191,36,.18),transparent 58%),linear-gradient(135deg,color-mix(in srgb,var(--acc,#a78bfa) 8%,var(--bg2)),var(--bg2))}
+#dicetray .ub-idle{flex:1;display:flex;align-items:center;justify-content:center;gap:12px;color:var(--mut)}
+#dicetray .ub-idle-orb{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;border:1.5px dashed color-mix(in srgb,var(--acc,#a78bfa) 50%,var(--line));color:var(--txt)}
+#dicetray .ub-idle-txt{display:flex;flex-direction:column;min-width:0}
+#dicetray .ub-idle-txt b{color:var(--txt);font-size:16px}
+#dicetray .ub-idle-txt small{font-size:12px}
+#dicetray .ub-res{flex:1;display:flex;flex-direction:column;justify-content:space-between;min-height:0}
+#dicetray .ub-top{display:flex;align-items:center;gap:11px;min-height:0}
+#dicetray .ub-orb{flex:none;width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#fbbf24,#d97706);color:#1c1002;font-family:Georgia,serif;font-size:26px;font-weight:900;box-shadow:0 6px 16px rgba(245,158,11,.38),inset 0 1px 1px rgba(255,255,255,.55)}
+#dicetray .ub-orb.settle{animation:ubsettle .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes ubsettle{0%{transform:scale(.6);opacity:.2}60%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+#dicetray .ub-res.is-nat20 .ub-orb{box-shadow:0 0 0 3px rgba(251,191,36,.55),0 0 24px 6px rgba(251,191,36,.55),inset 0 1px 1px rgba(255,255,255,.55)}
+#dicetray .ub-res.is-nat1 .ub-orb{background:linear-gradient(145deg,#fb7185,#b3122b);color:#fff;animation:ubpulse 1.1s ease-in-out 2}
+@keyframes ubpulse{0%,100%{box-shadow:0 0 0 0 rgba(220,50,70,.6)}50%{box-shadow:0 0 0 8px rgba(220,50,70,0),0 0 22px 4px rgba(220,50,70,.6)}}
+#dicetray .ub-res.is-max .ub-orb{box-shadow:0 0 0 2px rgba(251,191,36,.6),0 0 18px 3px rgba(251,191,36,.45)}
+#dicetray .ub-meta{flex:1;min-width:0}
+#dicetray .ub-title{display:flex;align-items:center;gap:6px;margin-bottom:4px;min-width:0;white-space:nowrap;overflow:hidden}
+#dicetray .ub-formula{font-size:12.5px;color:var(--mut);font-weight:600;overflow:hidden;text-overflow:ellipsis}
+#dicetray .ub-badge{flex:none;font-size:10.5px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;padding:2px 7px;border-radius:999px}
+#dicetray .ub-badge.nat20,#dicetray .ub-badge.max{background:rgba(251,191,36,.2);color:#b7791f;border:1px solid rgba(251,191,36,.6)}
+#dicetray .ub-badge.nat20{color:#fde68a}
+body[data-theme=classic] #dicetray .ub-badge.nat20,body[data-theme=parchment] #dicetray .ub-badge.nat20,body[data-theme=classic] #dicetray .ub-badge.max,body[data-theme=parchment] #dicetray .ub-badge.max{color:#7a4b00}
+#dicetray .ub-badge.nat1{background:rgba(239,68,68,.18);color:#fb7185;border:1px solid rgba(248,113,113,.55)}
+#dicetray .ub-chips{display:flex;align-items:center;gap:6px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;height:30px}
+#dicetray .ub-chip{flex:none;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:32px;padding:1px 6px;border-radius:8px;font-weight:800;font-size:13px;line-height:1.05;border:1px solid var(--line);background:var(--inp2,var(--bg2));color:var(--txt)}
+#dicetray .ub-chip small{font-size:8.5px;font-weight:700;opacity:.82}
+#dicetray .ub-chip.kept{background:rgba(251,191,36,.22);border:1.5px solid #fbbf24;box-shadow:0 0 10px rgba(251,191,36,.30)}
+#dicetray .ub-chip.dropped{background:rgba(239,68,68,.12);border:1px solid rgba(248,113,113,.4);opacity:.58}
+#dicetray .ub-chip.dropped s{text-decoration:line-through}
+#dicetray .ub-mod{flex:none;font-weight:800;color:var(--mut)}
+#dicetray .ub-acts{display:flex;gap:7px;margin-top:6px}
+#dicetray .ub-sbtn{flex:1;min-height:34px;border-radius:10px;border:1px solid var(--line);background:var(--card2,var(--bg2));color:var(--txt);font-size:13px;font-weight:700}
+#dicetray .ub-sbtn.pri{border-color:color-mix(in srgb,var(--acc,#a78bfa) 70%,var(--line));background:color-mix(in srgb,var(--acc,#a78bfa) 22%,var(--bg2))}
+#dicetray .dtfoot{margin-top:10px}
+#dicetray .dtclear{min-width:104px}
+/* hover + press feedback (transform/shadow/background only) */
+#dicetray button{transition:background .15s,border-color .15s,box-shadow .15s,transform .1s,filter .15s}
+@media (hover:hover){
+ #dicetray .dtdie:hover,#dicetray .ub-q:hover,#dicetray .dtpm:hover,#dicetray .dtmode button:hover,#dicetray .ub-sbtn:hover,#dicetray .dtcustom .btn:hover,#dicetray .dtx:hover,#dicetray .tp-histbtn:hover{border-color:color-mix(in srgb,var(--acc,#a78bfa) 75%,#fff 10%);box-shadow:inset 0 0 0 999px rgba(255,255,255,.07),0 0 12px -2px color-mix(in srgb,var(--acc,#a78bfa) 55%,transparent)}
+ #dicetray .dtfoot .btn.dtclear:hover{filter:brightness(1.07);box-shadow:inset 0 0 0 999px rgba(255,255,255,.10),0 2px 0 #92400e,0 6px 18px -4px rgba(245,158,11,.85)}
+ #dicetray .dtroll:hover{filter:brightness(1.08)}
+}
+#dicetray .dtdie:active,#dicetray .ub-q:active,#dicetray .dtpm:active,#dicetray .dtmode button:active,#dicetray .ub-sbtn:active,#dicetray .dtcustom .btn:active,#dicetray .dtx:active,#dicetray .tp-histbtn:active,#dicetray .dtroll:active{transform:scale(.965);box-shadow:inset 0 0 0 999px rgba(255,255,255,.10),0 0 14px -2px color-mix(in srgb,var(--acc,#a78bfa) 70%,transparent)}
+#dicetray .dtfoot .btn.dtclear:active{transform:scale(.965)}
+@media (prefers-reduced-motion:reduce){#dicetray button:active{transform:none}}
 </style></head>
 <body><div id="app"></div><div id="modal"></div><div id="rollcard"></div><div id="toast"></div>
 <script type="text/plain" id="pdfjs-main">/**
@@ -10586,5 +10652,136 @@ ACT.tphreroll=(el)=>{ const e=tpHist()[+el.dataset.i]; if(!e) return;
   else if(e.kind==='d20'||e.kind==='attack') rollD20(e.label.replace(/ — to hit$/,''),+e.bonus||0,{mode:e.mode||'n'});
   else if(e.expr) rollDice(e.expr,e.label); };
 ACT.tphcopy=(el)=>{ const e=tpHist()[+el.dataset.i]; if(!e) return; tpCopy(tpHistText(e),'Copied roll'); };
+})();
+
+/* ===== v21.23: Unified Dice Box — faceted 3D dice icons, Quick Roll row, fixed-height Unified Result Stage,
+   one-close-closes-both dismissal, auto-close on screen switch, sheet roll banner auto-dismiss + swipe-down ===== */
+(function(){
+const UB={rec:null,pending:false,animSeen:false,sheetTimer:0};
+window.UB=UB;
+const ubEsc=s=>esc(String(s==null?'':s));
+
+/* ---------- faceted 3D-shaded polyhedral icons (from the approved v4 mockup) ---------- */
+function ubIcon(d){
+  const u='ub'+d+'_'; const g=(id,x2,y2,a,b,oa,ob)=>'<linearGradient id="'+u+id+'" x1="0" y1="0" x2="'+x2+'" y2="'+y2+'"><stop offset="'+(oa||'0%')+'" stop-color="'+a+'"/><stop offset="'+(ob||'100%')+'" stop-color="'+b+'"/></linearGradient>';
+  const P=(pts,fill,stroke,sw)=>'<polygon points="'+pts+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+(sw||1)+'" stroke-linejoin="round"/>';
+  const L=(x1,y1,x2,y2,c,sw)=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+c+'" stroke-width="'+(sw||.9)+'"/>';
+  const T=(x,y,fill,fs,t)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="'+fill+'" font-size="'+fs+'" font-weight="900">'+t+'</text>';
+  let defs='', body='';
+  if(d===4){ defs=g('L',1,1,'#fde68a','#d97706')+g('R',1,1,'#b45309','#78350f')+g('B',1,0,'#f59e0b','#92400e');
+    body=P('20,4 5,32 20,25','url(#'+u+'L)','#fef3c7')+P('20,4 35,32 20,25','url(#'+u+'R)','#fcd34d')+P('5,32 35,32 20,25','url(#'+u+'B)','#fbbf24')+T(16,24,'#fffbeb','9.5','4'); }
+  else if(d===6){ defs=g('T',1,1,'#93c5fd','#3b82f6')+g('L',0,1,'#2563eb','#1e3a8a')+g('R',1,1,'#1d4ed8','#172554');
+    body=P('20,4 35,12 20,20 5,12','url(#'+u+'T)','#dbeafe')+P('5,12 20,20 20,36 5,28','url(#'+u+'L)','#93c5fd')+P('35,12 20,20 20,36 35,28','url(#'+u+'R)','#60a5fa')+T(20,15.5,'#eff6ff','9.5','6'); }
+  else if(d===8){ defs=g('C',0,1,'#6ee7b7','#059669')+g('L',1,1,'#10b981','#065f46')+g('R',1,1,'#047857','#022c22');
+    body=P('20,3 6,20 13,25','url(#'+u+'L)','#a7f3d0',.9)+P('20,3 34,20 27,25','url(#'+u+'R)','#6ee7b7',.9)+P('20,3 13,25 27,25','url(#'+u+'C)','#d1fae5')+P('6,20 13,25 20,37','#065f46','#34d399',.9)+P('34,20 27,25 20,37','#022c22','#10b981',.9)+P('13,25 27,25 20,37','#047857','#6ee7b7',.9)+T(20,21.5,'#ecfdf5','10','8'); }
+  else if(d===10||d===100){ const a=d===10; const p=a?'':'p';
+    defs=a?g('C',0,1,'#fda4af','#e11d48')+g('L',1,1,'#f43f5e','#9f1239')+g('R',1,1,'#be123c','#4c0519'):g('C',0,1,'#e9d5ff','#9333ea')+g('L',1,1,'#a855f7','#581c87')+g('R',1,1,'#7e22ce','#3b0764');
+    const c=a?{l1:'#fecdd3',l2:'#fda4af',c:'#ffe4e6',b1:'#881337',s1:'#fb7185',b2:'#4c0519',s2:'#e11d48',b3:'#9f1239',b4:'#6b0d28',t:'#fff1f2'}:{l1:'#f3e8ff',l2:'#d8b4fe',c:'#faf5ff',b1:'#581c87',s1:'#c084fc',b2:'#3b0764',s2:'#9333ea',b3:'#6b21a8',b4:'#4c1d95',t:'#faf5ff'};
+    body=P('20,3 6,17 12,24','url(#'+u+'L)',c.l1,.9)+P('20,3 34,17 28,24','url(#'+u+'R)',c.l2,.9)+P('20,3 12,24 20,28 28,24','url(#'+u+'C)',c.c)+P('6,17 12,24 20,37',c.b1,c.s1,.9)+P('34,17 28,24 20,37',c.b2,c.s2,.9)+P('12,24 20,28 20,37',c.b3,c.l2,.9)+P('28,24 20,28 20,37',c.b4,c.s1,.9)+T(20,21.5,c.t,a?'9':'9.5',a?'10':'%'); }
+  else if(d===12){ defs=g('C',1,1,'#fef08a','#ca8a04')+g('S',0,1,'#eab308','#713f12');
+    body=P('20,3 33,10 36,24 27,36 13,36 4,24 7,10','url(#'+u+'S)','#fde047')+P('20,10 29,16.5 25.5,27 14.5,27 11,16.5','url(#'+u+'C)','#fef9c3',1.1)
+      +L(20,3,20,10,'#fef08a')+L(33,10,29,16.5,'#fde047')+L(36,24,25.5,27,'#eab308')+L(27,36,25.5,27,'#ca8a04')+L(13,36,14.5,27,'#ca8a04')+L(4,24,14.5,27,'#eab308')+L(7,10,11,16.5,'#fde047')+T(20,23,'#422006','9.5','12'); }
+  else { defs=g('C',1,1,'#99f6e4','#0d9488')+g('T',0,1,'#5eead4','#0f766e')+g('B',1,1,'#115e59','#042f2e');
+    body=P('20,2.5 35,11 35,29 20,37.5 5,29 5,11','url(#'+u+'B)','#5eead4')+P('20,2.5 35,11 29,15 11,15 5,11','url(#'+u+'T)','#99f6e4',.85)+P('11,15 29,15 20,29','url(#'+u+'C)','#ccfbf1',1.15)
+      +L(20,2.5,11,15,'#ccfbf1',.85)+L(20,2.5,29,15,'#99f6e4',.85)+L(5,11,11,15,'#99f6e4',.85)+L(35,11,29,15,'#5eead4',.85)+L(5,29,11,15,'#2dd4bf',.85)+L(35,29,29,15,'#14b8a6',.85)+L(5,29,20,29,'#2dd4bf',.85)+L(35,29,20,29,'#14b8a6',.85)+L(20,37.5,20,29,'#5eead4',.85)+T(20,23,'#042f2e','9','20'); }
+  return '<svg class="ub-die" viewBox="0 0 40 40" aria-hidden="true"><defs>'+defs+'</defs>'+body+'</svg>';
+}
+railIcon=ubIcon;
+
+/* ---------- layout ---------- */
+function ubPoolSummary(){ const n=railCount(); if(!n) return 'Select dice or tap Quick Roll';
+  const has20=(RAIL.pool[20]||0)>0; let s=railLabel(); if(has20&&RAIL.mode!=='n') s+=' · '+dtModeName(RAIL.mode); return s; }
+dtHTML=function(){ const n=railCount(); const ds=RAIL_DICE.filter(d=>RAIL.pool[d]>0).sort((a,b)=>b-a);
+  let h='<div class="dthead"><b>Dice</b><span class="ub-spacer"></span><button class="dtx" data-a="dtclose" aria-label="Close dice">✕</button></div>';
+  h+='<div class="dtdice" role="group" aria-label="Add dice to the pool">'+RAIL_DICE.map(d=>'<button class="dtdie d'+d+(RAIL.pool[d]?' sel':'')+'" data-a="dtadd" data-d="'+d+'" aria-label="Add a d'+d+'" aria-pressed="'+(RAIL.pool[d]?'true':'false')+'">'+ubIcon(d)+'<span>d'+d+'</span>'+(RAIL.pool[d]?'<b class="dtbadge" title="Tap to remove one d'+d+'">'+RAIL.pool[d]+'</b>':'')+'</button>').join('')+'</div>';
+  h+='<div class="dtrows empty ub-hidden" hidden aria-hidden="true"></div>';
+  h+='<div class="ub-quick"><div class="ub-qlabel"><span>Quick Roll</span><small>Tap to roll immediately</small></div><div class="ub-qbtns" role="group" aria-label="Quick Roll">'
+    +'<button type="button" class="ub-q" data-a="ubquick" data-v="n"><i class="qn">◆</i> Roll d20</button>'
+    +'<button type="button" class="ub-q" data-a="ubquick" data-v="a"><i class="qa">▲</i> Advantage</button>'
+    +'<button type="button" class="ub-q" data-a="ubquick" data-v="d"><i class="qd">▼</i> Disadvantage</button></div></div>';
+  h+='<div class="dtline"><span class="dtlbl">Modifier</span><div class="dtstep"><button class="dtpm" data-a="dtmod" data-v="-1" aria-label="Modifier minus 1">−</button><output class="dtmod" aria-live="polite">'+(RAIL.mod>=0?'+':'−')+Math.abs(RAIL.mod)+'</output><button class="dtpm" data-a="dtmod" data-v="1" aria-label="Modifier plus 1">+</button></div></div>';
+  h+='<div class="dtline"><span class="dtlbl">d20 rolls</span><div class="seg dtmode" role="group" aria-label="Advantage or Disadvantage">'+[['d','Disadvantage'],['n','Normal'],['a','Advantage']].map(([k,l])=>'<button class="'+(RAIL.mode===k?'on':'')+'" data-a="dtmode" data-v="'+k+'" aria-pressed="'+(RAIL.mode===k)+'">'+l+'</button>').join('')+'</div></div>';
+  h+='<div class="dtcustom"><div class="row"><input id="dtcx" inputmode="text" placeholder="e.g. 2d6+3" aria-label="Custom roll" value="'+esc(S.ui.dexp||'')+'" autocomplete="off"><button class="btn" data-a="dtcustom">Roll custom</button></div></div>';
+  h+='<div class="dtexpr ub-hidden" hidden aria-hidden="true"></div>';
+  h+='<section class="ub-stage" aria-live="polite" aria-label="Roll result">'+ubStageHTML()+'</section>';
+  h+='<div class="dtfoot"><button class="btn dtclear" data-a="dtclear"'+(n?'':' hidden')+'>Clear</button><button class="btn pri dtroll" data-a="dtroll" '+(n?'':'disabled')+'>🎲 Roll'+(n?' '+esc(railLabel()):'')+'</button></div>';
+  return h; };
+
+/* ---------- Unified Result Stage ---------- */
+function ubChips(rec){ const out=[]; const r=rec.r||{};
+  if(rec.kind==='d20'||rec.kind==='attack'){ const all=r.all||[r.v]; let keptUsed=false;
+    all.forEach(v=>{ const kept=!keptUsed&&v===r.v; if(kept) keptUsed=true; const drop=all.length>1&&!kept; out.push({d:20,v,drop,spot:all.length>1}); });
+    return out; }
+  (r.rolls||[]).forEach(x=>{ const kept=(x.kept||[]).slice(); const spot=(x.rs||[]).length>(x.kept||[]).length;
+    (x.rs||[]).forEach(v=>{ const k=kept.indexOf(v); const on=k>=0; if(on) kept.splice(k,1); out.push({d:x.d,v,drop:spot&&!on,spot}); }); });
+  return out; }
+function ubConsts(expr){ try{ const t=parseExpr(expr)||[]; return t.filter(x=>x.c!==undefined).reduce((a,x)=>a+x.sign*x.c,0); }catch(e){ return 0; } }
+function ubNat(rec){ const r=rec.r||{};
+  if(rec.kind==='d20'||rec.kind==='attack') return r.v===20?'20':r.v===1?'1':'';
+  const chips=ubChips(rec).filter(c=>c.d===20&&!c.drop); if(chips.some(c=>c.v===20)) return '20'; if(chips.length&&chips.every(c=>c.v===1)) return '1'; return ''; }
+function ubMax(rec){ if(rec.kind!=='dice') return false; const chips=ubChips(rec).filter(c=>!c.drop); return chips.length>0&&chips.every(c=>c.v===c.d); }
+function ubFormula(rec){ if(rec.kind==='d20'||rec.kind==='attack'){ let s='1d20'+(rec.bonus?sgn(rec.bonus):''); if(rec.mode==='a') s='2d20 · Advantage'+(rec.bonus?sgn(rec.bonus):''); if(rec.mode==='d') s='2d20 · Disadvantage'+(rec.bonus?sgn(rec.bonus):''); return (rec.kind==='attack'?rec.label+' · ':'')+s; }
+  let s=String(rec.expr||''); s=s.replace(/2d20kh1/,'2d20 · Advantage').replace(/2d20kl1/,'2d20 · Disadvantage'); s=s.replace(/\+/g,' + ').replace(/-/g,' − ').replace(/\s+/g,' ').trim(); return s; }
+function ubStageHTML(){
+  const rec=UB.rec;
+  if(!rec){ const n=railCount(); return '<div class="ub-idle"><span class="ub-idle-orb" aria-hidden="true">'+(n?railCount():'🎲')+'</span><div class="ub-idle-txt"><b>'+ubEsc(ubPoolSummary())+'</b><small>'+(n?'Tap Roll to roll the pool':'Results appear here')+'</small></div></div>'; }
+  const nat=ubNat(rec); const max=ubMax(rec); const chips=ubChips(rec); const cons=(rec.kind==='dice')?ubConsts(rec.expr):((rec.kind==='d20'||rec.kind==='attack')?rec.bonus:0);
+  const total=(rec.r&&rec.r.total!=null)?rec.r.total:'';
+  let badges=''; if(nat==='20') badges+='<span class="ub-badge nat20">★ Natural 20</span>'; if(nat==='1') badges+='<span class="ub-badge nat1">Natural 1</span>'; if(max&&nat!=='20') badges+='<span class="ub-badge max">Max roll</span>';
+  const chipH=chips.slice(0,12).map(c=>'<span class="ub-chip '+(c.drop?'dropped':(c.spot?'kept':''))+'">'+(c.drop?'<s>'+c.v+'</s>':c.v)+'<small>d'+c.d+'</small></span>').join('')+(chips.length>12?'<span class="ub-chip">+'+(chips.length-12)+'</span>':'')+(cons?'<span class="ub-mod">'+(cons>0?'+':'−')+Math.abs(cons)+'</span>':'');
+  return '<div class="ub-res'+(nat==='20'?' is-nat20':nat==='1'?' is-nat1':max?' is-max':'')+'"><div class="ub-top"><div class="ub-orb">'+ubEsc(total)+'</div><div class="ub-meta"><div class="ub-title">'+badges+'<span class="ub-formula">'+ubEsc(ubFormula(rec))+'</span></div><div class="ub-chips">'+chipH+'</div></div></div>'
+    +'<div class="ub-acts"><button type="button" class="ub-sbtn pri" data-a="ubreroll">🎲 Re-roll</button><button type="button" class="ub-sbtn" data-a="ubcopy">📋 Copy Roll</button></div></div>';
+}
+function ubStageRender(settle){ const t=document.getElementById('dicetray'); if(!t) return; const s=t.querySelector('.ub-stage'); if(!s) return; s.innerHTML=ubStageHTML(); s.classList.toggle('has-result',!!UB.rec);
+  if(settle&&UB.rec){ const o=s.querySelector('.ub-orb'); if(o){ o.classList.remove('settle'); void o.offsetWidth; o.classList.add('settle'); } } }
+UB.stageRender=ubStageRender;
+
+/* route tray rolls into the stage */
+function ubMark(){ if(RAIL.open){ UB.pending=true; UB.animSeen=false; } }
+{ const _rr=recordRoll; recordRoll=function(rec){ const tray=RAIL.open; if(tray){ UB.pending=false; if(rec) rec.ubTray=true; }
+   const out=_rr.apply(this,arguments);
+   if(tray){ try{ const c=document.getElementById('rollcard'); if(c){ c.classList.remove('show'); clearTimeout(c._t); } rcSync(); }catch(e){ console.error(e); } }
+   return out; }; }
+if(window.diceAnim){ const _da=window.diceAnim; window.diceAnim=function(){ if(UB.pending) UB.animSeen=true; return _da.apply(this,arguments); }; }
+{ const _rd=rollDice; rollDice=function(expr,label,o){ if(RAIL.open) ubMark(); return _rd.apply(this,arguments); }; }
+{ const _r20=rollD20; rollD20=function(){ if(RAIL.open&&UB.quickPending) ubMark(); return _r20.apply(this,arguments); }; }
+
+ACT.ubquick=(el)=>{ const m=el.dataset.v||'n'; const mod=RAIL.mod||0; const ms=mod?(mod>0?'+':'')+mod:'';
+  ubMark();
+  if(m==='n'){ rollDice('1d20'+ms,'Quick Roll: d20'+(mod?' '+sgn(mod):'')); }
+  else { const expr='2d20'+(m==='a'?'kh1':'kl1')+ms; rollDice(expr,'Quick Roll: '+(m==='a'?'Advantage':'Disadvantage')+(mod?' '+sgn(mod):'')); } };
+ACT.ubreroll=()=>{ const rec=UB.rec; if(!rec) return; ubMark();
+  if(rec.kind==='dice'&&rec.expr) rollDice(rec.expr,rec.label); else if(rec.expr) rollDice(rec.expr,rec.label); };
+ACT.ubcopy=async(el)=>{ const rec=UB.rec; if(!rec) return; let t=''; try{ t=copyRollText(rec); }catch(e){} if(!t) t=(rec.label||'Roll')+': '+(rec.r&&rec.r.total);
+  let ok=false; try{ if(navigator.clipboard&&navigator.clipboard.writeText&&window.isSecureContext){ await navigator.clipboard.writeText(t); ok=true; } }catch(e){ ok=false; }
+  if(!ok&&typeof v21FallbackCopy==='function') ok=v21FallbackCopy(t);
+  if(el){ el.textContent=ok?'✓ Copied':'Copy failed'; setTimeout(()=>{ if(el.isConnected) el.textContent='📋 Copy Roll'; },1600); } toast(ok?'Copied roll':'Copy failed — long-press to copy'); };
+
+/* tap the count badge to remove one die (replaces the old pool rows) */
+document.addEventListener('click',e=>{ const b=e.target&&e.target.closest&&e.target.closest('#dicetray .dtdie .dtbadge'); if(!b) return; const btn=b.closest('.dtdie'); if(!btn) return; e.stopPropagation(); e.preventDefault();
+  const d=+btn.dataset.d; if(RAIL.pool[d]>0){ RAIL.pool[d]--; const i=RAIL.order.lastIndexOf(d); if(i>=0) RAIL.order.splice(i,1); } dtUpdate(); },true);
+
+/* in-place updates: selection ring, idle summary */
+{ const _du=dtUpdate; dtUpdate=function(){ _du.apply(this,arguments); try{ const t=document.getElementById('dicetray'); if(!t) return;
+   RAIL_DICE.forEach(d=>{ const btn=t.querySelector('.dtdie.d'+d); if(!btn) return; const on=(RAIL.pool[d]||0)>0; btn.classList.toggle('sel',on); btn.setAttribute('aria-pressed',String(on)); const b=btn.querySelector('.dtbadge'); if(b) b.title='Tap to remove one d'+d; });
+   if(!UB.rec) ubStageRender(false); }catch(e){ console.error(e); } }; }
+{ const _dr=dtRender; dtRender=function(){ _dr.apply(this,arguments); try{ const t=document.getElementById('dicetray'); if(t){ const s=t.querySelector('.ub-stage'); if(s) s.classList.toggle('has-result',!!UB.rec); } }catch(e){ console.error(e); } }; }
+{ const _dc=ACT.dtclear; ACT.dtclear=()=>{ UB.rec=null; _dc(); ubStageRender(false); }; }
+
+/* ---------- dismissal ---------- */
+function ubHideCard(){ const c=document.getElementById('rollcard'); if(c){ c.classList.remove('show'); clearTimeout(c._t); c._t=0; } clearTimeout(UB.sheetTimer); UB.sheetTimer=0; document.body.classList.remove('rcopen'); }
+function ubCloseAll(){ if(RAIL.open) dtClose(); ubHideCard(); try{ rcSync(); }catch(e){} }
+window.ubCloseAll=ubCloseAll;
+{ const _c=dtClose; dtClose=function(){ UB.rec=null; UB.pending=false; const out=_c.apply(this,arguments); ubHideCard(); return out; }; }
+['tab','menu','tpParty','tpswitch','switch','portraitview'].forEach(k=>{ const f=ACT[k]; if(typeof f!=='function') return; ACT[k]=function(){ try{ if(RAIL.open||document.querySelector('#rollcard.show')) ubCloseAll(); }catch(e){} return f.apply(this,arguments); }; });
+
+/* sheet rolls: bottom banner auto-dismiss after ~4.5 s, paused/reset on interaction, swipe down to dismiss */
+const UB_MS=4500;
+function ubArm(){ const c=document.getElementById('rollcard'); clearTimeout(UB.sheetTimer); if(!c||!c.classList.contains('show')||RAIL.open) return; UB.sheetTimer=setTimeout(()=>{ const cc=document.getElementById('rollcard'); if(cc&&cc.classList.contains('show')&&!RAIL.open){ cc.classList.remove('show'); try{ rcSync(); }catch(e){} } },UB_MS); }
+{ const _sr=showRollCard; showRollCard=function(rec){ _sr.apply(this,arguments); if(rec&&rec.ubTray){ try{ UB.rec=rec; ubStageRender(true); }catch(e){ console.error(e); } const c=document.getElementById('rollcard'); if(c){ c.classList.remove('show'); clearTimeout(c._t); } clearTimeout(UB.sheetTimer); return; } ubArm(); }; }
+['pointerdown','touchstart','click'].forEach(ev=>document.addEventListener(ev,e=>{ const c=document.getElementById('rollcard'); if(c&&c.classList.contains('show')&&e.target&&c.contains(e.target)) ubArm(); },{passive:true,capture:true}));
+let ubSw=null;
+document.addEventListener('touchstart',e=>{ const c=document.getElementById('rollcard'); if(!c||!c.classList.contains('show')||!e.target||!c.contains(e.target)||e.touches.length!==1){ ubSw=null; return; } ubSw={y:e.touches[0].clientY,x:e.touches[0].clientX}; },{passive:true});
+document.addEventListener('touchend',e=>{ if(!ubSw) return; const t=e.changedTouches&&e.changedTouches[0]; const s=ubSw; ubSw=null; if(!t) return; const dy=t.clientY-s.y, dx=Math.abs(t.clientX-s.x); if(dy>40&&dy>dx){ ubHideCard(); try{ rcSync(); }catch(e){} } },{passive:true});
 })();
 </script></body></html>
