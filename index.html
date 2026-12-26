@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="build-id" content="514cbe154d">
+<html lang="en"><head><meta charset="utf-8"><meta name="build-id" content="83f4c1578b">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -1942,6 +1942,60 @@ body.rcopen:has(#dicetray) #rollcard .rcarow{padding-top:1px;padding-bottom:1px}
 .ipic-prev .ic{width:22px;height:22px;opacity:.6}
 .ipic-bar{display:flex;align-items:center;gap:8px;margin:0 0 10px;flex-wrap:wrap}
 .ipic-row .btn.sm,.ipic-bar .btn.sm{min-height:38px;padding:6px 12px;font-size:13px}
+
+
+/* ===== v21.18: Equipped vs Unequipped Combat, Weapon Masteries, Affiliations, Custom Gear, Dice rapid-tap stability ===== */
+#dicetray,#dicetray button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#dicetray .dtdice{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#dicetray .dtdie{box-sizing:border-box;height:56px;min-height:56px;max-height:56px;position:relative;overflow:visible}
+#dicetray .dtrows.empty{display:none;margin-top:0}
+#dicetray .dtfoot .btn[hidden]{display:none}
+
+/* Combat Equipped vs Unequipped & Masteries header */
+.c-sec-h{justify-content:space-between;align-items:center;gap:8px;margin-top:0;margin-bottom:8px}
+.c-sec-h h3{margin:0}
+.mast-chg{white-space:nowrap;flex-shrink:0}
+.cname-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.eqbadge{display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:700;line-height:1.3;white-space:nowrap}
+.eqbadge.on{background:color-mix(in srgb,var(--ok,#22c55e) 18%,transparent);color:var(--ok,#4ade80);border:1px solid color-mix(in srgb,var(--ok,#22c55e) 40%,transparent)}
+.eqbadge.off{background:color-mix(in srgb,var(--tx) 8%,transparent);color:var(--mut);border:1px solid var(--line2)}
+.uneq-sec .crow.uneq{opacity:.86;border-style:dashed}
+
+/* Weapon Masteries picker */
+.mast-bar{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--gold) 12%,transparent);border:1px solid color-mix(in srgb,var(--gold) 35%,transparent);margin-bottom:8px}
+.mast-h{margin:12px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+.mast-grid{display:grid;grid-template-columns:1fr;gap:8px}
+.mast-card{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--card2,rgba(255,255,255,.03));color:var(--tx);cursor:pointer}
+.mast-card.on{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--gold) 45%,transparent) inset}
+.mast-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mast-sub{font-size:12px;color:var(--mut);margin-top:3px}
+.mast-eff{font-size:12.5px;color:var(--tx);opacity:.9;margin:6px 0 0;line-height:1.4}
+.ed-mast-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--line2);background:color-mix(in srgb,var(--tx) 4%,transparent)}
+
+/* Affiliations & Factions */
+.aff-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.aff-item{padding:10px 12px;border-radius:12px;border:1px solid var(--line2);background:color-mix(in srgb,var(--tx) 3%,transparent)}
+.aff-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.aff-hl{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
+.aff-name{font-size:15px}
+.aff-acts{display:flex;gap:6px;flex-shrink:0}
+.aff-st{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700}
+.aff-st.st-mem{background:color-mix(in srgb,var(--gold) 18%,transparent);color:var(--gold2);border:1px solid color-mix(in srgb,var(--gold) 40%,transparent)}
+.aff-st.st-ally{background:color-mix(in srgb,var(--ok,#22c55e) 18%,transparent);color:var(--ok,#4ade80);border:1px solid color-mix(in srgb,var(--ok,#22c55e) 40%,transparent)}
+.aff-st.st-rival{background:color-mix(in srgb,var(--bad,#ef4444) 18%,transparent);color:var(--bad,#f87171);border:1px solid color-mix(in srgb,var(--bad,#ef4444) 40%,transparent)}
+.aff-st.st-def{background:color-mix(in srgb,var(--tx) 10%,transparent);color:var(--tx);border:1px solid var(--line2)}
+.aff-rank{font-size:13px;color:var(--mut);margin-top:4px}
+.aff-notes{font-size:13px;margin-top:6px;white-space:pre-wrap;line-height:1.45}
+
+/* Add Item +1/+2/+3 Bonus & Overhauled Custom Gear form */
+.pvbonus{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}
+.pvbonus .seg{flex:1;max-width:260px}
+.cg-form{display:flex;flex-direction:column;gap:8px}
+.cg-sub{padding:10px;border-radius:10px;border:1px solid var(--line2);background:color-mix(in srgb,var(--tx) 3%,transparent);display:flex;flex-direction:column;gap:6px}
+.cg-sub h4{margin:0 0 2px;font-size:13px;color:var(--gold2)}
+.cg-props .chips{margin-top:4px}
+.cg-mods{padding:8px 10px;border-radius:10px;border:1px solid var(--line2);background:color-mix(in srgb,var(--tx) 2%,transparent)}
+.cg-mods summary{display:flex;justify-content:space-between;align-items:center;cursor:pointer;list-style:none}
 </style></head>
 <body><div id="app"></div><div id="modal"></div><div id="rollcard"></div><div id="toast"></div>
 <script type="text/plain" id="pdfjs-main">/**
@@ -2241,15 +2295,69 @@ function allDefenses(ch){
   const m=(k)=>a[k].concat((c[k]||[]).map(t=>({t,src:'Custom',custom:true})));
   return {res:m('res'),imm:m('imm'),vul:m('vul'),cond:m('cond'),notes:a.notes};
 }
+/* v21.18: magic bonus & custom weapon/armor/shield resolution (never double-counts bonus + name) */
+function parsePlusBonus(name){
+  const s=String(name||'').trim(); if(!s) return 0;
+  let m=/^\s*\+(\d)(?:\b|\s)/.exec(s)||/(?:,|\s)\+(\d)\s*(?:\([^)]*\))?\s*$/.exec(s);
+  if(!m) return 0;
+  const v=+m[1]; return v>=1&&v<=5?v:0;
+}
+function itemMagicBonus(it){
+  if(!it) return 0;
+  if(it.bonus!=null&&it.bonus!==''&&+it.bonus!==0) return +it.bonus;
+  return parsePlusBonus(it.name);
+}
+function stripBonusName(n){
+  return String(n||'').replace(/^\s*\+\d\s+/,'').replace(/\s*,?\s*\+\d\s*$/,'').replace(/^(an?|the)\s+/i,'').replace(/\s*\([^)]*\)\s*$/,'').trim();
+}
+function weaponDefFor(it){
+  if(!it) return null;
+  if(it.kind==='weapon'&&it.customStats&&it.customStats.dice){
+    const cs=it.customStats;
+    return {
+      n:it.name, d:cs.dice||'1d6', t:cs.dmgType||'Slashing', rg:cs.rg==='R'?'R':'M',
+      cat:cs.cat==='S'?'S':'M', p:Array.isArray(cs.props)?cs.props.slice():[],
+      r:cs.range||(cs.rg==='R'?'80/320':'5'), thr:cs.thr||'', v:cs.versatile||'',
+      m:cs.mastery||'', extraDmg:cs.extraDmg||'', custom:true
+    };
+  }
+  if(it.kind==='armor'||it.kind==='shield') return null;
+  const w=weaponByName(it.ref||it.name)||weaponByName(stripBonusName(it.name));
+  if(w&&it.customStats&&it.customStats.extraDmg) return Object.assign({},w,{extraDmg:it.customStats.extraDmg});
+  return w||null;
+}
+function armorDefFor(it){
+  if(!it||it.kind==='weapon') return null;
+  if(it.kind==='shield'&&it.customStats){
+    const cs=it.customStats;
+    return {n:it.name,ty:'S',b:cs.baseAC!=null&&cs.baseAC!==''?+cs.baseAC:2,dex:false,mx:null,s:0,st:false,custom:true};
+  }
+  if(it.kind==='armor'&&it.customStats&&it.customStats.baseAC!=null&&it.customStats.baseAC!==''){
+    const cs=it.customStats; const ty=cs.armorType||'L';
+    return {n:it.name,ty,b:+cs.baseAC,dex:ty!=='H',mx:cs.maxDex!=null&&cs.maxDex!==''?+cs.maxDex:(ty==='M'?2:null),s:+cs.strReq||0,st:!!cs.stealthDisadv,custom:true};
+  }
+  const d=armorByName(it.ref||it.name)||armorByName(stripBonusName(it.name));
+  return d&&typeof magicArmorDef==='function'?magicArmorDef(it,d):d;
+}
+function customItemStatBonus(ch,key,excludeItem){
+  let sum=0;
+  (ch.inventory||[]).forEach(i=>{
+    if(!i||!i.eq||i===excludeItem||!i.statMods) return;
+    if(i.attReq&&!i.att) return;
+    const v=+i.statMods[key]||0;
+    if(v) sum+=v;
+  });
+  return sum;
+}
 /* equipped gear -> AC */
-function equippedArmor(ch){ const e=(ch.inventory||[]).filter(i=>i.eq&&i.kind==='armor'); return e.length?{item:e[0],def:(typeof magicArmorDef==='function'?magicArmorDef(e[0],armorByName(e[0].ref||e[0].name)):armorByName(e[0].ref||e[0].name))}:null; }
-function equippedShield(ch){ const e=(ch.inventory||[]).find(i=>i.eq&&i.kind==='shield'); return e||null; }
+function equippedArmor(ch){ const e=(ch.inventory||[]).filter(i=>i&&i.eq&&i.kind==='armor'); return e.length?{item:e[0],def:armorDefFor(e[0])}:null; }
+function equippedShield(ch){ const e=(ch.inventory||[]).find(i=>i&&i.eq&&i.kind==='shield'); return e||null; }
 function acInfo(ch){
   const lines=[];const dex=abMod(ch,'dex');
   const A=equippedArmor(ch),SH=equippedShield(ch); let total;
   if(ch.ac&&ch.ac.override!=null&&ch.ac.override!==''){ lines.push(['Manual AC (override)',+ch.ac.override]); total=+ch.ac.override; }
   else{
-    if(A&&A.def){ const d=A.def; let dm=d.dex?(d.mx!=null&&d.mx!==undefined&&d.ty==='M'?Math.min(dex,d.mx):d.mx!=null?Math.min(dex,d.mx):dex):0; lines.push([d.n+' (base '+d.b+')',d.b]); if(d.dex) lines.push(['DEX modifier'+(d.ty==='M'?' (max +2)':''),dm]); if(A.item.bonus) lines.push([d.n+' magic bonus',+A.item.bonus]); total=d.b+dm+(+A.item.bonus||0); }
+    if(A&&A.def){ const d=A.def; const ab=itemMagicBonus(A.item); let dm=d.dex?(d.mx!=null&&d.mx!==undefined&&d.ty==='M'?Math.min(dex,d.mx):d.mx!=null?Math.min(dex,d.mx):dex):0; lines.push([d.n+' (base '+d.b+')',d.b]); if(d.dex) lines.push(['Dexterity modifier'+(d.ty==='M'?' (max +2)':''),dm]); if(ab) lines.push([A.item.name+' magic bonus',ab]); total=d.b+dm+ab; }
     else{
       const opts=[['Unarmored (10 + DEX)',10+dex,[['Base',10],['DEX modifier',dex]]]];
       if(classLevel(ch,'barbarian')) opts.push(['Unarmored Defense (Barbarian)',10+dex+abMod(ch,'con'),[['Base',10],['DEX modifier',dex],['CON modifier',abMod(ch,'con')]]]);
@@ -2259,7 +2367,7 @@ function acInfo(ch){
       if(typeof magicBaseAC==='function'){ const mb=magicBaseAC(ch); if(mb) opts.push([mb.n+' (base '+mb.base+' + DEX)',mb.base+dex,[[mb.n+' base',mb.base],['DEX modifier',dex]]]); }
       opts.sort((a,b)=>b[1]-a[1]); lines.push(...opts[0][2]); total=opts[0][1];
     }
-    if(SH){ const sd=armorByName(SH.ref||SH.name)||{b:2}; if(profArmor(ch).has('shield')){ lines.push([SH.name,sd.b+(+SH.bonus||0)]); total+=sd.b+(+SH.bonus||0); } else lines.push([SH.name+' (no shield training — no bonus)',0]); }
+    if(SH){ const sd=armorDefFor(SH)||{b:2}; const sb=itemMagicBonus(SH); if(profArmor(ch).has('shield')){ lines.push([SH.name+(sb?' (+'+sd.b+' base, +'+sb+' magic)':''),sd.b+sb]); total+=sd.b+sb; } else lines.push([SH.name+' (no shield training — no bonus)',0]); }
     if(A&&hasFeat(ch,'Defense')){ lines.push(['Defense style',1]); total+=1; }
     if(ch.ac&&+ch.ac.bonus){ lines.push(['Custom bonus',+ch.ac.bonus]); total+=+ch.ac.bonus; }
     if(typeof magicAcBonus==='function') magicAcBonus(ch,A,SH).forEach(l=>{ lines.push(l); total+=l[1]; });
@@ -2294,19 +2402,29 @@ function sensesInfo(ch){
 }
 /* weapons -> attacks */
 function weaponAttack(ch,item,twoHanded){
-  const w=weaponByName(item.ref||item.name); if(!w) return null;
-  const fin=w.p.includes('Finesse'); const str=abMod(ch,'str'),dex=abMod(ch,'dex');
-  let ab=w.rg==='R'?'dex':'str'; if(fin&&dex>str) ab='dex'; if(w.p.includes('Thrown')&&!fin&&w.rg==='M') ab='str';
-  const isMonkWpn=ch.classes.some(c=>c.id==='monk')&&((w.cat==='S'&&!w.p.includes('Heavy')&&!w.p.includes('Two-Handed'))||(w.cat==='M'&&w.p.includes('Light')))&&w.rg==='M';
+  const w=weaponDefFor(item); if(!w) return null;
+  const mb=itemMagicBonus(item);
+  const selfAtk=(item.statMods&&(!item.attReq||item.att))?(+item.statMods.atk||0):0;
+  const selfDmg=(item.statMods&&(!item.attReq||item.att))?(+item.statMods.dmg||0):0;
+  const globAtk=customItemStatBonus(ch,'atk',item);
+  const globDmg=customItemStatBonus(ch,'dmg',item);
+  const fin=(w.p||[]).includes('Finesse'); const str=abMod(ch,'str'),dex=abMod(ch,'dex');
+  let ab=w.rg==='R'?'dex':'str'; if(fin&&dex>str) ab='dex'; if((w.p||[]).includes('Thrown')&&!fin&&w.rg==='M') ab='str';
+  const isMonkWpn=ch.classes.some(c=>c.id==='monk')&&((w.cat==='S'&&!(w.p||[]).includes('Heavy')&&!(w.p||[]).includes('Two-Handed'))||(w.cat==='M'&&(w.p||[]).includes('Light')))&&w.rg==='M';
   if(isMonkWpn&&dex>abMod(ch,ab)) ab='dex';
   const prof=weaponProf(ch,w);
-  let atk=abMod(ch,ab)+(prof?profBonus(ch):0)+(+item.bonus||0)-exhPen(ch);
+  let atk=abMod(ch,ab)+(prof?profBonus(ch):0)+mb+selfAtk+globAtk-exhPen(ch);
   if(hasFeat(ch,'Archery')&&w.rg==='R') atk+=2;
   let dice=twoHanded&&w.v?w.v:w.d;
-  if(isMonkWpn){ const mk=getClass('monk').table[classLevel(ch,'monk')-1].cs.martial_arts_die; if(mk){ const cur=+dice.split('d')[1]; if(mk>cur) dice='1d'+mk; } }
-  let dmg=abMod(ch,ab)+(+item.bonus||0);
-  const mastered=(ch.masteries||[]).some(m=>lc(m)===lc(w.n));
-  return {name:item.name,w,rg:w.rg,ab,atk,dice,dmgBonus:dmg,type:w.t,prof,mastery:w.m,mastered,props:w.p,range:w.r,thr:w.thr,versatile:w.v};
+  if(isMonkWpn&&/^\d+d\d+$/.test(dice)){ const mk=getClass('monk').table[classLevel(ch,'monk')-1].cs.martial_arts_die; if(mk){ const cur=+dice.split('d')[1]; if(mk>cur) dice='1d'+mk; } }
+  let dmg=abMod(ch,ab)+mb+selfDmg+globDmg;
+  const mastered=(ch.masteries||[]).some(m=>lc(m)===lc(w.n)||lc(m)===lc(item.ref||''));
+  return {name:item.name,w,rg:w.rg,ab,atk,dice,dmgBonus:dmg,type:w.t,prof,mastery:w.m,mastered,props:w.p||[],range:w.r,thr:w.thr,versatile:w.v,extraDmg:w.extraDmg||'',magicBonus:mb,equipped:!!item.eq,slot:item.slot||''};
+}
+function unequippedWeaponAttacks(ch){
+  const out=[];
+  (ch.inventory||[]).filter(i=>i&&!i.eq&&i.kind==='weapon').forEach(i=>{ const a=weaponAttack(ch,i,i.two); if(a){ a.src=i.id; a.unequipped=true; out.push(a); } });
+  return out;
 }
 function unarmedAttack(ch){
   const mk=classLevel(ch,'monk'); const str=abMod(ch,'str'),dex=abMod(ch,'dex');
@@ -2333,7 +2451,7 @@ function blankChar(){
     hpMode:'auto',hpMaxManual:10,hpBonus:0,hpGains:[],hp:10,temp:0,tempMax:0,hdUsed:{},death:{s:0,f:0},insp:false,exh:0,conditions:[],conc:'',raging:false,
     xp:0,milestone:true,ac:{override:'',bonus:0,mageArmor:false},speed:{base:'',fly:0,swim:0,climb:0,burrow:0},senses:[],dvOverride:'',defenses:{res:[],imm:[],vul:[],cond:[]},
     spells:[],slotsUsed:Array(9).fill(0),pactUsed:0,spellAb:'',resources:[],attacks:[],inventory:[],coins:{cp:0,sp:0,ep:0,gp:0,pp:0},masteries:[],feats:[],customFeatures:[],
-    size:'Medium',journal:[],generalNotes:[],quests:'',npcs:'',alignment:'',appearance:'',backstory:'',notes:'',campId:'',pending:{}};
+    size:'Medium',journal:[],generalNotes:[],affiliations:[],quests:'',npcs:'',alignment:'',appearance:'',backstory:'',notes:'',campId:'',pending:{}};
 }
 function migrateCharV218(c){
   if(!c) return c;
@@ -2527,9 +2645,15 @@ function buildCharacter(cfg){
   return ch;
 }
 function makeItem(name,qty,w,opts){
-  const def=findItemDef(name); const o=opts||{};
-  const it={id:uid(),name:def?def.n:name,qty:qty==null?1:qty,w:w!=null?w:(def?def.w||0:0),eq:false,att:false,kind:def?def.kind:'gear',ref:def?def.n:'',bonus:0,notes:def&&def.note?def.note:''};
-  if(name&&def&&lc(name)!==lc(def.n)&&/\(/.test(name)) it.name=name;
+  const o=opts||{};
+  const plus=typeof parsePlusBonus==='function'?parsePlusBonus(name):0;
+  const baseNm=plus&&typeof stripBonusName==='function'?stripBonusName(name):name;
+  const def=findItemDef(name)||(plus?findItemDef(baseNm):null);
+  const keepName=plus||o.custom||(name&&def&&lc(name)!==lc(def.n)&&/\(/.test(name));
+  const it={id:uid(),name:keepName?name:(def?def.n:name),qty:qty==null?1:qty,w:w!=null?w:(def?def.w||0:0),eq:false,att:false,kind:def?def.kind:'gear',ref:def?def.n:'',bonus:plus||0,notes:def&&def.note?def.note:''};
+  if(plus&&!o.rarity&&(it.kind==='weapon'||it.kind==='shield'||it.kind==='armor')){
+    it.rarity=(it.kind==='armor'?['','Rare','Very Rare','Legendary']:['','Uncommon','Rare','Very Rare'])[Math.min(3,plus)];
+  }
   return Object.assign(it,o);
 }
 function autoEquip(ch){ // equip best armor, shield, first weapons
@@ -2639,8 +2763,24 @@ APPLY.add_item=(ev,ch,camp,o)=>{
   const addW=w*qty; const curW=totalWeight(ch),max=carryCap(ch);
   if(!ev.force&&curW+addW>max+1e-9) return {pending:{kind:'overweight',ev:Object.assign({},ev),name:def?def.n:name,qty,add:addW,cur:curW,max,msg:'Not enough room'}};
   const nm=def?def.n:name;
-  const ex=!ev.img?ch.inventory.find(i=>lc(i.name)===lc(nm)&&!i.eq&&!(+i.bonus)&&!i.img):null;
-  if(ex){ ex.qty+=qty; } else ch.inventory.push(makeItem(nm,qty,w,Object.assign({},ev.magic?{kind:'magic'}:{},ev.bonus?{bonus:+ev.bonus}:{},ev.notes?{notes:ev.notes}:{},ev.custom?{custom:true}:{},ev.rarity&&RKEY_OK(ev.rarity)?{rarity:ev.rarity}:{},ev.attReq?{attReq:true}:{},ev.img?{img:ev.img}:{})));
+  const isCustomOrBonus=!!(ev.img||ev.custom||ev.bonus||ev.customStats||ev.statMods);
+  const ex=!isCustomOrBonus?ch.inventory.find(i=>lc(i.name)===lc(nm)&&!i.eq&&!(+i.bonus)&&!i.img&&!i.customStats):null;
+  const extra=Object.assign({},
+    ev.magic?{kind:'magic'}:{},
+    ev.kind?{kind:ev.kind}:{},
+    ev.ref?{ref:ev.ref}:{},
+    ev.category?{category:ev.category}:{},
+    ev.cost?{cost:ev.cost}:{},
+    ev.bonus?{bonus:+ev.bonus}:{},
+    ev.notes?{notes:ev.notes}:{},
+    ev.custom?{custom:true}:{},
+    ev.rarity&&RKEY_OK(ev.rarity)?{rarity:ev.rarity}:{},
+    ev.attReq?{attReq:true}:{},
+    ev.img?{img:ev.img}:{},
+    ev.customStats?{customStats:clone(ev.customStats)}:{},
+    ev.statMods?{statMods:clone(ev.statMods)}:{}
+  );
+  if(ex){ ex.qty+=qty; } else ch.inventory.push(makeItem(ev.custom||ev.bonus?name:nm,qty,w,extra));
   if(camp&&!camp.state.found.includes(nm)) camp.state.found.push(nm);
   return {ok:true,msg:'+ '+(qty>1?qty+' × ':'')+nm+' added ('+fmtW(totalWeight(ch))+' / '+max+' lb)'+(ev.force&&curW+addW>max?' — over capacity':''),detail:def&&def.kind==='weapon'?weaponLine(def.ref):''};
 };
@@ -2993,8 +3133,13 @@ function combatActions(ch){
   const au=autoSpells(ch);
   const spList=ch.spells.map(s=>({s:spellByName(s.name),e:s})).concat(au.filter(a=>!ch.spells.some(e=>lc(e.name)===lc(a.name))).map(a=>({s:spellByName(a.name),e:{name:a.name,prep:true,always:true,src:a.src}}))).filter(x=>x.s&&(x.e.prep||x.e.always||x.s.l===0));
   const usDC=8+abMod(ch,'str')+profBonus(ch);
-  h+=`<section class="card"><h3>Melee Options</h3>${melee.length?melee.map(x=>attackRow(x.a,x.i)).join(''):'<p class="mut">No melee weapons equipped.</p>'}<p class="sm mut" style="margin-top:8px">Unarmed Strike (2024): deal damage, or choose <b>Grapple</b> or <b>Shove</b> (Strength or Dexterity save DC ${usDC}).</p></section>`;
-  if(ranged.length) h+=`<section class="card"><h3>Ranged Options</h3>${ranged.map(x=>attackRow(x.a,x.i)).join('')}</section>`;
+  const mastLim=typeof weaponMasteryCount==='function'?weaponMasteryCount(ch):0;
+  const mastCur=(ch.masteries||[]).length;
+  const mastBtn=`<button class="mini mast-chg" data-a="mastopen">${mastLim>0?`Change Masteries (${mastCur}/${mastLim})`:'Weapon Masteries'}</button>`;
+  const uneq=typeof unequippedWeaponAttacks==='function'?unequippedWeaponAttacks(ch):[];
+  h+=`<section class="card"><div class="row c-sec-h"><h3>Equipped Weapons · Melee</h3>${mastBtn}</div>${melee.length?melee.map(x=>attackRow(x.a,x.i)).join(''):'<p class="mut">No melee weapons equipped.</p>'}<p class="sm mut" style="margin-top:8px">Unarmed Strike (2024): deal damage, or choose <b>Grapple</b> or <b>Shove</b> (Strength or Dexterity save DC ${usDC}).</p></section>`;
+  if(ranged.length) h+=`<section class="card"><h3>Equipped Weapons · Ranged</h3>${ranged.map(x=>attackRow(x.a,x.i)).join('')}</section>`;
+  if(uneq.length) h+=`<section class="card uneq-sec"><div class="row c-sec-h"><h3>Unequipped Weapons</h3><span class="mut sm">${uneq.length} in pack</span></div><p class="mut sm" style="margin:0 0 8px">Stowed in your inventory. Tap Equip to move a weapon into your hands.</p>${uneq.map(a=>unequippedAttackRow(a)).join('')}</section>`;
   const actFeats=feats.filter(f=>f.act==='A');
   if(actFeats.length) h+=`<section class="card"><h3>Class &amp; Species Actions</h3>${actFeats.map(f=>featureRow(ch,f,'Action')).join('')}</section>`;
   const bonusItems=feats.filter(f=>f.act==='B').map(f=>featureRow(ch,f,'Bonus Action')).join('')+spList.filter(x=>actionTag(x.s)==='B').map(x=>combatSpellRow(x,'Bonus Action')).join('');
@@ -3023,12 +3168,80 @@ function featureRow(ch,f,label){ const r=resFor(ch,f.name); const txt=(typeof is
   return `<div class="crow feat"><div class="cmain"><b class="cname">${esc(f.name)}</b><div class="cmeta"><span class="csrc">${esc(f.src)}</span></div><div class="mchips">${chips.join('')}</div>${cdesc(txt||f.sum,'f:'+f.name)}</div><div class="cside">${side}</div></div>`; }
 ACT.cuse=(el)=>{ const ch=cur(); const r=ch.resources.find(x=>x.id===el.dataset.id); if(!r||r.used>=r.max) return; r.used++; commit(); toast(r.name+': '+(r.max-r.used)+'/'+r.max+' uses left'); };
 function combatSpellRow(x,label){ const s=x.s; return `<div class="crow sp"><div class="cmain" data-a="castopen" data-n="${esc(s.n)}"><b class="cname">${esc(s.n)}</b><div class="cmeta">${s.l?'Level '+s.l:'Cantrip'} · ${esc(s.r||s.t)}${s.cc?' · Concentration':''}</div><div class="mchips"><span class="mchip atype">${esc(label)}</span>${s.cc?'<span class="mchip">Concentration</span>':''}${s.ri?'<span class="mchip">Ritual</span>':''}</div></div><div class="cside"><button class="go cbtn" data-a="castopen" data-n="${esc(s.n)}">Cast</button></div></div>`; }
+function combatSlotBadge(a){
+  if(/unarmed/i.test(a.name||'')||a.manual) return '';
+  if(a.unequipped) return '<span class="eqbadge off">Unequipped</span>';
+  const sl=a.slot==='main'?'Main hand':a.slot==='off'?'Off hand':a.slot==='ready'?'Stowed':'Equipped';
+  return `<span class="eqbadge on">Equipped · ${esc(sl)}</span>`;
+}
 function attackRow(a,i){ const dm=a.dice+(a.dmgBonus?sgn(a.dmgBonus):'');
   const chips=[`<span class="mchip">${sgn(a.atk)} to hit</span>`,a.type?`<span class="mchip dmgc">${esc(dm)} ${esc(a.type)}</span>`:`<span class="mchip">${esc(dm)}</span>`];
+  if(a.extraDmg) chips.push(`<span class="mchip dmgc">+${esc(a.extraDmg)}</span>`);
   if(a.range&&a.range!=='5') chips.push(`<span class="mchip">${esc(a.range)} ft</span>`); if(a.prof===false) chips.push(`<span class="mchip bad">not proficient</span>`);
   (a.props||[]).forEach(p=>chips.push(`<span class="mchip prop">${esc(p)}</span>`));
   if(a.mastery) chips.push(`<span class="mchip mast ${a.mastered?'on':''}">${a.mastered?'Mastery':'Unmastered'}: ${esc(a.mastery)}</span>`);
-  return `<div class="crow atk" data-a="atkinfo" data-i="${i}"><div class="cmain"><b class="cname">${esc(a.name)}</b><div class="cmeta">${/unarmed/i.test(a.name)?'Unarmed strike':'Weapon attack'}</div><div class="mchips">${chips.join('')}</div></div><div class="cside">${a.versatile?`<button class="mini ${a.two?'on':''}" data-a="vers" data-id="${a.src}" aria-label="Two-handed grip">2H</button>`:''}<button class="go cbtn" data-a="atkroll" data-i="${i}">Roll</button></div></div>`; }
+  const badge=combatSlotBadge(a);
+  return `<div class="crow atk" data-a="atkinfo" data-i="${i}"><div class="cmain"><div class="cname-row"><b class="cname">${esc(a.name)}</b>${badge}</div><div class="cmeta">${/unarmed/i.test(a.name)?'Unarmed strike':'Weapon attack'}</div><div class="mchips">${chips.join('')}</div></div><div class="cside">${a.versatile?`<button class="mini ${a.two?'on':''}" data-a="vers" data-id="${a.src}" aria-label="Two-handed grip">Two-handed</button>`:''}<button class="go cbtn" data-a="atkroll" data-i="${i}">Roll</button></div></div>`; }
+function unequippedAttackRow(a){ const dm=a.dice+(a.dmgBonus?sgn(a.dmgBonus):'');
+  const chips=[`<span class="mchip">${sgn(a.atk)} to hit</span>`,a.type?`<span class="mchip dmgc">${esc(dm)} ${esc(a.type)}</span>`:`<span class="mchip">${esc(dm)}</span>`];
+  if(a.extraDmg) chips.push(`<span class="mchip dmgc">+${esc(a.extraDmg)}</span>`);
+  if(a.range&&a.range!=='5') chips.push(`<span class="mchip">${esc(a.range)} ft</span>`); if(a.prof===false) chips.push(`<span class="mchip bad">not proficient</span>`);
+  (a.props||[]).forEach(p=>chips.push(`<span class="mchip prop">${esc(p)}</span>`));
+  if(a.mastery) chips.push(`<span class="mchip mast ${a.mastered?'on':''}">${a.mastered?'Mastery':'Unmastered'}: ${esc(a.mastery)}</span>`);
+  const icHtml=(typeof v211AttackIcon==='function'&&typeof v211IconHtml==='function')?(()=>{ const x=v211AttackIcon(cur(),a); return x.img?`<span class="art v211ic on${x.rc||''}" style="background-image:url('${x.img}')" aria-hidden="true"></span>`:v211IconHtml(x.p,x.rc); })():'';
+  return `<div class="crow atk uneq ${icHtml?'v211c':''}" data-a="itemedit" data-id="${esc(a.src)}">${icHtml}<div class="cmain"><div class="cname-row"><b class="cname">${esc(a.name)}</b><span class="eqbadge off">Unequipped</span></div><div class="cmeta">${a.rg==='R'?'Ranged weapon':'Melee weapon'} · In inventory</div><div class="mchips">${chips.join('')}</div></div><div class="cside"><button class="mini pri" data-a="uneqeq" data-id="${esc(a.src)}">Equip</button><button class="go cbtn" data-a="uneqroll" data-id="${esc(a.src)}">Roll</button></div></div>`; }
+ACT.uneqeq=(el)=>{ const ch=cur(); const it=ch.inventory.find(x=>x.id===el.dataset.id); if(!it) return; if(typeof ACT.itemeq==='function') ACT.itemeq(el); };
+ACT.uneqroll=(el)=>{ const ch=cur(); const it=ch.inventory.find(x=>x.id===el.dataset.id); if(!it) return; const a=weaponAttack(ch,it,it.two); if(a){ a.src=it.id; rollAttack(a); } };
+
+/* ===== v21.18: Interactive Weapon Masteries Picker (accessible from Combat & Edit Character) ===== */
+let MAST_Q='';
+function masteryEffectText(m){
+  if(!m) return '';
+  if(typeof MASTERY_PLAIN==='object'&&MASTERY_PLAIN[m]) return MASTERY_PLAIN[m];
+  if(typeof MASTERY_INFO==='object'&&MASTERY_INFO[m]) return MASTERY_INFO[m];
+  return '';
+}
+function openMasteryPicker(){
+  const ch=cur(); if(!ch) return;
+  ch.masteries=Array.isArray(ch.masteries)?ch.masteries:[];
+  const lim=typeof weaponMasteryCount==='function'?weaponMasteryCount(ch):0;
+  const q=lc(MAST_Q||'').trim();
+  const allW=allWeapons().filter(w=>w.m&&weaponProf(ch,w));
+  const ownedSet=new Set((ch.inventory||[]).filter(i=>i&&i.kind==='weapon').map(i=>{ const w=typeof weaponDefFor==='function'?weaponDefFor(i):weaponByName(i.ref||i.name); return w?lc(w.n):lc(i.name); }));
+  const filterFn=w=>!q||lc(w.n).includes(q)||lc(w.m).includes(q)||lc(masteryEffectText(w.m)).includes(q);
+  const yours=allW.filter(w=>ownedSet.has(lc(w.n))&&filterFn(w));
+  const others=allW.filter(w=>!ownedSet.has(lc(w.n))&&filterFn(w));
+  const isSel=w=>ch.masteries.some(m=>lc(m)===lc(w.n));
+  const card=w=>{ const on=isSel(w); const eff=masteryEffectText(w.m);
+    return `<button type="button" class="mast-card ${on?'on':''}" data-a="masttog" data-n="${esc(w.n)}" aria-pressed="${on}"><div class="mast-top"><b>${esc(w.n)}</b><span class="mchip mast ${on?'on':''}">${esc(w.m)}${on?' ✓':''}</span></div><div class="mast-sub">${esc(w.d)} ${esc(w.t)}${w.p&&w.p.length?' · '+esc(w.p.join(', ')):''}</div>${eff?`<p class="mast-eff">${esc(eff)}</p>`:''}</button>`; };
+  const banner=lim>0
+    ?`<div class="mast-bar"><b>${ch.masteries.length} of ${lim} masteries selected</b><span class="mut sm">You can swap weapon masteries after a Long Rest.</span></div>`
+    :`<div class="mast-bar"><b>${ch.masteries.length} selected</b><span class="mut sm">Your current class does not automatically grant Weapon Mastery, but you can still select masteries if granted by a feat or Dungeon Master.</span></div>`;
+  const curPills=ch.masteries.length?`<div class="pills" style="margin:6px 0 10px">${ch.masteries.map(m=>`<span class="pill on">${esc(m)} <button type="button" data-a="masttog" data-n="${esc(m)}" aria-label="Remove ${esc(m)}">✕</button></span>`).join('')}</div>`:'<p class="mut sm" style="margin:6px 0 10px">No weapon masteries selected yet.</p>';
+  const html=`${banner}${curPills}<input id="mast_q" placeholder="Filter by weapon or mastery (e.g. Vex, Nick, Topple)…" value="${esc(MAST_Q)}" oninput="MAST_Q=this.value;openMasteryPicker()" style="margin-bottom:10px">
+    ${yours.length?`<h4 class="mast-h">Your Weapons</h4><div class="mast-grid">${yours.map(card).join('')}</div>`:''}
+    ${others.length?`<h4 class="mast-h">Other Proficient Weapons</h4><div class="mast-grid">${others.map(card).join('')}</div>`:''}
+    ${!yours.length&&!others.length?'<p class="mut">No matching proficient weapons found.</p>':''}
+    <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn pri" data-a="close">Done</button></div>`;
+  modal('Weapon Masteries',html,{kind:'masteries',full:true});
+  const inp=$('#mast_q'); if(inp&&MAST_Q){ inp.focus(); try{ inp.setSelectionRange(MAST_Q.length,MAST_Q.length); }catch(e){} }
+}
+ACT.mastopen=()=>{ MAST_Q=''; openMasteryPicker(); };
+ACT.masttog=(el)=>{
+  const ch=cur(); if(!ch) return;
+  const n=el.dataset.n; if(!n) return;
+  ch.masteries=Array.isArray(ch.masteries)?ch.masteries:[];
+  const idx=ch.masteries.findIndex(m=>lc(m)===lc(n));
+  if(idx>=0){ ch.masteries.splice(idx,1); }
+  else {
+    const lim=typeof weaponMasteryCount==='function'?weaponMasteryCount(ch):0;
+    if(lim>0&&ch.masteries.length>=lim){ toast(`You can have at most ${lim} Weapon Masteries — tap an active mastery to unselect it first.`); return; }
+    ch.masteries.push(n);
+  }
+  const primary=ch.classes&&ch.classes[0]&&ch.classes[0].id;
+  if(primary){ ch.choices=ch.choices||{}; ch.choices['mastery:'+primary]=ch.masteries.slice(); }
+  save(); render(); openMasteryPicker();
+};
 ACT.atkroll=(el)=>{ const ch=cur(); const a=allAttacks(ch)[+el.dataset.i]; const it=a.src&&ch.inventory.find(x=>x.id===a.src); let aa=a; if(it&&it.two){ aa=weaponAttack(ch,it,true); } rollAttack(aa); };
 ACT.vers=(el)=>{ const ch=cur(); const it=ch.inventory.find(x=>x.id===el.dataset.id); it.two=!it.two; commit(); };
 ACT.tt=(el)=>{ const ch=cur(); const t=turnState(ch); t[el.dataset.k]=!t[el.dataset.k]; commit(); };
@@ -3285,16 +3498,66 @@ ACT.idel=(el)=>{ const ch=cur(); ch.inventory=ch.inventory.filter(x=>x.id!==el.d
 /* ---- Notes ---- */
 function tabNotes(ch){
   const seg=S.ui.nseg||'journal'; let h=`<div class="seg">${[['journal','Journal'],['features','Features'],['notes','Quests & NPCs']].map(([k,l])=>`<button class="${seg===k?'on':''}" data-a="nseg" data-v="${k}">${l}</button>`).join('')}</div>`;
-  if(seg==='journal'){ h+=generalNotesHtml(ch)+`<section class="card"><h3>Session Journal</h3><textarea id="jn" placeholder="Write a session note…" rows="3"></textarea><div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn pri" data-a="jadd">Add entry</button></div></section>${ch.journal.map(j=>`<section class="card"><div class="row"><b>${stamp(j.ts)}</b><button class="mini x" data-a="jdel" data-id="${j.id}" aria-label="Delete entry">✕</button></div><p class="pre">${esc(j.text)}</p></section>`).join('')||'<p class="mut" style="text-align:center;margin:8px 0">No journal entries yet.</p>'}`; }
+  if(seg==='journal'){ h+=affiliationsHtml(ch)+generalNotesHtml(ch)+`<section class="card"><h3>Session Journal</h3><textarea id="jn" placeholder="Write a session note…" rows="3"></textarea><div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn pri" data-a="jadd">Add entry</button></div></section>${ch.journal.map(j=>`<section class="card"><div class="row"><b>${stamp(j.ts)}</b><button class="mini x" data-a="jdel" data-id="${j.id}" aria-label="Delete entry">✕</button></div><p class="pre">${esc(j.text)}</p></section>`).join('')||'<p class="mut" style="text-align:center;margin:8px 0">No journal entries yet.</p>'}`; }
   else if(seg==='features'){ const fl=featureList(ch),ft=feats(ch);
     h+=`<section class="card"><h3>Feats</h3>${ft.map(f=>`<div class="feat"><b>${esc(f.name)}</b> <small class="mut">${esc(f.src||'')}</small><div class="sm">${esc(f.sum||'')}</div></div>`).join('')||'<p class="mut">None</p>'}<button class="btn" data-a="addfeat">Add feat</button></section>`;
     h+=`<section class="card"><h3>Features & traits</h3>${fl.map(f=>`<div class="feat"><b>${esc(f.name)}</b> <small class="mut">${esc(f.src)}${f.act?' · '+{A:'Action',B:'Bonus Action',R:'Reaction'}[f.act]:''}</small><div class="sm">${esc(f.sum)}</div></div>`).join('')||'<p class="mut">None</p>'}<button class="btn" data-a="addfeature">Add custom feature</button></section>`; }
-  else h+=`<section class="card"><h3>Quests</h3><textarea data-b="quests" data-live rows="5" placeholder="Active quests…">${esc(ch.quests)}</textarea></section><section class="card"><h3>NPCs</h3><textarea data-b="npcs" data-live rows="5" placeholder="Names, notes…">${esc(ch.npcs)}</textarea></section><section class="card"><h3>Backstory & appearance</h3><textarea data-b="backstory" data-live rows="4">${esc(ch.backstory)}</textarea><textarea data-b="appearance" data-live rows="2" placeholder="Appearance">${esc(ch.appearance)}</textarea></section>`;
+  else h+=affiliationsHtml(ch)+`<section class="card"><h3>Quests</h3><textarea data-b="quests" data-live rows="5" placeholder="Active quests…">${esc(ch.quests)}</textarea></section><section class="card"><h3>NPCs</h3><textarea data-b="npcs" data-live rows="5" placeholder="Names, notes…">${esc(ch.npcs)}</textarea></section><section class="card"><h3>Backstory & appearance</h3><textarea data-b="backstory" data-live rows="4">${esc(ch.backstory)}</textarea><textarea data-b="appearance" data-live rows="2" placeholder="Appearance">${esc(ch.appearance)}</textarea></section>`;
   return h;
 }
 ACT.nseg=(el)=>{ S.ui.nseg=el.dataset.v; save(); render(); };
 ACT.jadd=()=>{ const v=$('#jn').value.trim(); if(!v) return; cur().journal.unshift({id:uid(),ts:now(),text:v}); commit(); };
 ACT.jdel=(el)=>{ const ch=cur(); ch.journal=ch.journal.filter(j=>j.id!==el.dataset.id); commit(); };
+/* ===== v21.18: Affiliations & Factions ===== */
+const AFF_STATUSES=['Member','Ally','Contact','Initiate','Rival','Neutral'];
+function affiliationsHtml(ch){
+  if(!Array.isArray(ch.affiliations)) ch.affiliations=[];
+  const list=ch.affiliations;
+  const rows=list.map(f=>{
+    const st=f.status||'';
+    const stCls=st==='Ally'?'st-ally':st==='Rival'?'st-rival':st==='Member'?'st-mem':'st-def';
+    return `<article class="aff-item"><div class="aff-head"><div class="aff-hl"><b class="aff-name">${esc(f.name)}</b>${st?`<span class="aff-st ${stCls}">${esc(st)}</span>`:''}</div><div class="aff-acts"><button class="mini" data-a="affedit" data-id="${esc(f.id)}">Edit</button><button class="mini x" data-a="affdel" data-id="${esc(f.id)}" aria-label="Remove ${esc(f.name)}">✕</button></div></div>${f.rank?`<div class="aff-rank">Rank / Role: <b>${esc(f.rank)}</b></div>`:''}${f.notes?`<div class="aff-notes">${esc(f.notes)}</div>`:''}</article>`;
+  }).join('');
+  return `<section class="card aff-card"><div class="gn-top"><div class="gn-top-l"><h3>Affiliations &amp; Factions</h3><span class="gn-cnt">${list.length}</span></div><button class="btn pri gn-add" data-a="affnew">+ Add faction</button></div><div class="aff-list">${rows||'<p class="mut sm" style="margin:4px 0">No factions or affiliations yet. Track guilds, orders, alliances, and rivalries here.</p>'}</div></section>`;
+}
+function affModal(fac){
+  const f=fac||{id:'',name:'',rank:'',status:'Member',notes:''};
+  const isEdit=!!f.id;
+  modal(isEdit?'Edit faction':'Add faction',`
+    <label>Faction name<input id="aff_n" value="${esc(f.name)}" placeholder="e.g. Harpers, Lords' Alliance, Emerald Enclave…"></label>
+    <div class="grid2">
+      <label>Rank / Role (optional)<input id="aff_r" value="${esc(f.rank||'')}" placeholder="e.g. Initiate, Agent, Ally"></label>
+      <label>Status<select id="aff_s"><option value="">None</option>${AFF_STATUSES.map(s=>`<option value="${s}" ${(f.status||'')===s?'selected':''}>${s}</option>`).join('')}</select></label>
+    </div>
+    <label>Notes (optional)<textarea id="aff_t" rows="4" placeholder="Contacts, obligations, perks, faction goals…">${esc(f.notes||'')}</textarea></label>
+    <div class="row" style="justify-content:flex-end;gap:8px;margin-top:8px">
+      <button class="btn" data-a="close">Cancel</button>
+      <button class="btn pri" data-a="affsave" data-id="${esc(f.id||'')}">${isEdit?'Save changes':'Add faction'}</button>
+    </div>`,{kind:'affiliation'});
+}
+ACT.affnew=()=>affModal(null);
+ACT.affedit=(el)=>{ const ch=cur(); const f=(ch.affiliations||[]).find(x=>x.id===el.dataset.id); if(f) affModal(f); };
+ACT.affsave=(el)=>{
+  const ch=cur(); if(!Array.isArray(ch.affiliations)) ch.affiliations=[];
+  const name=($('#aff_n').value||'').trim();
+  if(!name){ toast('Enter a faction name'); return; }
+  const rank=($('#aff_r').value||'').trim();
+  const status=($('#aff_s').value||'').trim();
+  const notes=($('#aff_t').value||'').trim();
+  const id=el.dataset.id||'';
+  if(id){
+    const f=ch.affiliations.find(x=>x.id===id);
+    if(f){ f.name=name; f.rank=rank; f.status=status; f.notes=notes; f.updated=now(); }
+  } else {
+    ch.affiliations.push({id:uid(),name,rank,status,notes,ts:now(),updated:now()});
+  }
+  closeModal(); commit(); toast(id?'Faction updated':'Faction added');
+};
+ACT.affdel=(el)=>{
+  const ch=cur(); if(!Array.isArray(ch.affiliations)) return;
+  ch.affiliations=ch.affiliations.filter(x=>x.id!==el.dataset.id);
+  commit(); toast('Faction removed');
+};
 const GN_TAGS=['General','Session','NPC','Quest','Lore'];
 function gnSyncLegacy(ch){
   if(!ch) return;
@@ -3814,9 +4077,9 @@ window.__audDebug=()=>({state:AUD.ctx&&AUD.ctx.state,silent:!!(_silentEl&&!_sile
 const SLOTS={head:'Head',neck:'Neck',cloak:'Cloak',body:'Body',main:'Main hand',off:'Off hand',hands:'Hands',waist:'Waist',feet:'Feet',ring1:'Ring',ring2:'Ring',back:'Back'};
 const SLOT_L=['head','neck','cloak','hands','main','ring1'], SLOT_R=['back','body','waist','off','ring2','feet'];
 const NAME_SLOT=[[/\b(helm|helmet|hat|cap|circlet|crown|headband|hood|coif|goggles)\b/,'head'],[/\b(amulet|necklace|periapt|medallion|pendant|talisman|scarab|brooch)\b/,'neck'],[/\b(cloak|cape|mantle)\b/,'cloak'],[/\b(gauntlets?|gloves?|bracers?)\b/,'hands'],[/\b(belt|girdle|sash)\b/,'waist'],[/\b(boots|shoes|slippers|sandals)\b/,'feet'],[/\bring\b(?! mail)/,'ring'],[/\b(backpack|bag of holding|haversack|quiver|pack)\b/,'back'],[/\b(robe|clothes|vestments|outfit|costume|garb)\b/,'body'],[/\b(wand|rod|orb|staff|torch|lantern|holy symbol|emblem|reliquary|amulet focus|crystal)\b/,'held']];
-function wdef(it){ return it&&it.kind==='weapon'?weaponByName(it.ref||it.name):null; }
-function isTwoH(it){ const w=wdef(it); return !!(w&&w.p.includes('Two-Handed')); }
-function isVers(it){ const w=wdef(it); return !!(w&&w.p.includes('Versatile')); }
+function wdef(it){ return it&&it.kind==='weapon'?(typeof weaponDefFor==='function'?weaponDefFor(it):weaponByName(it.ref||it.name)):null; }
+function isTwoH(it){ const w=wdef(it); return !!(w&&Array.isArray(w.p)&&w.p.includes('Two-Handed')); }
+function isVers(it){ const w=wdef(it); return !!(w&&Array.isArray(w.p)&&w.p.includes('Versatile')); }
 function itemSlotKind(it){ if(!it) return null; if(it.kind==='armor') return 'body'; if(it.kind==='shield') return 'off'; if(it.kind==='weapon') return 'hand'; if(typeof magicSlotKind==='function'){ const mk=magicSlotKind(it); if(mk!==undefined) return mk; } const n=lc(it.name||''); for(const [re,s] of NAME_SLOT) if(re.test(n)) return s; return null; }
 function slotFits(it,slot){ const k=itemSlotKind(it); if(!k) return false; if(k==='hand'||k==='held') return slot==='main'||slot==='off'; if(k==='ring') return slot==='ring1'||slot==='ring2'; if(k==='off') return slot==='off'; return k===slot; }
 function slotOf(ch,slot){ return (ch.inventory||[]).find(i=>i.eq&&i.slot===slot)||null; }
@@ -3957,12 +4220,12 @@ ACT.slotoff=(el)=>{ closeModal(); fire({type:'equip',id:el.dataset.id,on:false},
 /* new items (DM loot, manual adds) fly into the pack */
 const _addItem=APPLY.add_item; APPLY.add_item=(ev,ch,camp,o)=>{ const before=new Set(ch.inventory.map(i=>i.id+':'+i.qty)); const r=_addItem(ev,ch,camp,o); if(r&&r.ok){ const it=ch.inventory.find(i=>!before.has(i.id+':'+i.qty)); if(it){ S.ui.newItem={id:it.id,ts:now()}; r.icon=itemIconInfo(it).icon; } } return r; };
 /* ---------- Gear tab ---------- */
-function tabGear(ch){ migrateSlots(ch);
-  const w=totalWeight(ch),cap=carryCap(ch); const pct=Math.min(100,w/cap*100); const att=ch.inventory.filter(i=>i.att).length; const ac=acInfo(ch);
-  let h=`<section class="card dollcard"><div class="row" style="justify-content:space-between;margin-top:0"><h3>${ic('shieldi')} Equipped</h3><span class="dstat">${ic('shieldi')} <b>AC ${ac.total}</b> · ${ic('bolt')} ${speedInfo(ch).total} ft</span></div>${dollWidget(ch)}<p class="mut sm dhint">Tap a slot to equip or swap; tap again to unequip. Changes can be undone from the log.</p>${gearWarnBar(ch)}</section>`;
-  h+=`<section class="card"><h3>${ic('pack')} Carrying capacity</h3><div class="wbar ${w>cap?'over':pct>75?'warn':''}"><i style="width:${pct}%"></i></div><div class="row"><b>${fmtW(w)}</b><span>of ${cap} lb (STR ${abilityScore(ch,'str')} × 15${(SIZE_MULT[ch.size]!==1&&SIZE_MULT[ch.size]!=null)?' × size '+SIZE_MULT[ch.size]:''}${ch.species.id==='goliath'?' · Powerful Build':''})</span></div><div class="mut sm">Items ${fmtW(itemsWeight(ch))} · coins ${fmtW(coinWeight(ch))} (50 coins = 1 lb)${w>cap?' <b class="bad">over capacity</b>':''}</div></section>`;
-  h+=`<section class="card"><h3>${ic('coin')} Currency</h3><div class="coins">${['cp','sp','ep','gp','pp'].map(k=>`<label class="coin c-${k}">${k.toUpperCase()}<input type="number" inputmode="numeric" data-b="coins.${k}" data-t="int" value="${ch.coins[k]||0}"></label>`).join('')}</div></section>`;
-  const tab=S.ui.gearTab==='inventory'?'inventory':'equipped'; const eqd=equippedList(ch), inv=(ch.inventory||[]).filter(i=>!i.eq);
+function tabGear(ch){ if(!ch) return ''; if(!Array.isArray(ch.inventory)) ch.inventory=[]; ch.inventory=ch.inventory.filter(Boolean); if(!ch.coins) ch.coins={cp:0,sp:0,ep:0,gp:0,pp:0}; migrateSlots(ch);
+  const w=totalWeight(ch),cap=Math.max(1,carryCap(ch)); const pct=Math.min(100,w/cap*100); const att=ch.inventory.filter(i=>i&&i.att).length; const ac=acInfo(ch);
+  let h=`<section class="card dollcard"><div class="row" style="justify-content:space-between;margin-top:0"><h3>${ic('shieldi')} Equipped</h3><span class="dstat">${ic('shieldi')} <b>Armor Class ${ac.total}</b> · ${ic('bolt')} ${speedInfo(ch).total} ft</span></div>${dollWidget(ch)}<p class="mut sm dhint">Tap a slot to equip or swap; tap again to unequip. Changes can be undone from the log.</p>${gearWarnBar(ch)}</section>`;
+  h+=`<section class="card"><h3>${ic('pack')} Carrying capacity</h3><div class="wbar ${w>cap?'over':pct>75?'warn':''}"><i style="width:${pct}%"></i></div><div class="row"><b>${fmtW(w)}</b><span>of ${cap} lb (Strength ${abilityScore(ch,'str')} × 15${(SIZE_MULT[ch.size]!==1&&SIZE_MULT[ch.size]!=null)?' × size '+SIZE_MULT[ch.size]:''}${ch.species&&ch.species.id==='goliath'?' · Powerful Build':''})</span></div><div class="mut sm">Items ${fmtW(itemsWeight(ch))} · coins ${fmtW(coinWeight(ch))} (50 coins = 1 lb)${w>cap?' <b class="bad">over capacity</b>':''}</div></section>`;
+  h+=`<section class="card"><h3>${ic('coin')} Currency</h3><div class="coins">${['cp','sp','ep','gp','pp'].map(k=>`<label class="coin c-${k}">${k.toUpperCase()}<input type="number" inputmode="numeric" data-b="coins.${k}" data-t="int" value="${(ch.coins&&ch.coins[k])||0}"></label>`).join('')}</div></section>`;
+  const tab=S.ui.gearTab==='inventory'?'inventory':'equipped'; const eqd=equippedList(ch), inv=(ch.inventory||[]).filter(i=>i&&!i.eq);
   
   h+=`<section class="card gtabs"><div class="seg gtseg" role="tablist"><button role="tab" aria-selected="${tab==='equipped'}" class="${tab==='equipped'?'on':''}" data-a="geartab" data-v="equipped">${ic('shieldi')} Equipped <span class="cnt2">${eqd.length}</span></button><button role="tab" aria-selected="${tab==='inventory'}" class="${tab==='inventory'?'on':''}" data-a="geartab" data-v="inventory">${ic('pack')} Inventory <span class="cnt2">${inv.length}</span></button></div>
    <div class="row gsub"><span class="mut sm">Attuned to ${att} of 3 magic items ${infoBtn('Attunement')}</span></div>${hint('You can be attuned to at most 3 magic items at once. Items that require attunement do nothing until you attune to them.')}
@@ -3975,16 +4238,15 @@ function slotLabel(ch,i){ if(i.slot==='ready') return 'Stowed'; if(i.slot==='wor
 function equippedList(ch){ migrateSlots(ch); return (ch.inventory||[]).filter(i=>i.eq).sort((a,b)=>SLOT_ORDER.indexOf(a.slot||'worn')-SLOT_ORDER.indexOf(b.slot||'worn')); }
 function isEqable(i){ if(typeof magicConsumable==='function'&&magicConsumable(i)) return false; return !!itemSlotKind(i)||['weapon','armor','shield','magic'].includes(i.kind); }
 function isConsumable(i){ if(typeof magicConsumable==='function'&&magicConsumable(i)) return true; return /potion|elixir|philter|ration|antitoxin|potion|holy water|flask of|vial of|acid|alchemist|oil\b|poison|food|scroll/i.test(i.name||''); }
-function gearRow(ch,i,mode){ const wd=i.kind==='weapon'?weaponByName(i.ref||i.name):null; const ad=(i.kind==='armor'||i.kind==='shield')?armorByName(i.ref||i.name):null;
-  const info0=wd?weaponLine(wd):ad?('AC '+ad.b+(ad.dex?' + DEX'+(ad.mx!=null&&ad.ty==='M'?' (max 2)':''):'')+(ad.s?' · STR '+ad.s:'')+(ad.st?' · Stealth disadv.':'')):(i.notes||'');
-  const wt=i.qty>1?`<span class="nw">${i.qty} × ${fmtW(i.w)} = ${fmtW(i.w*i.qty)}</span>`:`<span class="nw">${fmtW(i.w)}</span>`;
-  const info=(info0?esc(info0)+' · ':'')+wt;
+function gearRow(ch,i,mode){ if(!i) return ''; const wd=i.kind==='weapon'?(typeof weaponDefFor==='function'?weaponDefFor(i):weaponByName(i.ref||i.name)):null; const ad=(i.kind==='armor'||i.kind==='shield')?(typeof armorDefFor==='function'?armorDefFor(i):armorByName(i.ref||i.name)):null;
+  const mb=typeof itemMagicBonus==='function'?itemMagicBonus(i):(+i.bonus||0);
+  const showPlus=mb&&!/\+\d/.test(i.name||'');
   const fresh=S.ui.newItem&&S.ui.newItem.id===i.id&&now()-S.ui.newItem.ts<6000;
   const att=attBtn(i);
-  if(mode==='equipped') return `<div class="inv eq gq ${fresh?'fresh':''}${rcl(i)}">${itemIcon(i)}<div class="inm" data-a="itemedit" data-id="${i.id}"><b>${esc(i.name)}</b>${i.bonus?' <em>+'+i.bonus+'</em>':''}<div class="slotline"><span class="slt">${esc(slotLabel(ch,i))}</span>${i.qty>1?`<span class="mut sm">×${i.qty}</span>`:''}</div>${itemStatChips(ch,i)}</div>
+  if(mode==='equipped') return `<div class="inv eq gq ${fresh?'fresh':''}${rcl(i)}">${itemIcon(i)}<div class="inm" data-a="itemedit" data-id="${i.id}"><b>${esc(i.name)}</b>${showPlus?' <em>+'+mb+'</em>':''}<div class="slotline"><span class="slt">${esc(slotLabel(ch,i))}</span>${i.qty>1?`<span class="mut sm">×${i.qty}</span>`:''}</div>${itemStatChips(ch,i)}</div>
     <div class="tg">${att}<button class="btn gx un" data-a="itemuneq" data-id="${i.id}">Unequip</button></div></div>`;
   const act=isEqable(i)?`<button class="btn gx pri" data-a="itemeq" data-id="${i.id}">Equip</button>`:isConsumable(i)?`<button class="btn gx" data-a="itemuse" data-id="${i.id}">Use</button>`:`<button class="btn gx" data-a="itemdrop" data-id="${i.id}">Drop</button>`;
-  return `<div class="inv gq ${fresh?'fresh':''}${rcl(i)}">${itemIcon(i)}<div class="inm" data-a="itemedit" data-id="${i.id}"><b>${esc(i.name)}</b>${i.bonus?' <em>+'+i.bonus+'</em>':''}${itemStatChips(ch,i)}</div>
+  return `<div class="inv gq ${fresh?'fresh':''}${rcl(i)}">${itemIcon(i)}<div class="inm" data-a="itemedit" data-id="${i.id}"><b>${esc(i.name)}</b>${showPlus?' <em>+'+mb+'</em>':''}${itemStatChips(ch,i)}</div>
    <div class="stp"><button data-a="iqty" data-id="${i.id}" data-v="-1" aria-label="Less">−</button><b>${i.qty}</b><button data-a="iqty" data-id="${i.id}" data-v="1" aria-label="More">+</button></div>
    <div class="tg">${att}${act}</div></div>`; }
 function invRow(ch,i){ return gearRow(ch,i,i.eq?'equipped':'inventory'); }
@@ -4070,9 +4332,9 @@ const MAGIC_ITEMS=[
  {re:/^pearl of power/i,rarity:'Uncommon',att:true,short:'Regain one expended spell slot (≤ 3rd)',fx:'While this pearl is on your person, you can take a Magic action to regain one expended spell slot of level 3 or lower. Once used, it can’t be used again until the next dawn.'}
 ];
 function magicInfo(it){ const d=typeof magicDef==='function'?magicDef(it):null; return d?{rarity:d.r==='Varies'?'':d.r,att:!!d.a,short:(typeof magicShort==='function'?magicShort(d):d.s)||'',fx:(typeof magicText==='function'?magicText(d):d.t)||d.s||'',def:d}:null; }
-function baseName(n){ return String(n||'').replace(/\s*\+\d\s*$/,'').replace(/^(an?|the)\s+/i,'').trim(); }
-function wpnDefOf(it){ if(!it||it.kind==='armor'||it.kind==='shield') return null; const w=weaponByName(it.ref||it.name); if(w) return w; if(it.kind==='weapon'||it.kind==='magic'||/\+\d\s*$/.test(it.name||'')) return weaponByName(baseName(it.name))||null; return null; }
-function armDefOf(it){ if(!it) return null; if(it.kind==='weapon') return null; const d=armorByName(it.ref||it.name)||armorByName(baseName(it.name))||null; return d&&typeof magicArmorDef==='function'?magicArmorDef(it,d):d; }
+function baseName(n){ return typeof stripBonusName==='function'?stripBonusName(n):String(n||'').replace(/\s*,?\s*\+\d\s*$/,'').replace(/^\s*\+\d\s+/,'').replace(/^(an?|the)\s+/i,'').trim(); }
+function wpnDefOf(it){ if(!it||it.kind==='armor'||it.kind==='shield') return null; if(typeof weaponDefFor==='function') return weaponDefFor(it); const w=weaponByName(it.ref||it.name); if(w) return w; if(it.kind==='weapon'||it.kind==='magic'||/\+\d/.test(it.name||'')) return weaponByName(baseName(it.name))||null; return null; }
+function armDefOf(it){ if(!it||it.kind==='weapon') return null; if(typeof armorDefFor==='function') return armorDefFor(it); const d=armorByName(it.ref||it.name)||armorByName(baseName(it.name))||null; return d&&typeof magicArmorDef==='function'?magicArmorDef(it,d):d; }
 function itemType(it){ if(wpnDefOf(it)) return 'weapon'; const a=armDefOf(it); if(a) return a.ty==='S'?'shield':'armor';
   const g=GEAR_INFO[it.ref]||GEAR_INFO[it.name]||GEAR_INFO[baseName(it.name)]; if(magicInfo(it)||it.kind==='magic'||(g&&g.magic)) return 'magic'; return 'gear'; }
 function dmgAbbr(t){ return {Slashing:'S',Piercing:'P',Bludgeoning:'B'}[t]||t; }
@@ -4081,7 +4343,7 @@ function fmtCost(c){ if(c==null||c==='') return '—'; c=+c; if(c>=1) return (Ma
 function propLabel(w,p){ if(p==='Thrown'&&w.thr) return 'Thrown '+w.thr; if(p==='Ammunition'&&w.r&&w.r!=='5') return 'Ammunition ('+w.r+')'; if(p==='Versatile'&&w.v) return 'Versatile ('+w.v+')'; if(p==='Two-Handed'&&w.n==='Lance') return 'Two-Handed (unless mounted)'; return p; }
 function propKey(p){ return p.replace(/\s*\(.*\)$/,'').trim(); }
 function armorFormula(d){ if(d.ty==='S') return '+'+d.b+' AC'; let s=String(d.b); if(d.dex) s+=' + Dex'+(d.mx!=null&&d.ty!=='L'?' (max '+d.mx+')':''); return s; }
-function armorWornAC(ch,d,it){ const dex=abMod(ch,'dex'); let dm=0; if(d.dex){ dm=dex; if(d.mx!=null&&d.ty!=='L') dm=Math.min(dex,d.mx); } return d.b+dm+(+(it&&it.bonus)||0); }
+function armorWornAC(ch,d,it){ const dex=abMod(ch,'dex'); let dm=0; if(d.dex){ dm=dex; if(d.mx!=null&&d.ty!=='L') dm=Math.min(dex,d.mx); } const mb=typeof itemMagicBonus==='function'?itemMagicBonus(it):(+(it&&it.bonus)||0); return d.b+dm+mb; }
 function hasMasteryFeature(ch){ return weaponMasteryCount(ch)>0||(ch.masteries||[]).length>0; }
 function masteryUsable(ch,w){ return !!(w&&w.m&&(ch.masteries||[]).some(m=>lc(m)===lc(w.n))); }
 function armorProfOk(ch,d){ return profArmor(ch).has({L:'light',M:'medium',H:'heavy',S:'shield'}[d.ty]); }
@@ -4093,32 +4355,45 @@ function itemWarnings(ch,it){ const out=typeof magicWarnings==='function'?magicW
     if(d.s&&abilityScore(ch,'str')<d.s) out.push('STR '+d.s+' required (yours '+abilityScore(ch,'str')+'): Speed −10 ft'); } }
   return out; }
 /* compact chips for list rows. returns HTML */
-function itemStatChips(ch,it){ const t=itemType(it); const chips=[]; const wt=i=>i.qty>1?`<span class="nw">${i.qty} × ${fmtW(i.w)} = ${fmtW(i.w*i.qty)}</span>`:`<span class="nw">${fmtW(i.w)}</span>`;
-  if(t==='weapon'){ const w=weaponByName(it.ref||it.name)||weaponByName(baseName(it.name)); const a=weaponAttack(ch,Object.assign({},it,{ref:w.n}),false); const two=it.two&&w.v;
-    chips.push(`<span class="sc key">${a.dice}${a.dmgBonus?sgn(a.dmgBonus):''} ${dmgAbbr(w.t)}</span>`);
-    chips.push(`<span class="sc">${sgn(a.atk)} to hit</span>`);
-    w.p.forEach(p=>chips.push(`<span class="sc">${esc(propLabel(w,p))}</span>`));
-    if(w.m) chips.push(`<span class="sc mst ${a.mastered?'on':''}">Mastery: ${esc(w.m)}${a.mastered?' ✓':''}</span>`);
+function itemStatChips(ch,it){ if(!it) return ''; const t=itemType(it); const chips=[]; const wnum=+it.w||0; const wt=i=>i.qty>1?`<span class="nw">${i.qty} × ${fmtW(wnum)} = ${fmtW(wnum*i.qty)}</span>`:`<span class="nw">${fmtW(wnum)}</span>`;
+  const mb=typeof itemMagicBonus==='function'?itemMagicBonus(it):(+it.bonus||0);
+  if(t==='weapon'){ const w=wpnDefOf(it); const a=w?weaponAttack(ch,it.customStats?it:Object.assign({},it,{ref:w.n}),false):null;
+    if(w&&a){
+      chips.push(`<span class="sc key">${esc(a.dice)}${a.dmgBonus?sgn(a.dmgBonus):''} ${esc(w.t||'')}</span>`);
+      if(a.extraDmg) chips.push(`<span class="sc">+${esc(a.extraDmg)}</span>`);
+      chips.push(`<span class="sc">${sgn(a.atk)} to hit</span>`);
+      (w.p||[]).forEach(p=>chips.push(`<span class="sc">${esc(propLabel(w,p))}</span>`));
+      if(w.m) chips.push(`<span class="sc mst ${a.mastered?'on':''}">Mastery: ${esc(w.m)}${a.mastered?' ✓':''}</span>`);
+    } else if(it.notes){ chips.push(`<span class="sc">${esc(it.notes)}</span>`); }
   } else if(t==='armor'||t==='shield'){ const d=armDefOf(it);
-    chips.push(`<span class="sc key">${t==='shield'?'+'+d.b+' AC':'AC '+esc(armorFormula(d))}</span>`);
-    chips.push(`<span class="sc">${ARMOR_CAT[d.ty]}</span>`);
-    if(d.s) chips.push(`<span class="sc ${abilityScore(ch,'str')<d.s?'bad':''}">STR ${d.s}</span>`);
-    if(d.st) chips.push(`<span class="sc warnc">Stealth disadv.</span>`);
-    if(it.eq){ const ac=acInfo(ch); chips.push(`<span class="sc">Your AC ${ac.total}</span>`); }
+    if(d){
+      const shTot=d.b+mb;
+      chips.push(`<span class="sc key">${t==='shield'?'+'+shTot+' Armor Class':'Armor Class '+esc(armorFormula(d))+(mb?' +'+mb:'')}</span>`);
+      if(ARMOR_CAT[d.ty]) chips.push(`<span class="sc">${ARMOR_CAT[d.ty]}</span>`);
+      if(d.s) chips.push(`<span class="sc ${abilityScore(ch,'str')<d.s?'bad':''}">Strength ${d.s}</span>`);
+      if(d.st) chips.push(`<span class="sc warnc">Stealth Disadvantage</span>`);
+      if(it.eq){ const ac=acInfo(ch); chips.push(`<span class="sc">Your Armor Class ${ac.total}</span>`); }
+    } else if(it.notes){ chips.push(`<span class="sc">${esc(it.notes)}</span>`); }
   } else { const m=magicInfo(it); const g=GEAR_INFO[it.ref]||GEAR_INFO[baseName(it.name)];
     if(t==='magic'){ if(m){ const c0=typeof chOf==='function'?chOf(it):null; if(m.rarity) chips.push(`<span class="sc key rchip${rcl(m.rarity)}"><i class="rdot"></i>${esc(m.rarity)}</span>`); if(m.att) chips.push(`<span class="sc ${it.att?'on':''}">${it.att?'Attuned':'Attunement'}</span>`); if(c0) chips.push(`<span class="sc ${c0.cur===0?'bad':''}">${c0.cur}/${c0.max} ${c0.u?'uses':'charges'}</span>`); chips.push(`<span class="sc">${esc(m.short.length>78?m.short.slice(0,76).replace(/\s+\S*$/,'')+'…':m.short)}</span>`); }
-      else { if(it.bonus) chips.push(`<span class="sc key">+${it.bonus}</span>`); if(it.notes) chips.push(`<span class="sc">${esc(it.notes)}</span>`); } }
+      else { if(mb) chips.push(`<span class="sc key">+${mb}</span>`); if(it.notes) chips.push(`<span class="sc">${esc(it.notes)}</span>`); } }
     else if(g) chips.push(`<span class="sc">${esc(g.short)}</span>`);
     else if(it.notes) chips.push(`<span class="sc">${esc(it.notes)}</span>`);
   }
-  if(t!=='magic'&&typeof rarityOf==='function'){ const r0=rarityOf(it); if(r0) chips.unshift(`<span class="sc key rchip${rcl(r0)}"><i class="rdot"></i>${esc(r0)}</span>`); const dd=magicDef(it); if(dd&&dd.a) chips.push(`<span class="sc ${it.att?'on':''}">${it.att?'Attuned':'Attunement'}</span>`); }
-  const wtxt=wt(it).replace(/<[^>]*>/g,''); if(+it.w||it.qty>1) chips.push(`<span class="sc wt">${wtxt}</span>`);
+  if(it.statMods){
+    if(+it.statMods.ac) chips.push(`<span class="sc key">${sgn(+it.statMods.ac)} Armor Class</span>`);
+    if(+it.statMods.atk) chips.push(`<span class="sc">${sgn(+it.statMods.atk)} Attack</span>`);
+    if(+it.statMods.dmg) chips.push(`<span class="sc">${sgn(+it.statMods.dmg)} Damage</span>`);
+    if(+it.statMods.save) chips.push(`<span class="sc">${sgn(+it.statMods.save)} Saving Throws</span>`);
+  }
+  if(t!=='magic'&&typeof rarityOf==='function'){ const r0=rarityOf(it); if(r0) chips.unshift(`<span class="sc key rchip${rcl(r0)}"><i class="rdot"></i>${esc(r0)}</span>`); const dd=magicDef(it); if((dd&&dd.a)||it.attReq) chips.push(`<span class="sc ${it.att?'on':''}">${it.att?'Attuned':'Attunement'}</span>`); }
+  const wtxt=wt(it).replace(/<[^>]*>/g,''); if(wnum||it.qty>1) chips.push(`<span class="sc wt">${wtxt}</span>`);
   const warns=itemWarnings(ch,it).map(w=>`<span class="sc bad">⚠ ${esc(w)}</span>`);
   return `<div class="schips">${chips.filter(c=>!/><\/span>/.test(c)).join('')}${warns.join('')}</div>`; }
-function dollKeyStat(ch,it){ const t=itemType(it);
-  if(t==='weapon'){ const w=weaponByName(it.ref||it.name)||weaponByName(baseName(it.name)); const a=weaponAttack(ch,Object.assign({},it,{ref:w.n}),false); return a.dice+' '+dmgAbbr(w.t)+(it.bonus?' +'+it.bonus:''); }
-  if(t==='armor'){ const d=armDefOf(it); return 'AC '+armorFormula(d); }
-  if(t==='shield'){ const d=armDefOf(it); return '+'+d.b+' AC'; }
+function dollKeyStat(ch,it){ if(!it) return ''; const t=itemType(it); const mb=typeof itemMagicBonus==='function'?itemMagicBonus(it):(+it.bonus||0);
+  if(t==='weapon'){ const w=wpnDefOf(it); const a=w?weaponAttack(ch,it.customStats?it:Object.assign({},it,{ref:w.n}),false):null; return w&&a?(a.dice+' '+w.t+(mb?' +'+mb:'')):''; }
+  if(t==='armor'){ const d=armDefOf(it); return d?('Armor Class '+armorFormula(d)+(mb?' +'+mb:'')):''; }
+  if(t==='shield'){ const d=armDefOf(it); return d?('+'+(d.b+mb)+' Armor Class'):''; }
   const m=magicInfo(it); if(m) return m.rarity; return ''; }
 function gearWarnBar(ch){ const ws=[]; const ac=acInfo(ch); (ac.warn||[]).forEach(w=>{ if(!ws.includes(w)) ws.push(w); });
   (ch.inventory||[]).filter(i=>i.eq).forEach(i=>itemWarnings(ch,i).forEach(w=>{ const t=i.name+': '+w; if(!ws.includes(t)) ws.push(t); }));
@@ -4137,7 +4412,7 @@ function itemDetailHTML(ch,i){ migrateSlots(ch); const pv=!!i._pv; const t=itemT
   if(!pv){ const hasImg=typeof itemCustomImg==='function'&&!!itemCustomImg(i); h+=`<div class="ipic-bar"><input type="file" id="ie_img_file" accept="image/*" style="display:none" data-id="${i.id}"><button type="button" class="btn sm" data-a="ieimgpick">Upload picture</button>${hasImg?`<button type="button" class="btn sm" data-a="ieimgclear" data-id="${i.id}">Remove picture</button>`:''}</div>`; }
    { const rr=rarityOf(i); const att=(md&&md.a)||i.attReq; h+=`<div class="drar${rcl(i)}"><span><b>Rarity:</b> <em class="drv">${rr?esc(rr):'Common (mundane)'}</em></span>${att?`<span class="datt">&nbsp;·&nbsp; Requires attunement${md&&md.q?' '+esc(md.q):''}</span>`:''}</div>`; }
   if(warns.length) h+=`<div class="gwarn">${warns.map(w=>`<div>⚠ ${esc(w)}</div>`).join('')}</div>`;
-  if(t==='weapon'){ const w=weaponByName(i.ref||i.name)||weaponByName(baseName(i.name)); const a=weaponAttack(ch,Object.assign({},i,{ref:w.n}),false);
+  if(t==='weapon'){ const w=wpnDefOf(i); const a=w?weaponAttack(ch,i.customStats?i:Object.assign({},i,{ref:w.n}),false):null; if(w&&a){
     const a2=w.v?weaponAttack(ch,Object.assign({},i,{ref:w.n}),true):null;
     h+=`<section class="dsec"><h4>For ${esc(ch.name)}</h4><div class="dbig"><div><small>To hit</small><b>${sgn(a.atk)}</b></div><div><small>Damage</small><b>${a.dice}${a.dmgBonus?sgn(a.dmgBonus):''}</b><em>${esc(w.t)}</em></div>${a2?`<div><small>Two-handed</small><b>${a2.dice}${a2.dmgBonus?sgn(a2.dmgBonus):''}</b><em>${esc(w.t)}</em></div>`:''}</div>
       <p class="mut sm">${ABN[a.ab]} modifier ${sgn(abMod(ch,a.ab))}${a.prof?' + Proficiency '+sgn(profBonus(ch)):' (not proficient: no Proficiency Bonus)'}${i.bonus?' + magic '+sgn(+i.bonus):''}${hasFeat(ch,'Archery')&&w.rg==='R'?' + Archery +2':''}</p></section>`;
@@ -4146,15 +4421,16 @@ function itemDetailHTML(ch,i){ migrateSlots(ch); const pv=!!i._pv; const t=itemT
     h+=`<section class="dsec"><h4>Properties</h4>${w.p.length?w.p.map(p=>`<details class="dprop"><summary><b>${esc(propLabel(w,p))}</b><span class="chev">▾</span></summary><p>${esc(propInfo(p))}</p></details>`).join(''):`<p class="mut sm">No special properties.</p>`}</section>`;
     if(w.m){ const can=masteryUsable(ch,w); const feat=hasMasteryFeature(ch);
       h+=`<section class="dsec"><h4>Mastery property</h4><details class="dprop mst" open><summary><b>${esc(w.m)}</b><span class="mflag ${can?'ok':'no'}">${can?'✓ You can use this':feat?'Not one of your mastery weapons':'No Weapon Mastery feature'}</span></summary><p>${esc(MASTERY_INFO[w.m]||'')}</p></details></section>`; }
-  } else if(t==='armor'||t==='shield'){ const d=armDefOf(i); const dd=ARMOR_DONDOFF[d.ty]; const cat=ARMOR_CAT[d.ty];
+  } } else if(t==='armor'||t==='shield'){ const d=armDefOf(i); if(d){ const dd=ARMOR_DONDOFF[d.ty]||['—','—']; const cat=ARMOR_CAT[d.ty]||'Armor';
+    const mb=typeof itemMagicBonus==='function'?itemMagicBonus(i):(+i.bonus||0);
     const worn=armorWornAC(ch,d,i); const dex=abMod(ch,'dex');
     const trained=armorProfOk(ch,d);
     let yourTxt;
-    if(t==='shield') yourTxt=trained?`+${d.b+(+i.bonus||0)} AC when equipped`:'No AC bonus (no shield training)';
-    else { const dm=d.dex?(d.mx!=null&&d.ty!=='L'?Math.min(dex,d.mx):dex):0; yourTxt=(d.dex||i.bonus)?`AC ${d.b}${d.dex?` ${sgn(dm)} Dex`:''}${i.bonus?` ${sgn(+i.bonus)} magic`:''} = <b>${worn}</b>`:`AC <b>${worn}</b>`; }
-    h+=`<section class="dsec"><h4>For ${esc(ch.name)}</h4><div class="dres">${yourTxt}${i.eq?` · current sheet AC <b>${acInfo(ch).total}</b>`:''}</div></section>`;
+    if(t==='shield') yourTxt=trained?`+${d.b+mb} Armor Class when equipped${mb?' (+'+d.b+' base, +'+mb+' magic)':''}`:'No Armor Class bonus (no shield training)';
+    else { const dm=d.dex?(d.mx!=null&&d.ty!=='L'?Math.min(dex,d.mx):dex):0; yourTxt=(d.dex||mb)?`Armor Class ${d.b}${d.dex?` ${sgn(dm)} Dexterity`:''}${mb?` ${sgn(mb)} magic`:''} = <b>${worn}</b>`:`Armor Class <b>${worn}</b>`; }
+    h+=`<section class="dsec"><h4>For ${esc(ch.name)}</h4><div class="dres">${yourTxt}${i.eq?` · current sheet Armor Class <b>${acInfo(ch).total}</b>`:''}</div></section>`;
     if(md) h+=magicDetailHTML(ch,i,md);
-    h+=`<section class="dsec"><h4>Armor stats (SRD 5.2)</h4><div class="dsl2">${statRow('Armor Class',esc(armorFormula(d)))}${statRow('Category',cat)}${statRow('Strength',d.s?'STR '+d.s:'—')}${statRow('Stealth',d.st?'Disadvantage':'—')}${statRow('Don',dd[0])}${statRow('Doff',dd[1])}${statRow('Weight',fmtW(i.w))}${statRow('Cost',fmtCost(d.c))}</div></section>`;
+    h+=`<section class="dsec"><h4>Armor stats</h4><div class="dsl2">${statRow('Armor Class',esc(armorFormula(d))+(mb?' +'+mb:''))}${statRow('Category',cat)}${statRow('Strength',d.s?'Strength '+d.s:'—')}${statRow('Stealth',d.st?'Disadvantage':'—')}${statRow('Don',dd[0])}${statRow('Doff',dd[1])}${statRow('Weight',fmtW(i.w))}${statRow('Cost',i.cost?esc(i.cost):fmtCost(d.c))}</div></section>`; }
   } else if(md){ h+=magicDetailHTML(ch,i,md);
   } else { const m=magicInfo(i); const g=GEAR_INFO[i.ref]||GEAR_INFO[i.name]||GEAR_INFO[baseName(i.name)]; const def=findItemDef(i.ref||i.name);
     if(t==='magic'){ h+=`<section class="dsec"><h4>Magic item</h4><div class="dsl2">${statRow('Rarity',m?esc(m.rarity):'—')}${statRow('Attunement',m?(m.att?(i.att?'Required · attuned':'Required · not attuned'):'Not required'):'—')}${i.bonus?statRow('Magic bonus','+'+i.bonus):''}${statRow('Weight',fmtW(i.w))}${def&&def.c?statRow('Cost',fmtCost(def.c)):''}</div></section>`; }
@@ -4170,6 +4446,7 @@ function itemDetailHTML(ch,i){ migrateSlots(ch); const pv=!!i._pv; const t=itemT
   if(i.eq) acts.push(`<button class="btn" data-a="duneq" data-id="${i.id}">Unequip</button>`);
   else if(isEqable(i)) acts.push(`<button class="btn pri" data-a="deq" data-id="${i.id}">Equip</button>`);
   if(isConsumable(i)||(GEAR_INFO[i.name]&&GEAR_INFO[i.name].magic)) acts.push(`<button class="btn" data-a="duse" data-id="${i.id}">Use</button>`);
+  if(!pv) acts.push(`<button class="btn" data-a="itemeditform" data-id="${i.id}">Edit item</button>`);
   acts.push(`<button class="btn" data-a="ddrop" data-id="${i.id}">Drop</button>`);
   if(ITEM_BACK&&ITEM_BACK.slot) acts.push(`<button class="btn" data-a="slotpick" data-v="${ITEM_BACK.slot}" data-force="pick">Change slot</button>`);
   h+=`<div class="dacts">${acts.join('')}</div>`;
@@ -4233,11 +4510,16 @@ function magicOn(it){ const d=magicDef(it); if(!d||!d.fx||d.fx.consume) return f
 function magicActive(ch){ const out=[]; (ch.inventory||[]).forEach(it=>{ if(!it.eq&&!it.att) return; if(magicOn(it)){ const fx=magicFx(it); if(fx) out.push({it,fx}); } }); return out; }
 function magicAbility(ch,k,s){ const A=magicActive(ch); A.forEach(a=>{ const v=a.fx.set&&a.fx.set[k]; if(v&&v>s) s=v; }); A.forEach(a=>{ const v=a.fx.inc&&a.fx.inc[k]; if(v) s=Math.max(s,Math.min(20,s+v)); }); return s; }
 function magicSum(ch,key){ let n=0; magicActive(ch).forEach(a=>{ if(typeof a.fx[key]==='number') n+=a.fx[key]; }); return n; }
-function magicSaveBonus(ch){ return magicSum(ch,'save'); }
+function magicSaveBonus(ch){ return magicSum(ch,'save')+(typeof customItemStatBonus==='function'?customItemStatBonus(ch,'save'):0); }
 function magicCheckBonus(ch){ return magicSum(ch,'chk'); }
 function magicSpell(ch,k){ return magicSum(ch,k); }
 function magicAcBonus(ch,A,SH){ const out=[];
-  (ch.inventory||[]).filter(i=>i.eq).forEach(i=>{ const d=magicDef(i); if(!d||!d.fx||(!d.fx.ac&&!d.fx.acNoArmor)) return; if(d.a&&!i.att){ out.push([i.name+' (needs attunement)',0]); return; }
+  (ch.inventory||[]).filter(i=>i&&i.eq).forEach(i=>{
+    if(i.statMods&&+i.statMods.ac){
+      if(i.attReq&&!i.att) out.push([i.name+' (needs attunement)',0]);
+      else out.push([i.name,+i.statMods.ac]);
+    }
+    const d=magicDef(i); if(!d||!d.fx||(!d.fx.ac&&!d.fx.acNoArmor)) return; if(d.a&&!i.att){ out.push([i.name+' (needs attunement)',0]); return; }
     if(d.fx.ac) out.push([i.name,d.fx.ac]);
     if(d.fx.acNoArmor){ if(A||SH) out.push([i.name+' (no effect with armor/shield)',0]); else out.push([i.name,d.fx.acNoArmor]); } });
   return out; }
@@ -4347,64 +4629,321 @@ function magicDetailHTML(ch,i,d){ const pv=!!i._pv; const c=pv?chInit(d):chOf(i)
   h+=`<section class="dsec"><h4>Rules text <small class="mut">SRD 5.2.1</small></h4><div class="mtxt">${magicTextHTML(tx||ptx)}</div>${own&&ptx?`<details class="dprop"><summary><b>General rules: ${esc(par.n)}</b><span class="chev">▾</span></summary><div class="mtxt">${magicTextHTML(ptx)}</div></details>`:''}</section>`;
   return h; }
 /* ---------- preview (Add Item) ---------- */
+function pvBonusRarity(kind,b){
+  if(!b) return '';
+  return (kind==='armor'?['','Rare','Very Rare','Legendary']:['','Uncommon','Rare','Very Rare'])[Math.min(3,b)]||'';
+}
 function pvItem(){ const p=S.ui.ia&&S.ui.ia.pv; if(!p) return null; let it;
-  if(p.k[0]==='m'){ const d=MAGIC_BY_ID[p.k.slice(2)]; if(!d) return null; it=magicBuild(d,{base:p.base,opt:p.opt}); } else { const def=findItemDef(p.k.slice(2)); if(!def) return null; it=makeItem(def.n,1,def.w); }
+  if(p.k[0]==='m'){ const d=MAGIC_BY_ID[p.k.slice(2)]; if(!d) return null; it=magicBuild(d,{base:p.base,opt:p.opt}); }
+  else {
+    const def=findItemDef(p.k.slice(2)); if(!def) return null;
+    const b=+p.bonus||0;
+    const nm=b>0?def.n+' +'+b:def.n;
+    const rar=b>0?pvBonusRarity(def.kind,b):'';
+    it=makeItem(nm,1,def.w,b>0?{ref:def.n,kind:def.kind,bonus:b,rarity:rar}:{});
+  }
   it.qty=Math.max(1,p.qty||1); it._pv=1; it.id='pv'; return it; }
 function pvControlsHTML(ch,i){ const p=S.ui.ia.pv; const d=p.k[0]==='m'?MAGIC_BY_ID[p.k.slice(2)]:null; let h='';
+  if(!d&&(i.kind==='weapon'||i.kind==='armor'||i.kind==='shield')){
+    const b=+p.bonus||0;
+    h+=`<div class="pvbonus"><span class="mut sm">Magic Bonus</span><div class="seg">${[0,1,2,3].map(v=>`<button type="button" class="${b===v?'on':''}" data-a="pvbonus" data-v="${v}">${v===0?'None':'+'+v}</button>`).join('')}</div></div>`;
+  }
   if(d&&d.b&&d.b.n.length>1) h+=`<label class="pvl">${d.b.k==='weapon'?'Weapon type':d.b.k==='ammo'?'Ammunition type':'Armor type'}<select data-s="ui.ia.pv.base" data-fn="pvchg">${d.b.n.map(n=>`<option ${magicBase(d,{base:p.base})===n?'selected':''}>${esc(n)}</option>`).join('')}</select></label>`;
   if(d&&d.fx&&d.fx.pick==='dmg') h+=`<label class="pvl">Damage type<select data-s="ui.ia.pv.opt" data-fn="pvchg"><option value="">Choose…</option>${MAGIC_DMG.map(n=>`<option ${p.opt===n?'selected':''}>${n}</option>`).join('')}</select></label>`;
   if(d&&d.fx&&d.fx.pick==='dragon') h+=`<label class="pvl">Dragon type<select data-s="ui.ia.pv.opt" data-fn="pvchg"><option value="">Choose…</option>${Object.keys(DRAGON_RES).map(n=>`<option ${p.opt===n?'selected':''}>${n}</option>`).join('')}</select></label>`;
   if(d&&d.fx&&d.fx.pick==='spell') h+=`<label class="pvl">Spell on the scroll <small class="mut">(optional)</small><input id="pvopt" value="${esc(p.opt||'')}" placeholder="e.g. Fireball" data-nr></label>`;
-  const eqable=isEqable(i)&&!magicConsumable(i); const maxq=100;
+  const eqable=isEqable(i)&&!magicConsumable(i);
   h+=`<div class="pvbar"><div class="stp"><button data-a="pvq" data-v="-1" aria-label="Fewer">−</button><b id="pvqty">${i.qty}</b><button data-a="pvq" data-v="1" aria-label="More">+</button></div><span class="mut sm">Qty · ${i.qty>1?fmtW(i.w*i.qty)+' total':fmtW(i.w)}</span></div>
    <div class="dacts pvacts"><button class="btn pri" data-a="pvadd">Add to Inventory</button>${eqable?`<button class="btn" data-a="pvadd" data-eq="1">Add &amp; Equip</button>`:''}</div><button class="btn bk2" data-a="pvback">‹ Back to list</button>`;
   return h; }
 window.pvchg=function(){ renderPreview(); };
 function renderPreview(){ const ch=cur(); const it=pvItem(); if(!it){ S.ui.ia.pv=null; return itemPicker(); } const body=`<button class="btn bk" data-a="pvback">‹ Back to list</button><div class="pvbadge">Preview — not added yet</div>${itemDetailHTML(ch,it)}${pvControlsHTML(ch,it)}`; if(isModal('itempick')) sheetRefresh('Item preview',body); else modal('Item preview',body,{kind:'itempick',full:true}); }
-ACT.iaprev=(el)=>{ const f=S.ui.ia; const sc=document.querySelector('#modal .sh-b'); f.scroll=sc?sc.scrollTop:0; f.pv={k:el.dataset.k,qty:1,base:'',opt:''}; renderPreview(); const b=document.querySelector('#modal .sh-b'); if(b) b.scrollTop=0; };
+ACT.iaprev=(el)=>{ const f=S.ui.ia; const sc=document.querySelector('#modal .sh-b'); f.scroll=sc?sc.scrollTop:0; const b=el.dataset.bonus!=null?+el.dataset.bonus:(f.mbonus||0); f.pv={k:el.dataset.k,qty:1,base:'',opt:'',bonus:b}; renderPreview(); const bEl=document.querySelector('#modal .sh-b'); if(bEl) bEl.scrollTop=0; };
+ACT.pvbonus=(el)=>{ if(!S.ui.ia||!S.ui.ia.pv) return; S.ui.ia.pv.bonus=+el.dataset.v||0; renderPreview(); };
 ACT.pvback=()=>{ const f=S.ui.ia; f.pv=null; itemPicker(); const b=document.querySelector('#modal .sh-b'); if(b&&f.scroll) b.scrollTop=f.scroll; };
 ACT.pvq=(el)=>{ const p=S.ui.ia.pv; p.qty=clamp((p.qty||1)+(+el.dataset.v),1,99); renderPreview(); };
 ACT.pvadd=(el)=>{ const f=S.ui.ia,p=f.pv; if(!p) return; const it=pvItem(); if(!it) return; const o=document.getElementById('pvopt'); if(o) p.opt=o.value.trim(); const equip=!!el.dataset.eq; let ev;
   if(p.k[0]==='m'){ const d=MAGIC_BY_ID[p.k.slice(2)]; const nit=magicBuild(d,{base:p.base,opt:p.opt}); ev={type:'add_item',item:nit.name,qty:it.qty,mag:d.id,base:p.base||undefined,opt:p.opt||undefined,magic:true}; }
-  else ev={type:'add_item',item:it.name,qty:it.qty};
+  else {
+    const b=+p.bonus||0;
+    ev={type:'add_item',item:it.name,qty:it.qty,weight:it.w,kind:it.kind,ref:it.ref||undefined,bonus:b||undefined,rarity:it.rarity||undefined};
+  }
   f.pv=null; closeModal(); const r=fire(ev,{src:'manual'});
   if(r&&r.ok&&equip&&S.ui.newItem){ const id=S.ui.newItem.id; const added=cur().inventory.find(x=>x.id===id); if(added){ ACT.itemeq({dataset:{id}}); } } };
-/* ---------- Add Item picker ---------- */
+/* ---------- Add Item picker + Overhauled Custom Gear Creator/Editor (v21.18) ---------- */
+const CUSTOM_CATS=[
+  ['weapon','Weapon','weapon'],
+  ['armor','Armor','armor'],
+  ['shield','Shield','shield'],
+  ['magic','Wondrous / Magic Item','magic'],
+  ['consumable','Potion / Consumable','gear'],
+  ['tool','Tool','tool'],
+  ['gear','Adventuring Gear','gear'],
+  ['ammo','Ammunition','gear'],
+  ['other','Other','gear']
+];
+const CUSTOM_DMG_TYPES=['Slashing','Piercing','Bludgeoning','Fire','Cold','Lightning','Radiant','Necrotic','Force','Psychic','Poison','Acid','Thunder'];
+const CUSTOM_WPROPS=['Finesse','Light','Heavy','Two-Handed','Versatile','Thrown','Reach','Loading','Ammunition'];
+const CUSTOM_MASTERIES=['','Cleave','Graze','Nick','Push','Sap','Slow','Topple','Vex'];
+
+function customCatToKind(cat){ const r=CUSTOM_CATS.find(x=>x[0]===cat); return r?r[2]:'gear'; }
+function itemToCustomCat(it){
+  if(!it) return 'gear';
+  if(it.category&&CUSTOM_CATS.some(x=>x[0]===it.category)) return it.category;
+  if(it.kind==='weapon') return 'weapon';
+  if(it.kind==='armor') return 'armor';
+  if(it.kind==='shield') return 'shield';
+  if(it.kind==='magic') return 'magic';
+  if(it.kind==='tool') return 'tool';
+  return 'gear';
+}
+function defaultCustomDraft(it){
+  if(!it) return {
+    id:'', cat:'gear', name:'', w:'', cost:'', qty:1, rar:'', att:false, img:'', notes:'',
+    bonus:0, modAc:'', modAtk:'', modDmg:'', modSave:'',
+    wrg:'M', wcat:'M', wdice:'1d8', wtype:'Slashing', wrange:'', wextra:'', wvers:'', wmast:'', wprops:[],
+    aty:'L', aac:'12', amaxdex:'', astr:'', astealth:false,
+    sac:'2'
+  };
+  const cat=itemToCustomCat(it);
+  const cs=it.customStats||{};
+  const sm=it.statMods||{};
+  const wd=cat==='weapon'?(typeof weaponDefFor==='function'?weaponDefFor(it):null):null;
+  const ad=(cat==='armor'||cat==='shield')?(typeof armorDefFor==='function'?armorDefFor(it):null):null;
+  const mb=typeof itemMagicBonus==='function'?itemMagicBonus(it):(+it.bonus||0);
+  return {
+    id:it.id||'', cat, name:it.name||'', w:it.w!=null?String(it.w):'', cost:it.cost||'', qty:it.qty||1,
+    rar:it.rarity||(typeof rarityOf==='function'?rarityOf(it):''), att:!!it.attReq, img:it.img||'', notes:it.notes||'',
+    bonus:mb, modAc:sm.ac!=null&&sm.ac!==0?String(sm.ac):'', modAtk:sm.atk!=null&&sm.atk!==0?String(sm.atk):'', modDmg:sm.dmg!=null&&sm.dmg!==0?String(sm.dmg):'', modSave:sm.save!=null&&sm.save!==0?String(sm.save):'',
+    wrg:cs.rg||(wd&&wd.rg)||'M', wcat:cs.cat||(wd&&wd.cat)||'M', wdice:cs.dice||(wd&&wd.d)||'1d8',
+    wtype:cs.dmgType||(wd&&wd.t)||'Slashing', wrange:cs.range||(wd&&wd.r)||'', wextra:cs.extraDmg||'',
+    wvers:cs.versatile||(wd&&wd.v)||'', wmast:cs.mastery||(wd&&wd.m)||'', wprops:Array.isArray(cs.props)?cs.props.slice():(wd&&Array.isArray(wd.p)?wd.p.slice():[]),
+    aty:cs.armorType||(ad&&ad.ty&&ad.ty!=='S'?ad.ty:'L'), aac:cs.baseAC!=null?String(cs.baseAC):(ad?String(ad.b):'12'),
+    amaxdex:cs.maxDex!=null?String(cs.maxDex):(ad&&ad.mx!=null?String(ad.mx):''), astr:cs.strReq!=null?String(cs.strReq):(ad&&ad.s?String(ad.s):''), astealth:cs.stealthDisadv!=null?!!cs.stealthDisadv:!!(ad&&ad.st),
+    sac:cs.baseAC!=null?String(cs.baseAC):(ad&&ad.ty==='S'?String(ad.b):'2')
+  };
+}
+function customFormHTML(d,pfx,isEdit){
+  const P=pfx||'ia';
+  const catOpts=CUSTOM_CATS.map(([v,l])=>`<option value="${v}" ${d.cat===v?'selected':''}>${esc(l)}</option>`).join('');
+  let catFields='';
+  if(d.cat==='weapon'){
+    const props=Array.isArray(d.wprops)?d.wprops:[];
+    catFields=`<div class="cg-sub"><h4>Weapon details</h4>
+      <div class="grid2">
+        <label>Attack type<select id="${P}_wrg"><option value="M" ${d.wrg!=='R'?'selected':''}>Melee</option><option value="R" ${d.wrg==='R'?'selected':''}>Ranged</option></select></label>
+        <label>Proficiency<select id="${P}_wcat"><option value="S" ${d.wcat==='S'?'selected':''}>Simple</option><option value="M" ${d.wcat!=='S'?'selected':''}>Martial</option></select></label>
+      </div>
+      <div class="grid2">
+        <label>Damage dice<input id="${P}_wdice" value="${esc(d.wdice||'1d8')}" placeholder="e.g. 1d8"></label>
+        <label>Damage type<select id="${P}_wtype">${CUSTOM_DMG_TYPES.map(t=>`<option value="${t}" ${d.wtype===t?'selected':''}>${t}</option>`).join('')}</select></label>
+      </div>
+      <div class="grid2">
+        <label>Range (optional)<input id="${P}_wrange" value="${esc(d.wrange||'')}" placeholder="e.g. 20/60 ft"></label>
+        <label>Extra damage (optional)<input id="${P}_wextra" value="${esc(d.wextra||'')}" placeholder="e.g. 1d6 Fire"></label>
+      </div>
+      <div class="grid2">
+        <label>Weapon Mastery<select id="${P}_wmast">${CUSTOM_MASTERIES.map(m=>`<option value="${m}" ${d.wmast===m?'selected':''}>${m||'None'}</option>`).join('')}</select></label>
+        <label>Versatile dice (optional)<input id="${P}_wvers" value="${esc(d.wvers||'')}" placeholder="e.g. 1d10"></label>
+      </div>
+      <div class="cg-props"><span class="mut sm">Properties</span><div class="chips">${CUSTOM_WPROPS.map(pr=>`<button type="button" class="chip ${props.includes(pr)?'on':''}" data-a="cgprop" data-pfx="${P}" data-v="${pr}">${pr}</button>`).join('')}</div></div>
+    </div>`;
+  } else if(d.cat==='armor'){
+    catFields=`<div class="cg-sub"><h4>Armor details</h4>
+      <div class="grid2">
+        <label>Armor type<select id="${P}_aty"><option value="L" ${d.aty==='L'?'selected':''}>Light Armor</option><option value="M" ${d.aty==='M'?'selected':''}>Medium Armor</option><option value="H" ${d.aty==='H'?'selected':''}>Heavy Armor</option></select></label>
+        <label>Base Armor Class<input id="${P}_aac" type="number" inputmode="numeric" value="${esc(d.aac||'12')}" placeholder="12"></label>
+      </div>
+      <div class="grid2">
+        <label>Max Dexterity bonus<input id="${P}_amaxdex" type="number" inputmode="numeric" value="${esc(d.amaxdex||'')}" placeholder="blank = default"></label>
+        <label>Strength requirement<input id="${P}_astr" type="number" inputmode="numeric" value="${esc(d.astr||'')}" placeholder="e.g. 13 or 15"></label>
+      </div>
+      <label class="sw"><input type="checkbox" id="${P}_astealth" ${d.astealth?'checked':''}> Stealth Disadvantage</label>
+    </div>`;
+  } else if(d.cat==='shield'){
+    catFields=`<div class="cg-sub"><h4>Shield details</h4>
+      <label>Base Armor Class bonus<input id="${P}_sac" type="number" inputmode="numeric" value="${esc(d.sac||'2')}" placeholder="2"></label>
+      <p class="mut sm" style="margin:2px 0 0">Standard shields grant +2 Armor Class. Use Magic Bonus below for +1, +2, or +3 shields.</p>
+    </div>`;
+  }
+  const hasImg=!!d.img;
+  return `<div class="cg-form" data-pfx="${P}">
+    <div class="grid2">
+      <label>Category<select id="${P}_cat" data-a="cgcatchg" data-pfx="${P}" onchange="cgCatChange('${P}',this.value)">${catOpts}</select></label>
+      <label>Magic Bonus<select id="${P}_bonus">${[0,1,2,3].map(v=>`<option value="${v}" ${(+d.bonus||0)===v?'selected':''}>${v===0?'None (+0)':'+'+v}</option>`).join('')}</select></label>
+    </div>
+    <div class="row"><input id="${P}_c" placeholder="Item name (e.g. Flame Tongue, Mithral Shield)" value="${esc(d.name||'')}"><input id="${P}_w" type="number" step="0.1" placeholder="lb" class="sm" value="${esc(d.w||'')}"></div>
+    <div class="grid2">
+      <label>Cost / Value (optional)<input id="${P}_cost" value="${esc(d.cost||'')}" placeholder="e.g. 500 Gold Pieces"></label>
+      <label>Quantity<input id="${P}_qty" type="number" min="1" inputmode="numeric" value="${esc(String(d.qty||1))}"></label>
+    </div>
+    <div class="ipic-row">
+      <span class="ipic-prev${hasImg?' has':''}" id="${P}_img_prev"${hasImg?` style="background-image:url('${d.img}')"`:''}>${hasImg?'':ic('sparkle')}</span>
+      <input type="file" id="${P}_img_file" accept="image/*" style="display:none"${isEdit&&d.id?` data-id="${esc(d.id)}"`:''}>
+      <button type="button" class="btn sm" data-a="${P==='ia'?'iaimgpick':'edimgpick'}">Upload picture</button>
+      ${hasImg?`<button type="button" class="btn sm" data-a="${P==='ia'?'iaimgclear':'edimgclear'}">Remove picture</button>`:''}
+    </div>
+    ${rarityPickerHTML(P,d.rar||'')}
+    <label class="sw attchk"><input type="checkbox" id="${P}_att" ${d.att?'checked':''}> Requires attunement</label>
+    ${catFields}
+    <details class="cg-mods" ${(d.modAc||d.modAtk||d.modDmg||d.modSave)?'open':''}><summary><b>Extra stat bonuses (optional)</b><span class="chev">▾</span></summary>
+      <div class="grid2" style="margin-top:6px">
+        <label>+Armor Class<input id="${P}_mod_ac" type="number" inputmode="numeric" value="${esc(d.modAc||'')}" placeholder="0"></label>
+        <label>+Saving Throws<input id="${P}_mod_save" type="number" inputmode="numeric" value="${esc(d.modSave||'')}" placeholder="0"></label>
+        <label>+Attack rolls<input id="${P}_mod_atk" type="number" inputmode="numeric" value="${esc(d.modAtk||'')}" placeholder="0"></label>
+        <label>+Damage rolls<input id="${P}_mod_dmg" type="number" inputmode="numeric" value="${esc(d.modDmg||'')}" placeholder="0"></label>
+      </div>
+    </details>
+    <label>Description / Special Abilities<textarea id="${P}_notes" rows="3" placeholder="Special properties, charges, lore, or rules…">${esc(d.notes||'')}</textarea></label>
+    <div class="row" style="justify-content:flex-end;gap:8px;margin-top:8px">
+      ${isEdit?`<button type="button" class="btn bad" data-a="idel" data-id="${esc(d.id)}">Delete</button><button type="button" class="btn pri" data-a="cgeditsave" data-id="${esc(d.id)}">Save changes</button>`:`<button type="button" class="btn pri" data-a="iacustom">Add custom item</button>`}
+    </div>
+  </div>`;
+}
+function readCustomForm(P,prev){
+  const g=id=>{ const e=$('#'+P+'_'+id); return e?e.value:''; };
+  const c=id=>{ const e=$('#'+P+'_'+id); return !!(e&&e.checked); };
+  const d=Object.assign({},prev||defaultCustomDraft());
+  if($('#'+P+'_cat')) d.cat=g('cat')||d.cat;
+  if($('#'+P+'_c')) d.name=g('c');
+  if($('#'+P+'_w')) d.w=g('w');
+  if($('#'+P+'_cost')) d.cost=g('cost');
+  if($('#'+P+'_qty')) d.qty=Math.max(1,parseInt(g('qty'),10)||1);
+  if($('#'+P+'_rar')) d.rar=g('rar');
+  if($('#'+P+'_att')) d.att=c('att');
+  if($('#'+P+'_bonus')) d.bonus=parseInt(g('bonus'),10)||0;
+  if($('#'+P+'_notes')) d.notes=g('notes');
+  if($('#'+P+'_mod_ac')) d.modAc=g('mod_ac');
+  if($('#'+P+'_mod_atk')) d.modAtk=g('mod_atk');
+  if($('#'+P+'_mod_dmg')) d.modDmg=g('mod_dmg');
+  if($('#'+P+'_mod_save')) d.modSave=g('mod_save');
+  if($('#'+P+'_wrg')) d.wrg=g('wrg');
+  if($('#'+P+'_wcat')) d.wcat=g('wcat');
+  if($('#'+P+'_wdice')) d.wdice=g('wdice');
+  if($('#'+P+'_wtype')) d.wtype=g('wtype');
+  if($('#'+P+'_wrange')) d.wrange=g('wrange');
+  if($('#'+P+'_wextra')) d.wextra=g('wextra');
+  if($('#'+P+'_wvers')) d.wvers=g('wvers');
+  if($('#'+P+'_wmast')) d.wmast=g('wmast');
+  if($('#'+P+'_aty')) d.aty=g('aty');
+  if($('#'+P+'_aac')) d.aac=g('aac');
+  if($('#'+P+'_amaxdex')) d.amaxdex=g('amaxdex');
+  if($('#'+P+'_astr')) d.astr=g('astr');
+  if($('#'+P+'_astealth')) d.astealth=c('astealth');
+  if($('#'+P+'_sac')) d.sac=g('sac');
+  return d;
+}
+function buildCustomPayload(d){
+  const kind=customCatToKind(d.cat);
+  const statMods={};
+  if(+d.modAc) statMods.ac=+d.modAc;
+  if(+d.modAtk) statMods.atk=+d.modAtk;
+  if(+d.modDmg) statMods.dmg=+d.modDmg;
+  if(+d.modSave) statMods.save=+d.modSave;
+  let customStats=null;
+  if(d.cat==='weapon'){
+    customStats={rg:d.wrg||'M',cat:d.wcat||'M',dice:(d.wdice||'1d6').trim(),dmgType:d.wtype||'Slashing',range:(d.wrange||'').trim(),extraDmg:(d.wextra||'').trim(),versatile:(d.wvers||'').trim(),mastery:d.wmast||'',props:Array.isArray(d.wprops)?d.wprops.slice():[]};
+  } else if(d.cat==='armor'){
+    customStats={armorType:d.aty||'L',baseAC:d.aac!==''?+d.aac:12,maxDex:d.amaxdex!==''?+d.amaxdex:null,strReq:+d.astr||0,stealthDisadv:!!d.astealth};
+  } else if(d.cat==='shield'){
+    customStats={baseAC:d.sac!==''?+d.sac:2};
+  }
+  return {kind,category:d.cat,bonus:+d.bonus||0,cost:(d.cost||'').trim(),qty:Math.max(1,+d.qty||1),rarity:d.rar||'',attReq:!!d.att,notes:(d.notes||'').trim(),img:d.img||'',statMods:Object.keys(statMods).length?statMods:null,customStats};
+}
+window.cgCatChange=function(P,val){
+  if(P==='ia'){
+    S.ui.ia=S.ui.ia||{}; S.ui.ia.cdraft=readCustomForm('ia',S.ui.ia.cdraft); S.ui.ia.cdraft.cat=val; itemPicker();
+  } else if(P==='ed'&&S.ui.edItem){
+    S.ui.edItem=readCustomForm('ed',S.ui.edItem); S.ui.edItem.cat=val; openItemEditForm(S.ui.edItem.id,true);
+  }
+};
+ACT.cgprop=(el)=>{
+  const P=el.dataset.pfx||'ia', v=el.dataset.v; if(!v) return;
+  const target=P==='ed'?S.ui.edItem:(S.ui.ia&&(S.ui.ia.cdraft=readCustomForm('ia',S.ui.ia.cdraft)));
+  if(!target) return;
+  target.wprops=Array.isArray(target.wprops)?target.wprops:[];
+  const i=target.wprops.indexOf(v); if(i>=0) target.wprops.splice(i,1); else target.wprops.push(v);
+  if(P==='ed') openItemEditForm(target.id,true); else itemPicker();
+};
+function openItemEditForm(id,keepDraft){
+  const ch=cur(); const it=ch&&ch.inventory.find(x=>x.id===id); if(!it) return;
+  if(!keepDraft||!S.ui.edItem||S.ui.edItem.id!==id) S.ui.edItem=defaultCustomDraft(it);
+  modal('Edit '+esc(it.name),customFormHTML(S.ui.edItem,'ed',true),{kind:'itemedit',full:true});
+}
+ACT.itemeditform=(el)=>{ openItemEditForm(el.dataset.id,false); };
+ACT.edimgpick=()=>{ if(S.ui.edItem) S.ui.edItem=readCustomForm('ed',S.ui.edItem); const inp=$('#ed_img_file'); if(inp) inp.click(); };
+ACT.edimgclear=()=>{ if(!S.ui.edItem) return; S.ui.edItem=readCustomForm('ed',S.ui.edItem); S.ui.edItem.img=''; openItemEditForm(S.ui.edItem.id,true); };
+ACT.cgeditsave=(el)=>{
+  const ch=cur(); const it=ch&&ch.inventory.find(x=>x.id===el.dataset.id); if(!it) return;
+  const d=readCustomForm('ed',S.ui.edItem);
+  const name=(d.name||'').trim(); if(!name){ toast('Enter an item name'); return; }
+  const pay=buildCustomPayload(d);
+  it.name=name;
+  it.w=d.w===''?0:(+d.w||0);
+  it.qty=pay.qty;
+  it.kind=pay.kind;
+  it.category=pay.category;
+  it.bonus=pay.bonus;
+  if(pay.cost) it.cost=pay.cost; else delete it.cost;
+  if(pay.rarity) it.rarity=pay.rarity; else if(it.rarity) it.rarity='Mundane';
+  if(pay.attReq) it.attReq=true; else delete it.attReq;
+  it.notes=pay.notes;
+  if(pay.img) it.img=pay.img; else delete it.img;
+  if(pay.statMods) it.statMods=pay.statMods; else delete it.statMods;
+  if(pay.customStats) it.customStats=pay.customStats; else delete it.customStats;
+  S.ui.edItem=null;
+  closeModal(); commit(); toast('Item updated');
+};
+
 function magicPool(){ return MAGIC_DB.filter(d=>!d.ex); }
 function itemPicker(){ const f=S.ui.ia; if(f.pv) return renderPreview();
-  const mundane=[].concat(allWeapons().map(w=>({k:'d:'+w.n,n:w.n,w:w.w,cat:'weapon',s:weaponLine(w),kind:'weapon'})),allArmors().map(a=>({k:'d:'+a.n,n:a.n,w:a.w,cat:'armor',s:'AC '+a.b+(a.dex?' + DEX':''),kind:a.ty==='S'?'shield':'armor'})),DATA.gear.filter(g=>!/^Spell Scroll,|^Potion of Healing$/.test(g.n)).map(g=>({k:'d:'+g.n,n:g.n,w:g.w,cat:g.tool?'tool':'gear',s:g.note||'',kind:g.tool?'tool':'gear'})));
-  const q=lc(f.q||''); let rows=[]; const useMagic=f.cat==='magic'||(f.cat==='all'&&q);
-  if(f.cat!=='magic') rows=mundane.filter(x=>(f.cat==='all'||x.cat===f.cat)&&(!q||lc(x.n).includes(q)));
+  if(!f.cdraft) f.cdraft=defaultCustomDraft();
+  if(f.cname!=null&&!f.cdraft.name) f.cdraft.name=f.cname;
+  if(f.cw!=null&&!f.cdraft.w) f.cdraft.w=f.cw;
+  if(f.crar!=null&&f.crar!==f.cdraft.rar&&f.crar) f.cdraft.rar=f.crar;
+  if(f.cimg!=null) f.cdraft.img=f.cimg;
+  const mundane=[].concat(allWeapons().map(w=>({k:'d:'+w.n,n:w.n,w:w.w,cat:'weapon',s:weaponLine(w),kind:'weapon'})),allArmors().map(a=>({k:'d:'+a.n,n:a.n,w:a.w,cat:'armor',s:(a.ty==='S'?'+'+a.b+' Armor Class':'Armor Class '+a.b+(a.dex?' + Dexterity':'')),kind:a.ty==='S'?'shield':'armor'})),DATA.gear.filter(g=>!/^Spell Scroll,|^Potion of Healing$/.test(g.n)).map(g=>({k:'d:'+g.n,n:g.n,w:g.w,cat:g.tool?'tool':'gear',s:g.note||'',kind:g.tool?'tool':'gear'})));
+  const qRaw=(f.q||'').trim(); const q=lc(qRaw);
+  const qBonus=typeof parsePlusBonus==='function'?parsePlusBonus(qRaw):0;
+  const qBase=qBonus&&typeof stripBonusName==='function'?lc(stripBonusName(qRaw)):q;
+  const mbonus=+f.mbonus||0;
+  let rows=[]; const useMagic=f.cat==='magic'||(f.cat==='all'&&q);
+  if(f.cat!=='magic'&&f.cat!=='custom'){
+    rows=mundane.filter(x=>(f.cat==='all'||x.cat===f.cat)&&(!q||lc(x.n).includes(q)||(qBonus&&qBase&&lc(x.n).includes(qBase)&&(x.kind==='weapon'||x.kind==='armor'||x.kind==='shield'))));
+  }
   let mrows=[]; if(useMagic) mrows=magicPool().filter(d=>(f.r==='all'||!f.r||d.r===f.r)&&(f.mt==='all'||!f.mt||d.c===f.mt)&&(!q||lc(d.n).includes(q)||lc(d.c).includes(q)||(d.s&&lc(d.s).includes(q)&&q.length>3))).sort((a,b)=>RARITIES.indexOf(a.r)-RARITIES.indexOf(b.r)||a.n.localeCompare(b.n));
   const total=rows.length+mrows.length; const LIM=90; f._rq=f.q||'';
+  const effBonus=qBonus||((f.cat==='weapon'||f.cat==='armor')?mbonus:0);
   const mrender=d=>`<button class="line ipk${rcl(d.r)}" data-a="iaprev" data-k="m:${d.id}">${itemIcon({name:d.n,mag:d.id,kind:'magic'})}<span><b class="inm2">${esc(d.n)}</b> ${rlab(d.r)}<small>${esc(d.c==='Wondrous Item'?'Wondrous':d.c)}${d.a?' · attunement':''} · ${esc(d.s||'')}</small></span><b>${d.w?fmtW(d.w):'—'}</b></button>`;
-  const rrender=x=>`<button class="line ipk" data-a="iaprev" data-k="${esc(x.k)}">${itemIcon({name:x.n,kind:x.kind})}<span><b class="inm2">${esc(x.n)}</b> <small>${esc(x.s)}</small></span><b>${fmtW(x.w)}</b></button>`;
+  const rrender=x=>{
+    const canPlus=x.kind==='weapon'||x.kind==='armor'||x.kind==='shield';
+    const b=canPlus?effBonus:0;
+    const dispName=b>0?x.n+' +'+b:x.n;
+    const rar=b>0?pvBonusRarity(x.kind,b):'';
+    return `<button class="line ipk${rar?rcl(rar):''}" data-a="iaprev" data-k="${esc(x.k)}"${b?` data-bonus="${b}"`:''}>${itemIcon({name:dispName,kind:x.kind})}<span><b class="inm2">${esc(dispName)}</b> ${rar?rlab(rar):''}<small>${esc(x.s)}${b?' · +'+b+' magic bonus':''}</small></span><b>${fmtW(x.w)}</b></button>`;
+  };
   const list=rows.map(rrender).concat(mrows.map(mrender)).slice(0,LIM);
   const rc=f.cat==='magic'?`<div class="rfil" role="group" aria-label="Rarity">${['all'].concat(RARITIES).map(r=>`<button class="rf${r==='all'?'':rcl(r)} ${(f.r||'all')===r?'on':''}" data-a="iarar" data-v="${r}">${r==='all'?'Any rarity':r}</button>`).join('')}</div>
-     <div class="row"><select data-s="ui.ia.mt" data-fn="iaf2" aria-label="Item type"><option value="all">All types</option>${MAGIC_CATS.map(c=>`<option value="${c}" ${f.mt===c?'selected':''}>${c==='Wondrous Item'?'Wondrous items':c+'s'}</option>`).join('')}</select><span class="mut sm cnt">${mrows.length} of ${magicPool().length} magic items</span></div>`:'';
-  modal('Add item',`<div class="row"><input id="iaq" class="live" placeholder="Search gear, weapons, armor, magic items" value="${esc(f.q)}" data-s="ui.ia.q" data-fn="iaf"></div><div class="seg">${[['all','All'],['weapon','Weapon'],['armor','Armor'],['gear','Gear'],['tool','Tool'],['magic','Magic']].map(([c,l])=>`<button class="${f.cat===c?'on':''}${c==='magic'?' mg':''}" data-a="iacat" data-v="${c}">${l}</button>`).join('')}</div>${rc}
-   <div class="cadd"><div class="mut sm caddh"><b>Custom item</b></div><div class="row"><input id="ia_c" placeholder="Custom item name" value="${esc((S.ui.ia&&S.ui.ia.cname)||'')}"><input id="ia_w" type="number" step="0.1" placeholder="lb" class="sm" value="${esc((S.ui.ia&&S.ui.ia.cw)||'')}"><button class="btn" data-a="iacustom">Add custom</button></div>
-   <div class="ipic-row">
-     <span class="ipic-prev${S.ui.ia&&S.ui.ia.cimg?' has':''}" id="ia_img_prev"${S.ui.ia&&S.ui.ia.cimg?` style="background-image:url('${S.ui.ia.cimg}')"`:''}>${S.ui.ia&&S.ui.ia.cimg?'':ic('sparkle')}</span>
-     <input type="file" id="ia_img_file" accept="image/*" style="display:none">
-     <button type="button" class="btn sm" data-a="iaimgpick">Upload picture</button>
-     ${S.ui.ia&&S.ui.ia.cimg?'<button type="button" class="btn sm" data-a="iaimgclear">Remove picture</button>':''}
-   </div>
-   ${rarityPickerHTML('ia',(S.ui.ia&&S.ui.ia.crar)||'')}
-   <label class="sw attchk"><input type="checkbox" id="ia_att" ${(S.ui.ia&&S.ui.ia.catt)?'checked':''}> Requires attunement</label></div>
-   <p class="mut sm">Tap an item to preview its stats and rules before adding it.</p>
-   ${list.join('')||'<p class="mut">No matches.</p>'}${total>LIM?`<p class="mut sm">Showing ${LIM} of ${total}. Refine the search or filters.</p>`:''}`,{kind:'itempick',full:true}); }
+     <div class="row"><select data-s="ui.ia.mt" data-fn="iaf2" aria-label="Item type"><option value="all">All types</option>${MAGIC_CATS.map(c=>`<option value="${c}" ${f.mt===c?'selected':''}>${c==='Wondrous Item'?'Wondrous items':c+'s'}</option>`).join('')}</select><span class="mut sm cnt">${mrows.length} of ${magicPool().length} magic items</span></div>`
+    :(f.cat==='weapon'||f.cat==='armor')?`<div class="pvbonus" style="margin:6px 0 8px"><span class="mut sm">Magic Bonus</span><div class="seg">${[0,1,2,3].map(v=>`<button type="button" class="${mbonus===v?'on':''}" data-a="iabonus" data-v="${v}">${v===0?'Mundane':'+'+v}</button>`).join('')}</div></div>`:'';
+  const customSection=`<div class="cadd"><div class="mut sm caddh"><b>Create custom item</b></div>${customFormHTML(f.cdraft,'ia',false)}</div>`;
+  modal('Add item',`<div class="row"><input id="iaq" class="live" placeholder="Search gear, weapons, Longsword +1, Shield +1…" value="${esc(f.q)}" data-s="ui.ia.q" data-fn="iaf"></div><div class="seg">${[['all','All'],['weapon','Weapon'],['armor','Armor'],['gear','Gear'],['tool','Tool'],['magic','Magic'],['custom','Custom']].map(([c,l])=>`<button class="${f.cat===c?'on':''}${c==='magic'?' mg':''}" data-a="iacat" data-v="${c}">${l}</button>`).join('')}</div>${rc}
+   ${customSection}
+   ${f.cat==='custom'?'':`<p class="mut sm">Tap an item to preview its stats, choose +1/+2/+3, and add it.</p>${list.join('')||'<p class="mut">No matches.</p>'}${total>LIM?`<p class="mut sm">Showing ${LIM} of ${total}. Refine the search or filters.</p>`:''}`}`,{kind:'itempick',full:true}); }
 window.iaf=function(){ const f=S.ui.ia; if(!f||f.pv||(f.q||'')===f._rq) return; const pos=$('#iaq').selectionStart; itemPicker(); const q=$('#iaq'); q.focus(); q.setSelectionRange(pos,pos); };
 window.iaf2=function(){ itemPicker(); };
-ACT.itemadd=()=>{ S.ui.ia={q:'',cat:'all',r:'all',mt:'all',pv:null}; itemPicker(); };
-ACT.iacat=(el)=>{ S.ui.ia.cat=el.dataset.v; itemPicker(); };
+ACT.itemadd=()=>{ S.ui.ia={q:'',cat:'all',r:'all',mt:'all',mbonus:0,pv:null,copen:false,cdraft:defaultCustomDraft()}; itemPicker(); };
+ACT.iacat=(el)=>{ if(S.ui.ia) S.ui.ia.cdraft=readCustomForm('ia',S.ui.ia.cdraft); S.ui.ia.cat=el.dataset.v; itemPicker(); };
+ACT.iabonus=(el)=>{ S.ui.ia.mbonus=+el.dataset.v||0; itemPicker(); };
+ACT.iacopen=()=>{ if(S.ui.ia) S.ui.ia.copen=!S.ui.ia.copen; };
 ACT.iarar=(el)=>{ S.ui.ia.r=el.dataset.v; itemPicker(); };
 ACT.iapick=(el)=>{ closeModal(); fire({type:'add_item',item:el.dataset.n,qty:1},{src:'manual'}); };
 /* v16: rarity picker for custom items */
 function rarityPickerHTML(pfx,val,id){ const opts=[['','Mundane (none)']].concat(RARITIES.map(r=>[r,r])); const v=RKEY[val]?val:'';
   return `<div class="rpick" role="radiogroup" aria-label="Rarity" data-pfx="${pfx}"${id?` data-id="${esc(id)}"`:''}><span class="mut sm rpl">Rarity</span><div class="rpopts">${opts.map(([r,l])=>`<button type="button" class="rpopt ${r?'rc-'+RKEY[r]:'rc-mundane'} ${v===r?'on':''}" role="radio" aria-checked="${v===r}" data-a="rpick" data-v="${esc(r)}"><i class="rsw"></i><span>${esc(l)}</span></button>`).join('')}</div><input type="hidden" id="${pfx}_rar" value="${esc(v)}"></div>`; }
 ACT.rpick=(el)=>{ const box=el.closest('.rpick'); if(!box) return; const v=el.dataset.v||''; box.querySelectorAll('.rpopt').forEach(b=>{ const on=b===el; b.classList.toggle('on',on); b.setAttribute('aria-checked',on); }); const inp=box.querySelector('input[type=hidden]'); if(inp) inp.value=v;
-  if(box.dataset.pfx==='ia'){ S.ui.ia=S.ui.ia||{}; S.ui.ia.crar=v; const a=$('#ia_att'); if(a) S.ui.ia.catt=a.checked; const c=$('#ia_c'), w=$('#ia_w'); if(c) S.ui.ia.cname=c.value; if(w) S.ui.ia.cw=w.value; } };
+  if(box.dataset.pfx==='ia'){ S.ui.ia=S.ui.ia||{}; S.ui.ia.cdraft=readCustomForm('ia',S.ui.ia.cdraft); S.ui.ia.cdraft.rar=v; S.ui.ia.crar=v; }
+  else if(box.dataset.pfx==='ed'&&S.ui.edItem){ S.ui.edItem=readCustomForm('ed',S.ui.edItem); S.ui.edItem.rar=v; } };
 function resizeItemImage(file){
   return new Promise((res,rej)=>{
     if(!file) return rej(new Error('No file'));
@@ -4427,23 +4966,37 @@ function resizeItemImage(file){
     rd.readAsDataURL(file);
   });
 }
-function iaSaveDraft(){ S.ui.ia=S.ui.ia||{}; const c=$('#ia_c'), w=$('#ia_w'), a=$('#ia_att'); if(c) S.ui.ia.cname=c.value; if(w) S.ui.ia.cw=w.value; if(a) S.ui.ia.catt=a.checked; }
+function iaSaveDraft(){ S.ui.ia=S.ui.ia||{}; S.ui.ia.cdraft=readCustomForm('ia',S.ui.ia.cdraft); S.ui.ia.cname=S.ui.ia.cdraft.name; S.ui.ia.cw=S.ui.ia.cdraft.w; S.ui.ia.catt=S.ui.ia.cdraft.att; S.ui.ia.crar=S.ui.ia.cdraft.rar; }
 ACT.iaimgpick=()=>{ iaSaveDraft(); const inp=$('#ia_img_file'); if(inp) inp.click(); };
-ACT.iaimgclear=()=>{ iaSaveDraft(); if(S.ui.ia) S.ui.ia.cimg=''; itemPicker(); };
+ACT.iaimgclear=()=>{ iaSaveDraft(); if(S.ui.ia){ S.ui.ia.cimg=''; if(S.ui.ia.cdraft) S.ui.ia.cdraft.img=''; } itemPicker(); };
 document.addEventListener('change',e=>{
   const t=e.target; if(!t||t.type!=='file'||!t.files||!t.files[0]) return;
   if(t.id==='ia_img_file'){
     iaSaveDraft();
-    resizeItemImage(t.files[0]).then(url=>{ S.ui.ia.cimg=url; itemPicker(); if(typeof toast==='function') toast('Picture ready'); }).catch(()=>{ if(typeof toast==='function') toast('Could not load that image'); });
+    resizeItemImage(t.files[0]).then(url=>{ S.ui.ia.cimg=url; if(S.ui.ia.cdraft) S.ui.ia.cdraft.img=url; S.ui.ia.copen=true; itemPicker(); if(typeof toast==='function') toast('Picture ready'); }).catch(()=>{ if(typeof toast==='function') toast('Could not load that image'); });
+  } else if(t.id==='ed_img_file'){
+    if(S.ui.edItem) S.ui.edItem=readCustomForm('ed',S.ui.edItem);
+    resizeItemImage(t.files[0]).then(url=>{ if(S.ui.edItem){ S.ui.edItem.img=url; openItemEditForm(S.ui.edItem.id,true); } if(typeof toast==='function') toast('Picture ready'); }).catch(()=>{ if(typeof toast==='function') toast('Could not load that image'); });
   } else if(t.id==='ie_img_file'){
     const id=t.dataset.id; const ch=cur(); const it=ch&&ch.inventory.find(x=>x.id===id); if(!it) return;
     resizeItemImage(t.files[0]).then(url=>{ it.img=url; commit(); if(typeof openItemDetail==='function') openItemDetail(id); if(typeof toast==='function') toast('Picture saved'); }).catch(()=>{ if(typeof toast==='function') toast('Could not load that image'); });
   }
 });
-ACT.iacustom=()=>{ const n=$('#ia_c').value.trim(); if(!n) return; const w=$('#ia_w').value; const rar=($('#ia_rar')||{}).value||''; const att=!!($('#ia_att')&&$('#ia_att').checked);
-  const img=(S.ui.ia&&S.ui.ia.cimg)||'';
-  if(S.ui.ia){ S.ui.ia.crar=''; S.ui.ia.catt=false; S.ui.ia.cname=''; S.ui.ia.cw=''; S.ui.ia.cimg=''; }
-  closeModal(); fire({type:'add_item',item:n,qty:1,weight:w===''?undefined:+w,custom:true,rarity:rar||undefined,attReq:att||undefined,img:img||undefined},{src:'manual'}); };
+ACT.iacustom=()=>{
+  const d=readCustomForm('ia',S.ui.ia&&S.ui.ia.cdraft);
+  const n=(d.name||'').trim(); if(!n){ toast('Enter an item name'); return; }
+  const pay=buildCustomPayload(d);
+  const wVal=d.w===''?0:(+d.w||0);
+  if(S.ui.ia){ S.ui.ia.crar=''; S.ui.ia.catt=false; S.ui.ia.cname=''; S.ui.ia.cw=''; S.ui.ia.cimg=''; S.ui.ia.cdraft=defaultCustomDraft(); S.ui.ia.copen=false; }
+  closeModal();
+  fire({
+    type:'add_item', item:n, qty:pay.qty, weight:wVal, custom:true,
+    kind:pay.kind, category:pay.category, bonus:pay.bonus||undefined,
+    cost:pay.cost||undefined, rarity:pay.rarity||undefined, attReq:pay.attReq||undefined,
+    notes:pay.notes||undefined, img:pay.img||undefined,
+    statMods:pay.statMods||undefined, customStats:pay.customStats||undefined
+  },{src:'manual'});
+};
 /* ---------- rarity mentions in DM narration ---------- */
 let _MM=null;
 function magicMentions(html){ if(!_MM){ const names=magicPool().map(d=>d.n).concat(MAGIC_DB.filter(d=>d.of&&d.pl).map(d=>d.n)); const uniq=Array.from(new Set(names)).sort((a,b)=>b.length-a.length); _MM={re:new RegExp('\\b('+uniq.map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/ /g,'\\s+')).join('|')+')(?![\\w])','gi')}; }
@@ -5723,12 +6276,12 @@ function dtModeName(m){ return m==='a'?'Advantage':m==='d'?'Disadvantage':'Norma
 function dtHTML(){ const n=railCount(); const has20=(RAIL.pool[20]||0)>0; const ds=RAIL_DICE.filter(d=>RAIL.pool[d]>0).sort((a,b)=>b-a);
   let h='<div class="dthead"><b>Dice</b><span class="mut sm">Tap a die to add it to the pool</span><button class="dtx" data-a="dtclose" aria-label="Close dice">✕</button></div>';
   h+='<div class="dtdice" role="group" aria-label="Add dice to the pool">'+RAIL_DICE.map(d=>'<button class="dtdie d'+d+'" data-a="dtadd" data-d="'+d+'" aria-label="Add a d'+d+'">'+railIcon(d)+'<span>d'+d+'</span>'+(RAIL.pool[d]?'<b class="dtbadge">'+RAIL.pool[d]+'</b>':'')+'</button>').join('')+'</div>';
-  if(n) h+='<div class="dtrows" role="group" aria-label="Dice in the pool">'+ds.map(d=>'<div class="dtrow"><button class="dtpm" data-a="dtminus" data-d="'+d+'" aria-label="Remove one d'+d+'">−</button><span class="dtcnt">'+RAIL.pool[d]+'d'+d+'</span><button class="dtpm" data-a="dtadd" data-d="'+d+'" aria-label="Add one d'+d+'">+</button></div>').join('')+'</div>';
+  h+='<div class="dtrows'+(n?'':' empty')+'" role="group" aria-label="Dice in the pool">'+(n?ds.map(d=>'<div class="dtrow"><button class="dtpm" data-a="dtminus" data-d="'+d+'" aria-label="Remove one d'+d+'">−</button><span class="dtcnt">'+RAIL.pool[d]+'d'+d+'</span><button class="dtpm" data-a="dtadd" data-d="'+d+'" aria-label="Add one d'+d+'">+</button></div>').join(''):'')+'</div>';
   h+='<div class="dtline"><span class="dtlbl">Modifier</span><div class="dtstep"><button class="dtpm" data-a="dtmod" data-v="-1" aria-label="Modifier minus 1">−</button><output class="dtmod" aria-live="polite">'+(RAIL.mod>=0?'+':'−')+Math.abs(RAIL.mod)+'</output><button class="dtpm" data-a="dtmod" data-v="1" aria-label="Modifier plus 1">+</button></div></div>';
   h+='<div class="dtline"><span class="dtlbl">d20 rolls</span><div class="seg dtmode" role="group" aria-label="Advantage or Disadvantage">'+[['d','Disadvantage'],['n','Normal'],['a','Advantage']].map(([k,l])=>'<button class="'+(RAIL.mode===k?'on':'')+'" data-a="dtmode" data-v="'+k+'" aria-pressed="'+(RAIL.mode===k)+'">'+l+'</button>').join('')+'</div></div>';
   h+='<div class="dtcustom"><label for="dtcx">Custom roll</label><div class="row"><input id="dtcx" inputmode="text" placeholder="e.g. 2d6+3" value="'+esc(S.ui.dexp||'')+'" autocomplete="off"><button class="btn" data-a="dtcustom">Roll custom</button></div></div>';
   h+='<div class="dtexpr" aria-live="polite">'+(n?esc(railLabel())+(RAIL.mode!=='n'&&has20?' <em>'+dtModeName(RAIL.mode)+'</em>':''):'<span class="mut">No dice in the pool yet</span>')+'</div>';
-  h+='<div class="dtfoot"><button class="btn dthist" data-a="dthist">Roll history</button>'+(n?'<button class="btn dtclear" data-a="dtclear">Clear</button>':'')+'<button class="btn pri dtroll" data-a="dtroll" '+(n?'':'disabled')+'>🎲 Roll'+(n?' '+esc(railLabel()):'')+'</button></div>';
+  h+='<div class="dtfoot"><button class="btn dthist" data-a="dthist">Roll history</button><button class="btn dtclear" data-a="dtclear"'+(n?'':' hidden')+'>Clear</button><button class="btn pri dtroll" data-a="dtroll" '+(n?'':'disabled')+'>🎲 Roll'+(n?' '+esc(railLabel()):'')+'</button></div>';
   return h; }
 function dtTop(){ const hd=document.querySelector('header.top'); return hd?Math.round(hd.getBoundingClientRect().bottom):60; }
 function dtRender(){ let bk=document.getElementById('dtback'), t=document.getElementById('dicetray');
@@ -5752,13 +6305,39 @@ ACT.dice=()=>{ if(!cur()) return; if(RAIL.open) dtClose(); else dtOpen(true); };
 ACT.dtclose=()=>{ dtClose(); };
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&RAIL.open){ dtClose(); } });
 document.addEventListener('input',e=>{ if(e.target&&e.target.id==='dtcx') S.ui.dexp=e.target.value; });
-function dtPop(d){ const b=document.querySelector('#dicetray .dtdie.d'+d+' .dtbadge'); if(b){ b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); } }
-ACT.dtadd=(el)=>{ const d=+el.dataset.d; if(railCount()>=40) return toast('The pool holds up to 40 dice'); RAIL.pool[d]=(RAIL.pool[d]||0)+1; RAIL.order.push(d); dtRender(); dtPop(d); try{ sfx('click'); }catch(e){} };
-ACT.dtminus=(el)=>{ const d=+el.dataset.d; if(RAIL.pool[d]>0){ RAIL.pool[d]--; const i=RAIL.order.lastIndexOf(d); if(i>=0) RAIL.order.splice(i,1); } dtRender(); };
+/* v21.18: update #dicetray in place without destroying .dtdie buttons so rapid taps never shift hit targets or layout */
+function dtUpdate(){
+  const t=document.getElementById('dicetray');
+  if(!t||!t.querySelector('.dtdice')) return dtRender();
+  const n=railCount(); const has20=(RAIL.pool[20]||0)>0; const ds=RAIL_DICE.filter(d=>RAIL.pool[d]>0).sort((a,b)=>b-a);
+  RAIL_DICE.forEach(d=>{
+    const btn=t.querySelector('.dtdie.d'+d); if(!btn) return;
+    let b=btn.querySelector('.dtbadge');
+    const c=RAIL.pool[d]||0;
+    if(c>0){ if(!b){ b=document.createElement('b'); b.className='dtbadge'; btn.appendChild(b); } b.textContent=String(c); }
+    else if(b){ b.remove(); }
+  });
+  const rows=t.querySelector('.dtrows');
+  if(rows){
+    rows.classList.toggle('empty',!n);
+    rows.innerHTML=n?ds.map(d=>'<div class="dtrow"><button class="dtpm" data-a="dtminus" data-d="'+d+'" aria-label="Remove one d'+d+'">−</button><span class="dtcnt">'+RAIL.pool[d]+'d'+d+'</span><button class="dtpm" data-a="dtadd" data-d="'+d+'" aria-label="Add one d'+d+'">+</button></div>').join(''):'';
+  }
+  const mod=t.querySelector('.dtmod'); if(mod) mod.textContent=(RAIL.mod>=0?'+':'−')+Math.abs(RAIL.mod);
+  t.querySelectorAll('.dtmode button').forEach(b=>{ const on=b.dataset.v===RAIL.mode; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); });
+  const expr=t.querySelector('.dtexpr');
+  if(expr) expr.innerHTML=n?esc(railLabel())+(RAIL.mode!=='n'&&has20?' <em>'+dtModeName(RAIL.mode)+'</em>':''):'<span class="mut">No dice in the pool yet</span>';
+  const clr=t.querySelector('.dtclear'); if(clr) clr.hidden=!n;
+  const rbtn=t.querySelector('.dtroll');
+  if(rbtn){ rbtn.disabled=!n; const lbl='🎲 Roll'+(n?' '+railLabel():''); rbtn.innerHTML=emo?emo(esc(lbl)):esc(lbl); }
+  rcSync();
+}
+function dtPop(d){ const b=document.querySelector('#dicetray .dtdie.d'+d+' .dtbadge'); if(b){ b.classList.remove('pop'); requestAnimationFrame(()=>{ b.classList.add('pop'); }); } }
+ACT.dtadd=(el)=>{ const d=+el.dataset.d; if(railCount()>=40) return toast('The pool holds up to 40 dice'); RAIL.pool[d]=(RAIL.pool[d]||0)+1; RAIL.order.push(d); dtUpdate(); dtPop(d); try{ sfx('click'); }catch(e){} };
+ACT.dtminus=(el)=>{ const d=+el.dataset.d; if(RAIL.pool[d]>0){ RAIL.pool[d]--; const i=RAIL.order.lastIndexOf(d); if(i>=0) RAIL.order.splice(i,1); } dtUpdate(); };
 ACT.railadd=ACT.dtadd; ACT.railminus=()=>{}; ACT.railtog=()=>dtOpen();
-ACT.dtclear=()=>{ RAIL.pool={}; RAIL.order=[]; RAIL.mod=0; RAIL.mode='n'; dtRender(); };
-ACT.dtmod=(el)=>{ RAIL.mod=clamp(RAIL.mod+(+el.dataset.v),-30,30); dtRender(); };
-ACT.dtmode=(el)=>{ RAIL.mode=el.dataset.v; dtRender(); };
+ACT.dtclear=()=>{ RAIL.pool={}; RAIL.order=[]; RAIL.mod=0; RAIL.mode='n'; dtUpdate(); };
+ACT.dtmod=(el)=>{ RAIL.mod=clamp(RAIL.mod+(+el.dataset.v),-30,30); dtUpdate(); };
+ACT.dtmode=(el)=>{ RAIL.mode=el.dataset.v; dtUpdate(); };
 ACT.dtroll=()=>{ if(!railCount()) return; const expr=railExpr(); const label='Dice: '+railLabel()+(RAIL.mode!=='n'&&RAIL.pool[20]?' ('+dtModeName(RAIL.mode)+')':'');
   const r=rollDice(expr,label,{tray:true}); /* v20.2: the dropdown stays open for back-to-back rolls */ if(r){ RAIL.hist.unshift({label,expr,total:r.total}); RAIL.hist=RAIL.hist.slice(0,30); } };
 ACT.dtcustom=()=>{ const i=document.getElementById('dtcx'); const v=((i&&i.value)||'').trim()||'1d20'; if(!parseExpr(v)) return toast('Bad dice expression: '+v); S.ui.dexp=v; rollDice(v,'Custom: '+v); /* v20.2: stays open */ };
@@ -5814,7 +6393,7 @@ function editOpen(){ const ch=cur(); const sp=getSpecies(ch.species.id);
   <section class="card"><h3>Species & background</h3><div class="grid2"><label>Species<select data-e="species">${opts(allSpecies().map(([id,s])=>[id,s.name]),ch.species.id)}</select></label>${sp&&sp.opts?`<label>${esc(sp.opt)}<select data-e="spopt"><option value="">—</option>${opts(Object.keys(sp.opts),ch.species.opt)}</select></label>`:''}<label>Size<select data-e="size">${opts(SIZES,ch.size)}</select></label><label>Background<select data-e="bg">${opts(allBgs().map(([id,b])=>[id,b.name]),ch.bg.id)}</select></label></div></section>
   <section class="card"><h3>Ability scores</h3><div class="abedit"><span></span><b>Base</b><b>Bkgd</b><b>ASI</b><b>Misc</b>${AB.map(k=>`<span>${k.toUpperCase()}</span>${['base','bgBonus','asi','misc'].map(g=>`<input type="number" inputmode="numeric" data-b="${g}.${k}" data-t="int" value="${(ch[g]||{})[k]||0}">`).join('')}`).join('')}</div><p class="mut sm">Final = min(20, base + background + ASI) + misc. Currently: ${AB.map(k=>k.toUpperCase()+' '+abilityScore(ch,k)).join(' · ')}</p></section>
   <section class="card"><h3>Saving throw proficiency</h3><div class="chips">${AB.map(k=>`<button class="chip ${ch.saves[k]?'on':''}" data-a="edsave" data-k="${k}">${k.toUpperCase()}</button>`).join('')}</div><h3>Skills (tap: none → proficient → expertise)</h3><div class="chips">${SKILLS.map(s=>`<button class="chip ${ch.skills[s[0]]?'on':''}" data-a="edskill" data-k="${s[0]}">${s[0]} ${ch.skills[s[0]]===2?'◆':ch.skills[s[0]]?'●':''}</button>`).join('')}</div></section>
-  <section class="card"><h3>Languages, tools, weapons</h3><label>Languages (comma-separated)<input data-b="__langs" data-e="langs" value="${esc(ch.languages.join(', '))}"></label><label>Tool proficiencies<input data-e="tools" value="${esc(ch.tools.join(', '))}"></label><label>Extra weapon proficiencies<input data-e="wprof" value="${esc((ch.weaponProf||[]).join(', '))}"></label><label>Weapon masteries (names, comma-separated; ${weaponMasteryCount(ch)} allowed)<input data-e="mast" value="${esc(ch.masteries.join(', '))}"></label></section>
+  <section class="card"><h3>Languages, tools, weapons</h3><label>Languages (comma-separated)<input data-b="__langs" data-e="langs" value="${esc(ch.languages.join(', '))}"></label><label>Tool proficiencies<input data-e="tools" value="${esc(ch.tools.join(', '))}"></label><label>Extra weapon proficiencies<input data-e="wprof" value="${esc((ch.weaponProf||[]).join(', '))}"></label><div class="ed-mast-row"><div><b>Weapon Masteries</b><div class="mut sm">${ch.masteries.length?esc(ch.masteries.join(', ')):'None selected'} (${ch.masteries.length} of ${weaponMasteryCount(ch)} allowed)</div></div><button type="button" class="btn sm" data-a="mastopen">Change Masteries</button></div></section>
   <section class="card"><h3>Hit points & progress</h3><div class="grid2"><label>Max HP mode<select data-b="hpMode">${opts([['auto','Auto (from level-ups)'],['manual','Manual']],ch.hpMode)}</select></label>${ch.hpMode==='manual'?`<label>Max HP<input type="number" data-b="hpMaxManual" data-t="int" value="${ch.hpMaxManual}"></label>`:`<label>Bonus max HP<input type="number" data-b="hpBonus" data-t="int" value="${ch.hpBonus||0}"></label>`}<label>XP<input type="number" data-b="xp" data-t="int" value="${ch.xp}"></label><label class="sw"><input type="checkbox" data-b="milestone" ${ch.milestone?'checked':''}> Milestone leveling</label></div><p class="mut sm">Auto max HP = hit die rolls/averages + CON per level (+ species/subclass bonuses). Currently ${maxHP(ch)}.</p><label>Spellcasting ability<select data-b="spellAb"><option value="">auto</option>${opts(AB,ch.spellAb)}</select></label></section>
   <section class="card"><h3>Custom attacks</h3>${ch.attacks.map((a,i)=>`<div class="row"><b>${esc(a.name)}</b><span class="mut">${sgn(+a.bonus||0)} · ${esc(a.dice)}${a.dmgBonus?sgn(+a.dmgBonus):''}</span><button class="mini x" data-a="edrmatk" data-i="${i}">✕</button></div>`).join('')||'<p class="mut">None. Equipped weapons on the Gear tab add attacks automatically.</p>'}<div class="row"><input id="ea_n" placeholder="Name"><input id="ea_b" type="number" class="sm" placeholder="+hit"><input id="ea_d" placeholder="1d8" class="sm"><input id="ea_db" type="number" class="sm" placeholder="+dmg"></div><div class="row"><input id="ea_t" placeholder="Type (slashing…)"><input id="ea_m" placeholder="Mastery"><button class="btn" data-a="edaddatk">Add</button></div></section>
   <section class="card"><h3>Custom resources</h3>${ch.resources.map(r=>`<div class="row"><b>${esc(r.name)}</b><span class="mut">max ${r.max} · ${r.r}${r.auto?' · auto':''}</span>${r.auto?'':`<button class="mini x" data-a="edrmres" data-id="${r.id}">✕</button>`}</div>`).join('')}<div class="row"><input id="er_n" placeholder="Name"><input id="er_m" type="number" class="sm" placeholder="max"><select id="er_r"><option value="long">Long rest</option><option value="short">Short rest</option></select><button class="btn" data-a="edaddres">Add</button></div></section>
@@ -7012,6 +7591,7 @@ function recordHTML(ch,o){ o=o||{}; const tap=!o.other; const lv=totalLevel(ch);
    <div class="rcd-kv">${kv.map(([k,v,i])=>`<div ${rcTap(tap,'info',i)}><span>${k}</span><b>${esc(String(v))}</b></div>`).join('')}</div>
    ${look?`<p class="rcd-look"><b>Appearance:</b> ${esc(rcShort(look,420))}</p>`:''}
    <div class="rcd-cols"><section><h4>Combat &amp; Field Abilities</h4>${col1||'<p class="rcd-e mut">—</p>'}</section><section>${col2?`<h4>${esc(head2)}</h4>${col2}`:''}${sp.length?`<h4>${esc(spn)} Traits</h4>${sp.map(ent).join('')}`:''}</section></div>
+   ${(ch.affiliations&&ch.affiliations.length)?`<div class="rcd-atk"><small>Affiliations &amp; Factions</small><p>${ch.affiliations.map(f=>`<span><b>${esc(f.name)}</b>${f.rank?' — '+esc(f.rank):''}${f.status?' ('+esc(f.status)+')':''}</span>`).join(' • ')}</p></div>`:''}
    ${atks?`<div class="rcd-atk"><small>Primary attacks</small><p>${atks}</p></div>`:''}
    <div class="rcd-foot"><span>Campaign Companion / ${String(idx>0?idx:1).padStart(2,'0')}</span>${tap?'<button class="btn" data-a="apeditor">Change portrait</button>':''}</div></div></div>`; }
 /* ---- v20 modal stack: record card & preview always exit cleanly to where they came from ---- */
@@ -7144,7 +7724,7 @@ function loadoutWidget(ch){ migrateSlots(ch); const c=plCtx(ch); const L=lookOf(
 function dollWidget(ch){ return loadoutWidget(ch); }
 /* empty slot (or Change) -> picker grid with a preview before choosing; Equip goes through the normal equip event */
 function loFits(i,slot){ return slotFits(i,slot); }
-function loStat(i){ const wd=i.kind==='weapon'?weaponByName(i.ref||i.name):null; const ad=(i.kind==='armor'||i.kind==='shield')?armorByName(i.ref||i.name):null; return wd?weaponLine(wd):ad?('Armor Class '+ad.b+(ad.dex?' + Dexterity':'')+(ad.s?' · Strength '+ad.s:'')+(ad.st?' · Stealth Disadvantage':'')):(i.notes||''); }
+function loStat(i){ if(!i) return ''; const wd=i.kind==='weapon'?(typeof weaponDefFor==='function'?weaponDefFor(i):weaponByName(i.ref||i.name)):null; const ad=(i.kind==='armor'||i.kind==='shield')?(typeof armorDefFor==='function'?armorDefFor(i):armorByName(i.ref||i.name)):null; const mb=typeof itemMagicBonus==='function'?itemMagicBonus(i):(+i.bonus||0); return wd?(weaponLine(wd)+(mb?' · +'+mb:'')):ad?((ad.ty==='S'?'+'+(ad.b+mb)+' Armor Class':'Armor Class '+ad.b+(ad.dex?' + Dexterity':'')+(mb?' +'+mb:''))+(ad.s?' · Strength '+ad.s:'')+(ad.st?' · Stealth Disadvantage':'')):(i.notes||''); }
 function loPicker(slot){ const ch=cur(); const curI=slotOf(ch,slot); const opts=ch.inventory.filter(i=>loFits(i,slot)&&i!==curI&&!(slot==='ready'&&i.eq&&i.slot==='ready')); const sel=S.ui.lp&&S.ui.lp.slot===slot?opts.find(i=>i.id===S.ui.lp.id):null;
   const tile=i=>`<button class="lo-pt ${sel&&sel.id===i.id?'on':''}" data-a="lpsel" data-id="${i.id}" data-v="${slot}" aria-label="${esc(i.name)}"><span class="lo-pi lo-t full${rcl(i)}">${loArt(i)}</span><b>${esc(i.name)}</b><small>${i.eq?'worn elsewhere':rarityOf(i)||'Mundane'}</small></button>`;
   const prev=sel?`<div class="lo-prev${rcl(sel)}"><span class="lo-t full${rcl(sel)}">${loArt(sel)}</span><div><b>${esc(sel.name)}</b>${rlab(rarityOf(sel))}<p>${esc(loStat(sel))||'—'}</p>${isTwoH(sel)&&slot!=='ready'?'<p class="mut sm">Two-handed — uses both hands</p>':''}${slot==='ready'?'<p class="mut sm">Stowed weapons are ready to draw; they don’t take a hand.</p>':''}${sel.eq?'<p class="mut sm">Currently equipped elsewhere; equipping here moves it.</p>':''}</div><button class="btn pri" data-a="sloteq" data-id="${sel.id}" data-v="${slot}">Equip</button></div>`:`<p class="mut sm lo-hint">${opts.length?'Tap an item to preview it, then Equip.':''}</p>`;
