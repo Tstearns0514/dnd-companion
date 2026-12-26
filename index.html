@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="build-id" content="83f4c1578b">
+<html lang="en"><head><meta charset="utf-8"><meta name="build-id" content="c83511cb4d">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -1996,6 +1996,104 @@ body.rcopen:has(#dicetray) #rollcard .rcarow{padding-top:1px;padding-bottom:1px}
 .cg-props .chips{margin-top:4px}
 .cg-mods{padding:8px 10px;border-radius:10px;border:1px solid var(--line2);background:color-mix(in srgb,var(--tx) 2%,transparent)}
 .cg-mods summary{display:flex;justify-content:space-between;align-items:center;cursor:pointer;list-style:none}
+
+/* ===== v21.19: Notes RPG Codex ===== */
+.cx-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 12px;padding:4px;border-radius:16px;background:var(--inp);border:1px solid var(--line)}
+.cx-tab{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:6px 8px;border-radius:12px;border:1px solid transparent;background:none;color:var(--mut);font-weight:700;font-size:14px;line-height:1.2;text-align:center;min-width:0}
+.cx-tab span{min-width:0;overflow-wrap:anywhere}
+.cx-tab.on{background:linear-gradient(135deg,var(--pri1),var(--pri2));color:#fff;border-color:color-mix(in srgb,var(--gold) 45%,transparent);box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.cx-cnt{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;font-size:11.5px;background:color-mix(in srgb,var(--gold) 22%,transparent);color:var(--gold2);border:1px solid color-mix(in srgb,var(--gold) 45%,transparent)}
+.cx-tab.on .cx-cnt{background:rgba(255,255,255,.22);color:#fff;border-color:rgba(255,255,255,.35)}
+.cx-search{display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:12px;border:1px solid var(--line2);background:var(--inp);min-height:42px;margin:0}
+.cx-search span{color:var(--gold2);font-size:18px}
+.cx-search input{flex:1;min-width:0;border:0;background:none;padding:8px 0;min-height:40px;box-shadow:none}
+.cx-jlist{gap:10px}
+.cx-jcard{position:relative;overflow:hidden}
+.cx-jcard.pinned{border-color:color-mix(in srgb,var(--gold) 70%,var(--line));box-shadow:0 0 0 1px color-mix(in srgb,var(--gold) 35%,transparent),0 6px 18px rgba(0,0,0,.18)}
+.cx-jcard.pinned::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,var(--gold2),var(--gold))}
+.cx-tag.t-session-recap{background:rgba(56,189,248,.16);border-color:rgba(56,189,248,.45)}
+.cx-tag.t-clue{background:rgba(45,212,191,.16);border-color:rgba(45,212,191,.45)}
+.cx-tag.t-loot{background:rgba(250,204,21,.16);border-color:rgba(250,204,21,.5)}
+.cx-sess{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);color:var(--gold2)}
+.cx-body p{margin:0 0 6px;white-space:pre-wrap;overflow-wrap:anywhere}
+.cx-body p:last-child{margin-bottom:0}
+.cx-body p.cx-gap{height:6px;margin:0}
+.cx-clamp{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.cx-clamp p.cx-gap{height:2px}
+.cx-more{align-self:flex-start;background:none;border:0;padding:4px 0;min-height:32px;color:var(--gold2);font-weight:700;font-size:13px}
+.cx-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px dashed var(--line2);padding-top:8px}
+.cx-foot .gn-acts{margin-left:auto}
+.cx-legacybar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 10px;border-radius:12px;border:1px dashed color-mix(in srgb,var(--gold) 45%,var(--line));font-size:13px;color:var(--mut)}
+.cx-nomatch{text-align:center;margin:4px 0}
+.cx-qlist{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.cx-quest,.cx-npc{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:14px;border:1px solid var(--line2);background:var(--card2,var(--inp));position:relative;overflow:hidden}
+.cx-quest::before,.cx-npc::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--gold)}
+.cx-quest.st-completed::before{background:var(--ok,#22c55e)}
+.cx-quest.st-lead::before{background:#a78bfa}
+.cx-quest.st-failed::before{background:var(--bad,#ef4444)}
+.cx-quest.st-completed .cx-qtitle{opacity:.8}
+.cx-qhead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.cx-qhl{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;flex:1}
+.cx-qtitle{display:block;width:100%;font-family:var(--fd);font-size:16px;color:var(--tx);overflow-wrap:anywhere}
+.cx-npc .cx-qtitle{width:auto}
+.cx-qst,.cx-att{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:800;letter-spacing:.02em;border:1px solid transparent}
+.cx-qst.st-active{background:color-mix(in srgb,var(--gold) 20%,transparent);color:var(--gold2);border-color:color-mix(in srgb,var(--gold) 50%,transparent)}
+.cx-qst.st-lead{background:rgba(167,139,250,.18);color:#c4b5fd;border-color:rgba(167,139,250,.5)}
+.cx-qst.st-completed{background:color-mix(in srgb,var(--ok,#22c55e) 18%,transparent);color:var(--ok,#22c55e);border-color:color-mix(in srgb,var(--ok,#22c55e) 50%,transparent)}
+.cx-qst.st-failed{background:color-mix(in srgb,var(--bad,#ef4444) 18%,transparent);color:var(--bad,#ef4444);border-color:color-mix(in srgb,var(--bad,#ef4444) 50%,transparent)}
+.cx-att.at-friendly{background:color-mix(in srgb,var(--ok,#22c55e) 18%,transparent);color:var(--ok,#22c55e);border-color:color-mix(in srgb,var(--ok,#22c55e) 50%,transparent)}
+.cx-att.at-neutral{background:color-mix(in srgb,var(--tx) 10%,transparent);color:var(--tx);border-color:var(--line2)}
+.cx-att.at-wary{background:rgba(251,191,36,.18);color:#fbbf24;border-color:rgba(251,191,36,.5)}
+.cx-att.at-hostile{background:color-mix(in srgb,var(--bad,#ef4444) 18%,transparent);color:var(--bad,#ef4444);border-color:color-mix(in srgb,var(--bad,#ef4444) 50%,transparent)}
+.cx-npc.at-friendly::before{background:var(--ok,#22c55e)}
+.cx-npc.at-wary::before{background:#fbbf24}
+.cx-npc.at-hostile::before{background:var(--bad,#ef4444)}
+.cx-npc.at-neutral::before{background:var(--line2)}
+.cx-chips{display:flex;flex-wrap:wrap;gap:6px}
+.cx-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:12.5px;border:1px solid var(--line2);background:color-mix(in srgb,var(--tx) 6%,transparent);color:var(--tx);max-width:100%;overflow-wrap:anywhere}
+.cx-chip.fac{border-color:color-mix(in srgb,var(--gold) 45%,transparent)}
+.cx-prog{display:flex;flex-direction:column;gap:4px}
+.cx-prog-l{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut);font-weight:600}
+.cx-bar{height:7px;border-radius:999px;background:color-mix(in srgb,var(--tx) 12%,transparent);overflow:hidden}
+.cx-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .25s ease}
+.cx-quest.st-completed .cx-bar i{background:var(--ok,#22c55e)}
+.cx-objs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.cx-obj{display:flex;align-items:flex-start;gap:10px;width:100%;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line2);background:color-mix(in srgb,var(--tx) 4%,transparent);color:var(--tx);text-align:left;font-size:14.5px;line-height:1.4}
+.cx-box{flex:none;width:22px;height:22px;border-radius:6px;border:2px solid color-mix(in srgb,var(--gold) 70%,var(--line));display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;margin-top:1px}
+.cx-obj.done .cx-box{background:var(--ok,#22c55e);border-color:var(--ok,#22c55e)}
+.cx-obj.done .cx-otext{text-decoration:line-through;color:var(--mut)}
+.cx-otext{min-width:0;overflow-wrap:anywhere}
+.cx-qnotes{font-size:14px;line-height:1.5;color:color-mix(in srgb,var(--tx) 88%,var(--mut))}
+.cx-qnotes p{margin:0 0 6px;white-space:pre-wrap;overflow-wrap:anywhere}
+.cx-donebtn{align-self:flex-start;min-height:36px}
+.cx-legacy textarea{margin-top:6px}
+.cx-legacy .mini{margin-top:8px;min-height:36px}
+.cx-bio{padding:0 14px}
+.cx-bio>summary{display:flex;align-items:center;gap:8px;min-height:52px;cursor:pointer;list-style:none;font-family:var(--fd);font-weight:700;font-size:17px;color:var(--gold2)}
+.cx-bio>summary::-webkit-details-marker,.cx-feat>summary::-webkit-details-marker{display:none}
+.cx-bio-t{flex:1;min-width:0}
+.cx-chev{color:var(--mut);transition:transform .2s ease;font-size:14px}
+.cx-bio[open]>summary .cx-chev,.cx-feat[open]>summary .cx-chev{transform:rotate(180deg)}
+.cx-bio-b{padding:0 0 14px;display:flex;flex-direction:column;gap:8px}
+.cx-bio-b>.btn{align-self:flex-start;margin-top:4px}
+.cx-feat{border:1px solid var(--line2);border-radius:12px;background:color-mix(in srgb,var(--tx) 4%,transparent)}
+.cx-feat>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:8px 12px;cursor:pointer;list-style:none}
+.cx-feat-n{min-width:0;overflow-wrap:anywhere}
+.cx-feat-s{padding:0 12px 10px;line-height:1.5;white-space:pre-wrap}
+.cx-featwrap{padding:0;border:0;background:none}
+.cx-prof{display:flex;flex-direction:column;gap:5px}
+.cx-prof>b{font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.cx-lbl{display:flex;flex-direction:column;gap:6px}
+.cx-idbits{margin-bottom:2px}
+body[data-theme=classic] .cx-qst.st-lead,body[data-theme=parchment] .cx-qst.st-lead{color:#6d28d9}
+body[data-theme=classic] .cx-att.at-wary,body[data-theme=parchment] .cx-att.at-wary{color:#92600a}
+body[data-theme=classic] .cx-tab.on .cx-cnt{color:#fff}
+body[data-theme=classic] .cx-quest,body[data-theme=classic] .cx-npc,body[data-theme=parchment] .cx-quest,body[data-theme=parchment] .cx-npc{background:rgba(255,255,255,.45)}
+
+/* v21.19: Exhaustion's info button was position:static, so its enlarged tap area (::before inset -13px) stretched over the whole flags card and swallowed taps on the Heroic Inspiration i. Anchor it to its own button. */
+.exh .ibtn{position:relative}
+.flags .ibwrap .ibtn,.flags .exh .ibtn{position:relative;z-index:1}
+.flags .ibtn::before{inset:-8px}
 </style></head>
 <body><div id="app"></div><div id="modal"></div><div id="rollcard"></div><div id="toast"></div>
 <script type="text/plain" id="pdfjs-main">/**
@@ -9547,4 +9645,335 @@ ACT.rsdnote=(el)=>{ const ch=cur(); const r=rsdFind(ch,el.dataset.id); if(!r) re
 document.addEventListener('keydown',e=>{ const t=e.target; if(!t||!t.classList||!t.classList.contains('resopen')) return; if(e.key==='Enter'||e.key===' '){ e.preventDefault(); rsdOpen(t.dataset.id); } });
 /* the resource name used to open the older feature preview; now the whole row opens the resource detail sheet */
 { const _ar=window.afterRender; window.afterRender=function(){ if(_ar) _ar.apply(this,arguments); try{ document.querySelectorAll('main .res.resopen .rn2 b[data-a="pvx"]').forEach(b=>{ delete b.dataset.a; delete b.dataset.kind; delete b.dataset.v; b.classList.remove('tapinfo'); b.removeAttribute('role'); b.removeAttribute('tabindex'); b.removeAttribute('aria-label'); }); }catch(e){ console.error(e); } }; }
+
+/* ===== v21.19: Notes RPG Codex — Journal / Quests / People & Factions / Features & Bio ===== */
+const CX_TABS=[['journal','Journal'],['quests','Quests'],['people','People & Factions'],['bio','Features & Bio']];
+const CX_TAGS=['Session Recap','Quest','Clue','NPC','Loot','Lore','General'];
+const CX_QSTATUS=[['active','Active'],['lead','Lead'],['completed','Completed'],['failed','Failed']];
+const CX_ATT=[['friendly','Friendly'],['neutral','Neutral'],['wary','Wary'],['hostile','Hostile']];
+function cxNorm(s){ return String(s||'').replace(/\s+/g,' ').trim().toLowerCase(); }
+function cxTagLabel(t){ t=t||'General'; if(t==='Session') return 'Session Recap'; return CX_TAGS.includes(t)?t:'General'; }
+function cxTagKey(t){ return lc(cxTagLabel(t)).replace(/[^a-z]+/g,'-'); }
+function cxTab(){ const t=S.ui.notesTab; if(CX_TABS.some(x=>x[0]===t)) return t; const m={journal:'journal',features:'bio',notes:'quests'}; return m[S.ui.nseg]||'journal'; }
+ACT.notestab=(el)=>{ S.ui.notesTab=el.dataset.v; S.ui.nseg={journal:'journal',bio:'features',quests:'notes',people:'notes'}[el.dataset.v]||'journal'; save(); render(); try{ const m=$('#main'); if(m) m.scrollTop=0; window.scrollTo(0,0); }catch(e){} };
+/* ---- legacy text absorption (never lose or hide ch.notes) ---- */
+function cxCoverBlob(ch){
+  const parts=[];
+  (ch.generalNotes||[]).forEach(n=>{ parts.push(n.title||'', n.body||'', (n.title||'')+'\n'+(n.body||'')); });
+  (ch.journal||[]).forEach(j=>{ parts.push(j.text||'', j.title||''); });
+  return cxNorm(parts.join('\n'));
+}
+function cxAbsorbLegacyNotes(ch){
+  if(!ch) return false;
+  if(!Array.isArray(ch.generalNotes)) ch.generalNotes=[];
+  const notes=typeof ch.notes==='string'?ch.notes.trim():'';
+  if(!notes||ch.notesAbsorbed===notes) return false;
+  const blob=cxCoverBlob(ch);
+  if(blob.includes(cxNorm(notes))){ ch.notesAbsorbed=notes; return false; }
+  const paras=notes.split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean);
+  const missing=paras.filter(p=>!blob.includes(cxNorm(p)));
+  if(!missing.length){ ch.notesAbsorbed=notes; return false; }
+  ch.generalNotes.push({id:uid(),title:ch.generalNotes.length?'Imported Notes':'Character Notes',tag:'General',pinned:false,body:missing.join('\n\n'),ts:now(),updated:now(),legacy:true});
+  ch.notesAbsorbed=notes;
+  return true;
+}
+function cxQuestList(ch){ if(!Array.isArray(ch.questLog)) ch.questLog=[]; ch.questLog.forEach(q=>{ if(!Array.isArray(q.objectives)) q.objectives=[]; }); return ch.questLog; }
+function cxNpcList(ch){ if(!Array.isArray(ch.npcLog)) ch.npcLog=[]; return ch.npcLog; }
+function cxLegacyStr(v){ return typeof v==='string'?v:(Array.isArray(v)?'':(v==null?'':String(v))); }
+
+/* ---- unified journal entries ---- */
+function cxEntries(ch){
+  const out=[];
+  (ch.generalNotes||[]).forEach(n=>out.push({kind:'gn',id:n.id,title:n.title||'Untitled note',tag:cxTagLabel(n.tag),session:n.session||'',date:n.date||'',pinned:!!n.pinned,body:n.body||'',ts:n.ts||0,updated:n.updated||n.ts||0,legacy:!!n.legacy}));
+  (ch.journal||[]).forEach(j=>out.push({kind:'j',id:j.id,title:j.title||'Session Journal entry',tag:cxTagLabel(j.tag||'Session Recap'),session:j.session||'',date:j.date||'',pinned:!!j.pinned,body:j.text||'',ts:j.ts||0,updated:j.updated||j.ts||0}));
+  return out;
+}
+function cxFind(ch,kind,id){ return kind==='j'?(ch.journal||[]).find(x=>x.id===id):(ch.generalNotes||[]).find(x=>x.id===id); }
+function cxDateLabel(e){ if(e.date){ const d=new Date(e.date+'T12:00:00'); if(!isNaN(d)) return d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}); return e.date; } return e.ts?stamp(e.ts):''; }
+function cxParas(body){ return esc(body).replace(/\r/g,'').split(/\n/).map(l=>l.trim()?`<p>${l}</p>`:'<p class="cx-gap"></p>').join(''); }
+function cxIsLong(body){ return String(body||'').length>240||String(body||'').split('\n').length>5; }
+
+function cxJournalHtml(ch){
+  const all=cxEntries(ch);
+  const flt=S.ui.gnflt||'All';
+  const q=S.ui.cxq||'';
+  const open=S.ui.cxOpen||{};
+  const sorted=all.slice().sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||((b.ts||0)-(a.ts||0)));
+  const filters=['All'].concat(CX_TAGS).map(t=>{
+    const cnt=t==='All'?all.length:all.filter(e=>e.tag===t).length;
+    return `<button class="gn-flt cx-flt ${flt===t?'on':''}" data-a="gnflt" data-v="${esc(t)}">${t}${cnt?` <span>${cnt}</span>`:''}</button>`;
+  }).join('');
+  const shown=flt==='All'?sorted:sorted.filter(e=>e.tag===flt);
+  const cards=shown.map(e=>{
+    const long=cxIsLong(e.body), isOpen=!!open[e.kind+':'+e.id];
+    const search=cxNorm([e.title,e.body,e.tag,e.session?'session '+e.session:''].join(' '));
+    return `<article class="gn-item cx-jcard ${e.pinned?'pinned':''}" data-gnid="${esc(e.id)}" data-kind="${e.kind}" data-search="${esc(search)}">`+
+      `<div class="gn-head"><div class="gn-hl"><span class="gn-tag cx-tag t-${cxTagKey(e.tag)}">${esc(e.tag)}</span>`+
+      `${e.session?`<span class="cx-sess">Session ${esc(e.session)}</span>`:''}`+
+      `${e.pinned?'<span class="gn-pinbadge">📌 Pinned</span>':''}`+
+      `<strong class="gn-title">${esc(e.title)}</strong></div></div>`+
+      `${e.body?`<div class="gn-body cx-body ${long&&!isOpen?'cx-clamp':''}">${cxParas(e.body)}</div>`:''}`+
+      `${long?`<button class="cx-more" data-a="cxexpand" data-kind="${e.kind}" data-id="${esc(e.id)}" aria-expanded="${isOpen}">${isOpen?'Show less ▴':'Read more ▾'}</button>`:''}`+
+      `<div class="cx-foot"><span class="gn-meta">${esc(cxDateLabel(e))}${e.updated&&e.ts&&e.updated!==e.ts?' · Edited':''}</span>`+
+      `<div class="gn-acts"><button class="mini gn-btn ${e.pinned?'on':''}" data-a="cxpin" data-kind="${e.kind}" data-id="${esc(e.id)}">${e.pinned?'Unpin':'Pin'}</button>`+
+      `<button class="mini gn-btn" data-a="cxedit" data-kind="${e.kind}" data-id="${esc(e.id)}">Edit</button>`+
+      `<button class="mini x gn-btn" data-a="cxdel" data-kind="${e.kind}" data-id="${esc(e.id)}" aria-label="Delete ${esc(e.title)}">Delete</button></div></div></article>`;
+  }).join('');
+  const conv=cxConvertible(ch);
+  const legacyNote=!!conv;
+  return `<section class="card gn-card cx-journal">`+
+    `<div class="gn-top"><div class="gn-top-l"><h3>Adventure Log</h3><span class="gn-cnt">${all.length}</span></div><button class="btn pri gn-add" data-a="gnnew">+ New Note</button></div>`+
+    `<label class="cx-search"><span aria-hidden="true">⌕</span><input id="cxq" type="search" placeholder="Search journal notes…" value="${esc(q)}" autocomplete="off" aria-label="Search journal notes"></label>`+
+    `<div class="gn-filters" role="tablist" aria-label="Filter notes by tag">${filters}</div>`+
+    `${legacyNote?`<div class="cx-legacybar"><span>Your earlier notes are kept here as a card.</span><button class="mini" data-a="cxconvert" data-id="${esc(conv?conv.id:'')}">Convert into Journal cards</button></div>`:''}`+
+    `<div class="gn-list cx-jlist">${cards||`<div class="gn-empty"><p>${all.length?'No notes with this tag yet.':'Start your Adventure Log — session recaps, clues, loot, and lore each get their own card.'}</p><button class="btn" data-a="gnnew">Write your first note</button></div>`}</div>`+
+    `<p class="mut sm cx-nomatch" hidden>No notes match your search.</p></section>`;
+}
+function cxApplySearch(){
+  const inp=$('#cxq'); if(!inp) return;
+  const q=cxNorm(inp.value); let vis=0;
+  document.querySelectorAll('.cx-jcard').forEach(c=>{ const ok=!q||(c.dataset.search||'').includes(q); c.hidden=!ok; if(ok) vis++; });
+  const nm=document.querySelector('.cx-nomatch'); if(nm) nm.hidden=!(q&&vis===0&&document.querySelectorAll('.cx-jcard').length);
+}
+document.addEventListener('input',e=>{ if(e.target&&e.target.id==='cxq'){ S.ui.cxq=e.target.value; cxApplySearch(); } });
+ACT.gnflt=(el)=>{ S.ui.gnflt=el.dataset.v||'All'; save(); render(); };
+ACT.cxexpand=(el)=>{ S.ui.cxOpen=S.ui.cxOpen||{}; const k=el.dataset.kind+':'+el.dataset.id; S.ui.cxOpen[k]=!S.ui.cxOpen[k]; render(); setTimeout(cxApplySearch,0); };
+
+function cxNoteModal(entry,kind){
+  const n=entry||{id:'',title:'',tag:'General',pinned:false,body:'',session:'',date:''};
+  const isEdit=!!n.id;
+  const tag=cxTagLabel(kind==='j'?(n.tag||'Session Recap'):n.tag);
+  const body=kind==='j'?(n.text||''):(n.body||'');
+  const title=n.title||'';
+  modal(isEdit?'Edit note':'New note',`
+    <label>Title<input id="gn_t" value="${esc(title)}" placeholder="e.g. The obsidian sigil, Session 4 recap…"></label>
+    <div class="gn-mcat"><span>Tag</span><div class="gn-catpills">${CX_TAGS.map(t=>`<button type="button" class="gn-catp ${tag===t?'on':''}" data-a="gncat" data-v="${t}">${t}</button>`).join('')}</div><input type="hidden" id="gn_g" value="${esc(tag)}"></div>
+    <div class="grid2"><label>Session # (optional)<input id="cx_s" inputmode="numeric" value="${esc(n.session||'')}" placeholder="e.g. 4"></label>
+    <label>Date (optional)<input id="cx_d" type="date" value="${esc(n.date||'')}"></label></div>
+    <label>Note<textarea id="gn_b" rows="7" placeholder="Write details, reminders, clues, or lore…">${esc(body)}</textarea></label>
+    <label class="sw"><input type="checkbox" id="gn_p" ${n.pinned?'checked':''}> Pin to top</label>
+    <div class="row" style="justify-content:flex-end;gap:8px;margin-top:8px">
+      <button class="btn" data-a="close">Cancel</button>
+      <button class="btn pri" data-a="cxsave" data-id="${esc(n.id||'')}" data-kind="${kind||'gn'}">${isEdit?'Save changes':'Save note'}</button>
+    </div>`,{kind:'note'});
+}
+ACT.gnnew=()=>{ cxNoteModal(null,'gn'); };
+ACT.gnedit=(el)=>{ const ch=cur(); const n=(ch.generalNotes||[]).find(x=>x.id===el.dataset.id); if(n) cxNoteModal(n,'gn'); };
+ACT.cxedit=(el)=>{ const ch=cur(); const n=cxFind(ch,el.dataset.kind,el.dataset.id); if(n) cxNoteModal(n,el.dataset.kind); };
+ACT.cxsave=(el)=>{
+  const ch=cur(); if(!Array.isArray(ch.generalNotes)) ch.generalNotes=[]; if(!Array.isArray(ch.journal)) ch.journal=[];
+  const title=($('#gn_t')&&$('#gn_t').value||'').trim();
+  const body=($('#gn_b')&&$('#gn_b').value||'').trim();
+  const tag=($('#gn_g')&&$('#gn_g').value)||'General';
+  const pinned=!!($('#gn_p')&&$('#gn_p').checked);
+  const session=($('#cx_s')&&$('#cx_s').value||'').trim().replace(/^session\s*/i,'');
+  const date=($('#cx_d')&&$('#cx_d').value||'').trim();
+  if(!title&&!body){ toast('Enter a title or note text'); return; }
+  const id=el.dataset.id||'', kind=el.dataset.kind||'gn';
+  if(id){
+    const n=cxFind(ch,kind,id);
+    if(n){ n.title=title||(kind==='j'?'Session Journal entry':'Untitled note'); if(kind==='j') n.text=body; else n.body=body; n.tag=tag; n.pinned=pinned; n.session=session; n.date=date; n.updated=now(); if(n.legacy&&!/^(Character Notes|Imported Notes)$/.test(n.title)) delete n.legacy; }
+  } else {
+    ch.generalNotes.unshift({id:uid(),title:title||'Untitled note',body,tag,pinned,session,date,ts:now(),updated:now()});
+  }
+  gnSyncLegacy(ch); ch.notesAbsorbed=(ch.notes||'').trim(); closeModal(); commit(); toast(id?'Note updated':'Note added');
+};
+ACT.gnsave=(el)=>ACT.cxsave(el);
+ACT.cxpin=(el)=>{ const ch=cur(); const n=cxFind(ch,el.dataset.kind,el.dataset.id); if(!n) return; n.pinned=!n.pinned; commit(); };
+ACT.gnpin=(el)=>{ el.dataset.kind=el.dataset.kind||'gn'; ACT.cxpin(el); };
+ACT.cxdel=(el)=>{ const ch=cur(); const kind=el.dataset.kind, id=el.dataset.id; const n=cxFind(ch,kind,id); if(!n) return;
+  confirmBox('Delete note','Delete “'+esc(n.title||'this note')+'” from your Adventure Log?','Delete',()=>{ if(kind==='j') ch.journal=ch.journal.filter(x=>x.id!==id); else { ch.generalNotes=ch.generalNotes.filter(x=>x.id!==id); gnSyncLegacy(ch); ch.notesAbsorbed=(ch.notes||'').trim(); } closeModal(); commit(); toast('Note deleted'); }); };
+ACT.gndel=(el)=>{ el.dataset.kind='gn'; ACT.cxdel(el); };
+function cxSplitLegacy(text){
+  const blocks=String(text||'').replace(/\r/g,'').split(/\n\s*\n/).map(b=>b.trim()).filter(Boolean);
+  const out=[];
+  blocks.forEach(b=>{
+    const lines=b.split('\n'); const first=lines[0].trim();
+    const head=/^#+\s+/.test(first)||(lines.length>1&&first.length<=60&&!/[.!?,;:]$/.test(first));
+    if(head) out.push({title:first.replace(/^#+\s*/,''),body:lines.slice(1).join('\n').trim()});
+    else if(lines.length>1&&lines.every(l=>/^\s*([-*•]|\d+[.)])\s+/.test(l))) lines.forEach(l=>{ const t=l.replace(/^\s*([-*•]|\d+[.)])\s+/,''); out.push({title:t.length>60?t.slice(0,57)+'…':t,body:t}); });
+    else out.push({title:first.length<=60?first.replace(/^#+\s*/,''):(first.slice(0,57)+'…'),body:b});
+  });
+  return out;
+}
+function cxConvertible(ch){
+  const gn=ch.generalNotes||[];
+  return gn.find(n=>cxSplitLegacy(n.body).length>1&&(n.legacy||/^(Character Notes|Imported Notes|General Notes)$/.test(n.title||'')||(gn.length===1&&cxNorm(ch.notes||'').includes(cxNorm(n.body||''))&&String(n.body||'').length>40)))||null;
+}
+ACT.cxconvert=(el)=>{ const ch=cur(); const n=(ch.generalNotes||[]).find(x=>x.id===(el&&el.dataset.id))||cxConvertible(ch); if(!n) return;
+  const parts=cxSplitLegacy(n.body);
+  if(parts.length<2){ toast('This note is already a single entry'); return; }
+  confirmBox('Convert into Journal cards','Split “'+esc(n.title)+'” into '+parts.length+' separate Journal cards? The full text is kept, just divided by its paragraphs and headings.','Convert',()=>{
+    const idx=ch.generalNotes.indexOf(n);
+    const cards=parts.map((p,i)=>({id:uid(),title:p.title||('Note '+(i+1)),tag:n.tag||'General',pinned:false,body:p.body||p.title,ts:(n.ts||now())-i,updated:now()}));
+    ch.generalNotes.splice(idx,1,...cards);
+    gnSyncLegacy(ch); ch.notesAbsorbed=(ch.notes||'').trim(); closeModal(); commit(); toast('Converted into '+cards.length+' Journal cards');
+  }); };
+
+/* ---- Quests ---- */
+function cxQuestHtml(ch){
+  const list=cxQuestList(ch);
+  const flt=S.ui.cxqflt||'active';
+  const cnt=k=>k==='all'?list.length:list.filter(q=>(q.status||'active')===k).length;
+  const pills=[['active','Active'],['lead','Leads'],['completed','Completed'],['all','All']].map(([k,l])=>`<button class="gn-flt cx-flt ${flt===k?'on':''}" data-a="cxqflt" data-v="${k}">${l}${cnt(k)?` <span>${cnt(k)}</span>`:''}</button>`).join('');
+  const order={active:0,lead:1,completed:2,failed:3};
+  const shown=list.filter(q=>flt==='all'||(q.status||'active')===flt).slice().sort((a,b)=>(order[a.status||'active']||0)-(order[b.status||'active']||0));
+  const cards=shown.map(q=>{
+    const st=q.status||'active', stL=(CX_QSTATUS.find(s=>s[0]===st)||[0,'Active'])[1];
+    const objs=q.objectives||[], done=objs.filter(o=>o.done).length, pct=objs.length?Math.round(done*100/objs.length):0;
+    return `<article class="cx-quest st-${st}" data-qid="${esc(q.id)}"><div class="cx-qhead"><div class="cx-qhl"><span class="cx-qst st-${st}">${stL}</span><strong class="cx-qtitle">${esc(q.title)}</strong></div>`+
+      `<div class="gn-acts"><button class="mini gn-btn" data-a="cxqedit" data-id="${esc(q.id)}">Edit</button><button class="mini x gn-btn" data-a="cxqdel" data-id="${esc(q.id)}" aria-label="Delete ${esc(q.title)}">Delete</button></div></div>`+
+      `${(q.giver||q.faction)?`<div class="cx-chips">${q.giver?`<span class="cx-chip">Quest Giver: <b>${esc(q.giver)}</b></span>`:''}${q.faction?`<span class="cx-chip fac">Faction: <b>${esc(q.faction)}</b></span>`:''}</div>`:''}`+
+      `${objs.length?`<div class="cx-prog"><div class="cx-prog-l"><span>${done} of ${objs.length} objective${objs.length===1?'':'s'}</span><span>${pct}%</span></div><div class="cx-bar"><i style="width:${pct}%"></i></div></div>`+
+      `<ul class="cx-objs">${objs.map((o,i)=>`<li><button class="cx-obj ${o.done?'done':''}" data-a="cxobj" data-id="${esc(q.id)}" data-i="${i}" role="checkbox" aria-checked="${!!o.done}"><span class="cx-box" aria-hidden="true">${o.done?'✓':''}</span><span class="cx-otext">${esc(o.text)}</span></button></li>`).join('')}</ul>`:''}`+
+      `${q.notes?`<div class="cx-qnotes">${cxParas(q.notes)}</div>`:''}`+
+      `${st!=='completed'?`<button class="mini cx-donebtn" data-a="cxqdone" data-id="${esc(q.id)}">Mark Completed</button>`:`<button class="mini cx-donebtn" data-a="cxqreopen" data-id="${esc(q.id)}">Reopen Quest</button>`}</article>`;
+  }).join('');
+  const legacy=cxLegacyStr(ch.quests);
+  return `<section class="card cx-quests"><div class="gn-top"><div class="gn-top-l"><h3>Quest Tracker</h3><span class="gn-cnt">${list.length}</span></div><button class="btn pri gn-add" data-a="cxqnew">+ Add Quest</button></div>`+
+    `<div class="gn-filters" role="tablist" aria-label="Filter quests by status">${pills}</div>`+
+    `<div class="cx-qlist">${cards||`<div class="gn-empty"><p>${list.length?'No quests in this filter.':'No quests here yet. Add your active quests, leads, and objectives to track them at the table.'}</p><button class="btn" data-a="cxqnew">Add your first quest</button></div>`}</div></section>`+
+    (legacy.trim()||S.ui.cxLegacyQ?`<section class="card cx-legacy"><h3>Saved quest notes</h3><p class="mut sm">Your earlier Quests text, kept exactly as written.</p><textarea data-b="quests" data-live rows="5" placeholder="Active quests…">${esc(legacy)}</textarea>${legacy.trim()?`<button class="mini" data-a="cxqimport">Turn each line into a Quest card</button>`:''}</section>`:'');
+}
+ACT.cxqflt=(el)=>{ S.ui.cxqflt=el.dataset.v; save(); render(); };
+function cxQuestModal(q){
+  const x=q||{id:'',title:'',giver:'',faction:'',status:'active',notes:'',objectives:[]};
+  const ch=cur(); const facs=(ch.affiliations||[]).map(f=>f.name);
+  modal(q?'Edit quest':'Add quest',`
+    <label>Quest title<input id="cq_t" value="${esc(x.title)}" placeholder="e.g. Find the missing caravan"></label>
+    <div class="gn-mcat"><span>Status</span><div class="gn-catpills">${CX_QSTATUS.map(([k,l])=>`<button type="button" class="gn-catp cx-stp ${(x.status||'active')===k?'on':''}" data-a="cxqstatus" data-v="${k}">${l}</button>`).join('')}</div><input type="hidden" id="cq_s" value="${esc(x.status||'active')}"></div>
+    <div class="grid2"><label>Quest Giver (optional)<input id="cq_g" value="${esc(x.giver||'')}" placeholder="e.g. Elder Thorne"></label>
+    <label>Faction (optional)<input id="cq_f" list="cq_facs" value="${esc(x.faction||'')}" placeholder="e.g. Harpers"><datalist id="cq_facs">${facs.map(f=>`<option value="${esc(f)}">`).join('')}</datalist></label></div>
+    <label>Objectives (one per line)<textarea id="cq_o" rows="4" placeholder="Speak with the innkeeper\nSearch the old mill\nReturn the ledger">${esc((x.objectives||[]).map(o=>o.text).join('\n'))}</textarea></label>
+    <label>Notes (optional)<textarea id="cq_n" rows="3" placeholder="Rewards, clues, deadlines…">${esc(x.notes||'')}</textarea></label>
+    <div class="row" style="justify-content:flex-end;gap:8px;margin-top:8px"><button class="btn" data-a="close">Cancel</button><button class="btn pri" data-a="cxqsave" data-id="${esc(x.id||'')}">${q?'Save changes':'Add quest'}</button></div>`,{kind:'quest'});
+}
+ACT.cxqnew=()=>cxQuestModal(null);
+ACT.cxqedit=(el)=>{ const q=cxQuestList(cur()).find(x=>x.id===el.dataset.id); if(q) cxQuestModal(q); };
+ACT.cxqstatus=(el)=>{ const inp=$('#cq_s'); if(inp) inp.value=el.dataset.v; document.querySelectorAll('.cx-stp').forEach(b=>b.classList.toggle('on',b.dataset.v===el.dataset.v)); };
+ACT.cxqsave=(el)=>{
+  const ch=cur(), list=cxQuestList(ch);
+  const title=($('#cq_t').value||'').trim(); if(!title){ toast('Enter a quest title'); return; }
+  const status=$('#cq_s').value||'active';
+  const lines=($('#cq_o').value||'').split('\n').map(s=>s.replace(/^\s*([-*•☐☑✓]|\[[ xX]?\]|\d+[.)])\s*/,'').trim()).filter(Boolean);
+  const id=el.dataset.id||'';
+  const old=id?list.find(x=>x.id===id):null;
+  const prev=(old&&old.objectives)||[];
+  const objectives=lines.map(t=>{ const m=prev.find(o=>o.text===t); return {text:t,done:m?!!m.done:false}; });
+  const data={title,status,giver:($('#cq_g').value||'').trim(),faction:($('#cq_f').value||'').trim(),notes:($('#cq_n').value||'').trim(),objectives};
+  if(old) Object.assign(old,data,{updated:now()}); else list.unshift(Object.assign({id:uid(),ts:now(),updated:now()},data));
+  if(!old&&status!=='active'&&status!=='lead') S.ui.cxqflt='all';
+  if(old&&S.ui.cxqflt&&S.ui.cxqflt!=='all'&&S.ui.cxqflt!==status) S.ui.cxqflt='all';
+  closeModal(); commit(); toast(old?'Quest updated':'Quest added');
+};
+ACT.cxobj=(el)=>{ const q=cxQuestList(cur()).find(x=>x.id===el.dataset.id); if(!q) return; const o=q.objectives[+el.dataset.i]; if(!o) return; o.done=!o.done; q.updated=now(); commit(); };
+ACT.cxqdone=(el)=>{ const q=cxQuestList(cur()).find(x=>x.id===el.dataset.id); if(!q) return; q.status='completed'; q.updated=now(); commit(); toast('Quest completed!'); };
+ACT.cxqreopen=(el)=>{ const q=cxQuestList(cur()).find(x=>x.id===el.dataset.id); if(!q) return; q.status='active'; q.updated=now(); commit(); };
+ACT.cxqdel=(el)=>{ const ch=cur(); const q=cxQuestList(ch).find(x=>x.id===el.dataset.id); if(!q) return; confirmBox('Delete quest','Delete the quest “'+esc(q.title)+'”?','Delete',()=>{ ch.questLog=ch.questLog.filter(x=>x.id!==q.id); closeModal(); commit(); toast('Quest deleted'); }); };
+ACT.cxqimport=()=>{ const ch=cur(), list=cxQuestList(ch); const txt=cxLegacyStr(ch.quests); const lines=txt.split('\n').map(s=>s.replace(/^\s*([-*•]|\d+[.)])\s*/,'').trim()).filter(s=>s&&!/^#+/.test(s));
+  if(!lines.length) return;
+  lines.forEach(t=>{ if(!list.some(q=>q.title===t)) list.push({id:uid(),title:t,giver:'',faction:'',status:'active',notes:'',objectives:[],ts:now(),updated:now()}); });
+  S.ui.cxqflt='all'; commit(); toast('Added '+lines.length+' quest card'+(lines.length===1?'':'s')+' — your saved text is kept below'); };
+
+/* ---- People & Factions ---- */
+function cxNpcHtml(ch){
+  const list=cxNpcList(ch);
+  const cards=list.map(n=>{
+    const at=n.attitude||'neutral', atL=(CX_ATT.find(a=>a[0]===at)||[0,'Neutral'])[1];
+    const long=cxIsLong(n.notes), open=!!(S.ui.cxOpen||{})['npc:'+n.id];
+    return `<article class="cx-npc at-${at}" data-nid="${esc(n.id)}"><div class="cx-qhead"><div class="cx-qhl"><strong class="cx-qtitle">${esc(n.name)}</strong><span class="cx-att at-${at}">${atL}</span></div>`+
+      `<div class="gn-acts"><button class="mini gn-btn" data-a="cxnedit" data-id="${esc(n.id)}">Edit</button><button class="mini x gn-btn" data-a="cxndel" data-id="${esc(n.id)}" aria-label="Delete ${esc(n.name)}">Delete</button></div></div>`+
+      `${n.role?`<div class="aff-rank">Role: <b>${esc(n.role)}</b></div>`:''}`+
+      `${(n.location||n.faction)?`<div class="cx-chips">${n.location?`<span class="cx-chip">Location: <b>${esc(n.location)}</b></span>`:''}${n.faction?`<span class="cx-chip fac">Faction: <b>${esc(n.faction)}</b></span>`:''}</div>`:''}`+
+      `${n.notes?`<div class="cx-qnotes cx-body ${long&&!open?'cx-clamp':''}">${cxParas(n.notes)}</div>${long?`<button class="cx-more" data-a="cxexpand" data-kind="npc" data-id="${esc(n.id)}">${open?'Show less ▴':'Read more ▾'}</button>`:''}`:''}</article>`;
+  }).join('');
+  const legacy=cxLegacyStr(ch.npcs);
+  return `<section class="card cx-npcs"><div class="gn-top"><div class="gn-top-l"><h3>NPCs &amp; Contacts</h3><span class="gn-cnt">${list.length}</span></div><button class="btn pri gn-add" data-a="cxnnew">+ Add NPC</button></div>`+
+    `<div class="cx-qlist">${cards||'<div class="gn-empty"><p>No NPCs or contacts yet. Remember who you met, where, and whether they are friendly.</p></div>'}</div></section>`+
+    (legacy.trim()?`<section class="card cx-legacy"><h3>Saved NPC notes</h3><p class="mut sm">Your earlier NPCs text, kept exactly as written.</p><textarea data-b="npcs" data-live rows="5" placeholder="Names, notes…">${esc(legacy)}</textarea></section>`:'');
+}
+function cxNpcModal(n){
+  const x=n||{id:'',name:'',role:'',location:'',faction:'',attitude:'neutral',notes:''};
+  const facs=(cur().affiliations||[]).map(f=>f.name);
+  modal(n?'Edit NPC':'Add NPC',`
+    <label>Name<input id="cn_n" value="${esc(x.name)}" placeholder="e.g. Elder Thorne"></label>
+    <div class="gn-mcat"><span>Attitude</span><div class="gn-catpills">${CX_ATT.map(([k,l])=>`<button type="button" class="gn-catp cx-atp at-${k} ${(x.attitude||'neutral')===k?'on':''}" data-a="cxnatt" data-v="${k}">${l}</button>`).join('')}</div><input type="hidden" id="cn_a" value="${esc(x.attitude||'neutral')}"></div>
+    <label>Role (optional)<input id="cn_r" value="${esc(x.role||'')}" placeholder="e.g. Archmage contact, Innkeeper"></label>
+    <div class="grid2"><label>Location (optional)<input id="cn_l" value="${esc(x.location||'')}" placeholder="Where you met"></label>
+    <label>Faction (optional)<input id="cn_f" list="cn_facs" value="${esc(x.faction||'')}"><datalist id="cn_facs">${facs.map(f=>`<option value="${esc(f)}">`).join('')}</datalist></label></div>
+    <label>Notes (optional)<textarea id="cn_t" rows="4" placeholder="What they know, favors owed, secrets…">${esc(x.notes||'')}</textarea></label>
+    <div class="row" style="justify-content:flex-end;gap:8px;margin-top:8px"><button class="btn" data-a="close">Cancel</button><button class="btn pri" data-a="cxnsave" data-id="${esc(x.id||'')}">${n?'Save changes':'Add NPC'}</button></div>`,{kind:'npc'});
+}
+ACT.cxnnew=()=>cxNpcModal(null);
+ACT.cxnedit=(el)=>{ const n=cxNpcList(cur()).find(x=>x.id===el.dataset.id); if(n) cxNpcModal(n); };
+ACT.cxnatt=(el)=>{ const inp=$('#cn_a'); if(inp) inp.value=el.dataset.v; document.querySelectorAll('.cx-atp').forEach(b=>b.classList.toggle('on',b.dataset.v===el.dataset.v)); };
+ACT.cxnsave=(el)=>{ const ch=cur(), list=cxNpcList(ch); const name=($('#cn_n').value||'').trim(); if(!name){ toast('Enter a name'); return; }
+  const data={name,role:($('#cn_r').value||'').trim(),location:($('#cn_l').value||'').trim(),faction:($('#cn_f').value||'').trim(),attitude:$('#cn_a').value||'neutral',notes:($('#cn_t').value||'').trim()};
+  const id=el.dataset.id||''; const old=id?list.find(x=>x.id===id):null;
+  if(old) Object.assign(old,data,{updated:now()}); else list.push(Object.assign({id:uid(),ts:now(),updated:now()},data));
+  closeModal(); commit(); toast(old?'NPC updated':'NPC added'); };
+ACT.cxndel=(el)=>{ const ch=cur(); const n=cxNpcList(ch).find(x=>x.id===el.dataset.id); if(!n) return; confirmBox('Delete NPC','Delete “'+esc(n.name)+'” from NPCs & Contacts?','Delete',()=>{ ch.npcLog=ch.npcLog.filter(x=>x.id!==n.id); closeModal(); commit(); toast('NPC deleted'); }); };
+
+/* ---- Features & Bio ---- */
+function cxBioCard(key,title,count,body,openDefault){
+  const st=S.ui.cxBio||{}; const open=st[key]==null?!!openDefault:!!st[key];
+  return `<details class="card cx-bio" data-bio="${key}" ${open?'open':''}><summary data-a="cxbio" data-k="${key}"><span class="cx-bio-t">${title}</span>${count!=null?`<span class="gn-cnt">${count}</span>`:''}<span class="cx-chev" aria-hidden="true">▾</span></summary><div class="cx-bio-b">${body}</div></details>`;
+}
+ACT.cxbio=(el,ev)=>{ /* remember open state without re-render */ setTimeout(()=>{ const d=el.closest('details'); S.ui.cxBio=S.ui.cxBio||{}; S.ui.cxBio[el.dataset.k]=d.open; save(); },0); };
+function cxBioHtml(ch){
+  const fl=featureList(ch), ft=feats(ch);
+  const featRow=(f,extra)=>`<details class="cx-feat"><summary><span class="cx-feat-n"><b>${esc(f.name)}</b> <small class="mut">${esc(f.src||'')}${extra||''}</small></span><span class="cx-chev" aria-hidden="true">▾</span></summary><div class="sm cx-feat-s">${f.sum?esc(f.sum):'<span class="mut">No description saved.</span>'}</div></details>`;
+  let h='';
+  h+=cxBioCard('features','Features &amp; Traits',fl.length,`${fl.map(f=>featRow(f,f.act?' · '+{A:'Action',B:'Bonus Action',R:'Reaction'}[f.act]:'')).join('')||'<p class="mut">None</p>'}<button class="btn" data-a="addfeature">Add custom feature</button>`,true);
+  h+=cxBioCard('feats','Feats',ft.length,`${ft.map(f=>`<div class="feat cx-featwrap">${featRow(f,'')}</div>`).join('')||'<p class="mut">None</p>'}<button class="btn" data-a="addfeat">Add feat</button>`,true);
+  const prof=(lab,val)=>`<div class="cx-prof"><b>${lab}</b><div class="cx-chips">${(val&&val.length?val:['None']).map(v=>`<span class="cx-chip">${esc(v)}</span>`).join('')}</div></div>`;
+  h+=cxBioCard('prof','Proficiencies &amp; Languages',null,prof('Armor',[...profArmor(ch)].map(cap))+prof('Weapons',weaponProfText(ch).split(', ').filter(Boolean))+prof('Tools',ch.tools||[])+prof('Languages',ch.languages||[]),false);
+  const idBits=[['Alignment',ch.alignment],['Player',ch.player]].filter(x=>x[1]);
+  h+=cxBioCard('story','Backstory &amp; Personality',null,`${idBits.length?`<div class="cx-chips cx-idbits">${idBits.map(([k,v])=>`<span class="cx-chip">${k}: <b>${esc(v)}</b></span>`).join('')}</div>`:''}<label class="cx-lbl">Backstory, personality, bonds &amp; flaws<textarea data-b="backstory" data-live rows="6" placeholder="Where your hero came from, what drives them…">${esc(cxLegacyStr(ch.backstory))}</textarea></label>`,true);
+  h+=cxBioCard('look','Appearance',null,`<textarea data-b="appearance" data-live rows="3" placeholder="Appearance">${esc(cxLegacyStr(ch.appearance))}</textarea>`,false);
+  return h;
+}
+
+/* ---- Notes tab ---- */
+function tabNotes(ch){
+  if(!ch) return '';
+  if(typeof migrateCharV218==='function') migrateCharV218(ch);
+  if(cxAbsorbLegacyNotes(ch)) save();
+  const tab=cxTab();
+  const counts={journal:cxEntries(ch).length,quests:cxQuestList(ch).filter(q=>(q.status||'active')==='active').length,people:(ch.affiliations||[]).length+cxNpcList(ch).length};
+  let h=`<div class="cx-tabs" role="tablist" aria-label="Notes sections">${CX_TABS.map(([k,l])=>`<button role="tab" aria-selected="${tab===k}" class="cx-tab ${tab===k?'on':''}" data-a="notestab" data-v="${k}"><span>${l}</span>${counts[k]?`<b class="cx-cnt">${counts[k]}</b>`:''}</button>`).join('')}</div>`;
+  if(tab==='journal') h+=cxJournalHtml(ch);
+  else if(tab==='quests') h+=cxQuestHtml(ch);
+  else if(tab==='people') h+=affiliationsHtml(ch)+cxNpcHtml(ch);
+  else h+=cxBioHtml(ch);
+  if(tab==='journal') setTimeout(cxApplySearch,0);
+  return h;
+}
+
+/* ===== v21.19: Wizard Spellbook — copied / purchased spells are unlimited (2024 rules) ===== */
+function cxIsWizard(ch){ return !!(ch&&(ch.classes||[]).some(c=>c.id==='wizard')); }
+{ const _sc=spellCounts; spellCounts=function(ch){ const sc=_sc(ch); if(sc&&sc.book){ sc.book.free=sc.book.max; sc.book.copied=Math.max(0,sc.book.n-sc.book.max); sc.over.book=0; } return sc; }; }
+if(typeof ruleCheck==='function'){ const _rc=ruleCheck; ruleCheck=function(ch){ return _rc(ch).filter(m=>!/^Spellbook has \d+ spells but can hold/.test(m)); }; }
+{ const _tn=tabSpells; tabSpells=function(ch){ let h=_tn(ch); if(cxIsWizard(ch)){ const sc=spellCounts(ch); if(sc.book){ const b=sc.book; const label=b.n>b.max?('Spellbook '+b.n+' ('+b.max+' free + '+(b.n-b.max)+' copied)'):('Spellbook '+b.n); h=h.replace(/<span class="cnt [a-z]+">Spellbook \d+ \/ \d+<\/span>/,'<span class="cnt ok cx-book">'+label+'</span>'); } } return h; }; }
+function cxCopiedToggleOn(){ return !!(S.ui.sp&&S.ui.sp.copied); }
+{ const _sp=spellPicker; spellPicker=function(){ _sp(); const ch=cur(); if(!cxIsWizard(ch)) return; const m=$('#modal'); if(!m||m.dataset.kind!=='spellpick') return; const bonus=m.querySelector('input[data-s="ui.sp.bonus"]'); const lab=bonus&&bonus.closest('label'); if(!lab||m.querySelector('.cx-copied')) return; const sc=spellCounts(ch); const b=sc.book||{n:0,max:0}; lab.insertAdjacentHTML('afterend','<label class="sw cx-copied" style="margin:4px 0 8px"><input type="checkbox" data-s="ui.sp.copied" data-fn="spq2" '+(cxCopiedToggleOn()?'checked':'')+'> Copied / purchased into Spellbook (scrolls or other spellbooks — no Spellbook limit)</label><p class="mut sm cx-booknote">Spellbook '+b.n+(b.n>b.max?' ('+b.max+' free + '+(b.n-b.max)+' copied)':'')+'. A Wizard can copy any number of spells into the spellbook; only Prepared spells and Cantrips have limits.</p>'); }; }
+function cxAddWizardSpell(ch,sp,copiedFlag){
+  const sc=spellCounts(ch);
+  const prep=sc.prepared.n<sc.prepared.max;
+  const copied=!!copiedFlag||(sc.book&&sc.book.n>=sc.book.max);
+  if(Array.isArray(ch.removedAutoSpells)) ch.removedAutoSpells=ch.removedAutoSpells.filter(x=>lc(x)!==lc(sp.n));
+  if(!ch.spells.some(s=>lc(s.name)===lc(sp.n))){ const e={name:sp.n,prep,book:true,src:copied?'copied':'manual'}; if(copied) e.copied=true; ch.spells.push(e); }
+  return {prep,copied};
+}
+{ const _pick=ACT.pickspell; ACT.pickspell=(el)=>{ const ch=cur(); const sp=spellByName(el.dataset.n); const isBonus=!!(S.ui.sp&&S.ui.sp.bonus);
+  if(!sp||!cxIsWizard(ch)||sp.l===0||isBonus) return _pick(el);
+  const r=cxAddWizardSpell(ch,sp,cxCopiedToggleOn());
+  save(); toast('Added '+sp.n+' to spellbook'+(r.copied?' (copied / purchased)':'')+(r.prep?' · prepared':' · not prepared')); spellPicker(); render(); }; }
+{ const _sa=ACT.spdadd; if(_sa) ACT.spdadd=(el)=>{ const ch=cur(); const sp=spellByName(el.dataset.n); if(!sp||!cxIsWizard(ch)||sp.l===0) return _sa(el);
+  cxAddWizardSpell(ch,sp,false); save(); render(); spellDetail(sp.n); }; }
+{ const _sd=spellDetailHTML; spellDetailHTML=function(ch,n){ let h=_sd(ch,n); const sp=spellByName(n); if(!sp||!cxIsWizard(ch)||!sp.l) return h; const e=ch.spells.find(s=>lc(s.name)===lc(n)); if(!e||e.always) return h;
+  const on=!!(e.copied||e.src==='copied');
+  const row='<label class="sw cx-copiedrow" style="margin:4px 0"><input type="checkbox" data-a="spcopied" data-n="'+esc(sp.n)+'" '+(on?'checked':'')+'> Copied / purchased into Spellbook</label>';
+  const i=h.indexOf('<button class="btn bad" data-a="spdrm"'); if(i>=0) h=h.slice(0,i)+row+h.slice(i); else h=h.replace('</div>',row+'</div>'); return h; }; }
+ACT.spcopied=(el)=>{ const ch=cur(); const e=ch.spells.find(s=>lc(s.name)===lc(el.dataset.n)); if(!e) return; const on=!!el.checked; if(on){ e.copied=true; if(!e.src||e.src==='manual'||e.src==='class'){ e._src0=e.src||''; e.src='copied'; } } else { delete e.copied; if(e.src==='copied') e.src=e._src0||'manual'; delete e._src0; } e.book=true; save(); render(); spellDetail(e.name); };
 </script></body></html>
