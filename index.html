@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="build-id" content="c64d17d4f2">
+<html lang="en"><head><meta charset="utf-8"><meta name="build-id" content="fef309f4aa">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -2476,6 +2476,11 @@ body[data-theme=classic] main .card.spcard .spr2.v21 .spchips .spchip.v2127learn
 .spfold-chv{font-size:14px;font-weight:800;color:var(--mut);width:14px;text-align:center}
 .spcard.spcard-folded{padding-bottom:10px}
 main section.card.spcard.spcard-folded > .spr2,main section.card.spcard.spcard-folded .spr2.v21{display:none!important}
+
+/* ===== v21.32: Xanathar's Guide to Everything source badge (amber/copper, distinct from Tasha's purple and 2024 PHB blue) ===== */
+.xsrc{display:inline-block;margin-left:4px;padding:1px 6px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.02em;vertical-align:middle;line-height:1.35;color:color-mix(in srgb,#f59e0b 50%,var(--ink));background:color-mix(in srgb,#f59e0b 16%,transparent);border:1px solid color-mix(in srgb,#f59e0b 45%,var(--line))}
+.asp-tags .xsrc{margin-left:0}
+body[data-theme=classic] .xsrc,body[data-theme=parchment] .xsrc{color:#7a3e00;background:rgba(180,83,9,.12);border-color:rgba(146,64,14,.55)}
 </style></head>
 <body><div id="app"></div><div id="modal"></div><div id="rollcard"></div><div id="toast"></div>
 <script type="text/plain" id="pdfjs-main">/**
@@ -4890,7 +4895,7 @@ function statRow(k,v,cls){ return `<div class="dsr ${cls||''}"><span>${k}</span>
 function itemDetailHTML(ch,i){ migrateSlots(ch); const pv=!!i._pv; const t=itemType(i); const md=typeof magicDef==='function'?magicDef(i):null; const warns=itemWarnings(ch,i); let h='';
   const typeLbl={weapon:md?'Magic weapon':'Weapon',armor:md?'Magic armor':'Armor',shield:md?'Magic shield':'Shield',magic:'Magic item',gear:'Adventuring gear'}[t];
   const status=pv?'Preview':i.eq?`Equipped · ${esc(slotLabel(ch,i))}`:'In inventory';
-  h+=`<div class="dhero${rcl(i)}">${itemIcon(i,'xl')}<div><h3 class="dname">${esc(i.name)}${i.bonus&&!/\+\d/.test(i.name)?' <em>+'+i.bonus+'</em>':''}</h3><div class="dmeta"><span class="pill">${typeLbl}</span>${rlab(rarityOf(i))}${md&&md.src&&/Tasha/i.test(md.src)?'<span class="tsrc">Tasha’s</span>':''}<span class="pill ${i.eq?'on':''}">${status}</span>${i.qty>1&&!pv?`<span class="pill">×${i.qty}</span>`:''}</div></div></div>`;
+  h+=`<div class="dhero${rcl(i)}">${itemIcon(i,'xl')}<div><h3 class="dname">${esc(i.name)}${i.bonus&&!/\+\d/.test(i.name)?' <em>+'+i.bonus+'</em>':''}</h3><div class="dmeta"><span class="pill">${typeLbl}</span>${rlab(rarityOf(i))}${md&&md.src&&/Tasha/i.test(md.src)?'<span class="tsrc">Tasha’s</span>':''}${md&&md.src&&/Xanathar/i.test(md.src)?'<span class="xsrc">Xanathar’s</span>':''}<span class="pill ${i.eq?'on':''}">${status}</span>${i.qty>1&&!pv?`<span class="pill">×${i.qty}</span>`:''}</div></div></div>`;
   if(!pv){ const hasImg=typeof itemCustomImg==='function'&&!!itemCustomImg(i); h+=`<div class="ipic-bar"><input type="file" id="ie_img_file" accept="image/*" style="display:none" data-id="${i.id}"><button type="button" class="btn sm" data-a="ieimgpick">Upload picture</button>${hasImg?`<button type="button" class="btn sm" data-a="ieimgclear" data-id="${i.id}">Remove picture</button>`:''}</div>`; }
    { const rr=rarityOf(i); const att=(md&&md.a)||i.attReq; h+=`<div class="drar${rcl(i)}"><span><b>Rarity:</b> <em class="drv">${rr?esc(rr):'Common (mundane)'}</em></span>${att?`<span class="datt">&nbsp;·&nbsp; Requires attunement${md&&md.q?(/^by\b/i.test(md.q.trim())?' '+esc(md.q.trim()):' by '+esc(md.q.trim())):''}</span>`:''}</div>`; }
   if(warns.length) h+=`<div class="gwarn">${warns.map(w=>`<div>⚠ ${esc(w)}</div>`).join('')}</div>`;
@@ -5399,7 +5404,7 @@ function itemPicker(){ const f=S.ui.ia; if(f.pv) return renderPreview();
   let mrows=[]; if(useMagic) mrows=magicPool().filter(d=>(f.r==='all'||!f.r||d.r===f.r)&&(f.mt==='all'||!f.mt||d.c===f.mt)&&(!q||lc(d.n).includes(q)||lc(d.c).includes(q)||(d.src&&(lc(d.src).includes(q)||lc(d.src).replace(/[’']/g,'').includes(qNorm)))||(d.s&&lc(d.s).includes(q)&&q.length>3))).sort((a,b)=>RARITIES.indexOf(a.r)-RARITIES.indexOf(b.r)||a.n.localeCompare(b.n));
   const total=rows.length+mrows.length; const LIM=90; f._rq=f.q||'';
   const effBonus=qBonus||((f.cat==='weapon'||f.cat==='armor')?mbonus:0);
-  const msrcBadge=d=>d&&d.src&&/Tasha/i.test(d.src)?' <span class="tsrc">Tasha’s</span>':'';
+  const msrcBadge=d=>d&&d.src&&/Tasha/i.test(d.src)?' <span class="tsrc">Tasha’s</span>':d&&d.src&&/Xanathar/i.test(d.src)?' <span class="xsrc">Xanathar’s</span>':'';
   const mrender=d=>`<button class="line ipk${rcl(d.r)}" data-a="iaprev" data-k="m:${d.id}">${itemIcon({name:d.n,mag:d.id,kind:'magic'})}<span><b class="inm2">${esc(d.n)}</b> ${rlab(d.r)}${msrcBadge(d)}<small>${esc(d.c==='Wondrous Item'?'Wondrous':d.c)}${d.a?' · attunement':''} · ${esc(d.s||'')}</small></span><b>${d.w?fmtW(d.w):'—'}</b></button>`;
   const rrender=x=>{
     const canPlus=x.kind==='weapon'||x.kind==='armor'||x.kind==='shield';
@@ -9017,7 +9022,8 @@ function sprcAfterCast(sp,lvl,pact){ const ch=cur();
 /* v19: 2024 Player's Handbook entries — source label, custom-entry priority and the one-time "use built-in?" prompt. */
 const PHB_SRC_LABEL="2024 Player's Handbook";
 const TCOE_SRC_LABEL="Tasha's Cauldron of Everything";
-function spBookLabel(sp){ return !sp?'':sp.src==='PHB24'?PHB_SRC_LABEL:sp.src==='TCOE'?TCOE_SRC_LABEL:''; }
+const XGE_SRC_LABEL="Xanathar's Guide to Everything";
+function spBookLabel(sp){ return !sp?'':sp.src==='PHB24'?PHB_SRC_LABEL:sp.src==='TCOE'?TCOE_SRC_LABEL:sp.src==='XGE'?XGE_SRC_LABEL:''; }
 function phbCustomNames(){ return new Set(((S&&S.custom&&S.custom.spells)||[]).map(s=>lc(s.n))); }
 allSpells=function(){ const cn=phbCustomNames(); return DATA.spells.filter(s=>!(spBookLabel(s)&&cn.has(lc(s.n)))).concat((S&&S.custom.spells)||[]); };
 { const _id=spellIdByName; spellIdByName=function(n){ const sp=DATA.spells.find(s=>lc(s.n)===lc(n)); if(sp&&spBookLabel(sp)&&phbCustomNames().has(lc(n))) return null; return _id.apply(this,arguments); }; }
@@ -10565,6 +10571,7 @@ ACT.spcopied=(el)=>{ const ch=cur(); const e=ch.spells.find(s=>lc(s.name)===lc(e
   body.querySelectorAll('h4.pvh4').forEach(h4=>{ h4.classList.add('ix-rh'); h4.querySelectorAll('small').forEach(sm=>{ const t=sm.textContent.replace(/[()]/g,'').trim(); if(t) sources.add(t); sm.remove(); }); });
   body.querySelectorAll('.phbsrc').forEach(p=>{ sources.add((p.dataset&&p.dataset.src)||'2024 Player’s Handbook'); });
   if(!sources.size&&/Source:\s*Tasha['’]s Cauldron of Everything/i.test(body.textContent||'')) sources.add("Tasha's Cauldron of Everything");
+  if(!sources.size&&/Source:\s*Xanathar['’]s Guide to Everything/i.test(body.textContent||'')) sources.add("Xanathar's Guide to Everything");
   /* rule cards */
   if(kind!=='spell') body.querySelectorAll('.pvtext').forEach(ixCards);
   else body.querySelectorAll('.pvtext').forEach(ixCards);
@@ -11547,6 +11554,614 @@ const TASHA_SPELL_TEXT = {
   }
 })();
 
+/* ===== v21.32: Xanathar's Guide to Everything (2017) — player character options.
+   27 non-2024 subclasses, 85 spells, 15 species feats, 48 Common magic items, 12 Eldritch Invocations.
+   Exact mechanics; concise original summaries marked "Source: Xanathar's Guide to Everything".
+   Zero overwriting of existing SRD 5.2.1, 2024 Player's Handbook, or Tasha's Cauldron of Everything entries. ===== */
+const XGE_SRC = "Xanathar's Guide to Everything";
+
+/* ---- Spells (85 not already in SRD 5.2.1 / 2024 PHB / Tasha's) ---- */
+const XGE_SPELLS = [
+{n:'Control Flames',l:0,s:7,c:'DSW',t:'Action',r:'60 feet',co:'S',du:'Instantaneous or 1 hour',cc:0,ri:0,src:'XGE'},
+{n:'Create Bonfire',l:0,s:1,c:'ADSW',t:'Action',r:'60 feet',co:'VS',du:'up to 1 minute',cc:1,ri:0,dt:'Fire',sv:'DEX',sx:'none',dd:{'1':'1d8','5':'2d8','11':'3d8','17':'4d8'},ddk:'char',src:'XGE'},
+{n:'Frostbite',l:0,s:4,c:'ADSW',t:'Action',r:'60 feet',co:'VS',du:'Instantaneous',cc:0,ri:0,dt:'Cold',sv:'CON',sx:'none',dd:{'1':'1d6','5':'2d6','11':'3d6','17':'4d6'},ddk:'char',src:'XGE'},
+{n:'Gust',l:0,s:7,c:'DSW',t:'Action',r:'30 feet',co:'VS',du:'Instantaneous',cc:0,ri:0,src:'XGE'},
+{n:'Infestation',l:0,s:1,c:'ADSW',t:'Action',r:'30 feet',co:'VSM',du:'Instantaneous',cc:0,ri:0,m:'a living flea',dt:'Poison',sv:'CON',sx:'none',dd:{'1':'1d6','5':'2d6','11':'3d6','17':'4d6'},ddk:'char',src:'XGE'},
+{n:'Magic Stone',l:0,s:7,c:'D',t:'Bonus Action',r:'Touch',co:'VS',du:'1 minute',cc:0,ri:0,dt:'Bludgeoning',at:'r',dd:{'1':'1d6'},ddk:'char',src:'XGE'},
+{n:'Mold Earth',l:0,s:7,c:'DSW',t:'Action',r:'30 feet',co:'S',du:'Instantaneous or 1 hour',cc:0,ri:0,src:'XGE'},
+{n:'Primal Savagery',l:0,s:7,c:'D',t:'Action',r:'Self',co:'S',du:'Instantaneous',cc:0,ri:0,dt:'Acid',at:'m',dd:{'1':'1d10','5':'2d10','11':'3d10','17':'4d10'},ddk:'char',src:'XGE'},
+{n:'Shape Water',l:0,s:7,c:'DSW',t:'Action',r:'30 feet',co:'S',du:'Instantaneous or 1 hour',cc:0,ri:0,src:'XGE'},
+{n:'Absorb Elements',l:1,s:0,c:'ADR',t:'Reaction, when you take Acid, Cold, Fire, Lightning, or Thunder damage',r:'Self',co:'S',du:'1 round',cc:0,ri:0,dd:{'1':'1d6','2':'2d6','3':'3d6','4':'4d6','5':'5d6','6':'6d6','7':'7d6','8':'8d6','9':'9d6'},ddk:'slot',src:'XGE'},
+{n:'Beast Bond',l:1,s:2,c:'DR',t:'Action',r:'Touch',co:'VSM',du:'up to 10 minutes',cc:1,ri:0,m:'a bit of fur wrapped in cloth',src:'XGE'},
+{n:'Catapult',l:1,s:7,c:'ASW',t:'Action',r:'60 feet',co:'S',du:'Instantaneous',cc:0,ri:0,dt:'Bludgeoning',sv:'DEX',sx:'none',dd:{'1':'3d8','2':'4d8','3':'5d8','4':'6d8','5':'7d8','6':'8d8','7':'9d8','8':'10d8','9':'11d8'},ddk:'slot',src:'XGE'},
+{n:'Cause Fear',l:1,s:6,c:'LW',t:'Action',r:'60 feet',co:'V',du:'up to 1 minute',cc:1,ri:0,sv:'WIS',src:'XGE'},
+{n:'Ceremony',l:1,s:0,c:'CP',t:'1 hour',r:'Touch',co:'VSM',du:'Instantaneous',cc:0,ri:1,m:'25 gp of powdered silver, which the spell consumes',src:'XGE'},
+{n:'Chaos Bolt',l:1,s:4,c:'S',t:'Action',r:'120 feet',co:'VS',du:'Instantaneous',cc:0,ri:0,at:'r',dd:{'1':'2d8 + 1d6','2':'2d8 + 2d6','3':'2d8 + 3d6','4':'2d8 + 4d6','5':'2d8 + 5d6','6':'2d8 + 6d6','7':'2d8 + 7d6','8':'2d8 + 8d6','9':'2d8 + 9d6'},ddk:'slot',src:'XGE'},
+{n:'Earth Tremor',l:1,s:4,c:'BDW',t:'Action',r:'Self (10-foot radius)',co:'VS',du:'Instantaneous',cc:0,ri:0,dt:'Bludgeoning',sv:'DEX',sx:'none',dd:{'1':'1d6','2':'2d6','3':'3d6','4':'4d6','5':'5d6','6':'6d6','7':'7d6','8':'8d6','9':'9d6'},ddk:'slot',src:'XGE'},
+{n:'Snare',l:1,s:0,c:'ADRW',t:'1 minute',r:'Touch',co:'SM',du:'8 hours',cc:0,ri:0,m:'25 feet of rope, which the spell consumes',sv:'DEX',src:'XGE'},
+{n:'Zephyr Strike',l:1,s:7,c:'R',t:'Bonus Action',r:'Self',co:'V',du:'up to 1 minute',cc:1,ri:0,dt:'Force',dd:{'1':'1d8'},ddk:'slot',src:'XGE'},
+{n:'Aganazzar’s Scorcher',l:2,s:4,c:'SW',t:'Action',r:'30 feet',co:'VSM',du:'Instantaneous',cc:0,ri:0,m:'a red dragon’s scale',dt:'Fire',sv:'DEX',sx:'half',dd:{'2':'3d8','3':'4d8','4':'5d8','5':'6d8','6':'7d8','7':'8d8','8':'9d8','9':'10d8'},ddk:'slot',src:'XGE'},
+{n:'Dust Devil',l:2,s:1,c:'DSW',t:'Action',r:'60 feet',co:'VSM',du:'up to 1 minute',cc:1,ri:0,m:'a pinch of dust',dt:'Bludgeoning',sv:'STR',sx:'half',dd:{'2':'1d8','3':'2d8','4':'3d8','5':'4d8','6':'5d8','7':'6d8','8':'7d8','9':'8d8'},ddk:'slot',src:'XGE'},
+{n:'Earthbind',l:2,s:7,c:'DSW',t:'Action',r:'300 feet',co:'V',du:'up to 1 minute',cc:1,ri:0,sv:'STR',src:'XGE'},
+{n:'Healing Spirit',l:2,s:1,c:'DR',t:'Bonus Action',r:'60 feet',co:'VS',du:'up to 1 minute',cc:1,ri:0,dd:{'2':'1d6','3':'2d6','4':'3d6','5':'4d6','6':'5d6','7':'6d6','8':'7d6','9':'8d6'},ddk:'slot',src:'XGE'},
+{n:'Maximilian’s Earthen Grasp',l:2,s:7,c:'SW',t:'Action',r:'30 feet',co:'VSM',du:'up to 1 minute',cc:1,ri:0,m:'a miniature hand sculpted from clay',dt:'Bludgeoning',sv:'STR',sx:'none',dd:{'2':'2d6'},ddk:'slot',src:'XGE'},
+{n:'Pyrotechnics',l:2,s:7,c:'ABS',t:'Action',r:'60 feet',co:'VS',du:'Instantaneous',cc:0,ri:0,sv:'CON',src:'XGE'},
+{n:'Shadow Blade',l:2,s:5,c:'SW',t:'Bonus Action',r:'Self',co:'VS',du:'up to 1 minute',cc:1,ri:0,dt:'Psychic',at:'m',dd:{'2':'2d8','3':'3d8','5':'4d8','7':'5d8'},ddk:'slot',src:'XGE'},
+{n:'Skywrite',l:2,s:7,c:'ABDW',t:'Action',r:'Sight',co:'VS',du:'up to 1 hour',cc:1,ri:1,src:'XGE'},
+{n:'Snilloc’s Snowball Swarm',l:2,s:4,c:'SW',t:'Action',r:'90 feet',co:'VSM',du:'Instantaneous',cc:0,ri:0,m:'a piece of ice or a small white rock chip',dt:'Cold',sv:'DEX',sx:'half',dd:{'2':'3d6','3':'4d6','4':'5d6','5':'6d6','6':'7d6','7':'8d6','8':'9d6','9':'10d6'},ddk:'slot',src:'XGE'},
+{n:'Warding Wind',l:2,s:4,c:'BDW',t:'Action',r:'Self (10-foot radius)',co:'V',du:'up to 10 minutes',cc:1,ri:0,src:'XGE'},
+{n:'Catnap',l:3,s:3,c:'ABSW',t:'Action',r:'30 feet',co:'SM',du:'10 minutes',cc:0,ri:0,m:'a pinch of sand',src:'XGE'},
+{n:'Enemies Abound',l:3,s:3,c:'BLSW',t:'Action',r:'120 feet',co:'VS',du:'up to 1 minute',cc:1,ri:0,sv:'INT',src:'XGE'},
+{n:'Erupting Earth',l:3,s:7,c:'DSW',t:'Action',r:'120 feet',co:'VSM',du:'Instantaneous',cc:0,ri:0,m:'a piece of obsidian',dt:'Bludgeoning',sv:'DEX',sx:'half',dd:{'3':'3d12','4':'4d12','5':'5d12','6':'6d12','7':'7d12','8':'8d12','9':'9d12'},ddk:'slot',src:'XGE'},
+{n:'Flame Arrows',l:3,s:7,c:'ADRSW',t:'Action',r:'Touch',co:'VS',du:'up to 1 hour',cc:1,ri:0,dt:'Fire',dd:{'3':'1d6'},ddk:'slot',src:'XGE'},
+{n:'Life Transference',l:3,s:6,c:'AC',t:'Action',r:'30 feet',co:'VS',du:'Instantaneous',cc:0,ri:0,dt:'Necrotic',dd:{'3':'4d8','4':'5d8','5':'6d8','6':'7d8','7':'8d8','8':'9d8','9':'10d8'},ddk:'slot',src:'XGE'},
+{n:'Melf’s Minute Meteors',l:3,s:4,c:'SW',t:'Action',r:'Self',co:'VSM',du:'up to 10 minutes',cc:1,ri:0,m:'niter, sulfur, and pine tar formed into a bead',dt:'Fire',sv:'DEX',sx:'half',dd:{'3':'2d6'},ddk:'slot',src:'XGE'},
+{n:'Summon Lesser Demons',l:3,s:1,c:'LW',t:'Action',r:'60 feet',co:'VSM',du:'up to 1 hour',cc:1,ri:0,m:'a vial of blood from a Humanoid killed within the past 24 hours',src:'XGE'},
+{n:'Thunder Step',l:3,s:1,c:'SW',t:'Action',r:'90 feet',co:'V',du:'Instantaneous',cc:0,ri:0,dt:'Thunder',sv:'CON',sx:'half',dd:{'3':'3d10','4':'4d10','5':'5d10','6':'6d10','7':'7d10','8':'8d10','9':'9d10'},ddk:'slot',src:'XGE'},
+{n:'Tidal Wave',l:3,s:1,c:'DSW',t:'Action',r:'120 feet',co:'VSM',du:'Instantaneous',cc:0,ri:0,m:'a drop of water',dt:'Bludgeoning',sv:'DEX',sx:'half',dd:{'3':'4d8'},ddk:'slot',src:'XGE'},
+{n:'Tiny Servant',l:3,s:7,c:'AW',t:'1 minute',r:'Touch',co:'VS',du:'8 hours',cc:0,ri:0,src:'XGE'},
+{n:'Wall of Sand',l:3,s:4,c:'W',t:'Action',r:'90 feet',co:'VSM',du:'up to 10 minutes',cc:1,ri:0,m:'a handful of sand',src:'XGE'},
+{n:'Wall of Water',l:3,s:4,c:'DSW',t:'Action',r:'60 feet',co:'VSM',du:'up to 10 minutes',cc:1,ri:0,m:'a drop of water',src:'XGE'},
+{n:'Elemental Bane',l:4,s:7,c:'ADLW',t:'Action',r:'90 feet',co:'VS',du:'up to 1 minute',cc:1,ri:0,sv:'CON',dt:'Acid',dd:{'4':'2d6'},ddk:'slot',src:'XGE'},
+{n:'Find Greater Steed',l:4,s:1,c:'P',t:'10 minutes',r:'30 feet',co:'VS',du:'Instantaneous',cc:0,ri:0,src:'XGE'},
+{n:'Guardian of Nature',l:4,s:7,c:'DR',t:'Bonus Action',r:'Self',co:'V',du:'up to 1 minute',cc:1,ri:0,src:'XGE'},
+{n:'Shadow of Moil',l:4,s:6,c:'L',t:'Action',r:'Self',co:'VSM',du:'up to 1 minute',cc:1,ri:0,m:'an undead eyeball encased in a gem worth at least 150 gp',dt:'Necrotic',dd:{'4':'2d8'},ddk:'slot',src:'XGE'},
+{n:'Sickening Radiance',l:4,s:4,c:'LSW',t:'Action',r:'120 feet',co:'VS',du:'up to 10 minutes',cc:1,ri:0,dt:'Radiant',sv:'CON',sx:'none',dd:{'4':'4d10'},ddk:'slot',src:'XGE'},
+{n:'Storm Sphere',l:4,s:4,c:'SW',t:'Action',r:'150 feet',co:'VS',du:'up to 1 minute',cc:1,ri:0,dt:'Bludgeoning',sv:'STR',sx:'none',dd:{'4':'2d6'},ddk:'slot',src:'XGE'},
+{n:'Summon Greater Demon',l:4,s:1,c:'LW',t:'Action',r:'60 feet',co:'VSM',du:'up to 1 hour',cc:1,ri:0,m:'a vial of blood from a Humanoid killed within the past 24 hours',src:'XGE'},
+{n:'Watery Sphere',l:4,s:1,c:'ADSW',t:'Action',r:'90 feet',co:'VSM',du:'up to 1 minute',cc:1,ri:0,m:'a droplet of water',sv:'STR',src:'XGE'},
+{n:'Control Winds',l:5,s:7,c:'DSW',t:'Action',r:'300 feet',co:'VS',du:'up to 1 hour',cc:1,ri:0,src:'XGE'},
+{n:'Danse Macabre',l:5,s:6,c:'LW',t:'Action',r:'60 feet',co:'VS',du:'up to 1 hour',cc:1,ri:0,src:'XGE'},
+{n:'Dawn',l:5,s:4,c:'CW',t:'Action',r:'60 feet',co:'VSM',du:'up to 1 minute',cc:1,ri:0,m:'a sunburst pendant worth at least 100 gp',dt:'Radiant',sv:'CON',sx:'half',dd:{'5':'4d10'},ddk:'slot',src:'XGE'},
+{n:'Enervation',l:5,s:6,c:'LSW',t:'Action',r:'60 feet',co:'VS',du:'up to 1 minute',cc:1,ri:0,dt:'Necrotic',sv:'DEX',sx:'special',dd:{'5':'4d8','6':'5d8','7':'6d8','8':'7d8','9':'8d8'},ddk:'slot',src:'XGE'},
+{n:'Far Step',l:5,s:1,c:'LSW',t:'Bonus Action',r:'Self',co:'V',du:'up to 1 minute',cc:1,ri:0,src:'XGE'},
+{n:'Holy Weapon',l:5,s:4,c:'CP',t:'Bonus Action',r:'Touch',co:'VS',du:'up to 1 hour',cc:1,ri:0,dt:'Radiant',dd:{'5':'2d8'},ddk:'slot',src:'XGE'},
+{n:'Immolation',l:5,s:4,c:'SW',t:'Action',r:'90 feet',co:'V',du:'up to 1 minute',cc:1,ri:0,dt:'Fire',sv:'DEX',sx:'half',dd:{'5':'8d6'},ddk:'slot',src:'XGE'},
+{n:'Infernal Calling',l:5,s:1,c:'LW',t:'1 minute',r:'90 feet',co:'VSM',du:'up to 1 hour',cc:1,ri:0,m:'a ruby worth at least 999 gp',src:'XGE'},
+{n:'Maelstrom',l:5,s:4,c:'D',t:'Action',r:'120 feet',co:'VSM',du:'up to 1 minute',cc:1,ri:0,m:'paper or a leaf shaped like a funnel',dt:'Bludgeoning',sv:'STR',sx:'none',dd:{'5':'6d6'},ddk:'slot',src:'XGE'},
+{n:'Negative Energy Flood',l:5,s:6,c:'LW',t:'Action',r:'60 feet',co:'VM',du:'Instantaneous',cc:0,ri:0,m:'a broken bone and a square of black silk',dt:'Necrotic',sv:'CON',sx:'half',dd:{'5':'5d12'},ddk:'slot',src:'XGE'},
+{n:'Skill Empowerment',l:5,s:7,c:'ABSW',t:'Action',r:'Touch',co:'VS',du:'up to 1 hour',cc:1,ri:0,src:'XGE'},
+{n:'Transmute Rock',l:5,s:7,c:'ADW',t:'Action',r:'120 feet',co:'VSM',du:'Until dispelled',cc:0,ri:0,m:'clay and water',src:'XGE'},
+{n:'Wall of Light',l:5,s:4,c:'LSW',t:'Action',r:'120 feet',co:'VSM',du:'up to 10 minutes',cc:1,ri:0,m:'a hand mirror',dt:'Radiant',sv:'CON',sx:'half',dd:{'5':'4d8','6':'5d8','7':'6d8','8':'7d8','9':'8d8'},ddk:'slot',src:'XGE'},
+{n:'Wrath of Nature',l:5,s:4,c:'DR',t:'Action',r:'120 feet',co:'VS',du:'up to 1 minute',cc:1,ri:0,dt:'Slashing',sv:'DEX',dd:{'5':'4d6'},ddk:'slot',src:'XGE'},
+{n:'Bones of the Earth',l:6,s:7,c:'D',t:'Action',r:'120 feet',co:'VS',du:'Instantaneous',cc:0,ri:0,src:'XGE'},
+{n:'Create Homunculus',l:6,s:7,c:'W',t:'1 hour',r:'Touch',co:'VSM',du:'Instantaneous',cc:0,ri:0,m:'clay, ash, and mandrake root, all consumed, and a jewel-encrusted dagger worth at least 1,000 gp',src:'XGE'},
+{n:'Druid Grove',l:6,s:0,c:'D',t:'10 minutes',r:'Touch',co:'VSM',du:'24 hours',cc:0,ri:0,m:'mistletoe harvested with a golden sickle under a full moon, which the spell consumes',src:'XGE'},
+{n:'Investiture of Flame',l:6,s:7,c:'DLSW',t:'Action',r:'Self',co:'VS',du:'up to 10 minutes',cc:1,ri:0,dt:'Fire',sv:'DEX',sx:'half',dd:{'6':'4d8'},ddk:'slot',src:'XGE'},
+{n:'Investiture of Ice',l:6,s:7,c:'DLSW',t:'Action',r:'Self',co:'VS',du:'up to 10 minutes',cc:1,ri:0,dt:'Cold',sv:'CON',sx:'half',dd:{'6':'4d6'},ddk:'slot',src:'XGE'},
+{n:'Investiture of Stone',l:6,s:7,c:'DLSW',t:'Action',r:'Self',co:'VS',du:'up to 10 minutes',cc:1,ri:0,src:'XGE'},
+{n:'Investiture of Wind',l:6,s:7,c:'DLSW',t:'Action',r:'Self',co:'VS',du:'up to 10 minutes',cc:1,ri:0,dt:'Bludgeoning',sv:'CON',sx:'half',dd:{'6':'2d10'},ddk:'slot',src:'XGE'},
+{n:'Mental Prison',l:6,s:5,c:'BLSW',t:'Action',r:'60 feet',co:'S',du:'up to 1 minute',cc:1,ri:0,dt:'Psychic',sv:'INT',sx:'special',dd:{'6':'5d10'},ddk:'slot',src:'XGE'},
+{n:'Primordial Ward',l:6,s:0,c:'D',t:'Action',r:'Self',co:'VS',du:'up to 1 minute',cc:1,ri:0,src:'XGE'},
+{n:'Scatter',l:6,s:1,c:'BLSW',t:'Action',r:'30 feet',co:'V',du:'Instantaneous',cc:0,ri:0,sv:'WIS',src:'XGE'},
+{n:'Soul Cage',l:6,s:6,c:'LW',t:'Reaction, when a Humanoid you can see within 60 feet dies',r:'60 feet',co:'VSM',du:'8 hours',cc:0,ri:0,m:'a tiny silver cage worth 100 gp',src:'XGE'},
+{n:'Tenser’s Transformation',l:6,s:7,c:'W',t:'Action',r:'Self',co:'VSM',du:'up to 10 minutes',cc:1,ri:0,m:'a few hairs from a bull',dt:'Force',dd:{'6':'2d12'},ddk:'slot',src:'XGE'},
+{n:'Crown of Stars',l:7,s:4,c:'SW',t:'Action',r:'Self',co:'VS',du:'1 hour',cc:0,ri:0,dt:'Radiant',at:'r',dd:{'7':'4d12'},ddk:'slot',src:'XGE'},
+{n:'Power Word Pain',l:7,s:3,c:'SW',t:'Action',r:'60 feet',co:'V',du:'Instantaneous',cc:0,ri:0,src:'XGE'},
+{n:'Temple of the Gods',l:7,s:1,c:'C',t:'1 hour',r:'120 feet',co:'VSM',du:'24 hours',cc:0,ri:0,m:'a holy symbol worth at least 5 gp',src:'XGE'},
+{n:'Whirlwind',l:7,s:4,c:'DSW',t:'Action',r:'300 feet',co:'VM',du:'up to 1 minute',cc:1,ri:0,m:'a piece of straw',dt:'Bludgeoning',sv:'DEX',sx:'half',dd:{'7':'10d6'},ddk:'slot',src:'XGE'},
+{n:'Abi-Dalzim’s Horrid Wilting',l:8,s:6,c:'SW',t:'Action',r:'150 feet',co:'VSM',du:'Instantaneous',cc:0,ri:0,m:'a bit of sponge',dt:'Necrotic',sv:'CON',sx:'half',dd:{'8':'12d8'},ddk:'slot',src:'XGE'},
+{n:'Illusory Dragon',l:8,s:5,c:'W',t:'Action',r:'120 feet',co:'S',du:'up to 1 minute',cc:1,ri:0,dt:'Fire',sv:'INT',sx:'half',dd:{'8':'7d6'},ddk:'slot',src:'XGE'},
+{n:'Maddening Darkness',l:8,s:4,c:'LW',t:'Action',r:'150 feet',co:'VM',du:'up to 10 minutes',cc:1,ri:0,m:'a drop of pitch mixed with a drop of mercury',dt:'Psychic',sv:'WIS',sx:'half',dd:{'8':'8d8'},ddk:'slot',src:'XGE'},
+{n:'Mighty Fortress',l:8,s:1,c:'W',t:'1 minute',r:'1 mile',co:'VSM',du:'Instantaneous',cc:0,ri:0,m:'a diamond worth at least 500 gp, which the spell consumes',src:'XGE'},
+{n:'Invulnerability',l:9,s:0,c:'W',t:'Action',r:'Self',co:'VSM',du:'up to 10 minutes',cc:1,ri:0,m:'a small piece of adamantine worth at least 500 gp, which the spell consumes',src:'XGE'},
+{n:'Mass Polymorph',l:9,s:7,c:'BS',t:'Action',r:'120 feet',co:'VSM',du:'up to 1 hour',cc:1,ri:0,m:'a caterpillar cocoon',sv:'WIS',src:'XGE'},
+{n:'Psychic Scream',l:9,s:3,c:'BLSW',t:'Action',r:'90 feet',co:'S',du:'Instantaneous',cc:0,ri:0,dt:'Psychic',sv:'INT',sx:'half',dd:{'9':'14d6'},ddk:'slot',src:'XGE'}
+];
+
+const XGE_SPELL_TEXT = {
+'Control Flames':['Shape a nonmagical flame that fits inside a 5-foot cube within 60 feet: expand it 5 feet into nearby fuel, snuff it out, double or halve its light, recolor it, or make simple shapes dance in it. Light, color, and shape changes last 1 hour, and up to three of those ongoing effects can be active at once.'],
+'Create Bonfire':['Ignite a magical bonfire in a 5-foot cube of ground within 60 feet, lasting while you concentrate for up to 1 minute. A creature takes 1d8 Fire damage on a failed Dexterity save if it is there when the fire appears, moves into it for the first time on a turn, or ends its turn there; the damage grows by 1d8 at levels 5, 11, and 17.'],
+'Frostbite':['Numbing frost forms on one creature you can see within 60 feet. On a failed Constitution save it takes 1d6 Cold damage and has Disadvantage on the next weapon attack it makes before the end of its next turn. Damage increases by 1d6 at levels 5, 11, and 17.'],
+'Gust':['Seize the air at a point within 30 feet for one of three effects: push a Medium or smaller creature up to 5 feet away on a failed Strength save, shove an unheld object of up to 5 pounds up to 10 feet, or create a harmless gust that rustles leaves or clothing.'],
+'Infestation':['A brief cloud of mites and fleas swarms one creature you can see within 30 feet. On a failed Constitution save it takes 1d6 Poison damage and moves 5 feet in a random direction (roll a d4) without provoking Opportunity Attacks. Damage increases by 1d6 at levels 5, 11, and 17.'],
+'Magic Stone':['As a Bonus Action, imbue up to three pebbles with magic for 1 minute. You or another creature can throw a pebble or sling it as a ranged spell attack, using your spellcasting ability modifier, and a hit deals 1d6 + your spellcasting ability modifier Bludgeoning damage.'],
+'Mold Earth':['Manipulate dirt or stone that fits in a 5-foot cube within 30 feet: shift loose earth up to 5 feet, draw shapes or colors that last 1 hour, or turn ground into Difficult Terrain (or back to normal) for 1 hour. Up to two ongoing effects can be active at once.'],
+'Primal Savagery':['Your teeth or fingernails sharpen with primal magic for a melee spell attack against a creature within 5 feet, dealing 1d10 Acid damage on a hit before returning to normal. Damage increases by 1d10 at levels 5, 11, and 17.'],
+'Shape Water':['Manipulate water that fits in a 5-foot cube within 30 feet: move or redirect it up to 5 feet, shape and animate it for 1 hour, change its color or opacity for 1 hour, or freeze it for 1 hour if no creatures are in it. Up to two ongoing effects can be active at once.'],
+'Absorb Elements':['When you take Acid, Cold, Fire, Lightning, or Thunder damage, use your Reaction to gain Resistance to that damage type until the start of your next turn. The first time you hit with a melee attack on your next turn, the target takes an extra 1d6 damage of the triggering type.','***Using a Higher-Level Spell Slot.*** The extra damage increases by 1d6 for each slot level above 1.'],
+'Beast Bond':['Touch a friendly or Charmed beast with Intelligence 4 or higher to form a telepathic link for up to 10 minutes while you concentrate and stay within line of sight. The beast understands your simple telepathic messages and has Advantage on attack rolls against any creature within 5 feet of you that you can see.'],
+'Catapult':['Hurl an unattended object weighing 1 to 5 pounds in a straight line up to 90 feet. A creature in its path makes a Dexterity save; on a failure the object strikes it, and the object and whatever it strikes each take 3d8 Bludgeoning damage.','***Using a Higher-Level Spell Slot.*** Maximum object weight increases by 5 pounds and damage by 1d8 for each slot level above 1.'],
+'Cause Fear':['One creature you can see within 60 feet makes a Wisdom save or becomes Frightened of you for up to 1 minute while you concentrate, repeating the save at the end of each of its turns. Constructs and Undead are immune.','***Using a Higher-Level Spell Slot.*** Target one additional creature for each slot level above 1; targets must be within 30 feet of each other.'],
+'Ceremony':['A 1-hour ritual touching targets within 10 feet, choosing one rite: Atonement (restore a changed alignment, DC 20 Wisdom (Insight) check), Bless Water, Coming of Age (+1d4 to ability checks for 24 hours), Dedication (+1d4 to saves for 24 hours), Funeral Rite (a corpse cannot become Undead for 7 days), or Wedding (+2 AC for 7 days while the spouses are within 30 feet of each other).'],
+'Chaos Bolt':['Make a ranged spell attack against one creature within 120 feet. A hit deals 2d8 + 1d6 damage, and one of the d8s determines the type: 1 Acid, 2 Cold, 3 Fire, 4 Force, 5 Lightning, 6 Poison, 7 Psychic, 8 Thunder. If both d8s match, the energy leaps to another creature of your choice within 30 feet, with a new attack roll.','***Using a Higher-Level Spell Slot.*** Each target takes an extra 1d6 damage for each slot level above 1.'],
+'Earth Tremor':['Shake the ground within 10 feet of you. Each other creature there makes a Dexterity save or takes 1d6 Bludgeoning damage and falls Prone, and loose earth or stone in the area becomes Difficult Terrain until cleared.','***Using a Higher-Level Spell Slot.*** Damage increases by 1d6 for each slot level above 1.'],
+'Snare':['Spend 1 minute and 25 feet of rope to lay a nearly invisible magic trap in a 5-foot radius, lasting 8 hours. A Small, Medium, or Large creature that moves onto it makes a Dexterity save or is hoisted upside down and Restrained; it can repeat the save at the end of each turn, or a creature can free it with an action and an Intelligence (Arcana) check against your spell save DC.'],
+'Zephyr Strike':['For up to 1 minute while you concentrate, your movement does not provoke Opportunity Attacks. Once during the spell, give yourself Advantage on one weapon attack on your turn; a hit deals an extra 1d8 Force damage, and your Speed increases by 30 feet until the end of that turn.'],
+'Aganazzar’s Scorcher':['A 30-foot-long, 5-foot-wide line of flame shoots from you. Each creature in it makes a Dexterity save, taking 3d8 Fire damage on a failure or half as much on a success.','***Using a Higher-Level Spell Slot.*** Damage increases by 1d8 for each slot level above 2.'],
+'Dust Devil':['Conjure a small whirlwind in an unoccupied 5-foot cube within 60 feet for up to 1 minute while you concentrate. A creature that ends its turn within 5 feet of it makes a Strength save, taking 1d8 Bludgeoning damage and being pushed 10 feet on a failure, or half damage and no push on a success. As a Bonus Action you can move it up to 30 feet, and over loose dust or sand it creates a heavily obscured 10-foot-radius cloud.','***Using a Higher-Level Spell Slot.*** Damage increases by 1d8 for each slot level above 2.'],
+'Earthbind':['One creature you can see within 300 feet makes a Strength save or loses its Fly Speed for up to 1 minute while you concentrate. An airborne creature affected by it descends safely at 60 feet per round until it lands or the spell ends.'],
+'Healing Spirit':['Summon an intangible nature spirit into a 5-foot cube within 60 feet for up to 1 minute while you concentrate. When you or a creature you can see moves into its space for the first time on a turn or starts its turn there, you can restore 1d6 Hit Points to it (not Constructs or Undead). As a Bonus Action you can move the spirit up to 30 feet.','***Using a Higher-Level Spell Slot.*** Healing increases by 1d6 for each slot level above 2.'],
+'Maximilian’s Earthen Grasp':['A Medium hand of packed soil rises from the ground within 30 feet and grabs one creature within 5 feet of it. On a failed Strength save the target takes 2d6 Bludgeoning damage and is Restrained. As an action you can crush the restrained target (Strength save, 2d6 damage or half), or move the hand or send it after a different creature, releasing anyone held.'],
+'Pyrotechnics':['Extinguish a nonmagical flame that fits in a 5-foot cube within 60 feet and choose fireworks or smoke. Fireworks force each creature within 10 feet to make a Constitution save or be Blinded until the end of your next turn; smoke creates a heavily obscured 20-foot-radius cloud for 1 minute or until dispersed by strong wind.'],
+'Shadow Blade':['As a Bonus Action, form a blade of solidified shadow in your hand for up to 1 minute while you concentrate. It is a Simple melee weapon you are proficient with, dealing 2d8 Psychic damage, with the Finesse, Light, and Thrown (20/60) properties, and attacks with it have Advantage against targets in Dim Light or Darkness. If dropped or thrown it vanishes, and you can recreate it with a Bonus Action.','***Using a Higher-Level Spell Slot.*** Damage becomes 3d8 with a slot of level 3–4, 4d8 with a slot of level 5–6, and 5d8 with a slot of level 7 or higher.'],
+'Skywrite':['Write up to ten words made of cloud in a part of the sky you can see. The words stay for up to 1 hour while you concentrate, and a strong wind can scatter them early. This spell can be cast as a Ritual.'],
+'Snilloc’s Snowball Swarm':['A burst of magical snowballs erupts in a 5-foot-radius sphere centered on a point within 90 feet. Each creature there makes a Dexterity save, taking 3d6 Cold damage on a failure or half as much on a success.','***Using a Higher-Level Spell Slot.*** Damage increases by 1d6 for each slot level above 2.'],
+'Warding Wind':['A strong wind surrounds you in a 10-foot radius for up to 10 minutes while you concentrate. It deafens creatures in the area, snuffs unprotected flames of torch size or smaller, blows away dispersible gases and fog, makes the area Difficult Terrain for others, and imposes Disadvantage on ranged weapon attacks passing into or out of it.'],
+'Catnap':['Up to three willing creatures you can see within 30 feet fall unconscious for 10 minutes, waking early if damaged or shaken awake with an action. A target that sleeps the full duration gains the benefit of a Short Rest and cannot be affected again until it finishes a Long Rest.','***Using a Higher-Level Spell Slot.*** Target one additional willing creature for each slot level above 3.'],
+'Enemies Abound':['One creature you can see within 120 feet makes an Intelligence save or loses the ability to tell friend from foe for up to 1 minute while you concentrate, treating every creature it sees as an enemy and choosing targets at random, and it must make Opportunity Attacks it can make. It repeats the save each time it takes damage. Creatures immune to Frightened automatically succeed.'],
+'Erupting Earth':['Earth and stone burst upward in a 20-foot cube centered on a point on the ground within 120 feet. Each creature there makes a Dexterity save, taking 3d12 Bludgeoning damage on a failure or half as much on a success, and the ground becomes Difficult Terrain until cleared.','***Using a Higher-Level Spell Slot.*** Damage increases by 1d12 for each slot level above 3.'],
+'Flame Arrows':['Touch a quiver of arrows or bolts. Up to twelve pieces drawn from it deal an extra 1d6 Fire damage when they hit with a ranged weapon attack, for up to 1 hour while you concentrate.','***Using a Higher-Level Spell Slot.*** Two additional pieces of ammunition are affected for each slot level above 3.'],
+'Life Transference':['Sacrifice your own vitality to heal another creature you can see within 30 feet. You take 4d8 Necrotic damage, and the target regains Hit Points equal to twice the Necrotic damage you took.','***Using a Higher-Level Spell Slot.*** The damage increases by 1d8 for each slot level above 3.'],
+'Melf’s Minute Meteors':['Create six tiny meteors that orbit you for up to 10 minutes while you concentrate. When you cast it, and as a Bonus Action on later turns, send one or two meteors to points within 120 feet; each explodes, and creatures within 5 feet make a Dexterity save, taking 2d6 Fire damage on a failure or half on a success.','***Using a Higher-Level Spell Slot.*** Create two additional meteors for each slot level above 3.'],
+'Summon Lesser Demons':['Call demons from the Abyss into spaces you can see within 60 feet for up to 1 hour while you concentrate: two of Challenge Rating 1 or lower, four of Challenge Rating 1/2 or lower, or eight of Challenge Rating 1/4 or lower. They are hostile to everyone and attack the nearest non-demons. You may draw a blood circle that the demons cannot cross or attack into.','***Using a Higher-Level Spell Slot.*** Twice as many demons with a level 6–7 slot, and three times as many with a level 8–9 slot.'],
+'Thunder Step':['Teleport to an unoccupied space you can see within 90 feet, bringing carried objects and optionally one willing creature of your size or smaller within 5 feet. A thunderous boom follows, and each creature within 10 feet of the space you left makes a Constitution save, taking 3d10 Thunder damage on a failure or half on a success.','***Using a Higher-Level Spell Slot.*** Damage increases by 1d10 for each slot level above 3.'],
+'Tidal Wave':['A wave of water crashes down on an area up to 30 feet long, 10 feet wide, and 10 feet tall within 120 feet. Each creature there makes a Dexterity save, taking 4d8 Bludgeoning damage and falling Prone on a failure, or half damage and no knockdown on a success. The water then spreads out and extinguishes unprotected flames in the area and within 30 feet of it.'],
+'Tiny Servant':['Animate one Tiny nonmagical object for 8 hours as a Tiny Construct (Armor Class 15, 10 Hit Points, Speed 30 feet and Climb 30 feet, slam +5, 1d4 + 3 Bludgeoning). Command it with a Bonus Action while it is within 120 feet.','***Using a Higher-Level Spell Slot.*** Animate two additional objects for each slot level above 3.'],
+'Wall of Sand':['Raise a wall of swirling sand on the ground within 90 feet, up to 30 feet long, 10 feet high, and 10 feet thick, for up to 10 minutes while you concentrate. It blocks line of sight but not movement; creatures inside are Blinded and spend 3 feet of movement per foot moved.'],
+'Wall of Water':['Create a wall of water on the ground within 60 feet for up to 10 minutes while you concentrate: up to 30 feet long, 10 feet high, and 1 foot thick, or a ring up to 20 feet in diameter and 20 feet high. Its space is Difficult Terrain, ranged weapon attacks through it have Disadvantage, Fire damage passing through is halved, and Cold damage freezes sections (Armor Class 5, 15 Hit Points each).'],
+'Elemental Bane':['One creature you can see within 90 feet makes a Constitution save or is afflicted for up to 1 minute while you concentrate. Choose Acid, Cold, Fire, Lightning, or Thunder: the target loses Resistance to that type, and the first time each turn it takes damage of that type it takes an extra 2d6 damage of that type.','***Using a Higher-Level Spell Slot.*** Target one additional creature for each slot level above 4.'],
+'Find Greater Steed':['Summon a loyal spirit mount in the form of a griffon, pegasus, peryton, dire wolf, rhinoceros, or saber-toothed tiger, as a Celestial, Fey, or Fiend. You control it in combat, share a telepathic bond within 1 mile, and can extend spells that target only you to it while mounted. It vanishes at 0 Hit Points and returns when you cast the spell again; you cannot have this mount and a Find Steed mount at the same time.'],
+'Guardian of Nature':['As a Bonus Action, transform for up to 1 minute while you concentrate into one of two forms. Primal Beast: +10 feet Speed, Darkvision 120 feet, Advantage on Strength-based attacks, and +1d6 Force damage on melee weapon hits. Great Tree: 10 Temporary Hit Points, Advantage on Constitution saves, Advantage on Dexterity-based and Wisdom-based attacks, and the ground within 15 feet is Difficult Terrain for enemies while you stand on it.'],
+'Shadow of Moil':['Flame-like shadows shroud you for up to 1 minute while you concentrate, making you Heavily Obscured, dimming light within 10 feet, and giving you Resistance to Radiant damage. Whenever a creature within 10 feet hits you with an attack, the shadows deal 2d8 Necrotic damage to it.'],
+'Sickening Radiance':['Dim greenish light fills a 30-foot-radius sphere within 120 feet for up to 10 minutes while you concentrate. A creature that enters it for the first time on a turn or starts its turn there makes a Constitution save or takes 4d10 Radiant damage and gains one level of Exhaustion, and it glows so it cannot benefit from being Invisible. The Exhaustion fades when the spell ends.'],
+'Storm Sphere':['A 20-foot-radius sphere of whirling storm appears within 150 feet for up to 1 minute while you concentrate. Creatures in it when it appears or that end their turn there make a Strength save or take 2d6 Bludgeoning damage, and its space is Difficult Terrain. As a Bonus Action, fire a lightning bolt at a creature within 60 feet of the center (ranged spell attack, Advantage if the target is inside) for 4d6 Lightning damage.','***Using a Higher-Level Spell Slot.*** Both damage rolls increase by 1d6 for each slot level above 4.'],
+'Summon Greater Demon':['Summon one demon of Challenge Rating 5 or lower within 60 feet for up to 1 hour while you concentrate. It obeys your verbal commands until it succeeds on a Charisma save at the end of its turn (Disadvantage if you speak its true name), after which it attacks the nearest non-demons. A blood circle keeps it from crossing or attacking into it.','***Using a Higher-Level Spell Slot.*** The maximum Challenge Rating increases by 1 for each slot level above 4.'],
+'Watery Sphere':['Conjure a sphere of water with a 5-foot radius within 90 feet for up to 1 minute while you concentrate. Creatures in its space make a Strength save or are Restrained and engulfed, repeating the save at the end of their turns; it can hold four Medium or smaller creatures or one Large creature. As an action you can move it up to 30 feet, carrying restrained creatures.'],
+'Control Winds':['Take control of the air in a 100-foot cube within 300 feet for up to 1 hour while you concentrate, choosing gusts, a downdraft, or an updraft, and switching effects with an action. Gusts can hinder ranged attacks and slow movement against the wind, a downdraft can knock flying creatures Prone, and an updraft halves falling damage and boosts vertical jumps by 10 feet.'],
+'Danse Macabre':['Raise up to five Small or Medium corpses within 60 feet as Zombies or Skeletons under your control for up to 1 hour while you concentrate. Each gains a bonus to attack and damage rolls equal to your spellcasting ability modifier, and you command them with a Bonus Action.','***Using a Higher-Level Spell Slot.*** Animate two additional corpses for each slot level above 5.'],
+'Dawn':['A 30-foot-radius, 40-foot-high cylinder of sunlight appears within 60 feet for up to 1 minute while you concentrate. Each creature in it when it appears or that ends its turn there makes a Constitution save, taking 4d10 Radiant damage on a failure or half on a success. As a Bonus Action you can move the cylinder up to 60 feet.'],
+'Enervation':['A tendril of darkness touches one creature you can see within 60 feet, which makes a Dexterity save. On a failure it takes 4d8 Necrotic damage, and you can use your action on later turns to deal 4d8 Necrotic damage to it again automatically while you concentrate for up to 1 minute; on a success it takes 2d8 and the spell ends. You regain Hit Points equal to half the Necrotic damage it takes.','***Using a Higher-Level Spell Slot.*** Damage increases by 1d8 for each slot level above 5.'],
+'Far Step':['As a Bonus Action, teleport up to 60 feet to an unoccupied space you can see. While you concentrate, for up to 1 minute, you can teleport this way again as a Bonus Action on each of your turns.'],
+'Holy Weapon':['As a Bonus Action, imbue a weapon you touch with holy power for up to 1 hour while you concentrate. It sheds light, counts as magical, and deals an extra 2d8 Radiant damage on a hit. As a Bonus Action you can end the spell to burst with radiance: creatures of your choice within 30 feet make a Constitution save, taking 4d8 Radiant damage and being Blinded for 1 minute on a failure, or half damage on a success.'],
+'Immolation':['Flames engulf one creature you can see within 90 feet. It makes a Dexterity save, taking 8d6 Fire damage on a failure or half on a success; on a failure it keeps burning, taking 4d6 Fire damage at the end of each of its turns until it succeeds on the save. A target killed by this spell is reduced to ash.'],
+'Infernal Calling':['Over 1 minute, summon a devil of Challenge Rating 6 or lower within 90 feet for up to 1 hour while you concentrate. The devil is unfriendly and obeys only if it wishes or if you win a contested Charisma check against its Insight, made with Advantage if you know its true name. A devil’s talisman lets you summon that devil at Challenge Rating 7 or lower and command it freely.','***Using a Higher-Level Spell Slot.*** The maximum Challenge Rating increases by 1 for each slot level above 5.'],
+'Maelstrom':['A swirling pool of water 5 feet deep fills a 30-foot radius on the ground or water within 120 feet for up to 1 minute while you concentrate. The area is Difficult Terrain, and a creature that starts its turn there makes a Strength save or takes 6d6 Bludgeoning damage and is pulled 10 feet toward the center.'],
+'Negative Energy Flood':['Send negative energy at one creature you can see within 60 feet. Unless it is Undead, it makes a Constitution save, taking 5d12 Necrotic damage on a failure or half on a success, and a creature killed by it rises as a Zombie at the start of your next turn. An Undead target instead gains Temporary Hit Points equal to half of 5d12.'],
+'Skill Empowerment':['Touch one willing creature and grant it Expertise in one skill it is proficient in, doubling its Proficiency Bonus for that skill for up to 1 hour while you concentrate. The skill cannot already benefit from Expertise or a similar effect.'],
+'Transmute Rock':['Transform a 40-foot cube of stone or mud within 120 feet until dispelled. Rock to mud: the ground becomes deep mud that costs 4 feet per foot moved, and creatures there make a Strength save or become Restrained; mud falling from a ceiling deals 4d8 Bludgeoning damage on a failed Dexterity save. Mud to rock: mud turns to soft stone, and creatures in it make a Dexterity save or become Restrained (DC 20 Strength check, Armor Class 15, 25 Hit Points).'],
+'Wall of Light':['A wall of bright light up to 60 feet long, 10 feet high, and 5 feet thick appears within 120 feet for up to 10 minutes while you concentrate. Creatures in it when it appears make a Constitution save, taking 4d8 Radiant damage and being Blinded on a failure or half damage on a success, and a creature that ends its turn in it takes 4d8 Radiant damage. As an action you can fire a beam (ranged spell attack, 4d8 Radiant damage), shortening the wall by 10 feet.','***Using a Higher-Level Spell Slot.*** Damage increases by 1d8 for each slot level above 5.'],
+'Wrath of Nature':['Rouse nature in a 60-foot cube within 120 feet for up to 1 minute while you concentrate. Grass and undergrowth become Difficult Terrain for enemies, enemies within 10 feet of a tree make a Dexterity save at the start of your turn or take 4d6 Slashing damage, roots can Restrain one creature at the end of your turn on a failed Strength save, and as a Bonus Action a rock can make a ranged spell attack for 3d8 Bludgeoning damage and possibly knock a target Prone.'],
+'Bones of the Earth':['Raise up to six stone pillars, each 5 feet across and up to 30 feet tall, from ground you can see within 120 feet. A Medium or smaller creature under a pillar makes a Dexterity save or is lifted; if a ceiling blocks the pillar, a creature on it takes 6d6 Bludgeoning damage and is Restrained. Each pillar has Armor Class 5 and 30 Hit Points.','***Using a Higher-Level Spell Slot.*** Create two additional pillars for each slot level above 6.'],
+'Create Homunculus':['Over 1 hour, cut yourself for 2d4 Piercing damage that cannot be reduced and shape a loyal homunculus construct that dies if you die. After a Long Rest you can give it Hit Points by lowering your Hit Point maximum by the same amount, up to half your Hit Dice. You can have only one homunculus at a time.'],
+'Druid Grove':['Ward an outdoor or underground area from 30 to 90 feet on a side for 24 hours, choosing friends or a password that are immune. Effects can include thick fog, grasping undergrowth, up to four awakened trees as guardians, gusts of wind, Spike Growth, and Wind Walls. Casting it in the same place daily for a year makes it last until dispelled.'],
+'Investiture of Flame':['Wreathe yourself in flames for up to 10 minutes while you concentrate. You are Immune to Fire and Resistant to Cold, creatures that move within 5 feet of you or end their turn there take 1d10 Fire damage, and as an action you can create a 15-foot line of fire (Dexterity save, 4d8 Fire damage or half).'],
+'Investiture of Ice':['Cover yourself in ice for up to 10 minutes while you concentrate. You are Immune to Cold and Resistant to Fire, ignore Difficult Terrain from ice or snow, and the ground within 10 feet of you is Difficult Terrain for others. As an action you can breathe a 15-foot cone (Constitution save, 4d6 Cold damage or half, and Speed halved on a failure).'],
+'Investiture of Stone':['Spread stone across your body for up to 10 minutes while you concentrate. You have Resistance to nonmagical Bludgeoning, Piercing, and Slashing damage, ignore Difficult Terrain of earth or stone, and can move through solid earth or stone as if it were air. As an action you can cause a small earthquake in a 15-foot radius (Dexterity save or Prone).'],
+'Investiture of Wind':['Surround yourself with whirling wind for up to 10 minutes while you concentrate. Ranged weapon attacks against you have Disadvantage, and you gain a Fly Speed of 60 feet. As an action you can create a 15-foot cube of wind within 60 feet (Constitution save, 2d10 Bludgeoning damage or half, and Large or smaller creatures that fail are pushed up to 10 feet).'],
+'Mental Prison':['One creature you can see within 60 feet makes an Intelligence save. It takes 5d10 Psychic damage either way; on a failure it is Restrained inside an illusion only it perceives and cannot see or hear beyond, and if it moves out, attacks through, or reaches through the illusion it takes 10d10 Psychic damage and the spell ends. Creatures immune to Charmed automatically succeed.'],
+'Primordial Ward':['For up to 1 minute while you concentrate, you have Resistance to Acid, Cold, Fire, Lightning, and Thunder damage. When you take one of those damage types, you can use your Reaction to gain Immunity to it, including against the triggering damage; the Resistances then end and the spell ends at the end of your next turn.'],
+'Scatter':['Teleport up to five creatures of your choice that you can see within 30 feet to unoccupied spaces you can see within 120 feet, on the ground or a floor. An unwilling creature can resist with a Wisdom save.'],
+'Soul Cage':['As a Reaction when a Humanoid you can see within 60 feet dies, trap its soul in a tiny silver cage for 8 hours. You can exploit the soul up to six times: regain 2d8 Hit Points, ask it a question it must answer truthfully, gain Advantage on your next attack roll, ability check, or save, or view a place it saw in life. The dead Humanoid cannot be revived while its soul is trapped.'],
+'Tenser’s Transformation':['For up to 10 minutes while you concentrate you cannot cast spells, but you gain 50 Temporary Hit Points, Advantage on attacks with Simple and Martial weapons, an extra 2d12 Force damage on weapon hits, proficiency with all armor, shields, and weapons, proficiency in Strength and Constitution saves, and Extra Attack. When the spell ends, make a DC 15 Constitution save or gain one level of Exhaustion.'],
+'Crown of Stars':['Seven motes of starlight orbit your head for 1 hour. As a Bonus Action, send one mote at a creature or object within 120 feet with a ranged spell attack, dealing 4d12 Radiant damage on a hit; the spell ends when the last mote is spent.','***Using a Higher-Level Spell Slot.*** Create two additional motes for each slot level above 7.'],
+'Power Word Pain':['Speak a word of power at one creature you can see within 60 feet. If it has 100 Hit Points or fewer and is not immune to Charmed, it suffers crippling pain: Speed no higher than 10 feet, Disadvantage on attack rolls, ability checks, and saves other than Constitution, and a Constitution save is required to cast a spell. It can repeat a Constitution save at the end of each of its turns to end the pain.'],
+'Temple of the Gods':['Over 1 hour, raise a temple of opaque magical force up to 120 feet on each side for 24 hours. Chosen creature types (Celestials, Elementals, Fey, Fiends, or Undead) must succeed on a Charisma save to enter and subtract 1d4 from d20 rolls inside, divination sensors cannot appear inside, and creatures healed by spells inside regain extra Hit Points equal to your Wisdom modifier. Casting it on the same spot daily for a year makes it permanent.'],
+'Whirlwind':['A whirlwind 10 feet in radius and 30 feet high appears on the ground within 300 feet for up to 1 minute while you concentrate, and you can move it up to 30 feet with an action. A creature makes a Dexterity save when it first enters on a turn, taking 10d6 Bludgeoning damage on a failure or half on a success, and a Large or smaller creature that fails must succeed on a Strength save or be Restrained in the whirlwind.'],
+'Abi-Dalzim’s Horrid Wilting':['Draw the moisture from every creature in a 30-foot cube within 150 feet. Each makes a Constitution save, taking 12d8 Necrotic damage on a failure or half on a success. Constructs and Undead are unaffected, plants and Water Elementals have Disadvantage on the save, and nonmagical plants that are not creatures wither and die.'],
+'Illusory Dragon':['Create a Huge shadowy dragon within 120 feet for up to 1 minute while you concentrate. Enemies that see it appear make a Wisdom save or are Frightened of it for 1 minute. As a Bonus Action move it up to 60 feet and have it breathe a 60-foot cone: creatures make an Intelligence save, taking 7d6 damage of a chosen type (Acid, Cold, Fire, Lightning, Necrotic, or Poison) on a failure or half on a success.'],
+'Maddening Darkness':['Magical darkness fills a 60-foot-radius sphere within 150 feet for up to 10 minutes while you concentrate; Darkvision cannot pierce it, and light from spells of level 8 or lower cannot illuminate it. A creature that starts its turn inside makes a Wisdom save, taking 8d8 Psychic damage on a failure or half on a success.'],
+'Mighty Fortress':['Over 1 minute, raise a stone fortress on a clear 120-foot square within 1 mile, with four turrets, connecting walls, and a three-story keep, furnished and staffed by 100 invisible servants. It stands for 7 days, or becomes permanent if cast on the same spot every 7 days for a year.'],
+'Invulnerability':['For up to 10 minutes while you concentrate, you are Immune to all damage.'],
+'Mass Polymorph':['Transform up to ten creatures you can see within 120 feet into beasts for up to 1 hour while you concentrate; unwilling targets can resist with a Wisdom save. Each takes a beast form of Challenge Rating no higher than its own, keeps its Hit Points, and gains Temporary Hit Points equal to the beast’s Hit Points, reverting when those Temporary Hit Points run out.'],
+'Psychic Scream':['Blast the minds of up to ten creatures of your choice that you can see within 90 feet. Each makes an Intelligence save, taking 14d6 Psychic damage and being Stunned on a failure, or half damage on a success. A Stunned target repeats the save at the end of each of its turns. Creatures with Intelligence 2 or lower are unaffected.']
+};
+
+const XGE_SUM = {
+'Control Flames':'Shape a small nonmagical flame: expand, extinguish, brighten, dim, recolor, or animate simple shapes in it.',
+'Create Bonfire':'Create a 5-foot bonfire; creatures there make a Dexterity save or take Fire damage when it appears, when they enter it, or when they end their turn there.',
+'Frostbite':'One creature makes a Constitution save or takes Cold damage and has Disadvantage on its next weapon attack.',
+'Gust':'Push a Medium or smaller creature up to 5 feet on a failed Strength save, shove a light object, or make a harmless breeze.',
+'Infestation':'One creature makes a Constitution save or takes Poison damage and moves 5 feet in a random direction.',
+'Magic Stone':'Imbue up to three pebbles; a thrown or slung pebble is a ranged spell attack dealing 1d6 plus your spellcasting modifier Bludgeoning damage.',
+'Mold Earth':'Move loose earth, draw shapes or colors on dirt or stone, or turn ground into Difficult Terrain or back to normal.',
+'Primal Savagery':'Make a melee spell attack with magically sharpened teeth or nails, dealing Acid damage on a hit.',
+'Shape Water':'Move, shape, recolor, or freeze a small amount of water.',
+'Absorb Elements':'Reaction when you take Acid, Cold, Fire, Lightning, or Thunder damage: gain Resistance to it, and your next melee hit deals extra damage of that type.',
+'Beast Bond':'Telepathically link with a friendly beast, which gains Advantage on attacks against creatures within 5 feet of you.',
+'Catapult':'Hurl an unattended object; a creature in its path makes a Dexterity save or is struck, and both take Bludgeoning damage.',
+'Cause Fear':'One creature makes a Wisdom save or is Frightened of you, repeating the save at the end of each of its turns.',
+'Ceremony':'A 1-hour ritual performing one rite: atonement, bless water, coming of age, dedication, funeral rite, or wedding.',
+'Chaos Bolt':'Ranged spell attack dealing 2d8 + 1d6 damage of a random type; if both d8s match, it can leap to another creature.',
+'Earth Tremor':'Creatures within 10 feet make a Dexterity save or take Bludgeoning damage and fall Prone; loose ground becomes Difficult Terrain.',
+'Snare':'Lay a hidden magic trap that hoists a creature upside down and Restrains it on a failed Dexterity save.',
+'Zephyr Strike':'Your movement does not provoke Opportunity Attacks, and once you gain Advantage on a weapon attack that deals extra Force damage and increases your Speed by 30 feet.',
+'Aganazzar’s Scorcher':'A 30-foot line of flame; creatures in it make a Dexterity save, taking Fire damage or half as much.',
+'Dust Devil':'A small whirlwind that damages and pushes creatures ending their turn near it on a failed Strength save; move it as a Bonus Action.',
+'Earthbind':'One creature makes a Strength save or loses its Fly Speed and descends safely.',
+'Healing Spirit':'A nature spirit heals creatures that enter or start their turn in its space, and you can move it as a Bonus Action.',
+'Maximilian’s Earthen Grasp':'An earthen hand grabs a creature, dealing Bludgeoning damage and Restraining it on a failed Strength save.',
+'Pyrotechnics':'Extinguish a flame to create fireworks that can Blind nearby creatures or a cloud of thick smoke.',
+'Shadow Blade':'Create a shadow blade that deals Psychic damage, with Advantage against targets in Dim Light or Darkness.',
+'Skywrite':'Write up to ten words of cloud in the sky for up to 1 hour.',
+'Snilloc’s Snowball Swarm':'A burst of snowballs in a 5-foot radius; creatures make a Dexterity save, taking Cold damage or half as much.',
+'Warding Wind':'A strong wind around you deafens, snuffs small flames, hinders ranged attacks, and is Difficult Terrain for others.',
+'Catnap':'Up to three willing creatures sleep for 10 minutes and gain the benefit of a Short Rest.',
+'Enemies Abound':'One creature makes an Intelligence save or treats all creatures as enemies, choosing targets at random.',
+'Erupting Earth':'Earth erupts in a 20-foot cube; creatures make a Dexterity save, taking Bludgeoning damage or half, and the area becomes Difficult Terrain.',
+'Flame Arrows':'Up to twelve arrows or bolts from a quiver deal extra Fire damage on a hit.',
+'Life Transference':'Take Necrotic damage to heal another creature for twice that amount.',
+'Melf’s Minute Meteors':'Orbiting meteors you hurl as a Bonus Action; each explodes for Fire damage on a failed Dexterity save, or half.',
+'Summon Lesser Demons':'Summon hostile demons that attack the nearest non-demons.',
+'Thunder Step':'Teleport up to 90 feet, possibly with one ally; creatures near where you left make a Constitution save, taking Thunder damage or half.',
+'Tidal Wave':'A wave in an area; creatures make a Dexterity save, taking Bludgeoning damage and falling Prone, or half damage.',
+'Tiny Servant':'Animate a Tiny object as a servant construct you command with a Bonus Action.',
+'Wall of Sand':'A wall of sand that blocks sight; creatures inside are Blinded and move slowly.',
+'Wall of Water':'A wall of water that is Difficult Terrain, hinders ranged attacks, and halves Fire damage passing through it.',
+'Elemental Bane':'One creature fails a Constitution save and loses Resistance to a chosen element, taking extra damage of that type once per turn.',
+'Find Greater Steed':'Summon a loyal flying or powerful mount that you control and share spells with while mounted.',
+'Guardian of Nature':'Transform into a Primal Beast or Great Tree, gaining combat benefits for the duration.',
+'Shadow of Moil':'Shadows Heavily Obscure you and give Radiant Resistance; creatures within 10 feet that hit you take Necrotic damage.',
+'Sickening Radiance':'A 30-foot-radius sphere; creatures entering or starting their turn there make a Constitution save or take Radiant damage and gain Exhaustion.',
+'Storm Sphere':'A storm sphere damages creatures inside on a failed Strength save, and you can fire lightning bolts from it as a Bonus Action.',
+'Summon Greater Demon':'Summon a demon that obeys you until it succeeds on a Charisma save.',
+'Watery Sphere':'A sphere of water that Restrains creatures on a failed Strength save; move it as an action.',
+'Control Winds':'Control wind in a 100-foot cube: gusts, a downdraft, or an updraft.',
+'Danse Macabre':'Animate up to five corpses as Skeletons or Zombies that add your spellcasting modifier to their attacks.',
+'Dawn':'A cylinder of sunlight; creatures in it make a Constitution save, taking Radiant damage or half, and you can move it as a Bonus Action.',
+'Enervation':'A draining tendril deals Necrotic damage and heals you for half; on a failed Dexterity save you can keep draining it on later turns.',
+'Far Step':'Teleport up to 60 feet as a Bonus Action, and again on later turns while you concentrate.',
+'Holy Weapon':'A weapon deals extra Radiant damage; end the spell to burst with radiance that can Blind nearby creatures.',
+'Immolation':'One creature makes a Dexterity save, taking heavy Fire damage or half, and keeps burning on a failure.',
+'Infernal Calling':'Summon a devil that must be persuaded or coerced to obey you.',
+'Maelstrom':'A whirlpool that is Difficult Terrain; creatures starting their turn there make a Strength save or take Bludgeoning damage and are pulled inward.',
+'Negative Energy Flood':'One creature makes a Constitution save, taking Necrotic damage or half; a creature killed by it rises as a Zombie.',
+'Skill Empowerment':'Give a willing creature Expertise in one skill it is proficient in.',
+'Transmute Rock':'Turn rock into mud that can Restrain creatures, or mud into stone that can trap them.',
+'Wall of Light':'A wall of light that deals Radiant damage and can Blind; fire beams from it as an action.',
+'Wrath of Nature':'Animate plants and rocks in a 60-foot cube to hinder, damage, and Restrain your enemies.',
+'Bones of the Earth':'Raise stone pillars that can lift creatures or crush them against a ceiling.',
+'Create Homunculus':'Create a loyal homunculus construct, sacrificing some of your Hit Point maximum to strengthen it.',
+'Druid Grove':'Ward a natural area with fog, grasping plants, awakened trees, and other protective effects.',
+'Investiture of Flame':'Gain Fire Immunity, Cold Resistance, burn nearby creatures, and create a line of fire.',
+'Investiture of Ice':'Gain Cold Immunity, Fire Resistance, icy Difficult Terrain around you, and a freezing cone.',
+'Investiture of Stone':'Gain Resistance to nonmagical weapon damage, move through earth and stone, and knock creatures Prone with a small earthquake.',
+'Investiture of Wind':'Gain a Fly Speed, Disadvantage on ranged attacks against you, and a cube of wind that damages and pushes.',
+'Mental Prison':'One creature takes Psychic damage and, on a failed Intelligence save, is Restrained in an illusion that hurts it if it breaks free.',
+'Primordial Ward':'Resistance to Acid, Cold, Fire, Lightning, and Thunder; use a Reaction to become Immune to one of them.',
+'Scatter':'Teleport up to five creatures to spaces within 120 feet; unwilling creatures can resist with a Wisdom save.',
+'Soul Cage':'Trap the soul of a dying Humanoid and exploit it up to six times to heal, question it, gain Advantage, or spy.',
+'Tenser’s Transformation':'Become a martial powerhouse with Temporary Hit Points, extra Force damage, and Extra Attack, but you cannot cast spells.',
+'Crown of Stars':'Seven orbiting motes; as a Bonus Action send one at a target with a ranged spell attack for Radiant damage.',
+'Power Word Pain':'A creature with 100 Hit Points or fewer suffers crippling pain that slows it and hinders its rolls.',
+'Temple of the Gods':'Conjure a temple that bars chosen creature types and boosts healing inside.',
+'Whirlwind':'A whirlwind deals Bludgeoning damage on a failed Dexterity save and can Restrain Large or smaller creatures.',
+'Abi-Dalzim’s Horrid Wilting':'Creatures in a 30-foot cube make a Constitution save, taking heavy Necrotic damage or half.',
+'Illusory Dragon':'A shadowy dragon can Frighten enemies and breathe a cone that deals damage of a chosen type on a failed Intelligence save.',
+'Maddening Darkness':'Magical darkness fills a 60-foot-radius sphere; creatures starting their turn inside make a Wisdom save, taking Psychic damage or half.',
+'Mighty Fortress':'Raise a stone fortress with a keep and invisible servants for 7 days.',
+'Invulnerability':'You are Immune to all damage while you concentrate, for up to 10 minutes.',
+'Mass Polymorph':'Transform up to ten creatures into beasts; unwilling creatures can resist with a Wisdom save.',
+'Psychic Scream':'Up to ten creatures make an Intelligence save, taking heavy Psychic damage and being Stunned, or half damage.'
+};
+
+
+(function(){
+  const ST = " Source: Xanathar's Guide to Everything.";
+  const F = (lvl,name,act,sum)=>({lvl,name,act,sum:sum+ST});
+
+  /* ---- 1. Subclasses: 27 non-2024 Xanathar's subclasses (features gained at level 1 or 2 in 2014 are listed at level 3, matching 2024 subclass timing) ---- */
+  const XGE_SUBS = {
+    'path-of-the-ancestral-guardian':{name:'Path of the Ancestral Guardian',cls:'barbarian',src:XGE_SRC,feats:[
+      F(3,'Ancestral Protectors','','While you Rage, the first creature you hit with an attack on your turn is hindered by spectral warriors until the start of your next turn: it has Disadvantage on attack rolls against anyone other than you, and a creature other than you that it hits has Resistance to that attack’s damage.'),
+      F(6,'Spirit Shield','R','While raging, when another creature you can see within 30 feet takes damage, use your Reaction to reduce that damage by 2d6 (3d6 at level 10, 4d6 at level 14).'),
+      F(10,'Consult the Spirits','','Cast Augury or Clairvoyance without a spell slot or Material components, using Wisdom; Clairvoyance summons an invisible ancestral spirit instead of a sensor. Once per Short or Long Rest.'),
+      F(14,'Vengeful Ancestors','','When you use Spirit Shield to reduce an attack’s damage, the attacker takes Force damage equal to the damage prevented.')
+    ],spells:{}},
+    'path-of-the-storm-herald':{name:'Path of the Storm Herald',cls:'barbarian',src:XGE_SRC,feats:[
+      F(3,'Storm Aura','B','While raging, emanate a 10-foot aura (save DC 8 + Proficiency Bonus + Constitution modifier), activated when you enter your Rage and again as a Bonus Action. Desert: other creatures in the aura take 2 Fire damage (3 at level 5, 4 at level 10, 5 at level 15, 6 at level 20). Sea: one creature you can see in the aura makes a Dexterity save, taking 1d6 Lightning damage on a failure or half on a success (2d6 at level 10, 3d6 at level 15, 4d6 at level 20). Tundra: chosen creatures in the aura gain 2 Temporary Hit Points (3 at level 5, 4 at level 10, 5 at level 15, 6 at level 20). Change your environment whenever you gain a Barbarian level.'),
+      F(6,'Storm Soul','A','Desert: Resistance to Fire damage, ignore extreme heat, and ignite a flammable unattended object as an Action. Sea: Resistance to Lightning damage, breathe underwater, and a Swim Speed of 30 feet. Tundra: Resistance to Cold damage, ignore extreme cold, and freeze a 5-foot cube of water as an Action.'),
+      F(10,'Shielding Storm','','Each creature of your choice in your Storm Aura gains the damage Resistance from your Storm Soul.'),
+      F(14,'Raging Storm','R','Desert: Reaction after a creature in your aura hits you with an attack to force a Dexterity save or deal Fire damage equal to half your Barbarian level. Sea: Reaction when you hit a creature in your aura to force a Strength save or knock it Prone. Tundra: when your aura activates, one creature you can see in it makes a Strength save or has its Speed reduced to 0 until the start of your next turn.')
+    ],spells:{}},
+
+    'college-of-swords':{name:'College of Swords',cls:'bard',src:XGE_SRC,feats:[
+      F(3,'Bonus Proficiencies','','Gain proficiency with Medium armor and Scimitars, and use any Simple or Martial melee weapon you are proficient with as a spellcasting focus for your Bard spells.'),
+      F(3,'Fighting Style','','Choose Dueling (+2 damage with a one-handed melee weapon while holding no other weapon) or Two-Weapon Fighting (add your ability modifier to the damage of your second attack).'),
+      F(3,'Blade Flourish','','When you take the Attack action, your Speed increases by 10 feet until the end of the turn, and when a weapon attack from that action hits, you can expend one Bardic Inspiration use for one flourish: Defensive (extra damage equal to the roll, and add the roll to your Armor Class until your next turn), Slashing (extra damage equal to the roll to the target and another creature within 5 feet), or Mobile (extra damage equal to the roll, push the target up to 5 feet plus the roll, and move up to your Speed to within 5 feet of it as a Reaction). Once per turn.'),
+      F(6,'Extra Attack','','Attack twice instead of once whenever you take the Attack action on your turn.'),
+      F(14,'Master’s Flourish','','When you use a Blade Flourish, roll a d6 and use it instead of expending a Bardic Inspiration use.')
+    ],spells:{}},
+    'college-of-whispers':{name:'College of Whispers',cls:'bard',src:XGE_SRC,feats:[
+      F(3,'Psychic Blades','','When you hit a creature with a weapon attack, expend one Bardic Inspiration use to deal an extra 2d6 Psychic damage (3d6 at level 5, 5d6 at level 10, 8d6 at level 15). Once per round on your turn.'),
+      F(3,'Words of Terror','','After speaking alone with a Humanoid for at least 1 minute, it makes a Wisdom save against your spell save DC or is Frightened of you or another creature of your choice for 1 hour. Once per Short or Long Rest.'),
+      F(6,'Mantle of Whispers','R','When a Humanoid dies within 30 feet, use your Reaction to capture its shadow. As an Action, take on its appearance for 1 hour and gain the information it would share with a casual acquaintance, with a +5 bonus on your Charisma (Deception) check against Insight. Once per Short or Long Rest.'),
+      F(14,'Shadow Lore','A','Whisper to one creature within 30 feet; it makes a Wisdom save or is Charmed by you for 8 hours, believing you know its most mortifying secret.')
+    ],spells:{}},
+
+    'forge-domain':{name:'Forge Domain',cls:'cleric',src:XGE_SRC,feats:[
+      F(3,'Bonus Proficiencies','','Gain proficiency with Heavy armor and Smith’s Tools.'),
+      F(3,'Blessing of the Forge','','At the end of a Long Rest, touch one nonmagical suit of armor or Simple or Martial weapon; it becomes magical, granting +1 Armor Class or +1 to attack and damage rolls, until the end of your next Long Rest.'),
+      F(3,'Artisan’s Blessing (Channel Divinity)','','Conduct a 1-hour ritual to create a nonmagical item that includes metal and is worth no more than 100 gp, laying out metal of equal value.'),
+      F(6,'Soul of the Forge','','Gain Resistance to Fire damage, and +1 Armor Class while wearing Heavy armor.'),
+      F(7,'Blessed Strikes (Divine Strike)','','Once on each of your turns when you hit with a weapon attack, deal an extra 1d8 Fire damage (2d8 at level 14).'),
+      F(17,'Saint of Forge and Fire','','Gain Immunity to Fire damage, and while wearing Heavy armor, Resistance to nonmagical Bludgeoning, Piercing, and Slashing damage.')
+    ],spells:{3:['Identify','Searing Smite','Heat Metal','Magic Weapon'],5:['Elemental Weapon','Protection from Energy'],7:['Fabricate','Wall of Fire'],9:['Animate Objects','Creation']}},
+    'grave-domain':{name:'Grave Domain',cls:'cleric',src:XGE_SRC,feats:[
+      F(3,'Circle of Mortality','B','When you roll dice to restore Hit Points to a creature at 0 Hit Points, use the highest possible result for each die. You also learn Spare the Dying, which has a range of 30 feet for you and can be cast as a Bonus Action.'),
+      F(3,'Eyes of the Grave','A','As an Action, sense the location of any Undead within 60 feet that is not behind Total Cover or protected from Divination, until the end of your next turn. Wisdom modifier times per Long Rest (minimum once).'),
+      F(3,'Path to the Grave (Channel Divinity)','A','As an Action, curse one creature you can see within 30 feet until the end of your next turn; the next time you or an ally hits it with an attack, it has Vulnerability to all of that attack’s damage.'),
+      F(6,'Sentinel at Death’s Door','R','When you or a creature you can see within 30 feet suffers a Critical Hit, use your Reaction to turn it into a normal hit. Wisdom modifier times per Long Rest (minimum once).'),
+      F(7,'Blessed Strikes (Potent Spellcasting)','','Add your Wisdom modifier to the damage you deal with any Cleric cantrip.'),
+      F(17,'Keeper of Souls','','When an enemy you can see dies within 60 feet, you or a creature of your choice within 60 feet regains Hit Points equal to the enemy’s number of Hit Dice. Once per turn.')
+    ],spells:{3:['Bane','False Life','Gentle Repose','Ray of Enfeeblement'],5:['Revivify','Vampiric Touch'],7:['Blight','Death Ward'],9:['Antilife Shell','Raise Dead']}},
+
+    'circle-of-dreams':{name:'Circle of Dreams',cls:'druid',src:XGE_SRC,feats:[
+      F(3,'Balm of the Summer Court','B','You have a pool of d6s equal to your Druid level. As a Bonus Action, spend up to half your Druid level of them to heal one creature you can see within 120 feet for the total rolled, and give it 1 Temporary Hit Point per die spent. Regained on a Long Rest.'),
+      F(6,'Hearth of Moonlight and Shadow','','At the start of a Short or Long Rest, create an invisible 30-foot-radius sphere; you and your allies inside gain +5 to Dexterity (Stealth) and Wisdom (Perception) checks, and open flames inside are not visible outside.'),
+      F(10,'Hidden Paths','B','As a Bonus Action, teleport up to 60 feet to an unoccupied space you can see, or as an Action teleport a willing creature you touch up to 30 feet. Wisdom modifier times per Long Rest (minimum once).'),
+      F(14,'Walker in Dreams','','When you finish a Short Rest, cast Dream (with you as the messenger), Scrying, or Teleportation Circle (to the last place you finished a Long Rest on this plane) without a slot or Material components. Once per Long Rest.')
+    ],spells:{}},
+    'circle-of-the-shepherd':{name:'Circle of the Shepherd',cls:'druid',src:XGE_SRC,feats:[
+      F(3,'Speech of the Woods','','Learn Sylvan, and beasts can understand your speech while you can interpret their sounds and motions.'),
+      F(3,'Spirit Totem','B','As a Bonus Action, summon a spirit within 60 feet with a 30-foot-radius aura for 1 minute, movable up to 60 feet as a Bonus Action. Bear: chosen creatures gain Temporary Hit Points equal to 5 + Druid level, and you and allies have Advantage on Strength checks and saves. Hawk: as a Reaction, grant Advantage on an attack roll against a target in the aura, and Advantage on Perception. Unicorn: Advantage on checks to detect creatures in the aura, and when you cast a healing spell with a slot, chosen creatures in the aura regain Hit Points equal to your Druid level. Once per Short or Long Rest.'),
+      F(6,'Mighty Summoner','','Beasts and Fey you summon or create with a spell gain 2 extra Hit Points per Hit Die, and their natural weapon damage counts as magical.'),
+      F(10,'Guardian Spirit','','A Beast or Fey you summoned or created with a spell that ends its turn in your Spirit Totem aura regains Hit Points equal to half your Druid level.'),
+      F(14,'Faithful Summons','','If you drop to 0 Hit Points or are Incapacitated against your will, gain the effect of Conjure Animals as a level 9 slot, summoning four beasts of Challenge Rating 2 or lower that protect you for 1 hour without Concentration. Once per Long Rest.')
+    ],spells:{}},
+
+    'arcane-archer':{name:'Arcane Archer',cls:'fighter',src:XGE_SRC,feats:[
+      F(3,'Arcane Archer Lore','','Gain proficiency in Arcana or Nature, and learn the Prestidigitation or Druidcraft cantrip.'),
+      F(3,'Arcane Shot','','Learn two Arcane Shot options (more at levels 7, 10, 15, and 18; all improve at level 18). Once per turn when you fire an arrow from a Shortbow or Longbow as part of the Attack action, apply one option. Two uses per Short or Long Rest. Save DC 8 + Proficiency Bonus + Intelligence modifier. Options: Banishing, Beguiling, Bursting, Enfeebling, Grasping, Piercing, Seeking, and Shadow Arrow.'),
+      F(7,'Curving Shot & Magic Arrow','B','Your nonmagical arrows count as magical. When you miss with a magic arrow, use a Bonus Action to reroll the attack against a different target within 60 feet of the original.'),
+      F(15,'Ever-Ready Shot','','When you roll Initiative with no Arcane Shot uses left, regain one use.')
+    ],spells:{}},
+    'cavalier':{name:'Cavalier',cls:'fighter',src:XGE_SRC,feats:[
+      F(3,'Bonus Proficiency & Born to the Saddle','','Gain proficiency in Animal Handling, History, Insight, Performance, or Persuasion, or learn one language. Advantage on saves to avoid falling off your mount, land on your feet if you fall 10 feet or less, and mount or dismount for 5 feet of movement.'),
+      F(3,'Unwavering Mark','B','When you hit with a melee weapon attack, mark the creature until the end of your next turn; while within 5 feet of you it has Disadvantage on attacks against others. If a marked creature damages someone other than you, on your next turn you can make a special melee attack against it as a Bonus Action with Advantage and extra damage equal to half your Fighter level, Strength modifier times per Long Rest (minimum once).'),
+      F(7,'Warding Maneuver','R','When you or a creature within 5 feet is hit by an attack, roll 1d8 as a Reaction while wielding a melee weapon or shield and add it to the target’s Armor Class against that attack; if it still hits, the target has Resistance to its damage. Constitution modifier times per Long Rest (minimum once).'),
+      F(10,'Hold the Line','','Creatures provoke an Opportunity Attack from you when they move 5 feet or more while within your reach, and a hit reduces the target’s Speed to 0 until the end of the turn.'),
+      F(15,'Ferocious Charger','','If you move at least 10 feet straight toward a creature and hit it, it makes a Strength save (DC 8 + Proficiency Bonus + Strength modifier) or falls Prone. Once per turn.'),
+      F(18,'Vigilant Defender','R','In combat, gain a special Reaction on every creature’s turn except yours, usable only for an Opportunity Attack, and not on a turn when you use your normal Reaction.')
+    ],spells:{}},
+    'samurai':{name:'Samurai',cls:'fighter',src:XGE_SRC,feats:[
+      F(3,'Bonus Proficiency','','Gain proficiency in History, Insight, Performance, or Persuasion, or learn one language.'),
+      F(3,'Fighting Spirit','B','As a Bonus Action, gain Advantage on weapon attack rolls until the end of the turn and 5 Temporary Hit Points (10 at level 10, 15 at level 15). Three uses per Long Rest.'),
+      F(7,'Elegant Courtier','','Add your Wisdom modifier to Charisma (Persuasion) checks, and gain proficiency in Wisdom saves (or Intelligence or Charisma saves if you already have it).'),
+      F(10,'Tireless Spirit','','When you roll Initiative with no Fighting Spirit uses left, regain one use.'),
+      F(15,'Rapid Strike','','When you take the Attack action and have Advantage on an attack against a target, forgo the Advantage to make one additional weapon attack against that target. Once per turn.'),
+      F(18,'Strength before Death','R','When damage reduces you to 0 Hit Points without killing you outright, use your Reaction to delay falling Unconscious and immediately take an extra turn. Once per Long Rest.')
+    ],spells:{}},
+
+    'way-of-the-drunken-master':{name:'Way of the Drunken Master',cls:'monk',src:XGE_SRC,feats:[
+      F(3,'Bonus Proficiencies','','Gain proficiency in Performance and Brewer’s Supplies if you lack them.'),
+      F(3,'Drunken Technique','','Whenever you use Flurry of Blows, you gain the benefit of the Disengage action and your Speed increases by 10 feet until the end of the turn.'),
+      F(6,'Tipsy Sway','R','Stand up from Prone for 5 feet of movement. When a creature misses you with a melee attack, spend 1 Focus Point as a Reaction to make the attack hit another creature of your choice within 5 feet of you.'),
+      F(11,'Drunkard’s Luck','','When you make an ability check, attack roll, or save with Disadvantage, spend 2 Focus Points to cancel the Disadvantage.'),
+      F(17,'Intoxicated Frenzy','','When you use Flurry of Blows, make up to three additional attacks with it (up to five total), as long as each Flurry of Blows attack targets a different creature.')
+    ],spells:{}},
+    'way-of-the-kensei':{name:'Way of the Kensei',cls:'monk',src:XGE_SRC,feats:[
+      F(3,'Path of the Kensei','B','Choose two Kensei weapons (one melee, one ranged; Simple or Martial without Heavy or Special, and the Longbow is allowed), gaining proficiency and treating them as Monk weapons; choose another at levels 6, 11, and 17. Agile Parry: if you make an Unarmed Strike as part of the Attack action while holding a melee Kensei weapon, gain +2 Armor Class until your next turn. Kensei’s Shot: as a Bonus Action, ranged Kensei weapon hits deal an extra 1d4 damage this turn. Gain proficiency with Calligrapher’s Supplies or Painter’s Supplies.'),
+      F(6,'One with the Blade','','Kensei weapon attacks count as magical, and once per turn when you hit with a Kensei weapon you can spend 1 Focus Point to deal extra damage equal to your Martial Arts die.'),
+      F(11,'Sharpen the Blade','B','As a Bonus Action, spend up to 3 Focus Points to give a touched Kensei weapon a bonus to attack and damage rolls equal to the points spent for 1 minute.'),
+      F(17,'Unerring Accuracy','','Once per turn when you miss with a Monk weapon attack, reroll it.')
+    ],spells:{}},
+    'way-of-the-sun-soul':{name:'Way of the Sun Soul',cls:'monk',src:XGE_SRC,feats:[
+      F(3,'Radiant Sun Bolt','B','Gain a ranged spell attack with a 30-foot range that deals Radiant damage equal to your Martial Arts die plus Dexterity, usable for any attack of the Attack action. After using it with the Attack action, spend 1 Focus Point to make the attack twice as a Bonus Action.'),
+      F(6,'Searing Arc Strike','B','After the Attack action, spend 2 Focus Points to cast Burning Hands as a Bonus Action, spending more Focus Points to raise its level, up to half your Monk level in total.'),
+      F(11,'Searing Sunburst','A','As an Action, hurl an orb up to 150 feet that bursts in a 20-foot-radius sphere; creatures make a Constitution save or take 2d6 Radiant damage, plus 2d6 per Focus Point spent (maximum 3).'),
+      F(17,'Sun Shield','R','Shed Bright Light in a 30-foot radius (toggle as a Bonus Action). When a creature hits you with a melee attack while it shines, use your Reaction to deal Radiant damage equal to 5 + your Wisdom modifier.')
+    ],spells:{}},
+
+    'oath-of-conquest':{name:'Oath of Conquest',cls:'paladin',src:XGE_SRC,feats:[
+      F(3,'Channel Divinity: Conquering Presence & Guided Strike','A','Conquering Presence: as an Action, chosen creatures you can see within 30 feet make a Wisdom save or are Frightened of you for 1 minute. Guided Strike: when you make an attack roll, gain +10 to the roll after seeing it.'),
+      F(7,'Aura of Conquest','','While you are not Incapacitated, a creature Frightened of you has its Speed reduced to 0 in your 10-foot aura and takes Psychic damage equal to half your Paladin level if it starts its turn there. Aura grows to 30 feet at level 18.'),
+      F(15,'Scornful Rebuke','','Whenever a creature hits you with an attack, it takes Psychic damage equal to your Charisma modifier (minimum 1) if you are not Incapacitated.'),
+      F(20,'Invincible Conqueror','A','As an Action, for 1 minute gain Resistance to all damage, one additional attack when you take the Attack action, and Critical Hits on a roll of 19 or 20 with melee weapon attacks. Once per Long Rest.')
+    ],spells:{3:['Armor of Agathys','Command'],5:['Hold Person','Spiritual Weapon'],9:['Bestow Curse','Fear'],13:['Dominate Beast','Stoneskin'],17:['Cloudkill','Dominate Person']}},
+    'oath-of-redemption':{name:'Oath of Redemption',cls:'paladin',src:XGE_SRC,feats:[
+      F(3,'Channel Divinity: Emissary of Peace & Rebuke the Violent','B','Emissary of Peace: as a Bonus Action, gain +5 to Charisma (Persuasion) checks for 10 minutes. Rebuke the Violent: as a Reaction after an attacker within 30 feet damages a creature other than you, it makes a Wisdom save, taking Radiant damage equal to the damage it dealt on a failure or half on a success.'),
+      F(7,'Aura of the Guardian','R','When a creature within 10 feet of you takes damage, use your Reaction to take that damage instead; it cannot be reduced. Aura grows to 30 feet at level 18.'),
+      F(15,'Protective Spirit','','If you end your turn in combat with fewer than half your Hit Points and are not Incapacitated, regain 1d6 + half your Paladin level Hit Points.'),
+      F(20,'Emissary of Redemption','','Gain Resistance to all damage dealt by other creatures, and a creature that hits you with an attack takes Radiant damage equal to half the damage you take. These benefits stop working against a creature you attack, target with a spell, or damage until you finish a Long Rest.')
+    ],spells:{3:['Sanctuary','Sleep'],5:['Calm Emotions','Hold Person'],9:['Counterspell','Hypnotic Pattern'],13:['Resilient Sphere','Stoneskin'],17:['Hold Monster','Wall of Force']}},
+
+    'horizon-walker':{name:'Horizon Walker',cls:'ranger',src:XGE_SRC,feats:[
+      F(3,'Detect Portal','A','As an Action, sense the distance and direction to the closest planar portal within 1 mile. Once per Short or Long Rest.'),
+      F(3,'Planar Warrior','B','As a Bonus Action, choose a creature you can see within 30 feet; the next time you hit it with a weapon attack this turn, all the attack’s damage becomes Force damage and it takes an extra 1d8 Force damage (2d8 at level 11).'),
+      F(7,'Ethereal Step','B','As a Bonus Action, cast Etherealness without a slot; it ends at the end of the current turn. Once per Short or Long Rest.'),
+      F(11,'Distant Strike','','When you take the Attack action, teleport up to 10 feet before each attack to an unoccupied space you can see. If you attack at least two different creatures, make one additional attack against a third creature.'),
+      F(15,'Spectral Defense','R','When you take damage from an attack, use your Reaction to gain Resistance to all of that attack’s damage on this turn.')
+    ],spells:{3:['Protection from Evil and Good'],5:['Misty Step'],9:['Haste'],13:['Banishment'],17:['Teleportation Circle']}},
+    'monster-slayer':{name:'Monster Slayer',cls:'ranger',src:XGE_SRC,feats:[
+      F(3,'Hunter’s Sense','A','As an Action, learn the damage Immunities, Resistances, and Vulnerabilities of one creature you can see within 60 feet. Wisdom modifier times per Long Rest (minimum once).'),
+      F(3,'Slayer’s Prey','B','As a Bonus Action, designate a creature you can see within 60 feet; the first time each turn you hit it with a weapon attack, it takes an extra 1d6 damage. Lasts until a Short or Long Rest or until you designate another creature.'),
+      F(7,'Supernatural Defense','','Add 1d6 to saves forced by your Slayer’s Prey target and to ability checks to escape its grapple.'),
+      F(11,'Magic-User’s Nemesis','R','When you see a creature within 60 feet casting a spell or teleporting, use your Reaction to force a Wisdom save against your spell save DC or its spell or teleport fails. Once per Short or Long Rest.'),
+      F(15,'Slayer’s Counter','R','If your Slayer’s Prey target forces you to make a save, use your Reaction to make one weapon attack against it before the save; if the attack hits, you automatically succeed on the save.')
+    ],spells:{3:['Protection from Evil and Good'],5:['Zone of Truth'],9:['Magic Circle'],13:['Banishment'],17:['Hold Monster']}},
+
+    'inquisitive':{name:'Inquisitive',cls:'rogue',src:XGE_SRC,feats:[
+      F(3,'Ear for Deceit','','When you make a Wisdom (Insight) check to tell whether a creature is lying, treat a d20 roll of 7 or lower as an 8.'),
+      F(3,'Eye for Detail','B','As a Bonus Action, make a Wisdom (Perception) check to spot a hidden creature or object, or an Intelligence (Investigation) check to find or decipher clues.'),
+      F(3,'Insightful Fighting','B','As a Bonus Action, make a Wisdom (Insight) check contested by a creature’s Charisma (Deception); on a success, you can Sneak Attack that target without Advantage (but not with Disadvantage) for 1 minute.'),
+      F(9,'Steady Eye','','Advantage on Wisdom (Perception) and Intelligence (Investigation) checks if you move no more than half your Speed on the same turn.'),
+      F(13,'Unerring Eye','A','As an Action, sense illusions, shapechangers not in their original form, and other sensory deceptions within 30 feet. Wisdom modifier times per Long Rest (minimum once).'),
+      F(17,'Eye for Weakness','','While Insightful Fighting applies to a creature, your Sneak Attack damage against it increases by 3d6.')
+    ],spells:{}},
+    'mastermind':{name:'Mastermind',cls:'rogue',src:XGE_SRC,feats:[
+      F(3,'Master of Intrigue','','Gain proficiency with the Disguise Kit, Forgery Kit, and one gaming set, learn two languages, and mimic speech patterns and accents you have heard for at least 1 minute.'),
+      F(3,'Master of Tactics','B','Use the Help action as a Bonus Action, and Help an ally attack a creature up to 30 feet away if the target can see or hear you.'),
+      F(9,'Insightful Manipulator','','After observing or interacting with a creature for at least 1 minute outside combat, learn whether it is equal, superior, or inferior to you in two of Intelligence, Wisdom, Charisma, or class levels.'),
+      F(13,'Misdirection','R','When you are targeted by an attack while a creature within 5 feet grants you cover against it, use your Reaction to make the attack target that creature instead.'),
+      F(17,'Soul of Deceit','','Your thoughts cannot be read unless you allow it, you can present false thoughts, and magic cannot force you to tell the truth or detect your lies if you choose.')
+    ],spells:{}},
+    'scout':{name:'Scout',cls:'rogue',src:XGE_SRC,feats:[
+      F(3,'Skirmisher','R','When an enemy ends its turn within 5 feet of you, use your Reaction to move up to half your Speed without provoking Opportunity Attacks.'),
+      F(3,'Survivalist','','Gain proficiency in Nature and Survival, and double your Proficiency Bonus for checks with them.'),
+      F(9,'Superior Mobility','','Your Speed increases by 10 feet, as do any Climb or Swim Speed you have.'),
+      F(13,'Ambush Master','','Advantage on Initiative rolls, and the first creature you hit during the first round of combat grants Advantage on attack rolls against it until the start of your next turn.'),
+      F(17,'Sudden Strike','B','When you take the Attack action, make one additional attack as a Bonus Action, which can benefit from Sneak Attack even if you already used it this turn, but not against the same target.')
+    ],spells:{}},
+    'swashbuckler':{name:'Swashbuckler',cls:'rogue',src:XGE_SRC,feats:[
+      F(3,'Fancy Footwork','','During your turn, a creature you make a melee attack against cannot make Opportunity Attacks against you for the rest of the turn.'),
+      F(3,'Rakish Audacity','','Add your Charisma modifier to Initiative rolls, and Sneak Attack a creature within 5 feet of you without Advantage if no other creatures are within 5 feet of you and you do not have Disadvantage.'),
+      F(9,'Panache','A','As an Action, make a Charisma (Persuasion) check contested by a creature’s Insight. A hostile creature that loses has Disadvantage on attacks against anyone but you and cannot make Opportunity Attacks against others for 1 minute; a non-hostile creature is Charmed for 1 minute.'),
+      F(13,'Elegant Maneuver','B','As a Bonus Action, gain Advantage on the next Dexterity (Acrobatics) or Strength (Athletics) check you make this turn.'),
+      F(17,'Master Duelist','','When you miss with an attack roll, reroll it with Advantage. Once per Short or Long Rest.')
+    ],spells:{}},
+
+    'divine-soul':{name:'Divine Soul',cls:'sorcerer',src:XGE_SRC,feats:[
+      F(3,'Divine Magic','','Learn spells from the Cleric list as well as the Sorcerer list. Choose an affinity and learn one extra spell: Good (Cure Wounds), Evil (Inflict Wounds), Law (Bless), Chaos (Bane), or Neutrality (Protection from Evil and Good).'),
+      F(3,'Favored by the Gods','','When you fail a save or miss with an attack roll, roll 2d4 and add it to the total. Once per Short or Long Rest.'),
+      F(6,'Empowered Healing','','When you or an ally within 5 feet rolls dice to restore Hit Points with a spell, spend 1 Sorcery Point to reroll any of those dice once. Once per turn.'),
+      F(14,'Otherworldly Wings','B','As a Bonus Action, sprout spectral wings and gain a Fly Speed of 30 feet until you dismiss them, become Incapacitated, or die.'),
+      F(18,'Unearthly Recovery','B','As a Bonus Action when you have fewer than half your Hit Points, regain Hit Points equal to half your Hit Point maximum. Once per Long Rest.')
+    ],spells:{}},
+    'shadow-magic':{name:'Shadow Magic',cls:'sorcerer',src:XGE_SRC,feats:[
+      F(3,'Eyes of the Dark','','Gain Darkvision with a range of 120 feet. You know the Darkness spell, can cast it by spending 2 Sorcery Points, and when cast that way you can see through the Darkness it creates.'),
+      F(3,'Strength of the Grave','','When damage reduces you to 0 Hit Points, make a Charisma save (DC 5 + the damage taken) to drop to 1 Hit Point instead. Does not work against Radiant damage or a Critical Hit. Once per Long Rest after a success.'),
+      F(6,'Hound of Ill Omen','B','As a Bonus Action, spend 3 Sorcery Points to summon a hound (Medium Monstrosity with Dire Wolf statistics and Temporary Hit Points equal to half your Sorcerer level) that hunts one creature within 120 feet for up to 5 minutes; while within 5 feet of its target, the target has Disadvantage on saves against your spells.'),
+      F(14,'Shadow Walk','B','While in Dim Light or Darkness, as a Bonus Action teleport up to 120 feet to an unoccupied space you can see that is also in Dim Light or Darkness.'),
+      F(18,'Umbral Form','B','As a Bonus Action, spend 6 Sorcery Points to become a shadowy form for 1 minute, gaining Resistance to all damage except Force and Radiant and moving through creatures and objects as Difficult Terrain.')
+    ],spells:{}},
+    'storm-sorcery':{name:'Storm Sorcery',cls:'sorcerer',src:XGE_SRC,feats:[
+      F(3,'Wind Speaker','','Speak, read, and write Primordial, including its Aquan, Auran, Ignan, and Terran dialects.'),
+      F(3,'Tempestuous Magic','B','Immediately before or after you cast a spell of level 1 or higher, use a Bonus Action to fly up to 10 feet without provoking Opportunity Attacks.'),
+      F(6,'Heart of the Storm','','Gain Resistance to Lightning and Thunder damage. When you cast a level 1+ spell that deals Lightning or Thunder damage, chosen creatures you can see within 10 feet take Lightning or Thunder damage equal to half your Sorcerer level.'),
+      F(6,'Storm Guide','A','As an Action, stop rain in a 20-foot radius around you, and as a Bonus Action control wind direction within 100 feet.'),
+      F(14,'Storm’s Fury','R','When hit by a melee attack, use your Reaction to deal Lightning damage equal to your Sorcerer level to the attacker, which makes a Strength save or is pushed up to 20 feet away.'),
+      F(18,'Wind Soul','A','Gain Immunity to Lightning and Thunder damage and a Fly Speed of 60 feet. As an Action, reduce your Fly Speed to 30 feet for 1 hour to give 3 + Charisma modifier creatures within 30 feet a Fly Speed of 30 feet for 1 hour. Once per Short or Long Rest.')
+    ],spells:{}},
+
+    'the-hexblade':{name:'The Hexblade',cls:'warlock',src:XGE_SRC,feats:[
+      F(3,'Hexblade’s Curse','B','As a Bonus Action, curse one creature you can see within 30 feet for 1 minute. Gain a bonus to damage rolls against it equal to your Proficiency Bonus, score a Critical Hit against it on 19 or 20, and regain Hit Points equal to your Warlock level + Charisma modifier when it dies. Once per Short or Long Rest.'),
+      F(3,'Hex Warrior','','Gain proficiency with Medium armor, Shields, and Martial weapons. After a Long Rest, touch one proficient weapon that lacks the Two-Handed property to use Charisma for its attack and damage rolls; this extends to every pact weapon you conjure.'),
+      F(6,'Accursed Specter','','When you slay a Humanoid, raise its spirit as a Specter with Temporary Hit Points equal to half your Warlock level and a bonus to attack rolls equal to your Charisma modifier, serving you until the end of your next Long Rest. Once per Long Rest.'),
+      F(10,'Armor of Hexes','R','If the target of your Hexblade’s Curse hits you with an attack, use your Reaction to roll a d6; on a 4 or higher, the attack misses.'),
+      F(14,'Master of Hexes','','When the cursed creature dies, move the curse to another creature you can see within 30 feet, without regaining Hit Points from the previous death.')
+    ],spells:{3:['Shield','Wrathful Smite','Blur','Shining Smite'],5:['Blink','Elemental Weapon'],7:['Phantasmal Killer','Staggering Smite'],9:['Banishing Smite','Cone of Cold']}},
+
+    'war-magic':{name:'War Magic',cls:'wizard',src:XGE_SRC,feats:[
+      F(3,'Arcane Deflection','R','When you are hit by an attack or fail a save, use your Reaction to gain +2 Armor Class against that attack or +4 to that save. You can then cast only cantrips until the end of your next turn.'),
+      F(3,'Tactical Wit','','Add your Intelligence modifier to Initiative rolls.'),
+      F(6,'Power Surge','','Store up to your Intelligence modifier in Power Surges (minimum one), resetting to one after a Long Rest; gain one when you end a spell with Dispel Magic or Counterspell, or when you end a Short Rest with none. Once per turn when a Wizard spell deals damage, spend one to deal extra Force damage equal to half your Wizard level.'),
+      F(10,'Durable Magic','','While concentrating on a spell, gain +2 to Armor Class and all saving throws.'),
+      F(14,'Deflecting Shroud','','When you use Arcane Deflection, up to three creatures of your choice you can see within 60 feet each take Force damage equal to half your Wizard level.')
+    ],spells:{}}
+  };
+  const subNames = new Set(Object.values(DATA.subclasses).map(s=>String(s.name).toLowerCase()));
+  Object.keys(XGE_SUBS).forEach(k=>{ if(!DATA.subclasses[k] && !subNames.has(XGE_SUBS[k].name.toLowerCase())) DATA.subclasses[k]=XGE_SUBS[k]; });
+
+
+  /* ---- 2. Species feats (15) ---- */
+  const XGE_FEATS = {
+    'Bountiful Luck':{name:'Bountiful Luck',cat:'general',src:XGE_SRC,sum:'Prerequisite: Halfling. When an ally you can see within 30 feet rolls a 1 on the d20 for an attack roll, ability check, or save, use your Reaction to let the ally reroll the die and use the new roll. You cannot use your Lucky trait before the end of your next turn.'+ST},
+    'Dragon Fear':{name:'Dragon Fear',cat:'general',src:XGE_SRC,sum:'Prerequisite: Dragonborn. Increase Strength, Constitution, or Charisma by 1 (max 20). Instead of breathing destructive energy, expend a use of Breath Weapon to roar: chosen creatures within 30 feet make a Wisdom save (DC 8 + Proficiency Bonus + Charisma modifier) or are Frightened of you for 1 minute, repeating the save when they take damage.'+ST},
+    'Dragon Hide':{name:'Dragon Hide',cat:'general',src:XGE_SRC,sum:'Prerequisite: Dragonborn. Increase Strength, Constitution, or Charisma by 1 (max 20). While not wearing armor, your Armor Class is 13 + Dexterity modifier (a Shield still works), and your retractable claws make Unarmed Strikes that deal 1d4 + Strength modifier Slashing damage.'+ST},
+    'Drow High Magic':{name:'Drow High Magic',cat:'general',src:XGE_SRC,sum:'Prerequisite: Elf (Drow). Cast Detect Magic at will, and cast Levitate and Dispel Magic each once per Long Rest without a spell slot. Charisma is your spellcasting ability for these spells.'+ST},
+    'Dwarven Fortitude':{name:'Dwarven Fortitude',cat:'general',src:XGE_SRC,sum:'Prerequisite: Dwarf. Increase Constitution by 1 (max 20). When you take the Dodge action in combat, spend one Hit Point Die to regain Hit Points equal to the roll + your Constitution modifier (minimum 1).'+ST},
+    'Elven Accuracy':{name:'Elven Accuracy',cat:'general',src:XGE_SRC,sum:'Prerequisite: Elf or Half-Elf. Increase Dexterity, Intelligence, Wisdom, or Charisma by 1 (max 20). When you have Advantage on an attack roll using Dexterity, Intelligence, Wisdom, or Charisma, reroll one of the dice once.'+ST},
+    'Fade Away':{name:'Fade Away',cat:'general',src:XGE_SRC,sum:'Prerequisite: Gnome. Increase Dexterity or Intelligence by 1 (max 20). Immediately after you take damage, use a Reaction to become Invisible until the end of your next turn or until you attack, deal damage, or force a save. Once per Short or Long Rest.'+ST},
+    'Fey Teleportation':{name:'Fey Teleportation',cat:'general',src:XGE_SRC,sum:'Prerequisite: Elf (High). Increase Intelligence or Charisma by 1 (max 20), learn Sylvan, and cast Misty Step once per Short or Long Rest without a spell slot, using Intelligence.'+ST},
+    'Flames of Phlegethos':{name:'Flames of Phlegethos',cat:'general',src:XGE_SRC,sum:'Prerequisite: Tiefling. Increase Intelligence or Charisma by 1 (max 20). Reroll any 1s on Fire damage dice of spells you cast (use the new roll). When you cast a spell that deals Fire damage, flames wreath you until the end of your next turn, shedding light, and creatures within 5 feet that hit you with a melee attack take 1d4 Fire damage.'+ST},
+    'Infernal Constitution':{name:'Infernal Constitution',cat:'general',src:XGE_SRC,sum:'Prerequisite: Tiefling. Increase Constitution by 1 (max 20), gain Resistance to Cold and Poison damage, and Advantage on saves against being Poisoned.'+ST},
+    'Orcish Fury':{name:'Orcish Fury',cat:'general',src:XGE_SRC,sum:'Prerequisite: Half-Orc. Increase Strength or Constitution by 1 (max 20). Once per Short or Long Rest, when you hit with a Simple or Martial weapon, roll one of the weapon’s damage dice again and add it as extra damage. Immediately after using Relentless Endurance, use your Reaction to make one weapon attack.'+ST},
+    'Prodigy':{name:'Prodigy',cat:'general',src:XGE_SRC,sum:'Prerequisite: Half-Elf, Half-Orc, or Human. Gain one skill proficiency, one tool proficiency, and one language, and gain Expertise in one skill you are proficient in that does not already have doubled Proficiency Bonus.'+ST},
+    'Second Chance':{name:'Second Chance',cat:'general',src:XGE_SRC,sum:'Prerequisite: Halfling. Increase Dexterity, Constitution, or Charisma by 1 (max 20). When a creature you can see hits you with an attack roll, use your Reaction to force it to reroll. Once until you roll Initiative or finish a Short or Long Rest.'+ST},
+    'Squat Nimbleness':{name:'Squat Nimbleness',cat:'general',src:XGE_SRC,sum:'Prerequisite: Dwarf or a Small race. Increase Strength or Dexterity by 1 (max 20), increase walking Speed by 5 feet, gain proficiency in Acrobatics or Athletics, and gain Advantage on Strength (Athletics) or Dexterity (Acrobatics) checks to escape a grapple.'+ST},
+    'Wood Elf Magic':{name:'Wood Elf Magic',cat:'general',src:XGE_SRC,sum:'Prerequisite: Elf (Wood). Learn one Druid cantrip, and cast Longstrider and Pass without Trace each once per Long Rest without a spell slot. Wisdom is your spellcasting ability for these spells.'+ST}
+  };
+  const featNames = new Set(Object.keys(DATA.feats).map(k=>k.toLowerCase()));
+  Object.keys(XGE_FEATS).forEach(k=>{ if(!featNames.has(k.toLowerCase())) DATA.feats[k]=XGE_FEATS[k]; });
+
+  /* ---- 3. Spells ---- */
+  const haveSp = new Set(DATA.spells.map(s=>String(s.n).toLowerCase().replace(/[^a-z]/g,'')));
+  XGE_SPELLS.forEach(s=>{
+    if(haveSp.has(s.n.toLowerCase().replace(/[^a-z]/g,''))) return;
+    DATA.spells.push(s);
+    SPELL_TEXT[DATA.spells.length-1] = XGE_SPELL_TEXT[s.n];
+    if(typeof V21_SUM!=='undefined' && !V21_SUM[s.n]) V21_SUM[s.n] = XGE_SUM[s.n];
+    haveSp.add(s.n.toLowerCase().replace(/[^a-z]/g,''));
+  });
+
+  /* ---- 4. Eldritch Invocations (12 not already in the 2024 list) ---- */
+  const XGE_INV = [
+    ['Aspect of the Moon',1,'Prerequisite: Pact of the Tome. You no longer need to sleep and cannot be forced to sleep; to gain the benefits of a Long Rest, spend all 8 hours doing light activity such as reading or keeping watch.'],
+    ['Cloak of Flies',5,'As a Bonus Action, surround yourself with a 5-foot aura of buzzing flies until you are Incapacitated or dismiss it as a Bonus Action. Advantage on Charisma (Intimidation) checks, Disadvantage on other Charisma checks, and other creatures that start their turn in the aura take Poison damage equal to your Charisma modifier (minimum 0). Once per Short or Long Rest.'],
+    ['Ghostly Gaze',7,'As an Action, see through solid objects within 30 feet (with Darkvision in that range) for 1 minute or until your Concentration ends. Once per Short or Long Rest.'],
+    ['Gift of the Ever-Living Ones',1,'Prerequisite: Pact of the Chain. While your familiar is within 100 feet of you, any dice rolled to determine Hit Points you regain are treated as having rolled their maximum.'],
+    ['Grasp of Hadar',1,'Prerequisite: Eldritch Blast cantrip. Once on each of your turns when you hit a creature with Eldritch Blast, move it up to 10 feet straight toward you.'],
+    ['Improved Pact Weapon',1,'Prerequisite: Pact of the Blade. Your pact weapon can be a spellcasting focus, gains +1 to attack and damage rolls unless it is a magic weapon that already has a bonus, and can be a Shortbow, Longbow, Light Crossbow, or Heavy Crossbow.'],
+    ['Lance of Lethargy',1,'Prerequisite: Eldritch Blast cantrip. Once on each of your turns when you hit a creature with Eldritch Blast, reduce its Speed by 10 feet until the end of your next turn.'],
+    ['Maddening Hex',5,'Prerequisite: Hex spell or a Warlock feature that curses. As a Bonus Action, deal Psychic damage equal to your Charisma modifier (minimum 1) to the cursed target and chosen creatures you can see within 5 feet of it; the target must be within 30 feet of you and visible to you.'],
+    ['Relentless Hex',7,'Prerequisite: Hex spell or a Warlock feature that curses. As a Bonus Action, teleport up to 30 feet to an unoccupied space you can see within 5 feet of the creature cursed by your Hex or a Warlock feature, if you can see it.'],
+    ['Shroud of Shadow',15,'Cast Invisibility at will without a spell slot.'],
+    ['Tomb of Levistus',5,'As a Reaction when you take damage, entomb yourself in ice until the end of your next turn, gaining 10 Temporary Hit Points per Warlock level that absorb the damage; then you have Vulnerability to Fire, Speed 0, and are Incapacitated until the ice melts. Once per Short or Long Rest.'],
+    ['Trickster’s Escape',7,'Cast Freedom of Movement on yourself once per Long Rest without a spell slot.']
+  ];
+  if(typeof CH_INV!=='undefined'){
+    const haveInv = new Set(CH_INV.map(x=>String(x[0]).toLowerCase().replace(/[^a-z]/g,'')));
+    XGE_INV.forEach(x=>{ if(!haveInv.has(x[0].toLowerCase().replace(/[^a-z]/g,''))) CH_INV.push([x[0],x[1],x[2]+ST]); });
+  }
+
+
+  /* ---- 5. Common magic items (48 not already present) ---- */
+  const M = (id,n,c,a,q,s,t,extra)=>Object.assign({id,n,c,r:'Common',a:!!a,src:XGE_SRC,s,t:t+ST}, q?{q}:{}, extra||{});
+  const XGE_MAGIC = [
+    M('armor-of-gleaming','Armor of Gleaming','Armor',false,'','This armor never gets dirty.','This armor never gets dirty.',{ap:'Any Medium or Heavy',sl:'body'}),
+    M('bead-of-nourishment','Bead of Nourishment','Wondrous Item',false,'','Dissolves on your tongue and nourishes you as much as 1 day of rations.','This spongy, flavorless bead dissolves on your tongue and provides as much nourishment as 1 day of rations.',{w:0}),
+    M('bead-of-refreshment','Bead of Refreshment','Wondrous Item',false,'','Dissolves in up to a pint of liquid, turning it into fresh, cold drinking water.','This spongy, flavorless bead dissolves in liquid and transforms up to a pint of it into fresh, cold drinking water. It has no effect on magical liquids or harmful substances such as poison.',{w:0}),
+    M('boots-of-false-tracks','Boots of False Tracks','Wondrous Item',false,'','Only Humanoids can wear them; while worn, they can leave tracks like those of another Humanoid of your size.','Only Humanoids can wear these boots. While wearing them, you can choose to have them leave tracks like those of another kind of Humanoid of your size.',{sl:'feet',w:1}),
+    M('candle-of-the-deep','Candle of the Deep','Wondrous Item',false,'','Its flame is not extinguished underwater and gives off light and heat like a normal candle.','The flame of this candle is not extinguished when immersed in water. It gives off light and heat like a normal candle.',{w:0}),
+    M('cast-off-armor','Cast-Off Armor','Armor',false,'','You can doff this armor as an Action.','You can doff this armor as an Action.',{ap:'Any Light, Medium, or Heavy',sl:'body'}),
+    M('charlatans-die','Charlatan’s Die','Wondrous Item',true,'','Whenever you roll this six-sided die, you can control which number it rolls.','Whenever you roll this six-sided die, you can control which number it rolls.',{w:0}),
+    M('cloak-of-billowing','Cloak of Billowing','Wondrous Item',false,'','While wearing it, use a Bonus Action to make the cloak billow dramatically.','While wearing this cloak, you can use a Bonus Action to make it billow dramatically.',{sl:'cloak',w:1}),
+    M('cloak-of-many-fashions','Cloak of Many Fashions','Wondrous Item',false,'','While wearing it, use a Bonus Action to change its style, color, and apparent quality; it remains a cloak.','While wearing this cloak, you can use a Bonus Action to change the style, color, and apparent quality of the garment. Its weight does not change, it cannot be anything but a cloak, and copying another magic cloak’s appearance does not grant that cloak’s properties.',{sl:'cloak',w:1}),
+    M('clockwork-amulet','Clockwork Amulet','Wondrous Item',false,'','Once per dawn, when you make an attack roll while wearing it, forgo rolling the d20 and get a 10 on the die.','This copper amulet ticks faintly. When you make an attack roll while wearing it, you can forgo rolling the d20 to get a 10 on the die. Once used, this property cannot be used again until the next dawn.',{sl:'neck',w:0}),
+    M('clothes-of-mending','Clothes of Mending','Wondrous Item',false,'','This elegant outfit of traveler’s clothes magically mends daily wear and tear.','This elegant outfit of traveler’s clothes magically mends itself to counteract daily wear and tear. Destroyed pieces cannot be repaired this way.',{w:3}),
+    M('dark-shard-amulet','Dark Shard Amulet','Wondrous Item',true,'a Warlock','Use it as a Warlock spellcasting focus, and once per Long Rest try to cast an unknown Warlock cantrip (DC 10 Intelligence (Arcana) check).','While wearing this amulet, you can use it as a spellcasting focus for your Warlock spells. You can also try to cast a Warlock cantrip you do not know by making a DC 10 Intelligence (Arcana) check; on a failure the spell fails and the action is wasted. Once per Long Rest.',{sl:'neck',w:0}),
+    M('dread-helm','Dread Helm','Wondrous Item',false,'','This fearsome steel helm makes your eyes glow red while you wear it.','This fearsome steel helm makes your eyes glow red while you wear it.',{sl:'head',w:2}),
+    M('ear-horn-of-hearing','Ear Horn of Hearing','Wondrous Item',false,'','While held to your ear, it suppresses the Deafened condition on you, letting you hear normally.','While held up to your ear, this horn suppresses the effects of the Deafened condition on you, allowing you to hear normally.',{w:0}),
+    M('enduring-spellbook','Enduring Spellbook','Wondrous Item',false,'','Cannot be damaged by fire or immersion in water, and does not deteriorate with age.','This spellbook, along with anything written on its pages, cannot be damaged by fire or immersion in water. In addition, it does not deteriorate with age.',{w:3}),
+    M('ersatz-eye','Ersatz Eye','Wondrous Item',true,'','Replaces a lost eye; while embedded, only you can remove it, and you see through it as a normal eye.','This artificial eye replaces a real one that was lost or removed. While embedded in your eye socket, it cannot be removed by anyone other than you, and you can see through it as though it were a normal eye.',{w:0}),
+    M('hat-of-vermin','Hat of Vermin','Wondrous Item',false,'','Holds 3 charges (regain all at dawn): as an Action, expend 1 charge to summon a bat, frog, or rat into the hat; it is uncontrolled and vanishes after 1 hour.','This hat has 3 charges. While holding it, use an Action to expend 1 charge and summon a bat, frog, or rat into the hat. The creature is not under your control and disappears after 1 hour or when it drops to 0 Hit Points. The hat regains all expended charges daily at dawn.',{sl:'head',w:0}),
+    M('hat-of-wizardry','Hat of Wizardry','Wondrous Item',true,'a Wizard','Use it as a Wizard spellcasting focus, and once per Long Rest try to cast an unknown Wizard cantrip (DC 10 Intelligence (Arcana) check).','While wearing this hat, you can use it as a spellcasting focus for your Wizard spells. You can also try to cast a Wizard cantrip you do not know by making a DC 10 Intelligence (Arcana) check; on a failure the spell fails and the action is wasted. Once per Long Rest.',{sl:'head',w:0}),
+    M('hewards-handy-spice-pouch','Heward’s Handy Spice Pouch','Wondrous Item',false,'','Holds 10 charges (regain 1d6 + 4 at dawn): as an Action, expend 1 charge to produce a pinch of any nonmagical food seasoning.','This belt pouch appears empty and has 10 charges. While holding it, use an Action to expend 1 charge, name any nonmagical food seasoning, and remove a pinch of it, enough for a single meal. It regains 1d6 + 4 expended charges daily at dawn.',{w:0}),
+    M('horn-of-silent-alarm','Horn of Silent Alarm','Wondrous Item',false,'','Holds 4 charges (regain 1d4 at dawn): as an Action, blow it so that only one chosen creature within 600 feet hears it.','This horn has 4 charges. When you use an Action to blow it, one creature of your choice can hear its blare if it is within 600 feet and not Deafened; no other creature hears it. It regains 1d4 expended charges daily at dawn.',{w:1}),
+    M('instrument-of-illusions','Instrument of Illusions','Wondrous Item',true,'','While playing it, create harmless illusory visual effects within 5 feet (15 feet if you are a Bard).','While you are playing this musical instrument, you can create harmless, illusory visual effects within a 5-foot-radius sphere centered on it, or 15 feet if you are a Bard. The effects end when you stop playing.',{w:2}),
+    M('instrument-of-scribing','Instrument of Scribing','Wondrous Item',true,'','Holds 3 charges (regain all at dawn): while playing it, expend 1 charge as an Action to write a magical message of up to six words within 30 feet (Bards: seven more words, optionally glowing).','This musical instrument has 3 charges. While playing it, use an Action to expend 1 charge and write a magical message of up to six words on a nonmagical object or surface within 30 feet. If you are a Bard, you can scribe seven additional words and make the message glow faintly. Dispel Magic erases it; otherwise it fades after 24 hours. It regains all expended charges daily at dawn.',{w:2}),
+    M('lock-of-trickery','Lock of Trickery','Wondrous Item',false,'','Appears to be an ordinary lock with one key; Dexterity checks to pick it have Disadvantage.','This lock appears ordinary and comes with a single key. Its tumblers magically adjust to thwart burglars, so Dexterity checks made to pick it have Disadvantage.',{w:1}),
+    M('moon-touched-sword','Moon-Touched Sword','Weapon',false,'','In darkness, the unsheathed blade sheds moonlight: Bright Light in a 15-foot radius and Dim Light for 15 feet more.','In darkness, the unsheathed blade of this sword sheds moonlight, creating Bright Light in a 15-foot radius and Dim Light for an additional 15 feet.',{ap:'Any Sword',sl:'main',w:3}),
+    M('mystery-key','Mystery Key','Wondrous Item',false,'','Has a 5 percent chance of unlocking any lock it is inserted into; once it unlocks something, it disappears.','A question mark is worked into the head of this key. It has a 5 percent chance of unlocking any lock into which it is inserted. Once it unlocks something, the key disappears.',{w:0}),
+    M('orb-of-direction','Orb of Direction','Wondrous Item',false,'','While holding it, use an Action to determine which way is north (Material Plane only).','While holding this orb, you can use an Action to determine which way is north. This property functions only on the Material Plane.',{w:1}),
+    M('orb-of-time','Orb of Time','Wondrous Item',false,'','While holding it, use an Action to learn whether it is morning, afternoon, evening, or night outside (Material Plane only).','While holding this orb, you can use an Action to determine whether it is morning, afternoon, evening, or nighttime outside. This property functions only on the Material Plane.',{w:1}),
+    M('perfume-of-bewitching','Perfume of Bewitching','Wondrous Item',false,'','One use: as an Action, apply it for 1 hour of Advantage on Charisma checks directed at Humanoids of Challenge Rating 1 or lower.','This tiny vial holds enough perfume for one use. As an Action, apply it to yourself for 1 hour; for the duration you have Advantage on all Charisma checks directed at Humanoids of Challenge Rating 1 or lower, and they are unaware of the magical influence.',{w:0}),
+    M('pipe-of-smoke-monsters','Pipe of Smoke Monsters','Wondrous Item',false,'','While smoking it, use an Action to exhale smoke shaped like a creature that fits in a 1-foot cube; it loses its shape after a few seconds.','While smoking this pipe, you can use an Action to exhale a puff of smoke shaped like a single creature small enough to fit in a 1-foot cube. The shape lasts only a few seconds.',{w:0}),
+    M('pole-of-angling','Pole of Angling','Wondrous Item',false,'','Speak a command word to turn this 10-foot pole into a fishing pole, and again to turn it back.','While holding this 10-foot pole, you can speak a command word to transform it into a fishing pole with a hook, line, and reel. Speaking the command word again changes it back.',{w:7}),
+    M('pole-of-collapsing','Pole of Collapsing','Wondrous Item',false,'','As an Action, speak a command word to collapse this 10-foot pole into a 1-foot rod, or another to restore it.','While holding this 10-foot pole, use an Action to speak a command word and collapse it into a 1-foot-long rod. Use an Action and a different command word to restore it; it extends only as far as the surrounding space allows.',{w:7}),
+    M('pot-of-awakening','Pot of Awakening','Wondrous Item',false,'','Plant an ordinary shrub in it; after 30 days the shrub becomes a friendly awakened shrub and the pot breaks.','If you plant an ordinary shrub in this 10-pound clay pot and let it grow for 30 days, the shrub becomes an awakened shrub and its roots break the pot. The shrub is friendly toward you.',{w:10}),
+    M('rope-of-mending','Rope of Mending','Wondrous Item',false,'','Cut this 50-foot rope into pieces, then use an Action and a command word to knit touching pieces back together.','You can cut this 50-foot coil of hempen rope into any number of smaller pieces, then use an Action and a command word to cause pieces in contact with each other and not otherwise in use to knit back together. It is permanently shortened if a section is lost or destroyed.',{w:10}),
+    M('ruby-of-the-war-mage','Ruby of the War Mage','Wondrous Item',true,'a Spellcaster','Attach it to a Simple or Martial weapon (10 minutes) to use that weapon as a spellcasting focus.','Press this ruby against a Simple or Martial weapon for at least 10 minutes to attach it; the weapon can then serve as a spellcasting focus for your spells. You can detach it as an Action, and it falls off if your Attunement ends.',{w:0}),
+    M('shield-of-expression','Shield of Expression','Armor',false,'','The front is shaped like a face; while bearing it, use a Bonus Action to alter the face’s expression.','The front of this shield is shaped like a face. While bearing it, you can use a Bonus Action to alter the face’s expression.',{ap:'Shield',sl:'off',w:6}),
+    M('smoldering-armor','Smoldering Armor','Armor',false,'','Wisps of harmless, odorless smoke rise from this armor while it is worn.','Wisps of harmless, odorless smoke rise from this armor while it is worn.',{ap:'Any Armor',sl:'body'}),
+    M('staff-of-adornment','Staff of Adornment','Staff',false,'','Up to three objects weighing 1 pound or less float an inch above its tip, and you can make them slowly spin.','If you place an object weighing no more than 1 pound above the tip of this staff while holding it, the object floats an inch above the tip until removed or the staff leaves your possession. Up to three objects can float there, and you can make them slowly spin.',{sl:'main',w:4}),
+    M('staff-of-birdcalls','Staff of Birdcalls','Staff',false,'','Holds 10 charges (regain 1d6 + 4 at dawn): as an Action, expend 1 charge to make a bird call heard up to 60 feet away.','This staff has 10 charges. While holding it, use an Action to expend 1 charge and create a bird call out to 60 feet, such as a finch’s chirp, raven’s caw, duck’s quack, owl’s hoot, or eagle’s shriek. It regains 1d6 + 4 expended charges daily at dawn. If you expend the last charge, roll a d20; on a 1, it bursts into feathers and is lost.',{sl:'main',w:4}),
+    M('staff-of-flowers','Staff of Flowers','Staff',false,'','Holds 10 charges (regain 1d6 + 4 at dawn): as an Action, expend 1 charge to sprout a harmless flower from soil within 5 feet or from the staff.','This staff has 10 charges. While holding it, use an Action to expend 1 charge and cause a flower to sprout from earth or soil within 5 feet of you, or from the staff itself. It regains 1d6 + 4 expended charges daily at dawn. If you expend the last charge, roll a d20; on a 1, it turns into flower petals and is lost.',{sl:'main',w:4}),
+    M('talking-doll','Talking Doll','Wondrous Item',true,'','During a Short Rest, teach it up to six phrases of up to six words, each spoken when its condition occurs within 5 feet.','While this stuffed doll is within 5 feet of you, you can spend a Short Rest telling it to say up to six phrases, none longer than six words, and setting a condition for each. Its phrases are lost when your Attunement ends.',{w:1}),
+    M('tankard-of-sobriety','Tankard of Sobriety','Wondrous Item',false,'','Drink any nonmagical alcoholic beverage from it without becoming inebriated.','You can drink ale, wine, or any other nonmagical alcoholic beverage poured into this tankard without becoming inebriated. It has no effect on magical liquids or harmful substances such as poison.',{w:1}),
+    M('unbreakable-arrow','Unbreakable Arrow','Weapon',false,'','This arrow cannot be broken, except while within an Antimagic Field.','This arrow cannot be broken, except while it is within an Antimagic Field.',{ap:'Arrow',w:0}),
+    M('veterans-cane','Veteran’s Cane','Wondrous Item',false,'','Grasp it and use a Bonus Action to speak its command word: it becomes an ordinary Longsword and ceases to be magical.','When you grasp this walking cane and use a Bonus Action to speak the command word, it transforms into an ordinary Longsword and ceases to be magical.',{w:2}),
+    M('walloping-ammunition','Walloping Ammunition','Weapon',false,'','A creature hit by this ammunition makes a DC 10 Strength save or is knocked Prone.','A creature hit by this ammunition must succeed on a DC 10 Strength saving throw or be knocked Prone.',{ap:'Any Ammunition',w:0}),
+    M('wand-of-conducting','Wand of Conducting','Wand',false,'','Holds 3 charges (regain all at dawn): as an Action, expend 1 charge to create orchestral music heard up to 60 feet away while you wave it.','This wand has 3 charges. While holding it, use an Action to expend 1 charge and create orchestral music by waving it, heard up to 60 feet away and ending when you stop waving. It regains all expended charges daily at dawn. If you expend the last charge, roll a d20; on a 1, it crumbles to dust.',{w:1}),
+    M('wand-of-pyrotechnics','Wand of Pyrotechnics','Wand',false,'','Holds 7 charges (regain 1d6 + 1 at dawn): as an Action, expend 1 charge to create a harmless burst of colored light up to 60 feet away with a loud crackle.','This wand has 7 charges. While holding it, use an Action to expend 1 charge and create a harmless burst of multicolored light at a point within 60 feet, with a crackling noise heard up to 300 feet away. It regains 1d6 + 1 expended charges daily at dawn. If you expend the last charge, roll a d20; on a 1, it erupts harmlessly and is destroyed.',{w:1}),
+    M('wand-of-scowls','Wand of Scowls','Wand',false,'','Holds 3 charges (regain all at dawn): as an Action, expend 1 charge to make a Humanoid within 30 feet scowl for 1 minute on a failed DC 10 Charisma save.','This wand has 3 charges. While holding it, use an Action to expend 1 charge and target a Humanoid you can see within 30 feet; it must succeed on a DC 10 Charisma saving throw or be forced to scowl for 1 minute. It regains all expended charges daily at dawn. If you expend the last charge, roll a d20; on a 1, it becomes a Wand of Smiles.',{w:1}),
+    M('wand-of-smiles','Wand of Smiles','Wand',false,'','Holds 3 charges (regain all at dawn): as an Action, expend 1 charge to make a Humanoid within 30 feet smile for 1 minute on a failed DC 10 Charisma save.','This wand has 3 charges. While holding it, use an Action to expend 1 charge and target a Humanoid you can see within 30 feet; it must succeed on a DC 10 Charisma saving throw or be forced to smile for 1 minute. It regains all expended charges daily at dawn.',{w:1})
+  ];
+  if(typeof MAGIC_DB!=='undefined' && Array.isArray(MAGIC_DB)){
+    const haveM = new Set(MAGIC_DB.map(x=>x.id));
+    const haveMN = new Set(MAGIC_DB.map(x=>String(x.n).toLowerCase().replace(/[^a-z]/g,'')));
+    XGE_MAGIC.forEach(item=>{
+      if(haveM.has(item.id) || haveMN.has(item.n.toLowerCase().replace(/[^a-z]/g,''))) return;
+      MAGIC_DB.push(item);
+      if(typeof MAGIC_BY_ID!=='undefined') MAGIC_BY_ID[item.id]=item;
+      if(typeof MAGIC_BY_NAME!=='undefined') MAGIC_BY_NAME[item.n.toLowerCase()]=item;
+    });
+  }
+  if(typeof ART_ITEM_RULES!=='undefined'){
+    ART_ITEM_RULES.unshift(
+      [/tankard/,'waterskin'],
+      [/talking doll|mystery key|lock of trickery|charlatan/,'wondrous'],
+      [/pipe of smoke/,'wondrous'],
+      [/ear horn/,'whistle'],
+      [/ersatz eye/,'crystal-orb'],
+      [/spice pouch/,'component-pouch'],
+      [/veteran/,'quarterstaff']
+    );
+  }
+})();
+
+
 /* ===== v21.29 / v21.30: Redesigned Add Spell picker modal (pinned ⓘ help drawer, distinct interactive Add-as buttons,
    one-tap Level chips, rich mini spell cards) + Collapsible Cantrips & Spell Level sections on the main Spells tab ===== */
 (function(){
@@ -11564,6 +12179,7 @@ const TASHA_SPELL_TEXT = {
 
   function spSourceMeta(sp){
     if(sp.src === 'TCOE') return { key:'tasha', label:'Tasha’s', search:"tasha tasha's cauldron of everything tcoe" };
+    if(sp.src === 'XGE') return { key:'xanathar', label:'Xanathar’s', search:"xanathar xanathar's guide to everything xge" };
     if(sp.src === 'PHB24') return { key:'phb24', label:'2024 PHB', search:"2024 phb player's handbook" };
     if(sp.custom) return { key:'custom', label:'Custom', search:'custom' };
     return { key:'srd', label:'', search:'srd' };
@@ -11702,6 +12318,8 @@ const TASHA_SPELL_TEXT = {
         : '<span class="asp-ic fb">' + esc(schName.slice(0,2) || '✦') + '</span>';
       const srcPill = src.key === 'tasha'
         ? '<span class="asp-pill tsrc">' + src.label + '</span>'
+        : src.key === 'xanathar'
+          ? '<span class="asp-pill xsrc">' + src.label + '</span>'
         : src.key === 'phb24'
           ? '<span class="asp-pill asp-src24">' + src.label + '</span>'
           : src.key === 'custom'
@@ -11752,7 +12370,7 @@ const TASHA_SPELL_TEXT = {
       Object.entries(LETTERS).map(([n,l]) => '<option value="' + l + '"' + (f.cls===l?' selected':'') + '>' + cap(n) + '</option>').join('');
 
     const html = '<div class="asp-top">' +
-      '<div class="asp-search"><input id="spq" placeholder="Search name, school, effect, Tasha’s…" value="' + esc(f.q) + '" data-s="ui.sp.q" class="live" data-fn="spq" aria-label="Search spells">' +
+      '<div class="asp-search"><input id="spq" placeholder="Search name, school, effect, Tasha’s, Xanathar’s…" value="' + esc(f.q) + '" data-s="ui.sp.q" class="live" data-fn="spq" aria-label="Search spells">' +
       '<select class="asp-cls" data-s="ui.sp.cls" data-fn="spq2" aria-label="Class spell list">' + clsOpts + '</select></div>' +
       '<div class="asp-modes" role="group" aria-label="Add spell as"><span class="asp-mlab">Add spell as:</span><div class="asp-seg" data-sig="' + esc(mSig) + '">' + modeHTML + '</div></div>' +
       '<div class="asp-lvls" role="group" aria-label="Filter by spell level" data-sig="' + esc(lSig) + '">' + lvlHTML + '</div></div>' +
