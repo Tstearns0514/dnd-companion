@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.34"><meta name="build-id" content="6a9444c394">
+<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.35"><meta name="build-id" content="0254886110">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -2508,6 +2508,29 @@ body[data-theme=classic] .line.ipk.src-vom,body[data-theme=classic] .inv.src-vom
 .vomtog.on .vomknob{background:#fff}
 .vomcnt{font-size:11.5px;color:var(--mut);white-space:nowrap}
 body[data-theme=classic] .vomtog.on .vomstate,body[data-theme=parchment] .vomtog.on .vomstate{background:#0f5f56;color:#fff}
+
+/* ===== v21.35: supplement book tints on Add Spell picker and main Spells tab cards ===== */
+.asp-card.src-tce{--spell-tint:color-mix(in srgb,#a855f7 13%,transparent)}
+.asp-card.src-xge{--spell-tint:color-mix(in srgb,#f59e0b 14%,transparent)}
+main .card.spcard .spr2.v21.src-tce:not(.v2126copied){--spell-tint:color-mix(in srgb,#a855f7 13%,transparent)}
+main .card.spcard .spr2.v21.src-xge:not(.v2126copied){--spell-tint:color-mix(in srgb,#f59e0b 14%,transparent)}
+body[data-theme=classic] .asp-card.src-tce,body[data-theme=parchment] .asp-card.src-tce,
+body[data-theme=classic] main .card.spcard .spr2.v21.src-tce:not(.v2126copied),body[data-theme=parchment] main .card.spcard .spr2.v21.src-tce:not(.v2126copied){--spell-tint:rgba(147,51,234,.12)}
+body[data-theme=classic] .asp-card.src-xge,body[data-theme=parchment] .asp-card.src-xge,
+body[data-theme=classic] main .card.spcard .spr2.v21.src-xge:not(.v2126copied),body[data-theme=parchment] main .card.spcard .spr2.v21.src-xge:not(.v2126copied){--spell-tint:rgba(217,119,6,.16)}
+
+.asp-card.src-tce,.asp-card.src-xge{background:linear-gradient(var(--spell-tint),var(--spell-tint)),var(--card)}
+.asp-card.is-added.src-tce,.asp-card.is-added.src-xge{background:linear-gradient(var(--spell-tint),var(--spell-tint)),linear-gradient(color-mix(in srgb,#22c55e 6%,transparent),color-mix(in srgb,#22c55e 6%,transparent)),var(--card)}
+main .card.spcard .spr2.v21.src-tce:not(.v2126copied),main .card.spcard .spr2.v21.src-xge:not(.v2126copied){background:linear-gradient(var(--spell-tint),var(--spell-tint)),linear-gradient(180deg,rgba(255,255,255,.04),rgba(0,0,0,.08)),color-mix(in srgb,var(--inp) 55%,transparent)}
+body[data-theme=classic] main .card.spcard .spr2.v21.src-tce:not(.v2126copied),body[data-theme=classic] main .card.spcard .spr2.v21.src-xge:not(.v2126copied){background:linear-gradient(var(--spell-tint),var(--spell-tint)),linear-gradient(180deg,rgba(255,255,255,.5),rgba(235,218,185,.35))}
+body[data-theme=parchment] main .card.spcard .spr2.v21.src-tce:not(.v2126copied),body[data-theme=parchment] main .card.spcard .spr2.v21.src-xge:not(.v2126copied){background:linear-gradient(var(--spell-tint),var(--spell-tint)),linear-gradient(180deg,rgba(255,255,255,.62),rgba(243,228,204,.42))}
+
+@media (hover:hover){
+ .asp-card.src-tce:hover,.asp-card.src-xge:hover{background:linear-gradient(color-mix(in srgb,var(--gold) 8%,transparent),color-mix(in srgb,var(--gold) 8%,transparent)),linear-gradient(var(--spell-tint),var(--spell-tint)),var(--card)}
+ main .card.spcard .spr2.v21.src-tce:not(.v2126copied):hover:not(:has(.v211side button:hover)),main .card.spcard .spr2.v21.src-xge:not(.v2126copied):hover:not(:has(.v211side button:hover)){background-image:linear-gradient(color-mix(in srgb,var(--gold) 10%,transparent),color-mix(in srgb,var(--gold) 10%,transparent)),linear-gradient(var(--spell-tint),var(--spell-tint));background-color:transparent}
+}
+.asp-card.src-tce:active,.asp-card.src-xge:active{background:linear-gradient(color-mix(in srgb,var(--gold) 14%,transparent),color-mix(in srgb,var(--gold) 14%,transparent)),linear-gradient(var(--spell-tint),var(--spell-tint)),var(--card)}
+main .card.spcard .spr2.v21.src-tce:not(.v2126copied):active:not(:has(.v211side button:active)),main .card.spcard .spr2.v21.src-xge:not(.v2126copied):active:not(:has(.v211side button:active)){background-image:linear-gradient(color-mix(in srgb,var(--gold) 16%,transparent),color-mix(in srgb,var(--gold) 16%,transparent)),linear-gradient(var(--spell-tint),var(--spell-tint));background-color:transparent}
 </style></head>
 <body><div id="app"></div><div id="modal"></div><div id="rollcard"></div><div id="toast"></div>
 <script type="text/plain" id="pdfjs-main">/**
@@ -13061,6 +13084,18 @@ function vomVisible(d){ return !d || d.src!=='VOM' || vomOn(); }
 function srcTint(d){ const s=d&&d.src||''; return /Tasha/i.test(s)?' src-tce':/Xanathar/i.test(s)?' src-xge':s==='VOM'?' src-vom':''; }
 function srcLabel(s){ return s==='VOM'?VOM_SRC_LABEL:(s||'SRD 5.2.1'); }
 
+/* v21.35: Tasha's spells are stored as 'TCOE' (accept 'TCE' as well). */
+function spellSrcTint(sp){
+  if(!sp) return '';
+  if(sp.src === 'TCOE' || sp.src === 'TCE') return ' src-tce';
+  if(sp.src === 'XGE') return ' src-xge';
+  return '';
+}
+{ const _sr=spellRowHtml; spellRowHtml=function(d,e,hasBook){ const h=_sr(d,e,hasBook); const tint=spellSrcTint(d);
+   if(!tint) return h;
+   const i=h.indexOf('>'); if(i<0) return h;
+   return h.slice(0,i).replace(/class="([^"]*)"/,(m,c)=>'class="'+c+tint+'"')+h.slice(i); }; }
+
 /* ===== v21.29 / v21.30: Redesigned Add Spell picker modal (pinned ⓘ help drawer, distinct interactive Add-as buttons,
    one-tap Level chips, rich mini spell cards) + Collapsible Cantrips & Spell Level sections on the main Spells tab ===== */
 (function(){
@@ -13224,7 +13259,7 @@ function srcLabel(s){ return s==='VOM'?VOM_SRC_LABEL:(s||'SRD 5.2.1'); }
           : src.key === 'custom'
             ? '<span class="asp-pill asp-srcc">' + src.label + '</span>'
             : '';
-      return '<div class="asp-card' + (added ? ' is-added' : '') + '" style="--sc:' + schCol + '">' +
+      return '<div class="asp-card' + (added ? ' is-added' : '') + spellSrcTint(s) + '" style="--sc:' + schCol + '">' +
         '<button type="button" class="asp-body" data-a="pvx" data-kind="spell" data-v="' + esc(s.n) + '" data-pick="pickspell">' +
         iconHTML +
         '<span class="asp-txt">' +
