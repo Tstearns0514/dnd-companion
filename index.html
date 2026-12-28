@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="build-id" content="fef309f4aa">
+<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.33"><meta name="build-id" content="e316fda097">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -2481,6 +2481,12 @@ main section.card.spcard.spcard-folded > .spr2,main section.card.spcard.spcard-f
 .xsrc{display:inline-block;margin-left:4px;padding:1px 6px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.02em;vertical-align:middle;line-height:1.35;color:color-mix(in srgb,#f59e0b 50%,var(--ink));background:color-mix(in srgb,#f59e0b 16%,transparent);border:1px solid color-mix(in srgb,#f59e0b 45%,var(--line))}
 .asp-tags .xsrc{margin-left:0}
 body[data-theme=classic] .xsrc,body[data-theme=parchment] .xsrc{color:#7a3e00;background:rgba(180,83,9,.12);border-color:rgba(146,64,14,.55)}
+
+/* ===== v21.33: Combined mundane and magic Weapon and Armor tabs ===== */
+.rfil-combined{margin:8px 0 6px;gap:5px}
+.rfil-combined .rf{padding:2px 9px}
+.rfil .rf.rf-mundane{border-color:var(--line);color:var(--tx);background:var(--inp)}
+.rfil .rf.rf-mundane.on{border-color:color-mix(in srgb,var(--tx) 55%,var(--line));background:color-mix(in srgb,var(--tx) 14%,var(--inp));box-shadow:0 0 0 1px color-mix(in srgb,var(--tx) 45%,var(--line)) inset}
 </style></head>
 <body><div id="app"></div><div id="modal"></div><div id="rollcard"></div><div id="toast"></div>
 <script type="text/plain" id="pdfjs-main">/**
@@ -5396,14 +5402,37 @@ function itemPicker(){ const f=S.ui.ia; if(f.pv) return renderPreview();
   const qBonus=typeof parsePlusBonus==='function'?parsePlusBonus(qRaw):0;
   const qBase=qBonus&&typeof stripBonusName==='function'?lc(stripBonusName(qRaw)):q;
   const mbonus=+f.mbonus||0;
+  /* v21.33: Weapon and Armor tabs combine standard equipment with matching magic items. */
+  const combined=f.cat==='weapon'||f.cat==='armor';
+  if(!combined&&f.r==='Mundane') f.r='all';
+  const rarity=f.r||'all';
   let rows=[]; const useMagic=f.cat==='magic'||(f.cat==='all'&&q);
   if(f.cat!=='magic'&&f.cat!=='custom'){
-    rows=mundane.filter(x=>(f.cat==='all'||x.cat===f.cat)&&(!q||lc(x.n).includes(q)||(qBonus&&qBase&&lc(x.n).includes(qBase)&&(x.kind==='weapon'||x.kind==='armor'||x.kind==='shield'))));
+    rows=mundane.filter(x=>(f.cat==='all'||x.cat===f.cat)&&(!q||lc(x.n).includes(q)||(qBonus&&qBase&&lc(x.n).includes(qBase)&&(x.kind==='weapon'||x.kind==='armor'||x.kind==='shield'))||(combined&&lc(x.s+' '+x.kind+' mundane').includes(q))));
   }
+  if(combined&&rarity!=='all'&&rarity!=='Mundane') rows=[];
   const qNorm=q.replace(/[’']/g,'');
   let mrows=[]; if(useMagic) mrows=magicPool().filter(d=>(f.r==='all'||!f.r||d.r===f.r)&&(f.mt==='all'||!f.mt||d.c===f.mt)&&(!q||lc(d.n).includes(q)||lc(d.c).includes(q)||(d.src&&(lc(d.src).includes(q)||lc(d.src).replace(/[’']/g,'').includes(qNorm)))||(d.s&&lc(d.s).includes(q)&&q.length>3))).sort((a,b)=>RARITIES.indexOf(a.r)-RARITIES.indexOf(b.r)||a.n.localeCompare(b.n));
-  const total=rows.length+mrows.length; const LIM=90; f._rq=f.q||'';
-  const effBonus=qBonus||((f.cat==='weapon'||f.cat==='armor')?mbonus:0);
+  if(combined&&rarity!=='Mundane'){
+    const clean=t=>lc(t).replace(/[’']/g,'');
+    mrows=magicPool().filter(d=>{
+      if(f.cat==='weapon'?d.c!=='Weapon':!(d.c==='Armor'||d.c==='Shield')) return false;
+      const rarities=[d.r].concat(Array.isArray(d.rl)?d.rl:[]);
+      if(rarity!=='all'&&!rarities.includes(rarity)) return false;
+      if(!q) return true;
+      const source=d.src||'SRD 5.2.1';
+      const bases=d.b&&d.b.n?d.b.n.join(' '):'';
+      const text=[d.n,d.c,d.ap||'',d.s||'',rarities.join(' '),source,bases].join(' ');
+      if(lc(text).includes(q)||(qNorm&&clean(source).includes(qNorm))||(qNorm&&clean(d.n).includes(qNorm))) return true;
+      if(qBonus&&qBase){
+        const bonus=+d.pl||parsePlusBonus(d.n);
+        if(bonus===qBonus&&lc([d.n,d.c,d.ap||'',bases].join(' ')).includes(qBase)) return true;
+      }
+      return false;
+    }).sort((a,b)=>RARITIES.indexOf(a.r)-RARITIES.indexOf(b.r)||a.n.localeCompare(b.n));
+  }
+  const total=rows.length+mrows.length; const LIM=combined?Math.max(90,total):90; f._rq=f.q||'';
+  const effBonus=combined&&rarity==='Mundane'?0:(qBonus||((f.cat==='weapon'||f.cat==='armor')?mbonus:0));
   const msrcBadge=d=>d&&d.src&&/Tasha/i.test(d.src)?' <span class="tsrc">Tasha’s</span>':d&&d.src&&/Xanathar/i.test(d.src)?' <span class="xsrc">Xanathar’s</span>':'';
   const mrender=d=>`<button class="line ipk${rcl(d.r)}" data-a="iaprev" data-k="m:${d.id}">${itemIcon({name:d.n,mag:d.id,kind:'magic'})}<span><b class="inm2">${esc(d.n)}</b> ${rlab(d.r)}${msrcBadge(d)}<small>${esc(d.c==='Wondrous Item'?'Wondrous':d.c)}${d.a?' · attunement':''} · ${esc(d.s||'')}</small></span><b>${d.w?fmtW(d.w):'—'}</b></button>`;
   const rrender=x=>{
@@ -5416,18 +5445,18 @@ function itemPicker(){ const f=S.ui.ia; if(f.pv) return renderPreview();
   const list=rows.map(rrender).concat(mrows.map(mrender)).slice(0,LIM);
   const rc=f.cat==='magic'?`<div class="rfil" role="group" aria-label="Rarity">${['all'].concat(RARITIES).map(r=>`<button class="rf${r==='all'?'':rcl(r)} ${(f.r||'all')===r?'on':''}" data-a="iarar" data-v="${r}">${r==='all'?'Any rarity':r}</button>`).join('')}</div>
      <div class="row"><select data-s="ui.ia.mt" data-fn="iaf2" aria-label="Item type"><option value="all">All types</option>${MAGIC_CATS.map(c=>`<option value="${c}" ${f.mt===c?'selected':''}>${c==='Wondrous Item'?'Wondrous items':c+'s'}</option>`).join('')}</select><span class="mut sm cnt">${mrows.length} of ${magicPool().length} magic items</span></div>`
-    :(f.cat==='weapon'||f.cat==='armor')?`<div class="pvbonus" style="margin:6px 0 8px"><span class="mut sm">Magic Bonus</span><div class="seg">${[0,1,2,3].map(v=>`<button type="button" class="${mbonus===v?'on':''}" data-a="iabonus" data-v="${v}">${v===0?'Mundane':'+'+v}</button>`).join('')}</div></div>`:'';
+    :combined?`<div class="rfil rfil-combined" role="group" aria-label="Rarity">${['all','Mundane'].concat(RARITIES).map(r=>`<button type="button" class="rf${r==='all'||r==='Mundane'?'':rcl(r)}${r==='Mundane'?' rf-mundane':''} ${rarity===r?'on':''}" aria-pressed="${rarity===r}" data-a="iarar" data-v="${r}">${r==='all'?'Any rarity':r}</button>`).join('')}</div>`+(rarity==='all'||rarity==='Mundane'?`<div class="pvbonus" style="margin:6px 0 8px"><span class="mut sm">Magic Bonus</span><div class="seg">${[0,1,2,3].map(v=>`<button type="button" class="${mbonus===v?'on':''}" data-a="iabonus" data-v="${v}">${v===0?'Mundane':'+'+v}</button>`).join('')}</div></div>`:''):'';
   const customSection=`<div class="cadd"><div class="mut sm caddh"><b>Create custom item</b></div>${customFormHTML(f.cdraft,'ia',false)}</div>`;
   modal('Add item',`<div class="row"><input id="iaq" class="live" placeholder="Search gear, weapons, Longsword +1, Shield +1…" value="${esc(f.q)}" data-s="ui.ia.q" data-fn="iaf"></div><div class="seg">${[['all','All'],['weapon','Weapon'],['armor','Armor'],['gear','Gear'],['tool','Tool'],['magic','Magic'],['custom','Custom']].map(([c,l])=>`<button class="${f.cat===c?'on':''}${c==='magic'?' mg':''}" data-a="iacat" data-v="${c}">${l}</button>`).join('')}</div>${rc}
-   ${customSection}
-   ${f.cat==='custom'?'':`<p class="mut sm">Tap an item to preview its stats, choose +1/+2/+3, and add it.</p>${list.join('')||'<p class="mut">No matches.</p>'}${total>LIM?`<p class="mut sm">Showing ${LIM} of ${total}. Refine the search or filters.</p>`:''}`}`,{kind:'itempick',full:true}); }
+   ${combined?'':customSection}
+   ${f.cat==='custom'?'':`<p class="mut sm">Tap an item to preview its stats, choose +1/+2/+3, and add it.</p>${list.join('')||'<p class="mut">No matches.</p>'}${total>LIM?`<p class="mut sm">Showing ${LIM} of ${total}. Refine the search or filters.</p>`:''}`}${combined?customSection:''}`,{kind:'itempick',full:true}); }
 window.iaf=function(){ const f=S.ui.ia; if(!f||f.pv||(f.q||'')===f._rq) return; const pos=$('#iaq').selectionStart; itemPicker(); const q=$('#iaq'); q.focus(); q.setSelectionRange(pos,pos); };
 window.iaf2=function(){ itemPicker(); };
 ACT.itemadd=()=>{ S.ui.ia={q:'',cat:'all',r:'all',mt:'all',mbonus:0,pv:null,copen:false,cdraft:defaultCustomDraft()}; itemPicker(); };
-ACT.iacat=(el)=>{ if(S.ui.ia) S.ui.ia.cdraft=readCustomForm('ia',S.ui.ia.cdraft); S.ui.ia.cat=el.dataset.v; itemPicker(); };
-ACT.iabonus=(el)=>{ S.ui.ia.mbonus=+el.dataset.v||0; itemPicker(); };
+ACT.iacat=(el)=>{ if(S.ui.ia) S.ui.ia.cdraft=readCustomForm('ia',S.ui.ia.cdraft); S.ui.ia.cat=el.dataset.v; if(S.ui.ia.r==='Mundane'&&!['weapon','armor'].includes(S.ui.ia.cat)) S.ui.ia.r='all'; itemPicker(); };
+ACT.iabonus=(el)=>{ S.ui.ia.mbonus=+el.dataset.v||0; if(S.ui.ia.mbonus&&S.ui.ia.r==='Mundane') S.ui.ia.r='all'; itemPicker(); };
 ACT.iacopen=()=>{ if(S.ui.ia) S.ui.ia.copen=!S.ui.ia.copen; };
-ACT.iarar=(el)=>{ S.ui.ia.r=el.dataset.v; itemPicker(); };
+ACT.iarar=(el)=>{ S.ui.ia.r=el.dataset.v; if(S.ui.ia.r==='Mundane') S.ui.ia.mbonus=0; itemPicker(); };
 ACT.iapick=(el)=>{ closeModal(); fire({type:'add_item',item:el.dataset.n,qty:1},{src:'manual'}); };
 /* v16: rarity picker for custom items */
 function rarityPickerHTML(pfx,val,id){ const opts=[['','Mundane (none)']].concat(RARITIES.map(r=>[r,r])); const v=RKEY[val]?val:'';
