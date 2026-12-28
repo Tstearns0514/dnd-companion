@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="build-id" content="0e2163640d">
+<html lang="en"><head><meta charset="utf-8"><meta name="build-id" content="fbe0a865bd">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -2409,6 +2409,54 @@ body[data-theme=classic] main .card.spcard .spr2.v21 .spchips .spchip.v2127learn
 
 /* ===== v21.28: Tasha's Cauldron of Everything source badge on Gear / Magic Item picker rows ===== */
 .tsrc{display:inline-block;margin-left:4px;padding:1px 6px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.02em;vertical-align:middle;line-height:1.35;color:color-mix(in srgb,#a855f7 55%,var(--ink));background:color-mix(in srgb,#a855f7 14%,transparent);border:1px solid color-mix(in srgb,#a855f7 38%,var(--line))}
+
+/* ===== v21.29: Redesigned Add Spell modal — themed header, compact Add-as pills, level chips, rich mini spell cards ===== */
+#modal[data-kind="spellpick"] .sheet.full{max-width:560px}
+#modal[data-kind="spellpick"] .sh-h.asp-hdr{background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 18%,var(--card)),color-mix(in srgb,var(--acc) 14%,var(--card2)));border-bottom:1px solid color-mix(in srgb,var(--gold) 32%,var(--line));padding:12px 14px}
+#modal[data-kind="spellpick"] .sh-h.asp-hdr h2{display:flex;align-items:center;gap:8px;font-size:17px}
+.asp-tw{display:flex;align-items:center;gap:8px;min-width:0}
+.asp-cnt{display:inline-flex;align-items:center;justify-content:center;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;font-family:var(--font);background:color-mix(in srgb,var(--gold) 18%,var(--bg2));color:var(--ink);-webkit-text-fill-color:var(--ink);border:1px solid color-mix(in srgb,var(--gold) 35%,var(--line))}
+.asp-hacts{display:flex;align-items:center;gap:6px}
+.asp-hbtn{font-size:16px;font-weight:700}
+.asp-hbtn.on{background:color-mix(in srgb,var(--gold) 24%,var(--bg2));border-color:var(--gold);color:var(--ink)}
+.asp-top{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.asp-help{padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--gold) 8%,var(--bg2));border:1px solid color-mix(in srgb,var(--gold) 28%,var(--line));font-size:12px;line-height:1.45;color:var(--ink)}
+.asp-help p{margin:0 0 6px}.asp-help p:last-child{margin-bottom:0}
+.asp-search{display:flex;gap:6px;align-items:center}
+.asp-search input{flex:1 1 auto;min-width:0;padding:8px 10px;font-size:13px}
+.asp-search .asp-cls{flex:0 0 auto;width:auto;max-width:132px;padding:8px 6px;font-size:12px}
+.asp-modes{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
+.asp-mlab{font-size:11px;font-weight:700;color:var(--mut);white-space:nowrap;flex:0 0 auto}
+.asp-seg{display:flex;flex:1 1 auto;min-width:0;gap:3px;background:var(--bg2);padding:3px;border-radius:10px;border:1px solid var(--line)}
+.asp-m{flex:0 1 auto;min-width:0;padding:5px 8px;border-radius:7px;border:1px solid transparent;background:transparent;color:var(--mut);font-size:11px;font-weight:700;line-height:1.2;text-align:center;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s,border-color .15s}
+.asp-m.is-cop{flex:1 1 auto;padding:5px 6px}
+.asp-m.on{background:color-mix(in srgb,var(--gold) 22%,var(--card));color:var(--ink);border-color:color-mix(in srgb,var(--gold) 45%,var(--line))}
+.asp-m.is-cop.on{background:color-mix(in srgb,#14b8a6 22%,var(--card));color:var(--ink);border-color:color-mix(in srgb,#14b8a6 55%,var(--line))}
+.asp-lvls{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.asp-lvls::-webkit-scrollbar{display:none}
+.asp-lc{flex:0 0 auto;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg2);color:var(--mut);font-size:12px;font-weight:700;cursor:pointer;line-height:1.2;transition:background .15s,color .15s,border-color .15s}
+.asp-lc.on{background:color-mix(in srgb,var(--gold) 24%,var(--card));color:var(--ink);border-color:color-mix(in srgb,var(--gold) 55%,var(--line))}
+.asp-list{display:flex;flex-direction:column;gap:7px}
+.asp-card{display:flex;align-items:center;gap:8px;padding:8px 9px 8px 10px;border-radius:12px;background:var(--card);border:1px solid var(--line);border-left:3.5px solid var(--sc,var(--gold));box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.asp-card.is-added{background:color-mix(in srgb,#22c55e 6%,var(--card));border-color:color-mix(in srgb,#22c55e 28%,var(--line));border-left-color:var(--sc,var(--gold))}
+.asp-body{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:9px;padding:0;margin:0;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer}
+.asp-ic{flex:0 0 40px;width:40px;height:40px;border-radius:9px;background-size:cover;background-position:center;border:1px solid color-mix(in srgb,var(--sc,var(--gold)) 42%,var(--line));background-color:color-mix(in srgb,var(--sc,var(--gold)) 14%,var(--bg2));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--ink);overflow:hidden}
+.asp-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px;text-align:left}
+.asp-name{font-size:14px;font-weight:800;color:var(--ink);line-height:1.2;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.asp-sum{font-size:11.5px;color:var(--mut);line-height:1.3;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;text-align:left}
+.asp-tags{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:1px}
+.asp-pill{display:inline-flex;align-items:center;padding:1px 6px;border-radius:999px;font-size:10px;font-weight:700;line-height:1.35;border:1px solid var(--line);background:var(--bg2);color:var(--ink)}
+.asp-lvl{background:color-mix(in srgb,var(--sc,var(--gold)) 16%,var(--bg2));border-color:color-mix(in srgb,var(--sc,var(--gold)) 40%,var(--line))}
+.asp-cast{color:var(--mut)}
+.asp-cc{background:color-mix(in srgb,#f59e0b 15%,var(--bg2));border-color:color-mix(in srgb,#f59e0b 40%,var(--line));color:color-mix(in srgb,#d97706 55%,var(--ink))}
+.asp-ri{background:color-mix(in srgb,#3b82f6 15%,var(--bg2));border-color:color-mix(in srgb,#3b82f6 40%,var(--line));color:color-mix(in srgb,#2563eb 55%,var(--ink))}
+.asp-src24{background:color-mix(in srgb,#0284c7 14%,var(--bg2));border-color:color-mix(in srgb,#0284c7 42%,var(--line));color:color-mix(in srgb,#0284c7 55%,var(--ink))}
+.asp-srcc{background:color-mix(in srgb,var(--gold) 15%,var(--bg2));border-color:color-mix(in srgb,var(--gold) 42%,var(--line))}
+.asp-tags .tsrc{margin-left:0}
+.asp-add{flex:0 0 auto;min-width:64px;padding:7px 9px;border-radius:9px;border:1px solid color-mix(in srgb,var(--gold) 55%,var(--line));background:color-mix(in srgb,var(--gold) 22%,var(--card2));color:var(--ink);font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;text-align:center;transition:background .15s,border-color .15s}
+.asp-add:active{transform:scale(.97)}
+.asp-add.added,.asp-add:disabled{background:color-mix(in srgb,#22c55e 16%,var(--bg2));border-color:color-mix(in srgb,#22c55e 45%,var(--line));color:color-mix(in srgb,#15803d 65%,var(--ink));cursor:default;opacity:1}
+.asp-empty,.asp-more{text-align:center;padding:12px 4px}
 </style></head>
 <body><div id="app"></div><div id="modal"></div><div id="rollcard"></div><div id="toast"></div>
 <script type="text/plain" id="pdfjs-main">/**
@@ -11478,5 +11526,236 @@ const TASHA_SPELL_TEXT = {
       [/tarokka/,'dice']
     );
   }
+})();
+
+/* ===== v21.29: Redesigned Add Spell picker modal — themed header, collapsible help (ⓘ),
+   compact Add-as segmented pills, one-tap Level chips, and rich mini spell cards with painted school icons ===== */
+(function(){
+  const LETTERS = {artificer:'A',bard:'B',cleric:'C',druid:'D',paladin:'P',ranger:'R',sorcerer:'S',warlock:'L',wizard:'W'};
+  const LVL_CHIP = ['Cantrip','1st','2nd','3rd','4th','5th','6th','7th','8th','9th'];
+  const SCH_COL = {Evocation:'#fb923c',Abjuration:'#60a5fa',Necromancy:'#4ade80',Illusion:'#c084fc',Conjuration:'#facc15',Divination:'#fbbf24',Enchantment:'#f472b6',Transmutation:'#2dd4bf'};
+
+  function spSumText(sp){
+    if(sp.desc) return String(sp.desc).replace(/\*+/g,'').replace(/\s+/g,' ').trim();
+    const id = spellIdByName(sp.n);
+    const arr = id != null && SPELL_TEXT[id];
+    if(Array.isArray(arr) && arr[0]) return String(arr[0]).replace(/\*+/g,'').replace(/\s+/g,' ').trim();
+    return '';
+  }
+
+  function spSourceMeta(sp){
+    if(sp.src === 'TCOE') return { key:'tasha', label:'Tasha’s', search:"tasha tasha's cauldron of everything tcoe" };
+    if(sp.src === 'PHB24') return { key:'phb24', label:'2024 PHB', search:"2024 phb player's handbook" };
+    if(sp.custom) return { key:'custom', label:'Custom', search:'custom' };
+    return { key:'srd', label:'', search:'srd' };
+  }
+
+  function spSchoolArt(sp){
+    const sch = lc(DATA.school[sp.s] || '');
+    const p = 'spell/school-' + sch + '.webp';
+    return (typeof artHas === 'function' && artHas(p)) ? p : '';
+  }
+
+  function spShortCast(t){
+    const s = String(t || 'Action');
+    const i = s.indexOf(',');
+    return i > 0 ? s.slice(0, i).trim() : s;
+  }
+
+  ACT.addspell = () => {
+    S.ui.sp = { q:'', cls:'mine', lvl:'all', sch:'all', mode:'class', bonus:false, copied:false, help:false };
+    spellPicker();
+  };
+
+  ACT.spmode = (el) => {
+    const f = S.ui.sp || (S.ui.sp = { q:'', cls:'mine', lvl:'all', mode:'class' });
+    const m = el.dataset.v || 'class';
+    f.mode = m;
+    f.bonus = (m === 'bonus');
+    f.copied = (m === 'copied');
+    spellPicker();
+  };
+
+  ACT.splvl = (el) => {
+    const f = S.ui.sp || (S.ui.sp = { q:'', cls:'mine', lvl:'all', mode:'class' });
+    f.lvl = el.dataset.v;
+    spellPicker();
+  };
+
+  ACT.sphelp = () => {
+    const f = S.ui.sp || (S.ui.sp = { q:'', cls:'mine', lvl:'all', mode:'class' });
+    f.help = !f.help;
+    spellPicker();
+  };
+
+  window.spq = function(){ spellPicker(); };
+  window.spq2 = function(){ spellPicker(); };
+
+  spellPicker = function(){
+    const ch = cur();
+    const f = S.ui.sp || (S.ui.sp = { q:'', cls:'mine', lvl:'all', mode:'class', bonus:false, copied:false, help:false });
+    if(!f.mode) f.mode = f.bonus ? 'bonus' : (f.copied ? 'copied' : 'class');
+    const ci = casterInfo(ch);
+    const maxL = Math.max(ci.maxLevel, 0);
+    const isWiz = typeof cxIsWizard === 'function' ? cxIsWizard(ch) : (ch.classes||[]).some(c=>c.id==='wizard');
+    if(f.mode === 'copied' && !isWiz){ f.mode = 'class'; f.copied = false; }
+    f.bonus = (f.mode === 'bonus');
+    f.copied = (f.mode === 'copied');
+
+    const mine = ch.classes.filter(c => getClass(c.id) && getClass(c.id).cast !== 'none').map(c => c.id);
+    const qRaw = String(f.q || '').trim();
+    const q = lc(qRaw);
+    const qNorm = q.replace(/[’']/g, '');
+
+    const scoped = allSpells().filter(s => {
+      if(f.cls === 'mine'){
+        const L = mine.map(m => LETTERS[m]).filter(Boolean);
+        if(L.length && !L.some(x => (s.c || '').includes(x)) && !s.custom) return false;
+      } else if(f.cls !== 'all' && !(s.c || '').includes(f.cls)){
+        return false;
+      }
+      if(!s.custom && ci.isCaster && s.l > maxL) return false;
+      return true;
+    });
+
+    const availLevels = [];
+    for(let l = 0; l <= (ci.isCaster ? maxL : 9); l++){
+      if(scoped.some(s => s.l === l)) availLevels.push(l);
+    }
+    if(f.lvl !== 'all' && !availLevels.includes(+f.lvl)) f.lvl = 'all';
+
+    const list = scoped.filter(s => {
+      if(f.lvl !== 'all' && s.l !== +f.lvl) return false;
+      if(q){
+        const sch = lc(DATA.school[s.s] || '');
+        const sm = spSourceMeta(s);
+        const sum = lc(spSumText(s));
+        const nameL = lc(s.n);
+        if(!nameL.includes(q) && !nameL.replace(/[’']/g,'').includes(qNorm) && !sch.includes(q) && !sm.search.includes(qNorm) && !(q.length >= 3 && sum.includes(q))) return false;
+      }
+      return true;
+    }).sort((a,b) => a.l - b.l || a.n.localeCompare(b.n));
+
+    const have = new Set(ch.spells.map(s => lc(s.name)).concat(autoSpells(ch).map(a => lc(a.name))));
+    const total = list.length;
+    const LIM = 80;
+    const shown = list.slice(0, LIM);
+
+    let helpHTML = '';
+    if(f.help){
+      const sc = typeof spellCounts === 'function' ? spellCounts(ch) : null;
+      const b = sc && sc.book ? sc.book : null;
+      const slotNote = ci.isCaster
+        ? 'Showing spells up to <b>Level ' + maxL + '</b> (your highest spell slot). Higher-level spells appear as you unlock those slots.'
+        : 'This character has no spell slots yet, so every spell level is shown.';
+      const wizNote = (isWiz && b)
+        ? '<p><b>Wizard Spellbook:</b> ' + b.n + ' spell' + (b.n===1?'':'s') + (b.n>b.max ? ' (' + b.max + ' free + ' + (b.n-b.max) + ' copied)' : '') + '. You can copy any number of spells into your Spellbook; only Prepared spells and Cantrips have limits.</p>'
+        : '';
+      helpHTML = '<div class="asp-help" role="region" aria-label="Add spell help"><p>' + slotNote + '</p>' + wizNote + '<p>Tap any spell card to read its full details first, or tap <b>+ Add</b> to add it immediately. Custom spells live in <b>Menu → Custom content</b>.</p></div>';
+    }
+
+    const modePills = [{ id:'class', label:'Class Spell' }, { id:'bonus', label:'Bonus / Feat' }];
+    if(isWiz) modePills.push({ id:'copied', label:'Copied to Spellbook' });
+
+    const cardsHTML = shown.map(s => {
+      const added = have.has(lc(s.n));
+      const schName = DATA.school[s.s] || '';
+      const schCol = SCH_COL[schName] || 'var(--gold)';
+      const artP = spSchoolArt(s);
+      const sum = spSumText(s);
+      const src = spSourceMeta(s);
+      const lvlTxt = s.l ? 'Level ' + s.l : 'Cantrip';
+      const castTxt = spShortCast(s.t);
+      const iconHTML = (artP && typeof artEl === 'function')
+        ? artEl('span', artP, 'asp-ic', '', '<span class="afb">' + esc(schName.slice(0,2)) + '</span>')
+        : '<span class="asp-ic fb">' + esc(schName.slice(0,2) || '✦') + '</span>';
+      const srcPill = src.key === 'tasha'
+        ? '<span class="asp-pill tsrc">' + src.label + '</span>'
+        : src.key === 'phb24'
+          ? '<span class="asp-pill asp-src24">' + src.label + '</span>'
+          : src.key === 'custom'
+            ? '<span class="asp-pill asp-srcc">' + src.label + '</span>'
+            : '';
+      return '<div class="asp-card' + (added ? ' is-added' : '') + '" style="--sc:' + schCol + '">' +
+        '<button type="button" class="asp-body" data-a="pvx" data-kind="spell" data-v="' + esc(s.n) + '" data-pick="pickspell">' +
+        iconHTML +
+        '<span class="asp-txt">' +
+        '<b class="asp-name">' + esc(s.n) + '</b>' +
+        (sum ? '<span class="asp-sum">' + esc(sum) + '</span>' : '') +
+        '<span class="asp-tags">' +
+        '<span class="asp-pill asp-lvl">' + lvlTxt + '</span>' +
+        '<span class="asp-pill asp-cast">' + esc(castTxt) + '</span>' +
+        (s.cc ? '<span class="asp-pill asp-cc">Concentration</span>' : '') +
+        (s.ri ? '<span class="asp-pill asp-ri">Ritual</span>' : '') +
+        srcPill +
+        '</span></span></button>' +
+        '<button type="button" class="asp-add' + (added ? ' added' : '') + '" data-a="pickspell" data-n="' + esc(s.n) + '"' + (added ? ' disabled' : '') + ' aria-label="' + (added ? 'Added' : 'Add') + ' ' + esc(s.n) + '">' + (added ? 'Added ✓' : '+ Add') + '</button>' +
+        '</div>';
+    }).join('');
+
+    const modeHTML = modePills.map(p =>
+      '<button type="button" class="asp-m' + (f.mode===p.id?' on':'') + (p.id==='copied'?' is-cop':'') + '" data-a="spmode" data-v="' + p.id + '" aria-pressed="' + (f.mode===p.id?'true':'false') + '">' + p.label + '</button>'
+    ).join('');
+
+    const lvlHTML = '<button type="button" class="asp-lc' + (f.lvl==='all'?' on':'') + '" data-a="splvl" data-v="all">All</button>' +
+      availLevels.map(l => '<button type="button" class="asp-lc' + (String(f.lvl)===String(l)?' on':'') + '" data-a="splvl" data-v="' + l + '">' + LVL_CHIP[l] + '</button>').join('');
+
+    const listInner = (cardsHTML || '<p class="mut asp-empty">No matching spells. Try clearing your search or switching to All spells.</p>') +
+      (total > LIM ? '<p class="mut sm asp-more">Showing ' + LIM + ' of ' + total + ' matches — narrow by search or level chip.</p>' : '');
+
+    // In-place update when Add Spell modal is already open — preserves #spq focus, avoids blur NotFoundError, preserves scroll
+    const existing = $('#modal');
+    if(existing && existing.classList.contains('open') && existing.dataset.kind === 'spellpick' && existing.querySelector('#splist')){
+      const cnt = existing.querySelector('.asp-cnt'); if(cnt) cnt.textContent = String(total)+(total===1?' spell':' spells');
+      const hbtn = existing.querySelector('.asp-hbtn');
+      if(hbtn){ hbtn.classList.toggle('on', !!f.help); hbtn.setAttribute('aria-expanded', f.help ? 'true' : 'false'); }
+      const hw = existing.querySelector('#asp-help-wrap'); if(hw) hw.innerHTML = helpHTML;
+      const mSig = f.mode + '|' + (isWiz ? 1 : 0);
+      const seg = existing.querySelector('.asp-seg'); if(seg && seg.dataset.sig !== mSig){ seg.dataset.sig = mSig; seg.innerHTML = modeHTML; }
+      const lSig = String(f.lvl) + '|' + availLevels.join(',');
+      const lvls = existing.querySelector('.asp-lvls'); if(lvls && lvls.dataset.sig !== lSig){ lvls.dataset.sig = lSig; lvls.innerHTML = lvlHTML; }
+      const sig = [total, q, f.cls, f.lvl, have.size, shown.map(s=>s.n+(have.has(lc(s.n))?1:0)).join(',')].join('|');
+      const sl = existing.querySelector('#splist'); if(sl && sl.dataset.sig !== sig){ sl.dataset.sig = sig; sl.innerHTML = typeof emo === 'function' ? emo(listInner) : listInner; }
+      if(typeof artScan === 'function') artScan(existing);
+      return;
+    }
+
+    const clsOpts = '<option value="mine"' + (f.cls==='mine'?' selected':'') + '>My class lists</option>' +
+      '<option value="all"' + (f.cls==='all'?' selected':'') + '>All spells</option>' +
+      Object.entries(LETTERS).map(([n,l]) => '<option value="' + l + '"' + (f.cls===l?' selected':'') + '>' + cap(n) + '</option>').join('');
+
+    const html = '<div class="asp-top"><div id="asp-help-wrap">' + helpHTML + '</div>' +
+      '<div class="asp-search"><input id="spq" placeholder="Search name, school, effect, Tasha’s…" value="' + esc(f.q) + '" data-s="ui.sp.q" class="live" data-fn="spq" aria-label="Search spells">' +
+      '<select class="asp-cls" data-s="ui.sp.cls" data-fn="spq2" aria-label="Class spell list">' + clsOpts + '</select></div>' +
+      '<div class="asp-modes" role="group" aria-label="Add spell as"><span class="asp-mlab">Add as</span><div class="asp-seg" data-sig="' + esc(f.mode + '|' + (isWiz ? 1 : 0)) + '">' + modeHTML + '</div></div>' +
+      '<div class="asp-lvls" role="group" aria-label="Filter by spell level" data-sig="' + esc(String(f.lvl) + '|' + availLevels.join(',')) + '">' + lvlHTML + '</div></div>' +
+      '<div id="splist" class="asp-list" data-sig="' + esc([total, q, f.cls, f.lvl, have.size, shown.map(s=>s.n+(have.has(lc(s.n))?1:0)).join(',')].join('|')) + '">' + listInner + '</div>';
+
+    modal('Add Spell', html, { kind:'spellpick', full:true });
+
+    const shH = $('#modal[data-kind="spellpick"] .sh-h');
+    if(shH){
+      shH.classList.add('asp-hdr');
+      const h2 = shH.querySelector('h2');
+      if(h2){ const tw=document.createElement('div'); tw.className='asp-tw'; h2.parentNode.insertBefore(tw,h2); tw.appendChild(h2); const sp=document.createElement('span'); sp.className='asp-cnt'; sp.textContent=String(total)+' spells'; tw.appendChild(sp); }
+      const closeBtn = shH.querySelector('[data-a="closemodal"]');
+      if(closeBtn){
+        const grp = document.createElement('div');
+        grp.className = 'asp-hacts';
+        const helpBtn = document.createElement('button');
+        helpBtn.type = 'button';
+        helpBtn.className = 'ib asp-hbtn' + (f.help ? ' on' : '');
+        helpBtn.dataset.a = 'sphelp';
+        helpBtn.setAttribute('aria-label', f.help ? 'Hide spell picker help' : 'Show spell picker help');
+        helpBtn.setAttribute('aria-expanded', f.help ? 'true' : 'false');
+        helpBtn.textContent = 'ⓘ';
+        closeBtn.parentNode.insertBefore(grp, closeBtn);
+        grp.appendChild(helpBtn);
+        grp.appendChild(closeBtn);
+      }
+    }
+
+    if(typeof artScan === 'function') artScan($('#modal'));
+  };
 })();
 </script></body></html>
