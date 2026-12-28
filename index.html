@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.37"><meta name="build-id" content="90c9d176e6">
+<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.38"><meta name="build-id" content="82214bd979">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -2654,6 +2654,28 @@ body[data-theme=classic] .atkd .atkd-badge.off,body[data-theme=parchment] .atkd 
 body[data-theme=classic] .mchip.mast,body[data-theme=parchment] .mchip.mast,body[data-theme=classic] .sc.mst,body[data-theme=parchment] .sc.mst{border-color:rgba(156,113,32,.55);background:rgba(222,172,66,.16);color:#6b4a12}
 body[data-theme=classic] .mchip.mast.on,body[data-theme=parchment] .mchip.mast.on,body[data-theme=classic] main .card .crow .mchip.mast.on,body[data-theme=parchment] main .card .crow .mchip.mast.on,body[data-theme=classic] .sc.mst.on,body[data-theme=parchment] .sc.mst.on{border-color:#a87a22;background:linear-gradient(180deg,#f1cf7a,#e0b454);color:#3a2604}
 body[data-theme=classic] #modal[data-kind="masteries"] .mast-card:not(.on) .mchip.mast,body[data-theme=parchment] #modal[data-kind="masteries"] .mast-card:not(.on) .mchip.mast{border-color:rgba(156,113,32,.55);background:rgba(222,172,66,.14);color:#6b4a12}
+/* ===== v21.38: Hoard Tier card + Fizban magic bonus chip ===== */
+.htier{margin:12px 0;padding:12px;border-radius:14px;border:1px solid color-mix(in srgb,#d0567a 55%,transparent);background:linear-gradient(160deg,rgba(208,86,122,.16),rgba(208,86,122,.05));}
+.htier-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.htier-l{font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:#e58aa6}
+.htier-h b{flex:1}
+.htier-r{font-size:12px;opacity:.85}
+.htier-track{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:4px 0 8px}
+.htier-step{font-size:12px;padding:4px 8px;border-radius:999px;border:1px solid rgba(160,160,180,.35);opacity:.75}
+.htier-step.done{opacity:.95;border-color:rgba(208,86,122,.5)}
+.htier-step.on{opacity:1;font-weight:700;border-color:#e0b04a;background:linear-gradient(180deg,rgba(240,196,90,.38),rgba(212,160,60,.2));box-shadow:0 0 10px -3px rgba(230,184,79,.7)}
+.htier-arrow{opacity:.5;font-size:13px}
+.htier-now,.htier-next{font-size:13px;line-height:1.4;margin:6px 0}
+.htier-acts{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.htier-up{flex:1 1 auto;min-height:44px;font-weight:700}
+.htier-back{background:none;border:none;color:inherit;opacity:.7;text-decoration:underline;font-size:13px;padding:8px 4px;cursor:pointer}
+.mchip.hmagic{border-color:#d0567a;background:rgba(208,86,122,.18);font-weight:700}
+.atkd-sp.hbreath b,.atkd-note.hbreath-dmg b{color:inherit}
+body[data-theme=classic] .htier,body[data-theme=parchment] .htier{border-color:rgba(150,50,80,.5);background:linear-gradient(160deg,rgba(190,70,105,.14),rgba(190,70,105,.04))}
+body[data-theme=classic] .htier-l,body[data-theme=parchment] .htier-l{color:#9c2f52}
+body[data-theme=classic] .htier-step.on,body[data-theme=parchment] .htier-step.on{border-color:#a87a22;background:linear-gradient(180deg,#f1cf7a,#e0b454);color:#3a2604}
+.atkd .htier{margin:10px 0}
+.atkd .htier-now{display:none}
 </style></head>
 <body><div id="app"></div><div id="modal"></div><div id="rollcard"></div><div id="toast"></div>
 <script type="text/plain" id="pdfjs-main">/**
@@ -2963,7 +2985,11 @@ function parsePlusBonus(name){
 function itemMagicBonus(it){
   if(!it) return 0;
   if(it.bonus!=null&&it.bonus!==''&&+it.bonus!==0) return +it.bonus;
-  return parsePlusBonus(it.name);
+  const nb=parsePlusBonus(it.name); if(nb) return nb;
+  /* v21.38: items whose magic definition carries a flat +N (e.g. Dragon’s Wrath Weapon tiers, Dragonlance)
+     pick it up from their database id even if they were saved before the bonus was wired (bonus stored as 0). */
+  try{ if(typeof magicDef==='function'){ const d=magicDef(it); if(d&&d.fx&&+d.fx.bonus>0&&(it.kind==='weapon'||it.kind==='armor'||it.kind==='shield')) return +d.fx.bonus; } }catch(e){}
+  return 0;
 }
 function stripBonusName(n){
   return String(n||'').replace(/^\s*\+\d\s+/,'').replace(/\s*,?\s*\+\d\s*$/,'').replace(/^(an?|the)\s+/i,'').replace(/\s*\([^)]*\)\s*$/,'').trim();
@@ -5068,14 +5094,14 @@ function statRow(k,v,cls){ return `<div class="dsr ${cls||''}"><span>${k}</span>
 function itemDetailHTML(ch,i){ migrateSlots(ch); const pv=!!i._pv; const t=itemType(i); const md=typeof magicDef==='function'?magicDef(i):null; const warns=itemWarnings(ch,i); let h='';
   const typeLbl={weapon:md?'Magic weapon':'Weapon',armor:md?'Magic armor':'Armor',shield:md?'Magic shield':'Shield',magic:'Magic item',gear:'Adventuring gear'}[t];
   const status=pv?'Preview':i.eq?`Equipped · ${esc(slotLabel(ch,i))}`:'In inventory';
-  h+=`<div class="dhero${rcl(i)}">${itemIcon(i,'xl')}<div><h3 class="dname">${esc(i.name)}${i.bonus&&!/\+\d/.test(i.name)?' <em>+'+i.bonus+'</em>':''}</h3><div class="dmeta"><span class="pill">${typeLbl}</span>${rlab(rarityOf(i))}${md&&md.src&&/Tasha/i.test(md.src)?'<span class="tsrc">Tasha’s</span>':''}${md&&md.src&&/Xanathar/i.test(md.src)?'<span class="xsrc">Xanathar’s</span>':''}${md&&md.src==='VOM'?'<span class="vsrc">Vault of Magic</span>':''}${md&&md.src&&/Fizban/i.test(md.src)?'<span class="fsrc">Fizban’s</span>':''}<span class="pill ${i.eq?'on':''}">${status}</span>${i.qty>1&&!pv?`<span class="pill">×${i.qty}</span>`:''}</div></div></div>`;
+  h+=`<div class="dhero${rcl(i)}">${itemIcon(i,'xl')}<div><h3 class="dname">${esc(i.name)}${(()=>{const mb=typeof itemMagicBonus==='function'?itemMagicBonus(i):(+i.bonus||0); return mb&&!/\+\d/.test(i.name)?' <em>+'+mb+'</em>':'';})()}</h3><div class="dmeta"><span class="pill">${typeLbl}</span>${rlab(rarityOf(i))}${md&&md.src&&/Tasha/i.test(md.src)?'<span class="tsrc">Tasha’s</span>':''}${md&&md.src&&/Xanathar/i.test(md.src)?'<span class="xsrc">Xanathar’s</span>':''}${md&&md.src==='VOM'?'<span class="vsrc">Vault of Magic</span>':''}${md&&md.src&&/Fizban/i.test(md.src)?'<span class="fsrc">Fizban’s</span>':''}<span class="pill ${i.eq?'on':''}">${status}</span>${i.qty>1&&!pv?`<span class="pill">×${i.qty}</span>`:''}</div></div></div>`;
   if(!pv){ const hasImg=typeof itemCustomImg==='function'&&!!itemCustomImg(i); h+=`<div class="ipic-bar"><input type="file" id="ie_img_file" accept="image/*" style="display:none" data-id="${i.id}"><button type="button" class="btn sm" data-a="ieimgpick">Upload picture</button>${hasImg?`<button type="button" class="btn sm" data-a="ieimgclear" data-id="${i.id}">Remove picture</button>`:''}</div>`; }
    { const rr=rarityOf(i); const att=(md&&md.a)||i.attReq; h+=`<div class="drar${rcl(i)}"><span><b>Rarity:</b> <em class="drv">${rr?esc(rr):'Common (mundane)'}</em></span>${att?`<span class="datt">&nbsp;·&nbsp; Requires attunement${md&&md.q?(/^by\b/i.test(md.q.trim())?' '+esc(md.q.trim()):' by '+esc(md.q.trim())):''}</span>`:''}</div>`; }
   if(warns.length) h+=`<div class="gwarn">${warns.map(w=>`<div>⚠ ${esc(w)}</div>`).join('')}</div>`;
   if(t==='weapon'){ const w=wpnDefOf(i); const a=w?weaponAttack(ch,i.customStats?i:Object.assign({},i,{ref:w.n}),false):null; if(w&&a){
     const a2=w.v?weaponAttack(ch,Object.assign({},i,{ref:w.n}),true):null;
     h+=`<section class="dsec"><h4>For ${esc(ch.name)}</h4><div class="dbig"><div><small>To hit</small><b>${sgn(a.atk)}</b></div><div><small>Damage</small><b>${a.dice}${a.dmgBonus?sgn(a.dmgBonus):''}</b><em>${esc(w.t)}</em></div>${a2?`<div><small>Two-handed</small><b>${a2.dice}${a2.dmgBonus?sgn(a2.dmgBonus):''}</b><em>${esc(w.t)}</em></div>`:''}</div>
-      <p class="mut sm">${ABN[a.ab]} modifier ${sgn(abMod(ch,a.ab))}${a.prof?' + Proficiency '+sgn(profBonus(ch)):' (not proficient: no Proficiency Bonus)'}${i.bonus?' + magic '+sgn(+i.bonus):''}${hasFeat(ch,'Archery')&&w.rg==='R'?' + Archery +2':''}</p></section>`;
+      <p class="mut sm">${ABN[a.ab]} modifier ${sgn(abMod(ch,a.ab))}${a.prof?' + Proficiency '+sgn(profBonus(ch)):' (not proficient: no Proficiency Bonus)'}${(()=>{const mb=typeof itemMagicBonus==='function'?itemMagicBonus(i):(+i.bonus||0); return mb?' + magic '+sgn(mb):'';})()}${hasFeat(ch,'Archery')&&w.rg==='R'?' + Archery +2':''}</p></section>`;
     if(md) h+=magicDetailHTML(ch,i,md);
     h+=`<section class="dsec"><h4>Weapon stats (SRD 5.2)</h4><div class="dsl2">${statRow('Damage',`${esc(w.d)} ${esc(w.t)}${w.v?` (${esc(w.v)} two-handed)`:''}`)}${statRow('Category',`${w.cat==='S'?'Simple':'Martial'} ${w.rg==='R'?'ranged':'melee'} weapon`)}${statRow('Range',w.thr?`Thrown ${esc(w.thr)} ft`:w.rg==='R'?esc(w.r)+' ft':'5 ft')}${statRow('Weight',fmtW(i.w))}${statRow('Cost',fmtCost(w.c))}</div></section>`;
     h+=`<section class="dsec"><h4>Properties</h4>${w.p.length?w.p.map(p=>`<details class="dprop"><summary><b>${esc(propLabel(w,p))}</b><span class="chev">▾</span></summary><p>${esc(propInfo(p))}</p></details>`).join(''):`<p class="mut sm">No special properties.</p>`}</section>`;
@@ -9071,7 +9097,7 @@ function atkDetailHTML(ch,R){ const a=R.a, it=R.it, w=a.w||null; const unarmed=/
     else { reach=(w.p||[]).includes('Reach')?'10 ft (Reach)':'5 ft'; if(thr&&w.thr) reach+=' · thrown '+w.thr+' ft'; } }
   else if(a.range) reach=a.range+' ft'; else reach='5 ft';
   let rar=''; try{ if(it) rar=rarityOf(it)||''; }catch(e){}
-  const bonus=it?(+it.bonus||0):0;
+  const bonus=it?(typeof itemMagicBonus==='function'?itemMagicBonus(it):(+it.bonus||0)):0; /* v21.38 */
   /* v21.37: attack breakdown lists every modifier that feeds the displayed Attack Bonus */
   const bdBonus = it && typeof itemMagicBonus==='function' ? itemMagicBonus(it) : bonus;
   const bdSelf = it && it.statMods && (!it.attReq || it.att) ? (+it.statMods.atk||0) : 0;
@@ -13535,6 +13561,172 @@ if(typeof spellRowHtml==='function'){ const _srf=spellRowHtml; spellRowHtml=func
   const _r = render;
   render = function(){ const r = _r.apply(this, arguments); try{ decorateCombat(); }catch(e){ console.error(e); } return r; };
 })();
+
+
+/* ===== v21.38: Fizban's Hoard tier bonuses + one-tap Hoard Tier upgrade ===== */
+const HOARD_TIERS = [['slumbering','Slumbering','Uncommon'],['stirring','Stirring','Rare'],['wakened','Wakened','Very Rare'],['ascendant','Ascendant','Legendary']];
+const HOARD_FAMS = {
+  'dragons-wrath-weapon': {label:'Dragon’s Wrath Weapon', re:/dragon.s wrath weapon/i},
+  'scaled-ornament': {label:'Scaled Ornament', re:/scaled ornament/i},
+  'dragon-touched-focus': {label:'Dragon-Touched Focus', re:/dragon-touched focus/i},
+  'dragon-vessel': {label:'Dragon Vessel', re:/dragon vessel/i}
+};
+const HOARD_NEXT = {
+  'dragons-wrath-weapon': ['', 'Adds +1 to attack and damage rolls and an extra 1d6 damage of the hoard’s breath type on every hit.', 'Raises the bonus to +2 and the extra breath damage to 2d6, and adds a 30-foot breath cone (8d6, DC 16 Dexterity, once per dawn).', 'Raises the bonus to +3 and the extra breath damage to 3d6, and grows the breath cone to 60 feet (12d6, DC 18 Dexterity, once per dawn).'],
+  'scaled-ornament': ['', 'Adds +1 Armor Class, makes you immune to Charmed and Frightened, and gives nearby allies Advantage on saves against them.', 'Adds a Reaction that negates breath-type damage and heals you for that amount, once per dawn.', 'Adds a Fly Speed equal to your Speed, with hovering, on spectral dragon wings.'],
+  'dragon-touched-focus': ['', 'Adds a power based on the dragon family whose hoard stirred it (extra spell damage, a short teleport, or a Reaction to grant Advantage on a save).', 'Adds spells by dragon family, each cast once per dawn.', 'Lets you treat one level 1+ spell cast while holding it as cast with a level 9 slot, once per dawn.'],
+  'dragon-vessel': ['', 'Can also be filled with mead, a Potion of Fire Breath, or a Potion of Healing (Greater).', 'Can also be filled with wine, a Potion of Flying, or a Potion of Healing (Superior).', 'Can also be filled with whiskey, a Potion of Healing (Supreme), or a Potion of Dragon’s Majesty.']
+};
+const WRATH_TIER_SUM = [
+  'Slumbering: no magic bonus yet. On a Natural 20, each creature of your choice within 5 feet of the target takes 5 damage of the hoard’s breath type.',
+  'Stirring: +1 to attack and damage rolls, an extra 1d6 damage of the hoard’s breath type on a hit, and the Slumbering Natural 20 splash (5 damage within 5 feet).',
+  'Wakened: +2 to attack and damage rolls, an extra 2d6 damage of the hoard’s breath type on a hit, the Slumbering Natural 20 splash, and an Action 30-foot cone (DC 16 Dexterity, 8d6, half on a success) once per dawn.',
+  'Ascendant: +3 to attack and damage rolls, an extra 3d6 damage of the hoard’s breath type on a hit, the Slumbering Natural 20 splash, and an Action 60-foot cone (DC 18 Dexterity, 12d6, half on a success) once per dawn.'
+];
+function hoardOf(it){
+  if(!it) return null;
+  const id = String(it.mag || it.mid || '');
+  let m = /^(dragons-wrath-weapon|scaled-ornament|dragon-touched-focus|dragon-vessel)-(slumbering|stirring|wakened|ascendant)$/.exec(id);
+  if(m) return {fam:m[1], idx:HOARD_TIERS.findIndex(t=>t[0]===m[2]), id};
+  const n = String(it.name||'');
+  const fam = Object.keys(HOARD_FAMS).find(k=>HOARD_FAMS[k].re.test(n));
+  if(!fam) return null;
+  const idx = HOARD_TIERS.findIndex(t=>new RegExp('\\b'+t[1]+'\\b','i').test(n));
+  if(idx < 0) return null;
+  return {fam, idx, id: fam+'-'+HOARD_TIERS[idx][0]};
+}
+function hoardTierBonus(h){ return h && h.fam==='dragons-wrath-weapon' ? h.idx : 0; }
+/* wire flat bonuses on the database definitions (new items copy fx.bonus when added) */
+(function(){
+  if(typeof MAGIC_DB==='undefined') return;
+  MAGIC_DB.forEach(d=>{
+    const h = /^(dragons-wrath-weapon)-(slumbering|stirring|wakened|ascendant)$/.exec(d.id||'');
+    if(h){ const b = HOARD_TIERS.findIndex(t=>t[0]===h[2]); if(b>0) d.fx = Object.assign({}, d.fx||{}, {bonus:b}); }
+    if(/^scaled-ornament-(stirring|wakened|ascendant)$/.test(d.id||'')) d.fx = Object.assign({}, d.fx||{}, {ac:1});
+  });
+})();
+/* extra hoard breath damage on Combat rows (chip) */
+if(typeof weaponAttack==='function'){
+  const _wa38 = weaponAttack;
+  weaponAttack = function(ch, item, two){
+    const a = _wa38.apply(this, arguments);
+    try{
+      const h = a && hoardOf(item);
+      if(h && h.fam==='dragons-wrath-weapon'){
+        a.hoard = h.idx;
+        const extra = h.idx>0 ? h.idx+'d6 hoard breath' : 'Natural 20: 5 breath splash';
+        a.extraDmg = a.extraDmg ? a.extraDmg + ' + ' + extra : extra;
+      }
+    }catch(e){}
+    return a;
+  };
+}
+/* Combat row: show the Magic +N chip */
+function hoardRowChip(a){
+  try{
+    const ch = cur(); const it = a && a.src && ch ? (ch.inventory||[]).find(x=>x.id===a.src) : null;
+    const mb = it && typeof itemMagicBonus==='function' ? itemMagicBonus(it) : 0;
+    const md = it && typeof magicDef==='function' ? magicDef(it) : null;
+    if(mb>0 && md && /Fizban/i.test(md.src||'')) return '<span class="mchip hmagic">Magic +'+mb+'</span>';
+  }catch(e){}
+  return '';
+}
+if(typeof attackRow==='function'){ const _ar38 = attackRow; attackRow = function(a,i){ let h=_ar38.apply(this,arguments); const c=hoardRowChip(a); if(c) h=h.replace('<div class="mchips">','<div class="mchips">'+c); return h; }; }
+if(typeof unequippedAttackRow==='function'){ const _ur38 = unequippedAttackRow; unequippedAttackRow = function(a){ let h=_ur38.apply(this,arguments); const c=hoardRowChip(a); if(c) h=h.replace('<div class="mchips">','<div class="mchips">'+c); return h; }; }
+
+function hoardCardHTML(it, from, atkIdx){
+  const h = hoardOf(it); if(!h || it._pv) return '';
+  const T = HOARD_TIERS, cur = h.idx, fam = HOARD_FAMS[h.fam];
+  const track = T.map((t,i)=>'<span class="htier-step'+(i===cur?' on':i<cur?' done':'')+'">'+(i<cur?'✓ ':'')+t[1]+'</span>').join('<span class="htier-arrow" aria-hidden="true">›</span>');
+  let status = '';
+  if(h.fam==='dragons-wrath-weapon') status = '<p class="htier-now"><b>Now:</b> '+esc(WRATH_TIER_SUM[cur])+'</p>';
+  else if(h.fam==='scaled-ornament') status = '<p class="htier-now"><b>Now:</b> '+esc(T[cur][1]+' — '+(cur>=1?'+1 Armor Class while equipped and attuned. ':'no Armor Class bonus yet. ')+'')+'</p>';
+  let next = '';
+  if(cur < 3) next = '<p class="htier-next"><b>Next · '+T[cur+1][1]+' ('+T[cur+1][2]+'):</b> '+esc(HOARD_NEXT[h.fam][cur+1])+'</p>';
+  else next = '<p class="htier-next"><b>Ascendant</b> is the highest Hoard tier.</p>';
+  const attrs = ' data-id="'+esc(it.id)+'" data-from="'+from+'"'+(atkIdx!=null?' data-i="'+atkIdx+'"':'');
+  let btns = '<div class="htier-acts">';
+  if(cur < 3) btns += '<button type="button" class="btn pri htier-up" data-a="hoardup"'+attrs+'>⬆ Upgrade to '+T[cur+1][1]+' ('+T[cur+1][2]+')</button>';
+  if(cur > 0) btns += '<button type="button" class="htier-back" data-a="hoardback"'+attrs+'>↩ Step back to '+T[cur-1][1]+'</button>';
+  btns += '</div>';
+  return '<section class="htier" data-hoard="'+h.fam+'" data-tier="'+T[cur][0]+'"><div class="htier-h"><span class="htier-l">Hoard Tier</span><b>'+esc(fam.label)+'</b><span class="htier-r">'+esc(T[cur][1])+' · '+esc(T[cur][2])+'</span></div><div class="htier-track" role="list">'+track+'</div>'+status+next+btns+'</section>';
+}
+function hoardInsert(h, card){
+  if(!card) return h;
+  const marks = ['<div class="atkd-foot">','<details class="dedit">','<div class="dacts">'];
+  for(const mk of marks){ const k = h.indexOf(mk); if(k>=0) return h.slice(0,k)+card+h.slice(k); }
+  return h+card;
+}
+if(typeof itemDetailHTML==='function'){
+  const _idh38 = itemDetailHTML;
+  itemDetailHTML = function(ch,i){ let h=_idh38.apply(this,arguments); try{ h = hoardInsert(h, hoardCardHTML(i,'gear')); }catch(e){ console.warn('hoard card',e); } return h; };
+}
+if(typeof atkDetailHTML==='function'){
+  const _adh38 = atkDetailHTML;
+  atkDetailHTML = function(ch,R){
+    let h=_adh38.apply(this,arguments);
+    try{
+      const it = R && R.it; const ho = hoardOf(it);
+      if(ho && ho.fam==='dragons-wrath-weapon'){
+        const k = ho.idx;
+        const line = k>0
+          ? '<b>Hoard breath damage.</b> Hits with this '+esc(HOARD_TIERS[k][1])+' Dragon’s Wrath Weapon deal an extra <b>+'+k+'d6</b> damage of the breath type absorbed from the dragon’s hoard, on top of the weapon’s normal damage. On a Natural 20, each creature of your choice within 5 feet of the target also takes 5 damage of that type.'
+          : '<b>Hoard breath damage.</b> This Slumbering Dragon’s Wrath Weapon has no magic bonus yet. On a Natural 20, each creature of your choice within 5 feet of the target takes 5 damage of the breath type absorbed from the dragon’s hoard.';
+        const cone = k===2 ? ' <b>Breath cone.</b> As an Action, a 30-foot cone: DC 16 Dexterity save, 8d6 of that type, half on a success; once per dawn.' : k===3 ? ' <b>Breath cone.</b> As an Action, a 60-foot cone: DC 18 Dexterity save, 12d6 of that type, half on a success; once per dawn.' : '';
+        const block = '<p class="atkd-sp hbreath">'+line+cone+'</p><p class="atkd-sp htier-sum"><b>Hoard Tier: '+HOARD_TIERS[k][1]+' ('+HOARD_TIERS[k][2]+').</b> '+esc(WRATH_TIER_SUM[k])+'</p>';
+        const sh = '<h4>Special Abilities &amp; Notes</h4>';
+        const si = h.indexOf(sh);
+        if(si>=0){ const end = h.indexOf('</section>', si); h = h.slice(0,end)+block+h.slice(end); }
+        else h = hoardInsert(h, '<section class="atkd-sec">'+sh+block+'</section>');
+        // damage area: note extra dice under the summary grid
+        const dmgNote = k>0 ? '<p class="atkd-note hbreath-dmg">Damage on a hit: <b>'+esc(R.a.dice+(R.a.dmgBonus?sgn(R.a.dmgBonus):''))+' '+esc(R.a.type||'')+'</b> + <b>+'+k+'d6</b> hoard breath damage.</p>' : '<p class="atkd-note hbreath-dmg">On a Natural 20: +5 hoard breath damage to creatures of your choice within 5 feet of the target.</p>';
+        const gi = h.indexOf('</div>', h.indexOf('atkd-grid'));
+        if(gi>=0) h = h.slice(0,gi+6)+dmgNote+h.slice(gi+6);
+        const card = hoardCardHTML(it,'atk',R.i);
+        const se = h.indexOf('</section>', h.indexOf('atkd-sum'));
+        if(card && se>=0) h = h.slice(0,se+10)+card+h.slice(se+10); else h = hoardInsert(h, card);
+      }
+    }catch(e){ console.warn('hoard atk',e); }
+    return h;
+  };
+}
+function hoardApplyTier(it, idx){
+  const h = hoardOf(it); if(!h || idx<0 || idx>3) return false;
+  const T = HOARD_TIERS, oldName = T[h.idx][1], newT = T[idx];
+  const d = MAGIC_BY_ID[h.fam+'-'+newT[0]]; if(!d) return false;
+  const nm = String(it.name||'');
+  const re = new RegExp('\\b'+oldName+'\\b','i');
+  if(re.test(nm)) it.name = nm.replace(re, newT[1]);
+  else {
+    const m = /\s*\(([^)]+)\)\s*$/.exec(nm);
+    const base = it.ref || (m && !HOARD_TIERS.some(t=>t[1].toLowerCase()===m[1].toLowerCase()) ? m[1] : '');
+    it.name = d.n + (base && d.b && d.b.n && d.b.n.length>1 ? ' ('+base+')' : '');
+  }
+  it.mag = d.id; if(it.mid) it.mid = d.id;
+  if(it.rarity!=null && it.rarity!=='') it.rarity = d.r;
+  if('r' in it && typeof it.r==='string' && HOARD_TIERS.some(t=>t[2]===it.r)) it.r = d.r;
+  if(h.fam==='dragons-wrath-weapon') it.bonus = idx;
+  return true;
+}
+function hoardStep(el, dir){
+  const ch = cur(); if(!ch) return;
+  const it = (ch.inventory||[]).find(x=>x.id===el.dataset.id); if(!it) return;
+  const h = hoardOf(it); if(!h) return;
+  const idx = h.idx + dir; if(idx<0 || idx>3) return;
+  const eq = !!it.eq, att = !!it.att;
+  if(!hoardApplyTier(it, idx)) return;
+  it.eq = eq; it.att = att;
+  const from = el.dataset.from, ai = el.dataset.i;
+  commit();
+  if(from==='atk' && ai!=null && typeof atkResolved==='function'){
+    const R = atkResolved(ch, +ai);
+    if(R && R.it && R.it.id===it.id){ modal(esc(R.a.name), atkDetailHTML(ch,R), {kind:'atkdetail'}); }
+    else openItemDetail(it.id);
+  } else openItemDetail(it.id);
+  if(typeof toast==='function') toast(it.name+' — '+(dir>0?'upgraded':'stepped back')+' to '+HOARD_TIERS[idx][1]+' ('+HOARD_TIERS[idx][2]+')');
+}
+ACT.hoardup = (el)=>hoardStep(el, 1);
+ACT.hoardback = (el)=>hoardStep(el, -1);
 
 /* v21.35: Tasha's spells are stored as 'TCOE' (accept 'TCE' as well). */
 function spellSrcTint(sp){
