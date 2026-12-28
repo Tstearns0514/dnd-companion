@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.35"><meta name="build-id" content="0254886110">
+<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.36"><meta name="build-id" content="e67d5bf8d4">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -2531,6 +2531,45 @@ body[data-theme=parchment] main .card.spcard .spr2.v21.src-tce:not(.v2126copied)
 }
 .asp-card.src-tce:active,.asp-card.src-xge:active{background:linear-gradient(color-mix(in srgb,var(--gold) 14%,transparent),color-mix(in srgb,var(--gold) 14%,transparent)),linear-gradient(var(--spell-tint),var(--spell-tint)),var(--card)}
 main .card.spcard .spr2.v21.src-tce:not(.v2126copied):active:not(:has(.v211side button:active)),main .card.spcard .spr2.v21.src-xge:not(.v2126copied):active:not(:has(.v211side button:active)){background-image:linear-gradient(color-mix(in srgb,var(--gold) 16%,transparent),color-mix(in srgb,var(--gold) 16%,transparent)),linear-gradient(var(--spell-tint),var(--spell-tint));background-color:transparent}
+
+/* ===== v21.36: calm Add Spell cards — color means the source book only ===== */
+.asp-card{border-left:1px solid var(--line)}
+.asp-card.is-added{border-left-color:color-mix(in srgb,#22c55e 28%,var(--line))}
+.asp-card.src-tce{border-left:3px solid color-mix(in srgb,#a855f7 48%,var(--line))}
+.asp-card.src-xge{border-left:3px solid color-mix(in srgb,#d97706 48%,var(--line))}
+.asp-ic{border-color:var(--line);background-color:var(--bg2)}
+.asp-pill.asp-lvl,.asp-pill.asp-cast,.asp-pill.asp-cc,.asp-pill.asp-ri{background:color-mix(in srgb,var(--ink) 5%,var(--bg2));border-color:color-mix(in srgb,var(--line) 80%,var(--mut));color:color-mix(in srgb,var(--mut) 70%,var(--ink));font-weight:700}
+.asp-pill.asp-cc,.asp-pill.asp-ri{background:transparent;border-style:dashed}
+.asp-pill.asp-cc::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;border:1.5px solid currentColor;margin-right:4px;opacity:.85}
+.asp-pill.asp-ri::before{content:"";display:inline-block;width:6px;height:6px;border:1.5px solid currentColor;transform:rotate(45deg);margin:0 5px 0 1px;opacity:.85}
+.asp-pill.asp-src24,.asp-pill.asp-srcc{background:transparent;border-color:var(--line);color:var(--mut);font-weight:700}
+
+/* v21.36: color key swatches inside the ⓘ guides */
+.ckey{margin-top:7px;padding-top:6px;border-top:1px dashed color-mix(in srgb,var(--gold) 30%,var(--line))}
+.ckey-h{font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--gold,var(--ink));margin-bottom:4px}
+.asp-help p.ckey-note{font-size:11px;color:var(--mut);margin:0 0 5px}
+.ckey-row{display:flex;align-items:center;gap:8px;margin:3px 0;font-size:11.5px;line-height:1.3;color:var(--ink)}
+.ckey-tx b{font-weight:800}
+.ckey-tx i{font-style:normal;color:var(--mut);font-size:10.5px}
+.ckey-sw{flex:0 0 34px;width:34px;height:20px;border-radius:6px;border:1px solid var(--line);background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.ckey-row.src-tce .ckey-sw{background:linear-gradient(color-mix(in srgb,#a855f7 13%,transparent),color-mix(in srgb,#a855f7 13%,transparent)),var(--card);border-left:3px solid color-mix(in srgb,#a855f7 48%,var(--line))}
+.ckey-row.src-xge .ckey-sw{background:linear-gradient(color-mix(in srgb,#f59e0b 14%,transparent),color-mix(in srgb,#f59e0b 14%,transparent)),var(--card);border-left:3px solid color-mix(in srgb,#d97706 48%,var(--line))}
+.ckey-row.src-vom .ckey-sw{background:linear-gradient(color-mix(in srgb,#14b8a6 15%,transparent),color-mix(in srgb,#14b8a6 15%,transparent)),var(--card)}
+body[data-theme=classic] .ckey-row.src-tce .ckey-sw,body[data-theme=parchment] .ckey-row.src-tce .ckey-sw{background:linear-gradient(rgba(147,51,234,.12),rgba(147,51,234,.12)),var(--card)}
+body[data-theme=classic] .ckey-row.src-xge .ckey-sw,body[data-theme=parchment] .ckey-row.src-xge .ckey-sw{background:linear-gradient(rgba(217,119,6,.16),rgba(217,119,6,.16)),var(--card)}
+body[data-theme=classic] .ckey-row.src-vom .ckey-sw,body[data-theme=parchment] .ckey-row.src-vom .ckey-sw{background:linear-gradient(rgba(13,148,136,.15),rgba(13,148,136,.15)),var(--card)}
+.ckey-sw.ck-learned{background:linear-gradient(180deg,rgba(45,212,191,.22),rgba(20,184,166,.10)),var(--card);border-color:rgba(45,212,191,.6);box-shadow:inset 3px 0 0 rgba(45,212,191,.75)}
+body[data-theme=classic] .ckey-sw.ck-learned,body[data-theme=parchment] .ckey-sw.ck-learned{background:linear-gradient(180deg,rgba(13,148,136,.22),rgba(15,118,110,.12)),var(--card);border-color:rgba(15,118,110,.6)}
+.ckey-learned{display:inline-block;padding:0 5px;border-radius:999px;font-size:9.5px;font-weight:800;border:1px solid rgba(45,212,191,.7);background:rgba(45,212,191,.16);color:#7ff0df}
+body[data-theme=classic] .ckey-learned,body[data-theme=parchment] .ckey-learned{border-color:rgba(15,118,110,.65);background:rgba(13,148,136,.14);color:#0b5f57}
+.ckey-rars{display:flex;flex-wrap:wrap;gap:4px}
+.ckey-rar{--rc:var(--mut);display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:1px 8px 1px 6px;border-radius:10px;border:1px solid var(--rc);color:var(--rc);background:color-mix(in srgb,var(--rc) 13%,transparent);white-space:nowrap;line-height:1.5}
+.ckey-rar.rc-mundane{--rc:var(--mut);border-style:dashed}
+.ckey-rar.rc-common{--rc:var(--rar-common)}.ckey-rar.rc-uncommon{--rc:var(--rar-uncommon)}.ckey-rar.rc-rare{--rc:var(--rar-rare)}
+.ckey-rar.rc-very-rare{--rc:var(--rar-very-rare)}.ckey-rar.rc-legendary{--rc:var(--rar-legendary)}.ckey-rar.rc-artifact{--rc:var(--rar-artifact)}
+.ckey-rdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--rc);flex:none}
+#modal[data-kind="itempick"] .sh-h.ia-hdr h2{font-size:18px}
+.ia-help-pin{max-height:62dvh;overflow-y:auto}
 </style></head>
 <body><div id="app"></div><div id="modal"></div><div id="rollcard"></div><div id="toast"></div>
 <script type="text/plain" id="pdfjs-main">/**
@@ -13224,7 +13263,8 @@ function spellSrcTint(sp){
       helpHTML = '<div class="asp-help" role="region" aria-label="Add spell help">' +
         '<div class="asp-help-h"><b>Spell Picker Guide</b><button type="button" class="asp-help-x" data-a="sphelp" aria-label="Close help">✕</button></div>' +
         '<p>' + slotNote + '</p>' + wizNote +
-        '<p>Tap any spell card to read its full details first, or tap <b>+ Add</b> to add it immediately. Custom spells live in <b>Menu → Custom content</b>.</p></div>';
+        '<p>Tap any spell card to read its full details first, or tap <b>+ Add</b> to add it immediately. Custom spells live in <b>Menu → Custom content</b>.</p>' +
+        spellColorKeyHTML() + '</div>';
     }
 
     // v21.30: Distinct interactive Add-as option buttons with checkmark on active choice
@@ -13392,5 +13432,87 @@ function spellSrcTint(sp){
       return wrap.innerHTML;
     };
   }
+})();
+
+/* ===== v21.36: Card Colors key inside the pinned ⓘ guide ===== */
+function spellColorKeyHTML(){
+  const row = (cls, sw, label, desc) => '<div class="ckey-row ' + cls + '"><span class="ckey-sw ' + sw + '" aria-hidden="true"></span><span class="ckey-tx"><b>' + label + '</b> — ' + desc + '</span></div>';
+  return '<div class="ckey" role="group" aria-label="Card Colors">' +
+    '<div class="ckey-h">Card Colors</div>' +
+    '<p class="ckey-note">A card’s background tint shows which book the spell comes from. Level, casting time, Concentration, and Ritual labels are neutral on purpose.</p>' +
+    row('', 'ck-core', 'Default card', 'Core Rules / 2024 Player’s Handbook') +
+    row('src-tce', 'ck-tce', 'Soft violet', 'Tasha’s Cauldron of Everything') +
+    row('src-xge', 'ck-xge', 'Warm amber', 'Xanathar’s Guide to Everything') +
+    row('ck-learned-row', 'ck-learned', 'Teal card + <span class="ckey-learned">Learned Spell</span> badge <i>(on Spells tab)</i>', 'Copied into a Wizard’s Spellbook') +
+    '</div>';
+}
+
+/* ===== v21.36: Add Item ⓘ button + pinned "Item Colors & Sources" guide ===== */
+(function(){
+  function itemColorKeyHTML(){
+    const src = (cls, sw, label, desc) => '<div class="ckey-row ' + cls + '"><span class="ckey-sw ' + sw + '" aria-hidden="true"></span><span class="ckey-tx"><b>' + label + '</b> — ' + desc + '</span></div>';
+    const rar = (rc, label) => '<span class="ckey-rar ' + rc + '"><i class="ckey-rdot" aria-hidden="true"></i>' + label + '</span>';
+    return '<div class="asp-help" role="region" aria-label="Item colors and sources help">' +
+      '<div class="asp-help-h"><b>Item Colors &amp; Sources</b><button type="button" class="asp-help-x" data-a="iahelp" aria-label="Close help">✕</button></div>' +
+      '<div class="ckey" role="group" aria-label="Background tint">' +
+      '<div class="ckey-h">Background Tint (Source Book)</div>' +
+      src('', 'ck-core', 'Default', 'Core Rules (2024 Player’s Handbook / SRD)') +
+      src('src-tce', 'ck-tce', 'Soft violet', 'Tasha’s Cauldron of Everything') +
+      src('src-xge', 'ck-xge', 'Warm amber', 'Xanathar’s Guide to Everything') +
+      src('src-vom', 'ck-vom', 'Emerald-teal', 'Vault of Magic — 3rd-Party (toggle below the tabs)') +
+      '</div>' +
+      '<div class="ckey" role="group" aria-label="Rarity badge and frame">' +
+      '<div class="ckey-h">Rarity Badge &amp; Frame</div>' +
+      '<div class="ckey-rars">' +
+      rar('rc-mundane', 'Mundane') + rar('rc-common', 'Common') + rar('rc-uncommon', 'Uncommon') + rar('rc-rare', 'Rare') +
+      rar('rc-very-rare', 'Very Rare') + rar('rc-legendary', 'Legendary') + rar('rc-artifact', 'Artifact') +
+      '</div></div>' +
+      '<p class="ckey-note">Tap any item to preview its stats before adding it.</p></div>';
+  }
+  function decorateItemPicker(){
+    const m = document.getElementById('modal');
+    if(!m || !m.classList.contains('open') || m.dataset.kind !== 'itempick') return;
+    const f = (S.ui && S.ui.ia) || {};
+    const preview = !!f.pv;
+    const shH = m.querySelector('.sh-h');
+    if(!shH) return;
+    shH.classList.add('ia-hdr');
+    const closeBtn = shH.querySelector('[data-a="closemodal"]');
+    let btn = shH.querySelector('.ia-hbtn');
+    if(!btn && closeBtn){
+      const grp = document.createElement('div'); grp.className = 'asp-hacts';
+      btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'ib asp-hbtn ia-hbtn'; btn.dataset.a = 'iahelp';
+      btn.textContent = 'ⓘ';
+      closeBtn.parentNode.insertBefore(grp, closeBtn);
+      grp.appendChild(btn); grp.appendChild(closeBtn);
+    }
+    if(btn){
+      btn.style.display = preview ? 'none' : '';
+      btn.classList.toggle('on', !!f.help && !preview);
+      btn.setAttribute('aria-label', f.help ? 'Hide item colors guide' : 'Show item colors guide');
+      btn.setAttribute('aria-expanded', f.help && !preview ? 'true' : 'false');
+    }
+    let pin = m.querySelector('#ia-help-pin');
+    if(!pin){
+      pin = document.createElement('div');
+      pin.id = 'ia-help-pin';
+      pin.className = 'asp-help-pin ia-help-pin';
+      shH.parentNode.insertBefore(pin, shH.nextSibling);
+    }
+    const open = !!f.help && !preview;
+    pin.innerHTML = open ? itemColorKeyHTML() : '';
+    pin.classList.toggle('open', open);
+  }
+  ACT.iahelp = () => {
+    if(!S.ui) S.ui = {};
+    if(!S.ui.ia) S.ui.ia = {};
+    S.ui.ia.help = !S.ui.ia.help;
+    decorateItemPicker();
+  };
+  const _ip = itemPicker;
+  itemPicker = function(){ const r = _ip.apply(this, arguments); try{ decorateItemPicker(); }catch(e){ console.error(e); } return r; };
+  const _rp = renderPreview;
+  renderPreview = function(){ const r = _rp.apply(this, arguments); try{ decorateItemPicker(); }catch(e){ console.error(e); } return r; };
 })();
 </script></body></html>
