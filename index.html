@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="build-id" content="040e1b7cbc">
+<html lang="en"><head><meta charset="utf-8"><meta name="build-id" content="bd19b156a3">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -2402,6 +2402,10 @@ main .card.spcard .spr2.v21.v2126copied{background:linear-gradient(180deg,rgba(4
 main .card.spcard .spr2.v21.v2126copied.v211conc{background:linear-gradient(180deg,rgba(45,212,191,.16),rgba(20,184,166,.07)),linear-gradient(180deg,rgba(180,140,255,.15),rgba(140,95,235,.08)),color-mix(in srgb,var(--inp) 55%,transparent)}
 body[data-theme=classic] main .card.spcard .spr2.v21.v2126copied,body[data-theme=parchment] main .card.spcard .spr2.v21.v2126copied{background:linear-gradient(180deg,rgba(13,148,136,.17),rgba(15,118,110,.09)),linear-gradient(180deg,rgba(255,255,255,.55),rgba(235,218,185,.35));border-color:rgba(15,118,110,.55);box-shadow:inset 3px 0 0 rgba(15,118,110,.7),0 1px 0 rgba(255,255,255,.35) inset,0 3px 10px rgba(90,60,20,.12)}
 body[data-theme=classic] main .card.spcard .spr2.v21.v2126copied.v211conc,body[data-theme=parchment] main .card.spcard .spr2.v21.v2126copied.v211conc{background:linear-gradient(180deg,rgba(13,148,136,.18),rgba(15,118,110,.09)),linear-gradient(180deg,rgba(155,110,245,.16),rgba(130,85,220,.08)),linear-gradient(180deg,rgba(255,255,255,.5),rgba(235,218,185,.35))}
+
+/* ===== v21.27: teal "Learned Spell" pill on Wizard copied / purchased Spellbook spell cards ===== */
+main .card.spcard .spr2.v21 .spchips .spchip.v2127learned{border-color:rgba(45,212,191,.7);background:rgba(45,212,191,.16);color:#7ff0df;font-weight:800;letter-spacing:.01em}
+body[data-theme=classic] main .card.spcard .spr2.v21 .spchips .spchip.v2127learned,body[data-theme=parchment] main .card.spcard .spr2.v21 .spchips .spchip.v2127learned{border-color:rgba(15,118,110,.65);background:rgba(13,148,136,.14);color:#0b5f57}
 </style></head>
 <body><div id="app"></div><div id="modal"></div><div id="rollcard"></div><div id="toast"></div>
 <script type="text/plain" id="pdfjs-main">/**
@@ -10285,7 +10289,13 @@ function cxAddWizardSpell(ch,sp,copiedFlag){
   const i=h.indexOf('<button class="btn bad" data-a="spdrm"'); if(i>=0) h=h.slice(0,i)+row+h.slice(i); else h=h.replace('</div>',row+'</div>'); return h; }; }
 /* v21.26: copied / purchased Spellbook spells get a slightly different card background on the Spells tab */
 { const _sr=spellRowHtml; spellRowHtml=function(d,e,hasBook){ let h=_sr(d,e,hasBook); e=e||{};
-   if((e.copied||e.src==='copied')&&!/v2126copied/.test(h)) h=h.replace(/class="([^"]*\bspr2\b)/,'class="$1 v2126copied');
+   if((e.copied||e.src==='copied')&&!/v2126copied/.test(h)){
+     h=h.replace(/class="([^"]*\bspr2\b)/,'class="$1 v2126copied');
+     /* v21.27: teal "Learned Spell" pill beside the other tag pills */
+     const pill='<em class="spchip v2127learned">Learned Spell</em>';
+     if(/<span class="spchips">/.test(h)) h=h.replace('<span class="spchips">','<span class="spchips">'+pill);
+     else { const k=h.indexOf('</button>',h.indexOf('class="spn"')); const end=h.indexOf('</div>',k); if(end>0) h=h.slice(0,end)+'<span class="spchips">'+pill+'</span>'+h.slice(end); }
+   }
    return h; }; }
 ACT.spcopied=(el)=>{ const ch=cur(); const e=ch.spells.find(s=>lc(s.name)===lc(el.dataset.n)); if(!e) return; const on=!!el.checked; if(on){ e.copied=true; if(!e.src||e.src==='manual'||e.src==='class'){ e._src0=e.src||''; e.src='copied'; } } else { delete e.copied; if(e.src==='copied') e.src=e._src0||'manual'; delete e._src0; } e.book=true; save(); render(); spellDetail(e.name); };
 
