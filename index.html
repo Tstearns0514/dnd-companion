@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.46"><meta name="build-id" content="10b4201f84">
+<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.47"><meta name="build-id" content="68f6c93251">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -3014,6 +3014,42 @@ main .card.spcard .spr2.v21 .spchips .spchip.p44alwayswrap{white-space:normal;ov
 .cmp46-picrow{display:flex;align-items:center;gap:12px;margin-top:8px}
 .cmp46-picbtns{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 .cmp46-txt{margin:4px 0;font-size:14px;color:var(--tx);line-height:1.4}
+
+
+/* ===== v21.47 Storage Safety & Companion Recovery ===== */
+.save-err-bar{position:sticky;top:0;z-index:9999;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:#8b1a1a;color:#fff;border-bottom:2px solid #ff6b6b;box-shadow:0 4px 16px rgba(0,0,0,.45);flex-wrap:wrap}
+.save-err-txt{display:flex;flex-direction:column;gap:2px;flex:1;min-width:180px}
+.save-err-txt b{font-size:13px;line-height:1.25;color:#fff}
+.save-err-txt span{font-size:11px;color:#ffd6d6;line-height:1.3}
+.save-err-acts{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.save-err-acts .btn{color:#fff;border-color:rgba(255,255,255,.45);background:rgba(0,0,0,.25)}
+.save-err-acts .btn.pri{background:#fff;color:#7a1111;border-color:#fff;font-weight:800}
+
+.cmp47-hdr-add{margin-left:auto;flex:0 0 auto;padding:4px 10px;border-radius:999px;border:1px solid var(--gold);background:color-mix(in srgb,var(--gold) 18%,var(--bg2));color:var(--tx);font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer}
+.cmp47-hdr-add:hover,.cmp47-hdr-add:active{background:color-mix(in srgb,var(--gold) 30%,var(--bg2))}
+
+.cmp47-why-dm{background:color-mix(in srgb,var(--pri1) 16%,transparent);color:var(--tx);border-color:color-mix(in srgb,var(--pri1) 45%,transparent)}
+.cmp47-why-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+
+.cmp47-bad-card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:14px;border:1px dashed var(--bad,#e05555);background:color-mix(in srgb,var(--bad,#e05555) 10%,var(--bg2));color:var(--tx);width:100%;text-align:left;cursor:pointer}
+.cmp47-bad-card b{font-size:13px;display:block}
+.cmp47-bad-card small{font-size:11px;color:var(--mut)}
+
+.cmp47-foot-links{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;flex-wrap:wrap}
+.cmp47-restore-lnk{background:none;border:none;padding:4px 0;color:var(--gold);font-size:12px;font-weight:700;text-decoration:underline;cursor:pointer;text-align:left}
+.cmp47-restore-lnk:hover{opacity:.85}
+
+.cmp47-rm-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.cmp47-rm-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border-radius:12px;border:1px solid var(--line2);background:var(--bg2)}
+.cmp47-rm-info{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.cmp47-rm-meta{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cmp47-rm-meta b{font-size:14px;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmp47-rm-meta small{font-size:11px;color:var(--mut);line-height:1.3}
+.cmp47-rm-act{flex:0 0 auto;display:flex;justify-content:flex-end}
+
+.cmp47-stor-card{padding:12px;border-radius:12px;border:1px solid var(--line2);background:var(--bg2);margin-bottom:10px;display:flex;flex-direction:column;gap:6px}
+.cmp47-stor-stat{font-size:13px;color:var(--tx)}
+.cmp47-stor-acts{display:flex;flex-direction:column;gap:8px;margin-top:6px}
 </style></head>
 <body><div id="app"></div><div id="modal"></div><div id="rollcard"></div><div id="toast"></div>
 <script type="text/plain" id="pdfjs-main">/**
@@ -3498,10 +3534,35 @@ function loadState(){
   Object.values(s.chars).forEach(c=>{ const b=blankChar(); for(const k in b) if(c[k]===undefined) c[k]=b[k]; if(c.skills&&c.skills['from Arcana']!=null){ c.skills.Arcana=Math.max(c.skills.Arcana||0,c.skills['from Arcana']); delete c.skills['from Arcana']; } migrateCharV218(c); }); // v14+v21.8
   S=s; try{ S.settings=Object.assign(DEFAULT_SETTINGS(),JSON.parse(localStorage.getItem(LS_SET)||'{}')); for(const k of ['audio']) S.settings[k]=Object.assign(DEFAULT_SETTINGS()[k],S.settings[k]||{}); }catch(e){ S.settings=DEFAULT_SETTINGS(); }
 }
-let saveErr=false;
+let saveErr=false, saveErrMsg='';
+function updateSaveErrBanner(){
+  try{
+    let bar=document.getElementById('saveErrBar');
+    if(!saveErr){ if(bar) bar.remove(); return; }
+    if(!bar){
+      bar=document.createElement('div');
+      bar.id='saveErrBar';
+      bar.className='save-err-bar';
+      bar.setAttribute('role','alert');
+      document.body.prepend(bar);
+    }
+    bar.innerHTML='<div class="save-err-txt"><b>Changes are NOT being saved — storage is full</b><span>Free up space now so your changes are not lost when you close the app.</span></div><div class="save-err-acts"><button type="button" class="btn sm pri" data-a="fixstorage">Fix storage</button><button type="button" class="btn sm" data-a="export">Export</button></div>';
+  }catch(e){}
+}
 function save(){
-  try{ const o=Object.assign({},S); const set=o.settings; delete o.settings; localStorage.setItem(LS_KEY,JSON.stringify(o)); localStorage.setItem(LS_SET,JSON.stringify(set)); saveErr=false; }
-  catch(e){ if(!saveErr){ saveErr=true; toast('Could not save (storage full?). Use Export to back up.'); } }
+  try{
+    const o=Object.assign({},S); const set=o.settings; delete o.settings;
+    localStorage.setItem(LS_KEY,JSON.stringify(o));
+    localStorage.setItem(LS_SET,JSON.stringify(set));
+    saveErr=false; saveErrMsg='';
+    updateSaveErrBanner();
+    return true;
+  }catch(e){
+    saveErr=true; saveErrMsg=(e&&(e.name||e.message))||'Storage full';
+    updateSaveErrBanner();
+    toast('Changes are NOT being saved — storage is full! Tap Fix storage at the top.');
+    return false;
+  }
 }
 function cur(){ return S.chars[S.cur]||null; }
 function curCamp(){ return S.camps[S.curCamp]||null; }
@@ -4680,7 +4741,7 @@ ACT.dtray=(el)=>{ const d=+el.dataset.d; const ex='1d'+d; if(window.diceAnim&&S.
 ACT.dexp=()=>{ const v=$('#dexp').value||'1d20'; S.ui.dexp=v; rollDice(v); };
 /* ---- menu ---- */
 ACT.menu=()=>{ const ch=cur(); modal('Menu',`<h3>Characters</h3>${S.order.map(id=>{const c=S.chars[id];return `<div class="row"><button class="line ${id===S.cur?'cur':''}" data-a="switch" data-id="${id}"><span><b>${esc(c.name)}${c.sample?' (sample)':''}</b><small> ${c.classes.map(k=>(getClass(k.id)||{name:k.id}).name+' '+k.level).join('/')}</small></span><b>${id===S.cur?'●':''}</b></button><button class="mini x" data-a="delchar" data-id="${id}" aria-label="Delete character">🗑</button></div>`;}).join('')}${charTrashHTML()}
-   <div class="col"><button class="btn pri" data-a="newchar">+ New character (builder)</button><button class="btn" data-a="levelup">Level Up</button><button class="btn" data-a="edit">Edit character</button><button class="btn" data-a="ufopen">📄 Update from file</button><button class="btn" data-a="history">↶ History, undo & backups</button><button class="btn" data-a="customs">Custom content</button><button class="btn" data-a="duplicate">Duplicate character</button><button class="btn" data-a="settings">Settings (sound, display)</button><button class="btn" data-a="export">Export (JSON)</button><label class="btn filebtn">Import (JSON)<input type="file" accept="application/json,.json" data-a="importfile" hidden></label><button class="btn" data-a="about">About & licenses</button></div><div class="menu-ver">${esc((document.querySelector('meta[name=app-version]')||{}).content||'v21.46')}</div>`,{kind:'menu'}); };
+   <div class="col"><button class="btn pri" data-a="newchar">+ New character (builder)</button><button class="btn" data-a="levelup">Level Up</button><button class="btn" data-a="edit">Edit character</button><button class="btn" data-a="ufopen">📄 Update from file</button><button class="btn" data-a="history">↶ History, undo & backups</button><button class="btn" data-a="customs">Custom content</button><button class="btn" data-a="duplicate">Duplicate character</button><button class="btn" data-a="settings">Settings (sound, display)</button><button class="btn" data-a="export">Export (JSON)</button><label class="btn filebtn">Import (JSON)<input type="file" accept="application/json,.json" data-a="importfile" hidden></label><button class="btn" data-a="about">About & licenses</button></div><div class="menu-ver">${esc((document.querySelector('meta[name=app-version]')||{}).content||'v21.47')}</div>`,{kind:'menu'}); };
 ACT.switch=(el)=>{ S.cur=el.dataset.id; const c=cur(); if(c.campId&&S.camps[c.campId]) S.curCamp=c.campId; save(); closeModal(); render(); };
 ACT.delchar=(el)=>{ const id=el.dataset.id; const c=S.chars[id]; confirmBox('Delete character','Move “'+esc(c.name)+'” to Recently Deleted characters? You can restore it later from the Characters menu.','Move to Recently Deleted',()=>{ charTrashPut(id); S.order=S.order.filter(x=>x!==id); if(S.cur===id) S.cur=S.order[0]||''; save(); render(); }); };
 ACT.duplicate=()=>{ const c=clone(cur()); c.id=uid(); c.name+=' (copy)'; c.sample=false; c.campId=''; addChar(c); closeModal(); render(); };
@@ -18371,5 +18432,804 @@ cmpSectionHTML = function(ch){
       try{ artScan(bar); }catch(e){}
     }catch(e){ console.warn('cmp46 header chip', e); }
   };
+}
+
+/* ===== v21.47: Storage Safety (IndexedDB blobs & backups, safe image downscale, loud quota banner),
+   Always-Available Familiar (DM-approved label), Header +Add Companion, Additive Migration,
+   Per-Card Error Isolation & Repair, and Restore Missing Companions ===== */
+
+const CMP47_MEM = {};
+const CMP47_LOADING = new Set();
+let UF_BK_MEM = null;
+let CMP47_BOOTED = false;
+let CMP47_MISSING_CACHE = [];
+
+function cmp47IsIdbRef(s){ return typeof s === 'string' && s.startsWith('idb:'); }
+
+function cmp47LoadBlob(key){
+  if(!cmp47IsIdbRef(key) || CMP47_MEM[key] || CMP47_LOADING.has(key)) return;
+  if(typeof IDB === 'undefined') return;
+  CMP47_LOADING.add(key);
+  IDB.get('img', key).then(val => {
+    CMP47_LOADING.delete(key);
+    if(typeof val === 'string' && val.startsWith('data:image/')){
+      CMP47_MEM[key] = val;
+      try{ render(); }catch(e){}
+      try{ if(typeof CMP_OPEN !== 'undefined' && CMP_OPEN) cmpOpen(CMP_OPEN); }catch(e){}
+    } else if(val instanceof Blob){
+      const rd = new FileReader();
+      rd.onload = () => {
+        if(typeof rd.result === 'string'){
+          CMP47_MEM[key] = rd.result;
+          try{ render(); }catch(e){}
+          try{ if(typeof CMP_OPEN !== 'undefined' && CMP_OPEN) cmpOpen(CMP_OPEN); }catch(e){}
+        }
+      };
+      rd.readAsDataURL(val);
+    }
+  }).catch(() => { CMP47_LOADING.delete(key); });
+}
+
+function cmp47ResolvePortrait(val){
+  if(!val || typeof val !== 'string') return '';
+  if(cmp47IsIdbRef(val)){
+    if(CMP47_MEM[val]) return CMP47_MEM[val];
+    cmp47LoadBlob(val);
+    return '';
+  }
+  return val;
+}
+
+async function cmp47PutBlobVerified(key, dataUrl){
+  if(typeof IDB === 'undefined') return false;
+  try{
+    await IDB.put('img', key, dataUrl);
+    const check = await IDB.get('img', key);
+    if(check === dataUrl){
+      CMP47_MEM[key] = dataUrl;
+      return true;
+    }
+  }catch(e){ console.warn('cmp47PutBlobVerified', e); }
+  return false;
+}
+
+/* ---------- Override avatar helper so idb: references render seamlessly ---------- */
+cmp46AvatarHTML = function(c, cls){
+  const pic = c && c.portrait ? cmp47ResolvePortrait(c.portrait) : '';
+  if(pic) return '<span class="cmp46-av '+(cls||'')+'" style="background-image:url(\''+esc(pic)+'\')"></span>';
+  const art = cmp46DefaultArt(c || {});
+  const loaded = typeof ART_URL!=='undefined' && ART_URL[art];
+  return '<span class="cmp46-av art '+(loaded?'on ':'')+(cls||'')+'" data-art="'+esc(art)+'"'+(loaded?' style="background-image:url(\''+esc(ART_URL[art])+'\')"':'')+'>'+(loaded?'':(CMP_ICON[(c&&c.type)||'custom']||'🐾'))+'</span>';
+};
+
+/* ---------- Safe image downscaling — NEVER stores a raw full-size image ---------- */
+function cmp47DrawScaled(src, w0, h0){
+  const max = 320;
+  let w = w0 || max, h = h0 || max;
+  if(w > max || h > max){
+    if(w >= h){ h = Math.round(h * max / w); w = max; }
+    else { w = Math.round(w * max / h); h = max; }
+  }
+  const cv = document.createElement('canvas');
+  cv.width = Math.max(1, w); cv.height = Math.max(1, h);
+  const ctx = cv.getContext('2d');
+  if(!ctx) throw new Error('Canvas unavailable');
+  ctx.drawImage(src, 0, 0, cv.width, cv.height);
+  let out = cv.toDataURL('image/jpeg', 0.82);
+  if(!out || !out.startsWith('data:image/')) throw new Error('Encode failed');
+  if(out.length > 220000){
+    const cv2 = document.createElement('canvas');
+    cv2.width = Math.max(1, Math.round(cv.width * 0.75));
+    cv2.height = Math.max(1, Math.round(cv.height * 0.75));
+    cv2.getContext('2d').drawImage(cv, 0, 0, cv2.width, cv2.height);
+    out = cv2.toDataURL('image/jpeg', 0.65);
+  }
+  if(out.length > 260000) throw new Error('Image still too large after resize');
+  return out;
+}
+
+cmp46ReadImage = function(file, cb){
+  if(!file) return;
+  const refuse = () => toast('Could not read that picture (try a JPEG or PNG photo). Nothing was saved raw.');
+  const tryFileReader = () => {
+    try{
+      const rd = new FileReader();
+      rd.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          try{ cb(cmp47DrawScaled(img, img.naturalWidth || img.width, img.naturalHeight || img.height)); }
+          catch(e){ refuse(); }
+        };
+        img.onerror = refuse;
+        img.src = rd.result;
+      };
+      rd.onerror = refuse;
+      rd.readAsDataURL(file);
+    }catch(e){ refuse(); }
+  };
+  const tryObjectUrl = () => {
+    try{
+      if(!window.URL || !URL.createObjectURL) return tryFileReader();
+      const objUrl = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        try{
+          const out = cmp47DrawScaled(img, img.naturalWidth || img.width, img.naturalHeight || img.height);
+          URL.revokeObjectURL(objUrl);
+          cb(out);
+        }catch(e){ URL.revokeObjectURL(objUrl); tryFileReader(); }
+      };
+      img.onerror = () => { URL.revokeObjectURL(objUrl); tryFileReader(); };
+      img.src = objUrl;
+    }catch(e){ tryFileReader(); }
+  };
+  if(typeof createImageBitmap === 'function'){
+    createImageBitmap(file).then(bmp => {
+      try{
+        const out = cmp47DrawScaled(bmp, bmp.width, bmp.height);
+        try{ bmp.close && bmp.close(); }catch(e){}
+        cb(out);
+      }catch(e){
+        try{ bmp.close && bmp.close(); }catch(e2){}
+        tryObjectUrl();
+      }
+    }).catch(() => tryObjectUrl());
+  } else {
+    tryObjectUrl();
+  }
+};
+
+/* ---------- Override ACT.cmp46create & cmpimg to store portraits in IndexedDB ---------- */
+ACT.cmp46create = () => {
+  const ch = cur();
+  const d = CMP46_DRAFT;
+  if(!ch || !d) return;
+  const nameInput = document.getElementById('cmp46_name');
+  if(nameInput) d.name = nameInput.value;
+  const rawPortrait = (d.portrait && d.portrait.startsWith('data:image/')) ? d.portrait : '';
+  const c = cmp46BuildFromDraft(ch, d);
+  let idbKey = '';
+  if(rawPortrait && typeof IDB !== 'undefined'){
+    idbKey = 'idb:cmp:' + c.id;
+    CMP47_MEM[idbKey] = rawPortrait;
+    c.portrait = idbKey;
+  }
+  cmpList(ch).push(c);
+  CMP46_DRAFT = null;
+  CMP46_TAB = 'play';
+  commit();
+  if(idbKey && rawPortrait){
+    cmp47PutBlobVerified(idbKey, rawPortrait).then(ok => {
+      if(!ok){
+        // IDB unavailable/failed: fall back to keeping the downscaled JPEG inline
+        c.portrait = rawPortrait;
+        save();
+      }
+    });
+  }
+  cmpOpen(c.id);
+  toast('Added ' + c.name + ' to ' + ch.name);
+};
+
+// Intercept existing companion picture upload in capture phase so it stores in IDB
+document.addEventListener('change', e => {
+  const el = e.target;
+  if(!el || !el.dataset || el.dataset.a46 !== 'cmpimg' || !el.files || !el.files[0]) return;
+  e.stopImmediatePropagation();
+  const id = el.dataset.id;
+  cmp46ReadImage(el.files[0], url => {
+    const c = cmpFind(id);
+    if(!c) return;
+    if(url && url.startsWith('data:image/') && typeof IDB !== 'undefined'){
+      const key = 'idb:cmp:' + c.id + ':' + uid().slice(0,6);
+      CMP47_MEM[key] = url;
+      c.portrait = key;
+      commit();
+      cmpOpen(c.id);
+      toast('Updated picture');
+      cmp47PutBlobVerified(key, url).then(ok => {
+        if(!ok){ c.portrait = url; save(); }
+      });
+    } else {
+      c.portrait = url;
+      commit();
+      cmpOpen(c.id);
+      toast('Updated picture');
+    }
+  });
+}, true);
+
+/* ---------- Move ufBackups to IndexedDB (keeping synchronous ufBackups() API) ---------- */
+function cmp47ReadLsBackups(){
+  try{ return JSON.parse(localStorage.getItem(UF_BK) || '[]'); }catch(e){ return []; }
+}
+ufBackups = function(){
+  if(Array.isArray(UF_BK_MEM)) return UF_BK_MEM.slice();
+  return cmp47ReadLsBackups();
+};
+ufBackup = function(ch, reason){
+  const L = ufBackups();
+  L.push({ id:uid(), ts:now(), charId:ch.id, name:ch.name, reason, char:clone(ch) });
+  while(L.length > 8) L.shift();
+  UF_BK_MEM = L;
+  if(typeof IDB !== 'undefined'){
+    IDB.put('misc', 'ufBackups', L).catch(() => {
+      try{ localStorage.setItem(UF_BK, JSON.stringify(L.slice(-2))); }catch(e){}
+    });
+    return true;
+  }
+  try{ localStorage.setItem(UF_BK, JSON.stringify(L)); return true; }
+  catch(e){
+    while(L.length > 2){ L.shift(); try{ localStorage.setItem(UF_BK, JSON.stringify(L)); return true; }catch(e2){} }
+    return false;
+  }
+};
+
+/* ---------- Boot & On-Demand Migration: move portraits & ufBackups to IDB (verified before delete) ---------- */
+async function cmp47MigrateStorage(opts){
+  opts = opts || {};
+  const res = { blobsLoaded:0, blobsMigrated:0, backupsMigrated:0, freedBytes:0, saved:false };
+  if(typeof IDB === 'undefined') return res;
+  try{
+    // 1. Preload all idb:cmp:* portraits into memory
+    const keys = await IDB.keys('img');
+    for(const k of (keys || [])){
+      if(typeof k === 'string' && k.startsWith('idb:cmp:') && !CMP47_MEM[k]){
+        const v = await IDB.get('img', k);
+        if(typeof v === 'string' && v.startsWith('data:image/')){
+          CMP47_MEM[k] = v;
+          res.blobsLoaded++;
+        }
+      }
+    }
+  }catch(e){ console.warn('cmp47 preload', e); }
+
+  try{
+    // 2. Load IDB ufBackups and merge any legacy localStorage ufBackups
+    const idbBk = await IDB.get('misc', 'ufBackups');
+    const lsRaw = localStorage.getItem(UF_BK);
+    const lsBk = lsRaw ? cmp47ReadLsBackups() : [];
+    const byId = new Map();
+    (Array.isArray(idbBk) ? idbBk : []).forEach(b => { if(b && b.id) byId.set(b.id, b); });
+    lsBk.forEach(b => { if(b && b.id && !byId.has(b.id)) byId.set(b.id, b); });
+    const merged = Array.from(byId.values()).sort((a,b) => (a.ts||0) - (b.ts||0)).slice(-8);
+    UF_BK_MEM = merged;
+    if(lsRaw && lsBk.length){
+      await IDB.put('misc', 'ufBackups', merged);
+      const verify = await IDB.get('misc', 'ufBackups');
+      const vIds = new Set((Array.isArray(verify) ? verify : []).map(x => x && x.id));
+      const allKeptPresent = merged.every(x => vIds.has(x.id));
+      if(allKeptPresent){
+        res.freedBytes += lsRaw.length;
+        res.backupsMigrated = lsBk.length;
+        localStorage.removeItem(UF_BK);
+      }
+    }
+  }catch(e){ console.warn('cmp47 backups migrate', e); }
+
+  try{
+    // 3. Migrate large inline data:image/ portraits (> 4 KB) on characters & companions to IDB
+    let touched = false;
+    for(const cid of (S.order || [])){
+      const ch = S.chars && S.chars[cid];
+      if(!ch) continue;
+      if(typeof ch.portrait === 'string' && ch.portrait.startsWith('data:image/') && ch.portrait.length > 4096){
+        const key = 'idb:cmp:char:' + ch.id;
+        const origLen = ch.portrait.length;
+        if(await cmp47PutBlobVerified(key, ch.portrait)){
+          ch.portrait = key;
+          res.blobsMigrated++;
+          res.freedBytes += origLen;
+          touched = true;
+        }
+      }
+      (Array.isArray(ch.companions) ? ch.companions : []).forEach(async () => {});
+      for(const c of (Array.isArray(ch.companions) ? ch.companions : [])){
+        if(c && typeof c.portrait === 'string' && c.portrait.startsWith('data:image/') && c.portrait.length > 4096){
+          const key = 'idb:cmp:' + (c.id || uid());
+          const origLen = c.portrait.length;
+          if(await cmp47PutBlobVerified(key, c.portrait)){
+            c.portrait = key;
+            res.blobsMigrated++;
+            res.freedBytes += origLen;
+            touched = true;
+          }
+        }
+      }
+    }
+    if(touched || opts.forceSave){
+      res.saved = !!save();
+    }
+  }catch(e){ console.warn('cmp47 portrait migrate', e); }
+
+  if(res.blobsLoaded || res.blobsMigrated){
+    try{ render(); }catch(e){}
+    try{ if(typeof CMP_OPEN !== 'undefined' && CMP_OPEN) cmpOpen(CMP_OPEN); }catch(e){}
+  }
+  return res;
+}
+
+/* ---------- Hook exportPortraits so idb:cmp:* portraits are included in JSON backups ---------- */
+if(typeof exportPortraits === 'function'){
+  const _expPort = exportPortraits;
+  exportPortraits = async function(){
+    const out = await _expPort();
+    try{
+      const keys = await IDB.keys('img');
+      for(const k of (keys || [])){
+        if(!String(k).startsWith('idb:cmp:')) continue;
+        const v = await IDB.get('img', k);
+        if(typeof v === 'string') out[k] = v;
+      }
+    }catch(e){}
+    return out;
+  };
+}
+
+/* ---------- Storage usage meter + Fix Storage modal ---------- */
+function cmp47StorageStats(){
+  let total = 0, mainBytes = 0, bkBytes = 0, otherBytes = 0;
+  try{
+    for(let i = 0; i < localStorage.length; i++){
+      const k = localStorage.key(i);
+      const v = localStorage.getItem(k) || '';
+      const len = (k.length + v.length) * 2; // UTF-16 bytes in Safari/Chrome
+      total += len;
+      if(k === LS_KEY) mainBytes = len;
+      else if(k === UF_BK) bkBytes = len;
+      else otherBytes += len;
+    }
+  }catch(e){}
+  const fmt = b => b >= 1048576 ? (b / 1048576).toFixed(2) + ' MB' : Math.round(b / 1024) + ' KB';
+  return { total, mainBytes, bkBytes, otherBytes, fmt };
+}
+
+ACT.fixstorage = () => {
+  const st = cmp47StorageStats();
+  const h = '<div class="cmp47-stor-card">'
+    + '<div class="cmp47-stor-stat"><b>Browser storage used:</b> ' + esc(st.fmt(st.total)) + ' (iPhone Safari limit is about 5 MB)</div>'
+    + '<small class="mut">Characters & state: ' + esc(st.fmt(st.mainBytes))
+    + (st.bkBytes ? ' · Old localStorage backups: ' + esc(st.fmt(st.bkBytes)) : '')
+    + (st.otherBytes ? ' · Other data: ' + esc(st.fmt(st.otherBytes)) : '') + '</small>'
+    + '</div>'
+    + '<p class="sm mut">Moving pictures and backups into IndexedDB keeps every character, companion, and picture safe while freeing up localStorage so your changes save again.</p>'
+    + '<div class="cmp47-stor-acts">'
+    + '<button type="button" class="btn pri" data-a="fixstoragemigrate">Move pictures & backups to IndexedDB (keeps everything)</button>'
+    + '<button type="button" class="btn" data-a="fixstoragetrim">Trim oldest auto-backups & old roll history</button>'
+    + '<button type="button" class="btn" data-a="export">Download JSON backup first</button>'
+    + '</div>';
+  modal('Fix storage', h, { kind:'storage' });
+};
+
+ACT.fixstoragemigrate = async () => {
+  const res = await cmp47MigrateStorage({ forceSave: true });
+  const ok = !!save();
+  closeModal();
+  if(ok){
+    toast('Storage fixed! Changes are saving again' + (res.freedBytes ? ' (freed ' + Math.round(res.freedBytes / 1024) + ' KB)' : '') + '.');
+  } else {
+    toast('Still near storage limit — try trimming oldest auto-backups or exporting JSON.');
+    ACT.fixstorage();
+  }
+};
+
+ACT.fixstoragetrim = () => {
+  confirmBox(
+    'Trim oldest auto-backups?',
+    'This keeps your 2 newest auto-backups, 30 recent dice rolls, and 50 recent log entries. None of your characters, items, or companions are deleted.',
+    'Trim auto-backups',
+    async () => {
+      try{
+        // Trim rolls & camp events (never character data)
+        if(Array.isArray(S.rolls) && S.rolls.length > 30) S.rolls = S.rolls.slice(0, 30);
+        Object.values(S.camps || {}).forEach(c => {
+          if(c && Array.isArray(c.events) && c.events.length > 50) c.events = c.events.slice(-50);
+          if(c && Array.isArray(c.log) && c.log.length > 100) c.log = c.log.slice(-100);
+        });
+        // Trim auto-backups to newest 2
+        const bks = ufBackups().slice(-2);
+        UF_BK_MEM = bks;
+        if(typeof IDB !== 'undefined'){
+          try{ await IDB.put('misc', 'ufBackups', bks); localStorage.removeItem(UF_BK); }catch(e){}
+        } else {
+          try{ localStorage.setItem(UF_BK, JSON.stringify(bks)); }catch(e){}
+        }
+        const ok = !!save();
+        if(ok) toast('Trimmed auto-backups — changes are saving again!');
+        else toast('Still out of storage — please export JSON to back up.');
+      }catch(e){ toast('Could not trim storage: ' + e.message); }
+    }
+  );
+};
+
+/* ---------- Always include Familiar (Find Familiar) in Add Companion ---------- */
+const _cmp46LegalOrig = cmp46LegalSources;
+cmp46LegalSources = function(ch){
+  const list = _cmp46LegalOrig(ch);
+  const hasFam = list.some(x => x.key === 'familiar');
+  if(!hasFam){
+    const famEntry = {
+      key:'familiar',
+      title:'Familiar (Find Familiar)',
+      icon:'🦉',
+      art:'act/wildshape.webp',
+      why:'DM-approved — not granted by your class',
+      dmApproved:true,
+      hasChain:false,
+      summary:'A Celestial, Fey, or Fiend spirit in animal form that scouts, shares senses, and delivers Touch spells.'
+    };
+    // Insert right after steed if present, else at top
+    const steedIdx = list.findIndex(x => x.key === 'steed');
+    list.splice(steedIdx >= 0 ? steedIdx + 1 : 0, 0, famEntry);
+  }
+  return list;
+};
+
+const _cmp46InfoOrig = ACT.cmp46info;
+ACT.cmp46info = (el, e) => {
+  if(e && e.stopPropagation) e.stopPropagation();
+  if(el && el.dataset && el.dataset.v === 'dm-familiar'){
+    modal('DM-Approved Familiar',
+      '<p><b>Find Familiar</b> is normally a Wizard spell, or gained through the <b>Magic Initiate (Wizard)</b> feat or Warlock <b>Pact of the Chain</b>.</p>'
+      + '<p class="sm mut">You can still add a familiar to any character here if your Dungeon Master approves — for example, as a story companion, quest reward, or magic item.</p>'
+      + '<div class="row"><button type="button" class="btn pri" data-a="closemodal">Got it</button></div>',
+      { kind:'info' });
+    return;
+  }
+  if(_cmp46InfoOrig) return _cmp46InfoOrig(el, e);
+};
+
+cmp46OpenAdd = function(){
+  const ch = cur();
+  const sources = cmp46LegalSources(ch);
+  let h = '<div class="cmp46-add">';
+  h += '<p class="cmp46-help">Choose a companion for <b>' + esc(ch.name) + '</b>. Class-granted options are shown first, plus Familiar and Custom Companion. Tap an option to name it, upload a picture, and preview its full stats before adding.</p>';
+  h += '<div class="cmp46-src-list">';
+  sources.forEach(s => {
+    const whyCls = s.dmApproved ? 'cmp46-why cmp47-why-dm' : 'cmp46-why';
+    h += '<div class="cmp46-src-card" data-a="cmp46pick" data-k="' + esc(s.key) + '" role="button" tabindex="0">'
+      + '<span class="cmp46-src-ico">' + s.icon + '</span>'
+      + '<span class="cmp46-src-body"><span class="cmp47-why-row"><b>' + esc(s.title) + '</b>'
+      + (s.dmApproved ? '<button type="button" class="s44-i" data-a="cmp46info" data-v="dm-familiar" aria-label="About DM-approved familiar">ⓘ</button>' : '')
+      + '</span>'
+      + '<span class="' + whyCls + '">' + esc(s.why) + '</span>'
+      + '<small>' + esc(s.summary) + '</small></span>'
+      + '<span class="cmp46-chev">›</span></div>';
+  });
+  h += '</div></div>';
+  modal('Add Companion', h, { kind:'cmp46add', full:true });
+};
+
+/* ---------- Additive Companion Migration (never deletes any original field) ---------- */
+function cmp47AdaptAny(raw, fallbackType, srcTag){
+  if(!raw) return null;
+  if(typeof raw === 'string'){
+    const nm = raw.trim();
+    if(!nm) return null;
+    const c = cmpBlank(fallbackType || 'familiar');
+    c.name = nm;
+    c.species = nm;
+    c.status = 'active';
+    c._migratedFrom = srcTag;
+    return c;
+  }
+  if(typeof raw !== 'object') return null;
+  if(typeof extAdaptCompanion === 'function' && !raw.ruleKind && !raw.ab){
+    try{
+      const c = extAdaptCompanion(raw, fallbackType || raw.type || 'familiar');
+      if(c){
+        c.id = c.id || uid();
+        c.status = c.status || 'active';
+        c._migratedFrom = srcTag;
+        return c;
+      }
+    }catch(e){}
+  }
+  const base = cmpBlank(raw.type || fallbackType || 'familiar');
+  const c = Object.assign(base, clone(raw));
+  c.id = c.id || uid();
+  c.name = c.name || raw.title || raw.species || raw.form || (fallbackType === 'steed' ? 'Otherworldly Steed' : 'Familiar');
+  c.type = CMP_TYPES[c.type] ? c.type : (fallbackType || 'familiar');
+  c.status = c.status || 'active';
+  if(!c.ab || typeof c.ab !== 'object') c.ab = {str:10,dex:10,con:10,int:10,wis:10,cha:10};
+  CMP_AB.forEach(k => { if(c.ab[k] == null || isNaN(+c.ab[k])) c.ab[k] = 10; });
+  if(c.hpMax == null || isNaN(+c.hpMax)) c.hpMax = Math.max(1, +c.hp || 1);
+  if(c.hp == null || isNaN(+c.hp)) c.hp = c.hpMax;
+  if(c.ac == null || isNaN(+c.ac)) c.ac = 10;
+  c._migratedFrom = srcTag;
+  return c;
+}
+
+function cmp47CollectOutOfPlace(ch){
+  if(!ch || typeof ch !== 'object') return [];
+  const found = [];
+  const pushOne = (val, kind, tag) => {
+    if(!val) return;
+    if(Array.isArray(val)){
+      val.forEach((x, idx) => { const c = cmp47AdaptAny(x, kind, tag + '[' + idx + ']'); if(c) found.push(c); });
+    } else {
+      const c = cmp47AdaptAny(val, kind, tag);
+      if(c) found.push(c);
+    }
+  };
+  pushOne(ch.familiar, 'familiar', 'ch.familiar');
+  if(ch.spellcasting && ch.spellcasting.familiar) pushOne(ch.spellcasting.familiar, 'familiar', 'ch.spellcasting.familiar');
+  if(ch.ext && ch.ext.familiar) pushOne(ch.ext.familiar, 'familiar', 'ch.ext.familiar');
+  if(ch.ext && Array.isArray(ch.ext.companions)) pushOne(ch.ext.companions, 'custom', 'ch.ext.companions');
+  if(ch.raw && ch.raw.spellcasting && ch.raw.spellcasting.familiar) pushOne(ch.raw.spellcasting.familiar, 'familiar', 'ch.raw.spellcasting.familiar');
+  if(ch.raw && Array.isArray(ch.raw.companions)) pushOne(ch.raw.companions, 'custom', 'ch.raw.companions');
+  if(ch.steed) pushOne(ch.steed, 'mount', 'ch.steed');
+  if(Array.isArray(ch.mounts)) pushOne(ch.mounts, 'mount', 'ch.mounts');
+  if(Array.isArray(ch.pets)) pushOne(ch.pets, 'familiar', 'ch.pets');
+  return found;
+}
+
+function cmp47MigrateChar(ch){
+  if(!ch) return false;
+  const list = cmpList(ch);
+  const outOfPlace = cmp47CollectOutOfPlace(ch);
+  if(!outOfPlace.length) return false;
+  const trashNames = new Set(cmpTrash(ch).map(t => {
+    const it = cmp47TrashItem(t);
+    return it ? lc(it.name || '') : '';
+  }).filter(Boolean));
+  let added = false;
+  outOfPlace.forEach(cand => {
+    const exists = list.some(x => x && (x.id === cand.id || (x._migratedFrom && x._migratedFrom === cand._migratedFrom) || (lc(x.name||'') === lc(cand.name||'') && lc(x.type||'') === lc(cand.type||''))));
+    // Don't re-migrate a companion the user explicitly detached into trash
+    if(!exists && !trashNames.has(lc(cand.name||''))){
+      list.push(cand);
+      added = true;
+    }
+  });
+  if(added) try{ save(); }catch(e){}
+  return added;
+}
+
+/* ---------- Companion Trash compatibility (handles BOTH v17 {tid,companion} and v21.46 {ts,item}) ---------- */
+function cmp47TrashItem(entry){
+  if(!entry || typeof entry !== 'object') return null;
+  return entry.item || entry.companion || null;
+}
+
+ACT.cmprestore = (el) => {
+  const ch = cur();
+  if(!ch) return;
+  const tr = cmpTrash(ch);
+  let idx = -1;
+  if(el.dataset.t){
+    idx = tr.findIndex(x => x && x.tid === el.dataset.t);
+  }
+  if(idx < 0 && el.dataset.ts){
+    idx = tr.findIndex(x => x && String(x.ts) === String(el.dataset.ts));
+  }
+  if(idx < 0 && el.dataset.i != null){
+    const rawIdx = parseInt(el.dataset.i, 10);
+    if(!isNaN(rawIdx) && rawIdx >= 0 && rawIdx < tr.length) idx = rawIdx;
+  }
+  if(idx < 0) return;
+  const entry = tr.splice(idx, 1)[0];
+  const comp = cmp47TrashItem(entry);
+  if(!comp) return;
+  const c = clone(comp);
+  if(!c.id || cmpList(ch).some(x => x && x.id === c.id)) c.id = uid();
+  cmpList(ch).push(c);
+  commit();
+  toast('Restored ' + (c.name || 'companion'));
+};
+
+/* ---------- Repair a malformed companion without losing any salvageable data ---------- */
+ACT.cmp47repair = (el) => {
+  const ch = cur();
+  if(!ch) return;
+  const idx = parseInt(el.dataset.idx, 10);
+  const list = cmpList(ch);
+  if(isNaN(idx) || idx < 0 || idx >= list.length) return;
+  const bad = list[idx];
+  const repaired = cmp47AdaptAny(bad && typeof bad === 'object' ? bad : { name: 'Repaired Companion' }, 'custom', 'repaired');
+  if(!repaired) return;
+  delete repaired._corrupt;
+  if(!repaired.name) repaired.name = 'Repaired Companion';
+  list[idx] = repaired;
+  commit();
+  toast('Repaired ' + repaired.name);
+};
+
+/* ---------- Resilient Play-tab Companions Section (per-card error isolation + Restore missing) ---------- */
+cmpSectionHTML = function(ch){
+  try{ cmp47MigrateChar(ch); }catch(e){ console.warn('cmp47MigrateChar', e); }
+  const list = cmpList(ch);
+  let h = '<section class="card cmp46-sec"><div class="row cmp46-sech"><h3>Companions</h3><button type="button" class="btn sm pri" data-a="cmp46add">+ Add Companion</button></div>';
+  if(!list.length){
+    let hint = 'No companions attached yet. Add a familiar, mount, summon, or custom companion.';
+    try{
+      const legal = cmp46LegalSources(ch).filter(x => x.key !== 'custom' && !x.dmApproved);
+      if(legal.length) hint = esc(ch.name) + ' qualifies for ' + legal.map(x => esc(x.title)).join(', ') + ' — plus Familiar and Custom Companions.';
+    }catch(e){}
+    h += '<p class="mut sm">' + hint + '</p>';
+  } else {
+    h += '<div class="cmp46-list">';
+    list.forEach((c, idx) => {
+      try{
+        if(!c || typeof c !== 'object' || c._corrupt) throw new Error('Malformed companion');
+        const der = cmp46Derived(ch, c);
+        if(!der || typeof der !== 'object') throw new Error('Invalid derived stats');
+        h += '<button type="button" class="cmp46-card" data-a="cmpopen" data-id="' + esc(c.id || '') + '">'
+          + cmp46AvatarHTML(c, 'sm')
+          + '<span class="cmp46-cmain"><b>' + esc(c.name || 'Unnamed Companion') + '</b>'
+          + '<small>' + esc(der.size || 'Medium') + ' ' + esc(der.creatureType || 'Companion') + (der.appearance ? ' · ' + esc(der.appearance) : '') + '</small>'
+          + '<span class="cmp46-cstats">HP ' + (+c.hp||0) + '/' + (+der.hpMax||1) + ' · AC ' + (+der.ac||10) + ' · ' + esc(CMP_STATUS[c.status||'active'] || c.status || 'Active') + '</span></span>'
+          + '<span class="cmp46-chev">›</span></button>';
+      }catch(err){
+        console.warn('cmp47 card error idx=' + idx, err);
+        const badNm = (c && typeof c === 'object' && c.name) ? c.name : ('Companion #' + (idx + 1));
+        h += '<button type="button" class="cmp47-bad-card" data-a="cmp47repair" data-idx="' + idx + '">'
+          + '<div><b>Couldn\'t show this companion — tap to repair</b><small>' + esc(badNm) + '</small></div>'
+          + '<span class="mini pri">Repair</span></button>';
+      }
+    });
+    h += '</div>';
+  }
+  try{
+    const rawTr = cmpTrash(ch);
+    const tr = rawTr.map((t, rawIdx) => ({ t, rawIdx, item: cmp47TrashItem(t) }))
+      .filter(x => x.item && (!x.t.ts || x.t.ts >= Date.now() - 30*864e5));
+    if(tr.length){
+      h += '<details class="cmptrash"><summary class="sm mut">Recently Deleted (' + tr.length + ')</summary>'
+        + tr.map(x => '<div class="row sm"><span>' + esc(x.item.name || 'Companion') + '</span><button type="button" class="mini" data-a="cmprestore" data-i="' + x.rawIdx + '"' + (x.t.tid ? ' data-t="' + esc(x.t.tid) + '"' : '') + '>Restore</button></div>').join('')
+        + '</details>';
+    }
+  }catch(e){ console.warn('cmp47 trash render', e); }
+  h += '<div class="cmp47-foot-links"><button type="button" class="cmp47-restore-lnk" data-a="cmp47restoreopen">Restore missing companions</button></div>';
+  h += '</section>';
+  return h;
+};
+
+/* ---------- Restore Missing Companions (scans trash, ufBackups, camp undo/history, out-of-place fields) ---------- */
+function cmp47FindMissing(ch){
+  if(!ch) return [];
+  const curList = cmpList(ch);
+  const haveIds = new Set(curList.filter(Boolean).map(c => c.id).filter(Boolean));
+  const haveKeys = new Set(curList.filter(Boolean).map(c => lc(c.name || '') + '|' + lc(c.ruleKind || c.type || '')));
+  const found = [];
+  const seen = new Map();
+
+  const consider = (rawComp, srcLabel, ts) => {
+    if(!rawComp || typeof rawComp !== 'object') return;
+    const comp = cmp47AdaptAny(rawComp, rawComp.type || 'custom', srcLabel);
+    if(!comp || !comp.name) return;
+    const key = lc(comp.name) + '|' + lc(comp.ruleKind || comp.type || '');
+    if((comp.id && haveIds.has(comp.id)) || haveKeys.has(key)) return;
+    const prev = seen.get(key);
+    if(!prev || (!prev.comp.portrait && comp.portrait) || ((ts||0) > (prev.ts||0))){
+      const rec = { comp, src: srcLabel, ts: ts || 0 };
+      seen.set(key, rec);
+    }
+  };
+
+  // 1. ch.companionTrash (all ages, both v17 and v21.46 shapes)
+  cmpTrash(ch).forEach(t => {
+    const it = cmp47TrashItem(t);
+    if(it) consider(it, 'Recently Deleted', t.ts || 0);
+  });
+
+  // 2. Update-from-file / auto backups (IDB + localStorage)
+  try{
+    const bks = ufBackups().filter(b => b && b.char && (b.charId === ch.id || lc(b.name||'') === lc(ch.name||'')));
+    bks.forEach(b => {
+      const lbl = 'Backup' + (b.reason ? ' (' + b.reason + ')' : '');
+      (Array.isArray(b.char.companions) ? b.char.companions : []).forEach(c => consider(c, lbl, b.ts || 0));
+      cmp47CollectOutOfPlace(b.char).forEach(c => consider(c, lbl, b.ts || 0));
+    });
+  }catch(e){ console.warn('cmp47 scan backups', e); }
+
+  // 3. Undo / history records (camp events undo diffs & file_update ops)
+  try{
+    Object.values(S.camps || {}).forEach(camp => {
+      if(!camp || !Array.isArray(camp.events)) return;
+      if(camp.charId && camp.charId !== ch.id && camp.id !== ch.campId) return;
+      camp.events.forEach(ev => {
+        if(!ev) return;
+        if(ev.charId && ev.charId !== ch.id) return;
+        if(ev.undo && ev.undo.ch && Array.isArray(ev.undo.ch.companions)){
+          ev.undo.ch.companions.forEach(c => consider(c, 'Undo history', ev.ts || 0));
+        }
+        if(ev.ev && Array.isArray(ev.ev.ops)){
+          ev.ev.ops.forEach(op => {
+            if(op && op.op === 'addcompanion' && op.obj) consider(op.obj, 'File update history', ev.ts || 0);
+            if(op && op.op === 'companions' && Array.isArray(op.v)) op.v.forEach(c => consider(c, 'File update history', ev.ts || 0));
+          });
+        }
+      });
+    });
+  }catch(e){ console.warn('cmp47 scan history', e); }
+
+  // 4. Out-of-place familiar fields still on ch
+  try{
+    cmp47CollectOutOfPlace(ch).forEach(c => consider(c, 'Character data (' + (c._migratedFrom || 'familiar') + ')', 0));
+  }catch(e){}
+
+  seen.forEach(v => found.push(v));
+  found.sort((a,b) => (b.ts||0) - (a.ts||0));
+  return found;
+}
+
+ACT.cmp47restoreopen = () => {
+  const ch = cur();
+  if(!ch) return;
+  const list = cmp47FindMissing(ch);
+  CMP47_MISSING_CACHE = list;
+  let h = '<p class="sm mut">Scanned Recently Deleted, automatic backups, undo history, and saved character fields for <b>' + esc(ch.name) + '</b>. Restoring never deletes any backup.</p>';
+  if(!list.length){
+    h += '<p class="mut">No missing companions were found in Recently Deleted, backups, or history.</p>';
+  } else {
+    h += '<div class="cmp47-rm-list">';
+    list.forEach((m, idx) => {
+      const c = m.comp;
+      const typeLbl = c.ruleKind === 'steed' ? 'Otherworldly Steed' : (CMP_TYPES[c.type] || c.type || 'Companion');
+      const when = m.ts ? (typeof stamp === 'function' ? stamp(m.ts) : (typeof trashWhen === 'function' ? trashWhen(m.ts) : '')) : '';
+      h += '<div class="cmp47-rm-row">'
+        + '<div class="cmp47-rm-info">'
+        + cmp46AvatarHTML(c, 'sm')
+        + '<div class="cmp47-rm-meta"><b>' + esc(c.name || 'Unnamed Companion') + '</b>'
+        + '<small>' + esc(typeLbl) + (c.species ? ' · ' + esc(c.species) : '') + '</small>'
+        + '<small>' + esc(m.src) + (when ? ' · ' + esc(when) : '') + '</small></div>'
+        + '</div>'
+        + '<div class="cmp47-rm-act"><button type="button" class="btn sm pri" data-a="cmp47restorego" data-i="' + idx + '">Restore</button></div>'
+        + '</div>';
+    });
+    h += '</div>';
+  }
+  modal('Restore missing companions', h, { kind:'cmp47restore' });
+};
+
+ACT.cmp47restorego = (el) => {
+  const ch = cur();
+  if(!ch) return;
+  const idx = parseInt(el.dataset.i, 10);
+  const rec = CMP47_MISSING_CACHE[idx];
+  if(!rec || !rec.comp) return;
+  const c = clone(rec.comp);
+  if(!c.id || cmpList(ch).some(x => x && x.id === c.id)) c.id = uid();
+  delete c._corrupt;
+  cmpList(ch).push(c);
+  closeModal();
+  commit();
+  toast('Restored ' + (c.name || 'companion'));
+};
+
+/* ---------- Header Companion Bar: always show + Add Companion right at the top ---------- */
+{
+  const _ar47 = window.afterRender;
+  window.afterRender = function(){
+    if(typeof _ar47 === 'function') _ar47.apply(this, arguments);
+    try{
+      const ch = cur();
+      const hdr = document.querySelector('header.top');
+      if(!ch || !hdr) return;
+      document.querySelectorAll('.cmp46-hdr-bar').forEach(x => x.remove());
+      const list = cmpList(ch).filter(c => c && typeof c === 'object' && !c._corrupt);
+      const bar = document.createElement('div');
+      bar.className = 'cmp46-hdr-bar';
+      let inner = '<span class="cmp46-hdr-lbl">Companions:</span>';
+      list.forEach(c => {
+        try{
+          inner += '<button type="button" class="cmp46-hdr-chip" data-a="cmpopen" data-id="' + esc(c.id || '') + '">'
+            + cmp46AvatarHTML(c, 'xs') + '<span>' + esc(c.name || 'Companion') + '</span></button>';
+        }catch(e){}
+      });
+      inner += '<button type="button" class="cmp47-hdr-add" data-a="cmp46add">+ Add Companion</button>';
+      bar.innerHTML = inner;
+      hdr.insertAdjacentElement('afterend', bar);
+      try{ artScan(bar); }catch(e){}
+      if(saveErr) updateSaveErrBanner();
+    }catch(e){ console.warn('cmp47 header bar', e); }
+  };
+}
+
+/* ---------- Boot storage migration once after initial load ---------- */
+if(!CMP47_BOOTED){
+  CMP47_BOOTED = true;
+  setTimeout(() => { cmp47MigrateStorage().catch(() => {}); }, 80);
 }
 </script></body></html>
