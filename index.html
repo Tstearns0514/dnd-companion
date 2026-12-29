@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.44"><meta name="build-id" content="b8dbab496a">
+<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.45"><meta name="build-id" content="75e8ce8a4b">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -1856,16 +1856,17 @@ main .card .crow.atk .mchip{cursor:pointer}
 .atkd-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .atkd-acts .btn{min-height:48px;font-size:16px;font-weight:800}
 #modal[data-kind=atkdetail] .sh-b{padding-bottom:0}
-.atkd-foot{position:sticky;bottom:0;margin:0 -12px;padding:10px 12px calc(10px + var(--safe));background:var(--glass-strong);border-top:1px solid var(--line2);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.atkd-foot{position:sticky;bottom:0;z-index:6;margin:0 -12px;padding:10px 12px calc(10px + var(--safe));background:var(--bg2);border-top:1px solid var(--line2)}
 .atkd-foot .atkd-note.ctr{margin-top:6px}
 /* ===== v21.11: Roll Damage button on the attack result card ===== */
 #rollcard .rcatkdmg{display:flex;justify-content:center;margin-top:8px}
 #rollcard .rcatkdmgbtn{min-height:44px;padding:0 16px;font-weight:800;width:100%;max-width:360px}
 /* ===== v21.12: the weapon sheet's Roll Attack / Roll Damage stay pinned at the bottom of the sheet (no lift when the result card shows) ===== */
 /* spell detail sheet: bottom-pinned Roll Attack / Roll Damage / Roll Healing bar */
-#modal[data-kind=cast] .sh-b{padding-bottom:0;display:flex;flex-direction:column}
+#modal[data-kind=cast] .sh-b{flex:1 1 auto;padding-bottom:calc(20px + var(--safe));display:flex;flex-direction:column}
 #modal[data-kind=cast] .spd{display:flex;flex-direction:column;flex:1 0 auto}
 .spd-foot{margin-top:auto}
+#modal[data-kind=cast] .sheet > .spd-foot{position:relative;margin:0;flex:0 0 auto;z-index:6;background:var(--bg2);border-top:1px solid var(--line2);padding:10px 12px calc(10px + var(--safe))}
 .spd-foot .atkd-acts.one{grid-template-columns:1fr}
 .spd-foot .spd-info{font-size:13px}
 /* ===== v21.13: "Cast" confirmation banner in the spell sheet after casting a spell that has attack / damage / healing rolls ===== */
@@ -4082,8 +4083,8 @@ function combatSpellRow(x,label){ const s=x.s; return `<div class="crow sp"><div
 function combatSlotBadge(a){
   if(/unarmed/i.test(a.name||'')||a.manual) return '';
   if(a.unequipped) return '<span class="eqbadge off">Unequipped</span>';
-  const sl=a.slot==='main'?'Main hand':a.slot==='off'?'Off hand':a.slot==='ready'?'Stowed':'Equipped';
-  return `<span class="eqbadge on">Equipped · ${esc(sl)}</span>`;
+  const sl=a.slot==='main'?'Main hand':a.slot==='off'?'Off hand':a.slot==='ready'?'Stowed':'';
+  return `<span class="eqbadge on">${sl?'Equipped · '+esc(sl):'Equipped'}</span>`;
 }
 function attackRow(a,i){ const dm=a.dice+(a.dmgBonus?sgn(a.dmgBonus):'');
   const chips=[`<span class="mchip">${sgn(a.atk)} to hit</span>`,a.type?`<span class="mchip dmgc">${esc(dm)} ${esc(a.type)}</span>`:`<span class="mchip">${esc(dm)}</span>`];
@@ -4564,7 +4565,7 @@ ACT.dtray=(el)=>{ const d=+el.dataset.d; const ex='1d'+d; if(window.diceAnim&&S.
 ACT.dexp=()=>{ const v=$('#dexp').value||'1d20'; S.ui.dexp=v; rollDice(v); };
 /* ---- menu ---- */
 ACT.menu=()=>{ const ch=cur(); modal('Menu',`<h3>Characters</h3>${S.order.map(id=>{const c=S.chars[id];return `<div class="row"><button class="line ${id===S.cur?'cur':''}" data-a="switch" data-id="${id}"><span><b>${esc(c.name)}${c.sample?' (sample)':''}</b><small> ${c.classes.map(k=>(getClass(k.id)||{name:k.id}).name+' '+k.level).join('/')}</small></span><b>${id===S.cur?'●':''}</b></button><button class="mini x" data-a="delchar" data-id="${id}" aria-label="Delete character">🗑</button></div>`;}).join('')}${charTrashHTML()}
-   <div class="col"><button class="btn pri" data-a="newchar">+ New character (builder)</button><button class="btn" data-a="levelup">Level Up</button><button class="btn" data-a="edit">Edit character</button><button class="btn" data-a="ufopen">📄 Update from file</button><button class="btn" data-a="history">↶ History, undo & backups</button><button class="btn" data-a="customs">Custom content</button><button class="btn" data-a="duplicate">Duplicate character</button><button class="btn" data-a="settings">Settings (sound, display)</button><button class="btn" data-a="export">Export (JSON)</button><label class="btn filebtn">Import (JSON)<input type="file" accept="application/json,.json" data-a="importfile" hidden></label><button class="btn" data-a="about">About & licenses</button></div><div class="menu-ver">${esc((document.querySelector('meta[name=app-version]')||{}).content||'v21.44')}</div>`,{kind:'menu'}); };
+   <div class="col"><button class="btn pri" data-a="newchar">+ New character (builder)</button><button class="btn" data-a="levelup">Level Up</button><button class="btn" data-a="edit">Edit character</button><button class="btn" data-a="ufopen">📄 Update from file</button><button class="btn" data-a="history">↶ History, undo & backups</button><button class="btn" data-a="customs">Custom content</button><button class="btn" data-a="duplicate">Duplicate character</button><button class="btn" data-a="settings">Settings (sound, display)</button><button class="btn" data-a="export">Export (JSON)</button><label class="btn filebtn">Import (JSON)<input type="file" accept="application/json,.json" data-a="importfile" hidden></label><button class="btn" data-a="about">About & licenses</button></div><div class="menu-ver">${esc((document.querySelector('meta[name=app-version]')||{}).content||'v21.45')}</div>`,{kind:'menu'}); };
 ACT.switch=(el)=>{ S.cur=el.dataset.id; const c=cur(); if(c.campId&&S.camps[c.campId]) S.curCamp=c.campId; save(); closeModal(); render(); };
 ACT.delchar=(el)=>{ const id=el.dataset.id; const c=S.chars[id]; confirmBox('Delete character','Move “'+esc(c.name)+'” to Recently Deleted characters? You can restore it later from the Characters menu.','Move to Recently Deleted',()=>{ charTrashPut(id); S.order=S.order.filter(x=>x!==id); if(S.cur===id) S.cur=S.order[0]||''; save(); render(); }); };
 ACT.duplicate=()=>{ const c=clone(cur()); c.id=uid(); c.name+=' (copy)'; c.sample=false; c.campId=''; addChar(c); closeModal(); render(); };
@@ -9575,6 +9576,18 @@ function sprCloseDiceBox(){
   document.body.classList.remove('rcopen'); }
 { let lastCur=null; const _r=render; render=function(){ let id=null; try{ id=S?S.cur:null; }catch(e){}
   if(lastCur!==null&&id!==lastCur) sprCloseDiceBox(); lastCur=id; return _r.apply(this,arguments); }; }
+
+/* ===== v21.45: keep spell detail footer outside scrolling .sh-b so Roll Damage never overlaps Remove spell ===== */
+function sprPinFooter(){
+  const m=document.getElementById('modal');
+  if(!m||!m.classList.contains('open')||m.dataset.kind!=='cast') return;
+  const sh=m.querySelector('.sheet'), b=m.querySelector('.sh-b');
+  if(!sh||!b) return;
+  sh.querySelectorAll(':scope > .spd-foot').forEach(x=>x.remove());
+  const f=b.querySelector('.spd-foot');
+  if(f){ sh.appendChild(f); }
+}
+{ const _sd=spellDetail; spellDetail=function(){ const r=_sd.apply(this,arguments); try{ sprPinFooter(); }catch(e){} return r; }; }
 
 /* ===== v21.13 (t665u): Cast plays the spell animation and, for spells with an attack / damage / healing roll, keeps the spell sheet open with Roll Attack / Roll Damage / Roll Healing ready ===== */
 const SPRC={done:null};
