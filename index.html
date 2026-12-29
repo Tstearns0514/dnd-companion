@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.49"><meta name="build-id" content="2195f17df3">
+<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.50"><meta name="build-id" content="2a70f04f86">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -20344,4 +20344,123 @@ ACT.cmp49mvspend = el => { const ch = cur(), c = cmp49Target(el); if(!c) return;
 ACT.cmp49next = el => { const c = cmp49Target(el) || cmpFind(CMP_OPEN); if(!c) return; c.turn = { a: false, b: false, r: false, m: 0 }; commit(); cmpOpen(c.id); toast('New turn — Action, Bonus Action, Reaction and movement reset'); };
 ACT.cmp49fold = el => { const id = el.dataset.id || CMP_OPEN; CMP49_FOLDS[id] = CMP49_FOLDS[id] || {}; CMP49_FOLDS[id][el.dataset.k] = !CMP49_FOLDS[id][el.dataset.k]; cmpOpen(id); };
 ACT.cmp49cxp = el => { const row = el.closest('.crow'); const main = row && row.querySelector('.cmain[data-a="cmp48info"]'); if(main) ACT.cmp48info(main); else if(row && row.dataset.a === 'cmp48info') ACT.cmp48info(row); };
+
+/* ===== v21.48 MOCK (local branch mock-abilities-2148, not deployed): one "Class Abilities & Feats" section on Play =====
+   Display only: reads featureList / feats / resources; never writes character data. */
+(function(){
+const A48_ACT={A:'Action',B:'Bonus Action',R:'Reaction'};
+const a48n=s=>String(s||'').toLowerCase().replace(/[\u2018\u2019\u02bc]/g,"'").replace(/\s*\(.*\)\s*$/,'').replace(/\s+/g,' ').trim();
+function a48Res(ch,name){ let r=null; try{ r=resFor(ch,name); }catch(e){}
+  if(!r){ const n=a48n(name); r=(ch.resources||[]).find(x=>a48n(x.name)===n)||null; } return r; }
+function a48GroupOfFeat(f){ const s=String(f.src||''), c=String(f.cat||'');
+  if(c==='fighting-style'||/fighting style/i.test(s)) return 'fs';
+  if(c==='epic-boon'||/epic boon/i.test(f.name||'')) return 'epic';
+  return 'feat'; }
+function a48Entries(ch){
+  const fl=featureList(ch), used=new Set(), out={cls:[],species:[],feats:[],other:[]};
+  const mk=(f,kind)=>{ const r=a48Res(ch,f.name); if(r) used.add(r.id);
+    return {name:f.name,src:f.src||'',act:f.act||'',sum:f.sum||'',res:r,kind,feat:kind==='feat'?f:null,lvl:f.lvl||0,sub:!!f.sub}; };
+  fl.forEach(f=>{ const e=mk(f,'feature');
+    if(f.species) out.species.push(e); else if(f.cls) out.cls.push(e); else out.other.push(e); });
+  const seen={};
+  feats(ch).forEach(f=>{ const k=a48n(f.name); if(seen[k]){ if(f.src&&!seen[k].srcs.includes(f.src)) seen[k].srcs.push(f.src); seen[k].dupCount++; return; }
+    const e=mk(f,'feat'); e.srcs=[f.src||''].filter(Boolean); e.dupCount=1; e.fgroup=a48GroupOfFeat(f); seen[k]=e; out.feats.push(e); });
+  (ch.resources||[]).forEach(r=>{ if(used.has(r.id)) return; const a=String(r.auto||'');
+    const e={name:r.name,src:'',act:'',sum:'',res:r,kind:'resource',lvl:0};
+    if(/^sp:/.test(a)){ e.src=(getSpecies(ch.species&&ch.species.id)||{}).name||'Species'; out.species.push(e); }
+    else if(/^[a-z]+:/.test(a)){ e.src=(getClass(a.split(':')[0])||{}).name||'Class'; out.cls.push(e); }
+    else { e.src='Custom resource'; out.other.push(e); } });
+  return out; }
+function a48ChipAct(e){ if(e.act&&A48_ACT[e.act]) return A48_ACT[e.act];
+  if(/^(Faithful Steed|Paladin's Smite)/i.test(e.name)) return e.name.indexOf('Smite')>=0?'Bonus Action':'Action';
+  if(e.res){ try{ const a=rsdAction(cur(),e.res); if(a&&!/^depends/i.test(a)) return a; }catch(x){} }
+  return 'Passive'; }
+function a48Row(ch,e){
+  const r=e.res; const wm=/^Weapon Mastery$/i.test(e.name);
+  const chips=[`<span class="mchip atype">${esc(a48ChipAct(e))}</span>`];
+  if(r){ const left=Math.max(0,r.max-r.used); const pool=(typeof rsdIsPool==='function')&&rsdIsPool(r);
+    chips.push(`<span class="mchip uses ${left<=0?'none':''}">${left}/${r.max} ${pool?'Hit Points':'uses'}</span>`);
+    chips.push(`<span class="mchip rest">${esc(rechargeLabel(r))}</span>`); }
+  if(/channel divinity/i.test(e.sum)&&!/^channel divinity$/i.test(e.name)) chips.push('<span class="mchip">Uses Channel Divinity</span>');
+  if(e.kind==='feat'&&e.fgroup==='fs') chips.push('<span class="mchip">Fighting Style feat</span>');
+  if(e.kind==='feat'&&e.fgroup==='epic') chips.push('<span class="mchip">Epic Boon feat</span>');
+  const srcTxt=e.kind==='feat'?(e.srcs||[]).join(' · '):e.src;
+  const dup=e.dupCount>1?`<div class="a48dup">Saved ${e.dupCount} times on this character. Shown once here; nothing was deleted.</div>`:'';
+  let side='<span class="cph" aria-hidden="true"></span>';
+  if(r){ const left=r.max-r.used; side=`<button class="go cbtn" data-a="resopen" data-id="${esc(r.id)}" aria-label="Open ${esc(e.name)} to use or restore it">${left<=0?'Spent':'Use'}</button>`; }
+  const info=e.kind==='feat'?`data-a="a48feat" data-n="${esc(e.name)}"`:`data-a="a48info" data-n="${esc(e.name)}"`;
+  const txt=String(e.sum||'').trim();
+  return `<div class="crow feat a48row"><div class="cmain"><b class="cname ${wm?'a48wm':''}" ${info} role="button" tabindex="0">${esc(e.name)} <span class="a48i" aria-hidden="true">ⓘ</span></b><div class="cmeta"><span class="csrc">${esc(srcTxt)}</span></div><div class="mchips">${chips.join('')}</div>${txt?`<div class="cdesc a48desc">${esc(txt)}</div>`:''}${dup}</div><div class="cside">${side}</div></div>`;
+}
+function a48Fold(key,label,n,body,sub){ const st=S.ui.a48||{}; const open=st[key]!==false;
+  return `<details class="card cx-bio a48grp" data-g="${key}" ${open?'open':''}><summary data-a="a48fold" data-k="${key}"><span class="cx-bio-t">${label}${sub?` <small class="a48gs">${esc(sub)}</small>`:''}</span><span class="gn-cnt">${n}</span><span class="cx-chev" aria-hidden="true">▾</span></summary><div class="cx-bio-b a48gb">${body}</div></details>`; }
+function a48SectionHTML(ch){
+  let E; try{ E=a48Entries(ch); }catch(e){ console.error('a48',e); return ''; }
+  const clsNames=ch.classes.map(c=>{ const d=getClass(c.id); const sb=getSub(c.sub); return (d?d.name:c.id)+' '+c.level+(sb?' · '+sb.name:''); }).join(' / ');
+  const spName=(getSpecies(ch.species&&ch.species.id)||{}).name||'Species';
+  const total=E.cls.length+E.species.length+E.feats.length+E.other.length;
+  let body='';
+  body+=a48Fold('cls','Class',E.cls.length,E.cls.map(e=>a48Row(ch,e)).join('')||'<p class="mut sm">No class features yet.</p>',clsNames);
+  body+=a48Fold('species','Species',E.species.length,E.species.map(e=>a48Row(ch,e)).join('')||'<p class="mut sm">No species traits.</p>',spName+(ch.species&&ch.species.opt?' ('+ch.species.opt+')':''));
+  body+=a48Fold('feats','Feats',E.feats.length,E.feats.map(e=>a48Row(ch,e)).join('')||'<p class="mut sm">No feats yet.</p>','Origin, general, Fighting Style and Epic Boon feats');
+  if(E.other.length) body+=a48Fold('other','Custom',E.other.length,E.other.map(e=>a48Row(ch,e)).join(''),'Added by you');
+  body+=`<div class="a48add"><button class="btn" data-a="addfeature">Add custom feature</button><button class="btn" data-a="addfeat">Add feat</button></div>`;
+  const st=S.ui.a48||{}; const open=st.main!==false;
+  return `<details class="card cx-bio a48" id="a48" ${open?'open':''}><summary data-a="a48fold" data-k="main"><span class="cx-bio-t">Class Abilities &amp; Feats</span><span class="gn-cnt">${total}</span><span class="cx-chev" aria-hidden="true">▾</span></summary><div class="cx-bio-b">
+   <p class="hint a48hint">Every class feature, subclass feature, species trait and feat is listed here once, with its uses. Tap a name for full details. Tap Use to open it and spend or restore uses.</p>${body}</div></details>`;
+}
+function a48LinkHTML(ch,where){ let E; try{ E=a48Entries(ch);}catch(e){ return ''; }
+  const all=E.cls.concat(E.species,E.feats,E.other); const lim=all.filter(e=>e.res);
+  const ready=lim.filter(e=>e.res.max-e.res.used>0).length;
+  return `<section class="card a48link"><h3>Class Abilities &amp; Feats</h3><div class="a48lrow"><div><div class="sm mut">${all.length} abilities${lim.length?` · ${ready} of ${lim.length} limited-use abilities ready`:''}. Each one is listed once, on the Play tab.</div></div><button class="go cbtn" data-a="a48goto">Open</button></div>${where==='combat'?'<p class="hint" style="margin:6px 0 0">Weapons and spells stay here on Combat. Class, species and feat abilities are on Play.</p>':''}</section>`;
+}
+/* Play: replace the Class resources card with the consolidated section */
+{ const _tp=tabPlay; tabPlay=function(ch){ let h=_tp.apply(this,arguments); if(typeof cmp49IsVM==='function'&&cmp49IsVM(ch)) return h; try{
+    const sec=a48SectionHTML(ch);
+    const re=/<section class="card"><h3>Class resources<\/h3>[\s\S]*?<\/section>/;
+    if(re.test(h)) h=h.replace(re,sec); else { const i=h.indexOf('<section class="card"><h3>Hit Point Dice'); h=i>=0?h.slice(0,i)+sec+h.slice(i):h+sec; }
+  }catch(e){ console.error(e); } return h; }; }
+/* Combat: feature rows move out; one link card replaces "Class & Species Actions" */
+function a48StripCombat(h){ const tpl=document.createElement('template'); tpl.innerHTML=h;
+  tpl.content.querySelectorAll('.crow.feat').forEach(r=>r.remove());
+  tpl.content.querySelectorAll('section.card').forEach(s=>{ const h3=s.querySelector('h3'); if(!h3) return; const t=h3.textContent.trim();
+    if(/^Class & Species Actions$/.test(t)){ const w=document.createElement('div'); w.innerHTML=a48LinkHTML(cur(),'combat'); s.replaceWith(w.firstElementChild); return; }
+    if(/^(Bonus Actions|Reactions)$/.test(t) && !s.querySelector('.crow')){ const p=s.querySelector('p.mut'); if(p) p.textContent=/^Bonus/.test(t)?'No Bonus Action spells prepared.':'No Reaction spells prepared.'; }
+  });
+  if(!tpl.content.querySelector('.a48link')){ const w=document.createElement('div'); w.innerHTML=a48LinkHTML(cur(),'combat');
+    const sa=tpl.content.querySelector('.sa-card'); if(sa) sa.before(w.firstElementChild); else tpl.content.appendChild(w.firstElementChild); }
+  return tpl.innerHTML; }
+{ const _ca=combatActions; combatActions=function(ch){ let h=_ca.apply(this,arguments); if(typeof cmp49IsVM==='function'&&cmp49IsVM(ch)) return h; try{ h=a48StripCombat(h); }catch(e){ console.error('a48 combat',e); } return h; }; }
+/* Notes > Features & Bio: the two lists become one link */
+{ const _cx=cxBioHtml; cxBioHtml=function(ch){ let h=_cx.apply(this,arguments); if(typeof cmp49IsVM==='function'&&cmp49IsVM(ch)) return h; try{ const tpl=document.createElement('template'); tpl.innerHTML=h;
+    tpl.content.querySelectorAll('details.cx-bio').forEach(d=>{ const k=d.dataset.bio; if(k==='features'||k==='feats') d.remove(); });
+    const w=document.createElement('div'); w.innerHTML=a48LinkHTML(ch,'notes'); tpl.content.insertBefore(w.firstElementChild, tpl.content.firstChild); h=tpl.innerHTML; }catch(e){ console.error(e); } return h; }; }
+ACT.a48fold=(el)=>{ setTimeout(()=>{ const d=el.closest('details'); S.ui.a48=S.ui.a48||{}; S.ui.a48[el.dataset.k]=d.open; save();
+  const c=d.querySelector(':scope > summary .cx-chev'); if(c) c.textContent=d.open?'▾':'▸'; },0); };
+ACT.a48goto=()=>{ S.ui.tab='play'; save(); closeModal(); render(); setTimeout(()=>{ const el=document.getElementById('a48'); if(!el) return; if(el.tagName==='DETAILS'){ el.open=true; S.ui.a48=S.ui.a48||{}; S.ui.a48.main=true; }
+  let n=el; while(n&&n!==document.body){ const st=getComputedStyle(n); if(/(auto|scroll)/.test(st.overflowY)&&n.scrollHeight>n.clientHeight+5) break; n=n.parentElement; }
+  const top=el.getBoundingClientRect().top-70; if(n&&n!==document.body) n.scrollTop+=top; else window.scrollTo(0,window.scrollY+top); },60); };
+ACT.a48info=(el)=>{ const n=el.dataset.n; try{ if(typeof openPreview==='function'&&isFeature(cur(),n)){ openPreview({kind:'info',v:'feature:'+n}); return; } }catch(e){}
+  const r=a48Res(cur(),n); if(r) rsdOpen(r.id); };
+ACT.a48feat=(el)=>{ const n=el.dataset.n; try{ openPreview({kind:'feat',v:n}); }catch(e){} };
+const css=`.a48 summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px}.a48 summary::-webkit-details-marker{display:none}
+.a48 .a48t{font-family:inherit;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--acc2,#9fd3ff);font-size:15px;flex:1;text-align:left}
+.a48gc{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:var(--mut)}
+.a48hint{text-align:center;margin:6px 0 4px}
+.a48grp{margin-top:10px;border-top:1px solid var(--line2);padding-top:8px}
+.a48grp>summary .a48gt{font-weight:700;color:var(--gold2,gold);font-size:15px}
+.a48grp>summary .a48gs{color:var(--mut);flex:1;font-size:12px}
+main .card.a48 .crow .cmain b.cname.a48wm{color:#f2c14e !important;text-shadow:0 0 6px rgba(242,193,78,.35)}
+main .card.a48 .crow .cmain b.cname{cursor:pointer}
+.a48grp>summary .a48gt{flex:none}
+.a48grp>summary .a48gs{flex:1;min-width:0}
+.a48 .a48i{font-size:12px;color:var(--mut);font-weight:400}
+.a48 .a48desc{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.a48dup{font-size:12px;color:var(--mut);margin-top:4px;font-style:italic}
+.a48add{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.a48link .a48lrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+.a48link .a48lrow>div>b{color:var(--acc2,#9fd3ff)}`;
+const st=document.createElement('style'); st.textContent=css; document.head.appendChild(st);
+window.a48Entries=a48Entries;
+})();
 </script></body></html>
