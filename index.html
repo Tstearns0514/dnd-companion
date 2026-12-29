@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.45"><meta name="build-id" content="75e8ce8a4b">
+<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.46"><meta name="build-id" content="10b4201f84">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -2899,6 +2899,121 @@ main .card.spcard .spr2.v21 .spchips .spchip.p44alwayswrap{white-space:normal;ov
 
 .s44{position:relative}
 .s44-native{position:absolute;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none;border:0;padding:0;margin:0}
+
+
+/* ===== v21.46 Companions Rework ===== */
+.cmp46-hdr-bar{display:flex;align-items:center;gap:6px;padding:6px 12px;overflow-x:auto;background:var(--bg2);border-bottom:1px solid var(--line);scrollbar-width:none}
+.cmp46-hdr-bar::-webkit-scrollbar{display:none}
+.cmp46-hdr-lbl{font-size:12px;font-weight:700;color:var(--mut);white-space:nowrap}
+.cmp46-hdr-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 5px;border-radius:999px;border:1px solid var(--line2);background:var(--bg3,rgba(255,255,255,.06));color:var(--tx);font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}
+.cmp46-hdr-chip:hover,.cmp46-hdr-chip:active{border-color:var(--gold)}
+
+.cmp46-av{display:inline-flex;align-items:center;justify-content:center;border-radius:12px;background-size:cover;background-position:center;background-color:var(--bg3,rgba(255,255,255,.08));border:1px solid var(--line2);flex:0 0 auto;overflow:hidden;font-size:20px}
+.cmp46-av.xs{width:22px;height:22px;border-radius:999px;font-size:12px}
+.cmp46-av.sm{width:46px;height:46px}
+.cmp46-av.md{width:64px;height:64px;font-size:26px}
+.cmp46-av.lg{width:84px;height:84px;border-radius:16px;font-size:32px}
+.cmp46-av.hero{width:76px;height:76px;border-radius:16px;font-size:32px;border-color:var(--gold)}
+
+.cmp46-sec .cmp46-sech{justify-content:space-between;align-items:center;margin-bottom:8px}
+.cmp46-list{display:flex;flex-direction:column;gap:8px}
+.cmp46-card{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px;border-radius:14px;border:1px solid var(--line2);background:var(--bg2);color:var(--tx);cursor:pointer}
+.cmp46-card:active{border-color:var(--gold)}
+.cmp46-cmain{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.cmp46-cmain b{font-size:15px;color:var(--tx);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmp46-cmain small{font-size:12px;color:var(--mut)}
+.cmp46-cstats{font-size:12px;font-weight:700;color:var(--gold)}
+.cmp46-chev{font-size:20px;color:var(--mut);padding-left:4px}
+
+.cmp46-help{font-size:13px;color:var(--mut);margin:0 0 12px;line-height:1.45}
+.cmp46-src-list{display:flex;flex-direction:column;gap:10px}
+.cmp46-src-card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px;border-radius:14px;border:1px solid var(--line2);background:var(--bg2);color:var(--tx);cursor:pointer}
+.cmp46-src-card:hover,.cmp46-src-card:active{border-color:var(--gold)}
+.cmp46-src-ico{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;background:var(--bg3,rgba(255,255,255,.07));border:1px solid var(--line);flex:0 0 auto}
+.cmp46-src-body{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.cmp46-src-body b{font-size:15px;color:var(--tx)}
+.cmp46-why{display:inline-block;align-self:flex-start;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--gold) 18%,transparent);color:var(--gold);border:1px solid color-mix(in srgb,var(--gold) 45%,transparent)}
+.cmp46-src-body small{font-size:12px;color:var(--mut);line-height:1.35}
+
+.cmp46-cfg{display:flex;flex-direction:column;gap:12px}
+.cmp46-why-banner{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--gold) 12%,var(--bg2));border:1px solid color-mix(in srgb,var(--gold) 40%,transparent)}
+.cmp46-why-banner b{font-size:15px;color:var(--tx)}
+.cmp46-why-banner span{font-size:12px;color:var(--gold);font-weight:700}
+.cmp46-toprow{display:flex;flex-direction:column;gap:12px}
+.cmp46-portbox{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cmp46-namebox{display:flex;flex-direction:column;gap:10px}
+.cmp46-field{display:flex;flex-direction:column;gap:6px}
+.cmp46-lbl{font-size:12px;font-weight:700;color:var(--mut);display:flex;align-items:center;gap:6px}
+.cmp46-pills{display:flex;flex-wrap:wrap;gap:6px}
+.cmp46-pill{padding:7px 12px;border-radius:10px;border:1px solid var(--line2);background:var(--bg2);color:var(--tx);font-size:13px;font-weight:700;cursor:pointer}
+.cmp46-pill.on{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 20%,var(--bg2));color:var(--tx)}
+.cmp46-grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+
+.cmp46-preview{padding:12px;border-radius:14px;border:1px solid var(--gold);background:color-mix(in srgb,var(--gold) 8%,var(--bg2));display:flex;flex-direction:column;gap:8px}
+.cmp46-preview h4{margin:0;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--gold)}
+.cmp46-pv-meta{font-size:13px;font-weight:700;color:var(--tx)}
+.cmp46-pv-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cmp46-pv-stats > div{padding:8px;border-radius:10px;background:var(--bg2);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px}
+.cmp46-pv-stats span{font-size:11px;color:var(--mut)}
+.cmp46-pv-stats b{font-size:15px;color:var(--tx)}
+.cmp46-pv-stats small{font-size:10px;color:var(--mut)}
+.cmp46-pv-line{font-size:12px;color:var(--tx);line-height:1.4}
+.cmp46-foot-btns{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:4px}
+
+.cmp46-sheet{display:flex;flex-direction:column;gap:10px}
+.cmp46-switchbar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cmp46-back{padding:6px 10px;border-radius:10px;border:1px solid var(--line2);background:var(--bg2);color:var(--tx);font-size:13px;font-weight:700;cursor:pointer}
+.cmp46-swsel{max-width:160px;font-size:13px}
+.cmp46-hero{display:flex;gap:12px;align-items:center;padding:12px;border-radius:16px;border:1px solid var(--line2);background:var(--bg2)}
+.cmp46-hero-meta{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.cmp46-hero-name{font-size:18px;color:var(--tx)}
+.cmp46-hero-sub{font-size:13px;color:var(--mut)}
+.cmp46-hero-src{font-size:12px;font-weight:700;color:var(--gold)}
+.cmp46-status{margin-top:4px}
+
+.cmp46-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:4px;border-radius:14px;background:var(--bg2);border:1px solid var(--line)}
+.cmp46-tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 4px;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--mut);font-size:12px;cursor:pointer}
+.cmp46-tabs button span{font-size:15px}
+.cmp46-tabs button.on{background:color-mix(in srgb,var(--pri1) 24%,var(--bg2));border-color:var(--gold);color:var(--tx)}
+
+.cmp46-body{display:flex;flex-direction:column;gap:10px}
+.cmp46-vitals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cmp46-vbox{padding:10px 6px;border-radius:14px;border:1px solid var(--line2);background:var(--bg2);display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px}
+.cmp46-vbox span{font-size:11px;color:var(--mut);font-weight:700}
+.cmp46-vbox b{font-size:18px;color:var(--tx)}
+.cmp46-vbox small{font-size:10px;color:var(--mut)}
+
+.cmp46-hpbar{height:10px;border-radius:999px;background:var(--bg3,rgba(255,255,255,.1));overflow:hidden;margin:6px 0 10px;border:1px solid var(--line)}
+.cmp46-hpfill{height:100%;background:linear-gradient(90deg,var(--pri1),var(--gold));transition:width .2s}
+.cmp46-hpquick{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:8px}
+.cmp46-hpcustom{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;align-items:center}
+.cmp46-hpcustom input{grid-column:1 / -1;min-width:0}
+.cmp46-rmain .mchips{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.cmp46-rmain .mchip{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid var(--line2);background:var(--bg3,rgba(255,255,255,.07));color:var(--tx)}
+.cmp46-rmain .mchip.dmgc{border-color:color-mix(in srgb,var(--gold) 45%,transparent);color:var(--gold)}
+.cmp46-rmain .mchip.atype{border-color:color-mix(in srgb,var(--pri1) 55%,transparent)}
+
+.cmp46-conds{display:flex;flex-wrap:wrap;gap:6px}
+.cmp46-cond{padding:6px 10px;border-radius:999px;border:1px solid var(--line2);background:var(--bg2);color:var(--tx);font-size:12px;font-weight:600;cursor:pointer}
+.cmp46-cond.on{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 24%,var(--bg2));color:var(--tx)}
+.cmp46-restrow{display:flex;justify-content:center}
+
+.cmp46-abgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cmp46-abbox{padding:8px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.cmp46-abbox span{font-size:11px;color:var(--mut);font-weight:700}
+.cmp46-abbox b{font-size:18px;color:var(--tx)}
+.cmp46-abbox small{font-size:11px;color:var(--mut);margin-bottom:4px}
+.cmp46-rbtn{width:100%}
+
+.cmp46-rows{display:flex;flex-direction:column;gap:8px}
+.cmp46-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg2)}
+.cmp46-rmain{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.cmp46-rmain b{font-size:14px;color:var(--tx)}
+.cmp46-rside{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex:0 0 84px}
+.cmp46-colbtns{flex-direction:column;align-items:stretch}
+.cmp46-picrow{display:flex;align-items:center;gap:12px;margin-top:8px}
+.cmp46-picbtns{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.cmp46-txt{margin:4px 0;font-size:14px;color:var(--tx);line-height:1.4}
 </style></head>
 <body><div id="app"></div><div id="modal"></div><div id="rollcard"></div><div id="toast"></div>
 <script type="text/plain" id="pdfjs-main">/**
@@ -4565,7 +4680,7 @@ ACT.dtray=(el)=>{ const d=+el.dataset.d; const ex='1d'+d; if(window.diceAnim&&S.
 ACT.dexp=()=>{ const v=$('#dexp').value||'1d20'; S.ui.dexp=v; rollDice(v); };
 /* ---- menu ---- */
 ACT.menu=()=>{ const ch=cur(); modal('Menu',`<h3>Characters</h3>${S.order.map(id=>{const c=S.chars[id];return `<div class="row"><button class="line ${id===S.cur?'cur':''}" data-a="switch" data-id="${id}"><span><b>${esc(c.name)}${c.sample?' (sample)':''}</b><small> ${c.classes.map(k=>(getClass(k.id)||{name:k.id}).name+' '+k.level).join('/')}</small></span><b>${id===S.cur?'●':''}</b></button><button class="mini x" data-a="delchar" data-id="${id}" aria-label="Delete character">🗑</button></div>`;}).join('')}${charTrashHTML()}
-   <div class="col"><button class="btn pri" data-a="newchar">+ New character (builder)</button><button class="btn" data-a="levelup">Level Up</button><button class="btn" data-a="edit">Edit character</button><button class="btn" data-a="ufopen">📄 Update from file</button><button class="btn" data-a="history">↶ History, undo & backups</button><button class="btn" data-a="customs">Custom content</button><button class="btn" data-a="duplicate">Duplicate character</button><button class="btn" data-a="settings">Settings (sound, display)</button><button class="btn" data-a="export">Export (JSON)</button><label class="btn filebtn">Import (JSON)<input type="file" accept="application/json,.json" data-a="importfile" hidden></label><button class="btn" data-a="about">About & licenses</button></div><div class="menu-ver">${esc((document.querySelector('meta[name=app-version]')||{}).content||'v21.45')}</div>`,{kind:'menu'}); };
+   <div class="col"><button class="btn pri" data-a="newchar">+ New character (builder)</button><button class="btn" data-a="levelup">Level Up</button><button class="btn" data-a="edit">Edit character</button><button class="btn" data-a="ufopen">📄 Update from file</button><button class="btn" data-a="history">↶ History, undo & backups</button><button class="btn" data-a="customs">Custom content</button><button class="btn" data-a="duplicate">Duplicate character</button><button class="btn" data-a="settings">Settings (sound, display)</button><button class="btn" data-a="export">Export (JSON)</button><label class="btn filebtn">Import (JSON)<input type="file" accept="application/json,.json" data-a="importfile" hidden></label><button class="btn" data-a="about">About & licenses</button></div><div class="menu-ver">${esc((document.querySelector('meta[name=app-version]')||{}).content||'v21.46')}</div>`,{kind:'menu'}); };
 ACT.switch=(el)=>{ S.cur=el.dataset.id; const c=cur(); if(c.campId&&S.camps[c.campId]) S.curCamp=c.campId; save(); closeModal(); render(); };
 ACT.delchar=(el)=>{ const id=el.dataset.id; const c=S.chars[id]; confirmBox('Delete character','Move “'+esc(c.name)+'” to Recently Deleted characters? You can restore it later from the Characters menu.','Move to Recently Deleted',()=>{ charTrashPut(id); S.order=S.order.filter(x=>x!==id); if(S.cur===id) S.cur=S.order[0]||''; save(); render(); }); };
 ACT.duplicate=()=>{ const c=clone(cur()); c.id=uid(); c.name+=' (copy)'; c.sample=false; c.campId=''; addChar(c); closeModal(); render(); };
@@ -17130,4 +17245,1131 @@ APPLY.p44free=(ev,ch)=>{ const r=(ch.resources||[]).find(x=>x.id===ev.rid); cons
     if(btn&&src&&sp&&sp.l>0){ btn.textContent='Always prepared'; btn.setAttribute('aria-label',name+' is always prepared'); }
   });
 }catch(e){ console.error('add spell always prepared',e); } return o; }; }
+
+/* ===== v21.46: Companions Rework — rules-legal companion builder, live preview, portrait upload,
+   player-style multi-tab sheet (Play, Skills, Combat, Notes), dynamic owner-derived stats, header switcher.
+   Additive over companions.js: existing ch.companions and ch.companionTrash data are never altered or lost. ===== */
+
+const CMP46_SKILLS = [
+  ['Acrobatics','dex'],['Animal Handling','wis'],['Arcana','int'],['Athletics','str'],
+  ['Deception','cha'],['History','int'],['Insight','wis'],['Intimidation','cha'],
+  ['Investigation','int'],['Medicine','wis'],['Nature','int'],['Perception','wis'],
+  ['Performance','cha'],['Persuasion','cha'],['Religion','int'],['Sleight of Hand','dex'],
+  ['Stealth','dex'],['Survival','wis']
+];
+const CMP46_AB_FULL = { str:'Strength', dex:'Dexterity', con:'Constitution', int:'Intelligence', wis:'Wisdom', cha:'Charisma' };
+const CMP46_CONDS = ['Blinded','Charmed','Deafened','Exhaustion','Frightened','Grappled','Incapacitated','Invisible','Paralyzed','Petrified','Poisoned','Prone','Restrained','Stunned','Unconscious'];
+
+/* 2024 PHB Familiar forms (exact 2024 mechanics, concise own-words descriptions) */
+const CMP46_FAMILIARS = {
+  Owl: { size:'Tiny', ac:11, hp:1, speed:'5 feet, Fly 60 feet', ab:{str:3,dex:13,con:8,int:2,wis:12,cha:7}, skills:{Perception:5,Stealth:5}, senses:'Darkvision 120 feet, Passive Perception 15',
+    traits:[{name:'Flyby',text:'The owl does not provoke Opportunity Attacks when it flies out of an enemy\'s reach.'},{name:'Keen Hearing and Sight',text:'Has Advantage on Wisdom (Perception) checks that rely on hearing or sight.'}],
+    attacks:[{name:'Talons',bonus:3,dice:'1',type:'Slashing',reach:'5 feet',note:'Familiars cannot take the Attack action unless a feature allows it.'}] },
+  Cat: { size:'Tiny', ac:12, hp:2, speed:'40 feet, Climb 30 feet', ab:{str:3,dex:15,con:10,int:3,wis:12,cha:7}, skills:{Perception:3,Stealth:4}, senses:'Darkvision 60 feet, Passive Perception 13',
+    traits:[{name:'Jumper',text:'Uses Dexterity instead of Strength to determine jump distance.'}],
+    attacks:[{name:'Scratch',bonus:0,dice:'1',type:'Slashing',reach:'5 feet'}] },
+  Bat: { size:'Tiny', ac:12, hp:1, speed:'5 feet, Fly 30 feet', ab:{str:2,dex:15,con:8,int:2,wis:12,cha:4}, skills:{}, senses:'Blindsight 60 feet, Passive Perception 11',
+    traits:[{name:'Echolocation',text:'Cannot use Blindsight while Deafened.'}],
+    attacks:[{name:'Bite',bonus:0,dice:'1',type:'Piercing',reach:'5 feet'}] },
+  Hawk: { size:'Tiny', ac:13, hp:1, speed:'10 feet, Fly 60 feet', ab:{str:5,dex:16,con:8,int:2,wis:14,cha:6}, skills:{Perception:6}, senses:'Passive Perception 16',
+    traits:[{name:'Keen Sight',text:'Has Advantage on Wisdom (Perception) checks that rely on sight.'}],
+    attacks:[{name:'Talons',bonus:5,dice:'1',type:'Slashing',reach:'5 feet'}] },
+  Raven: { size:'Tiny', ac:12, hp:2, speed:'10 feet, Fly 50 feet', ab:{str:2,dex:14,con:8,int:5,wis:13,cha:6}, skills:{Perception:3}, senses:'Passive Perception 13',
+    traits:[{name:'Mimicry',text:'Can imitate simple sounds it has heard, such as voices or animal calls.'}],
+    attacks:[{name:'Beak',bonus:4,dice:'1',type:'Piercing',reach:'5 feet'}] },
+  Spider: { size:'Tiny', ac:12, hp:1, speed:'20 feet, Climb 20 feet', ab:{str:2,dex:14,con:8,int:1,wis:10,cha:2}, skills:{Stealth:4}, senses:'Darkvision 30 feet, Passive Perception 10',
+    traits:[{name:'Spider Climb',text:'Can climb difficult surfaces, including upside down on ceilings, without an ability check.'},{name:'Web Walker',text:'Ignores movement restrictions caused by webs.'}],
+    attacks:[{name:'Bite',bonus:4,dice:'1',type:'Piercing',reach:'5 feet',extra:'1d4 Poison'}] },
+  Frog: { size:'Tiny', ac:11, hp:1, speed:'20 feet, Swim 20 feet', ab:{str:1,dex:13,con:8,int:1,wis:8,cha:3}, skills:{Perception:1,Stealth:3}, senses:'Darkvision 30 feet, Passive Perception 11',
+    traits:[{name:'Amphibious',text:'Can breathe both air and water.'},{name:'Standing Leap',text:'Long jump up to 10 feet and high jump up to 5 feet without a running start.'}],
+    attacks:[] },
+  Lizard: { size:'Tiny', ac:10, hp:2, speed:'20 feet, Climb 20 feet', ab:{str:2,dex:11,con:10,int:1,wis:8,cha:3}, skills:{}, senses:'Darkvision 30 feet, Passive Perception 9',
+    traits:[{name:'Spider Climb',text:'Can climb difficult surfaces, including ceilings, without an ability check.'}],
+    attacks:[{name:'Bite',bonus:0,dice:'1',type:'Piercing',reach:'5 feet'}] },
+  Octopus: { size:'Small', ac:12, hp:3, speed:'5 feet, Swim 30 feet', ab:{str:4,dex:15,con:11,int:3,wis:10,cha:4}, skills:{Perception:2,Stealth:6}, senses:'Darkvision 30 feet, Passive Perception 12',
+    traits:[{name:'Water Breathing',text:'Can breathe only underwater, and can hold its breath for 30 minutes out of water.'}],
+    attacks:[{name:'Tentacles',bonus:4,dice:'1',type:'Bludgeoning',reach:'5 feet'}] },
+  Rat: { size:'Tiny', ac:10, hp:1, speed:'20 feet, Climb 20 feet', ab:{str:2,dex:11,con:9,int:2,wis:10,cha:4}, skills:{Perception:2}, senses:'Darkvision 30 feet, Passive Perception 12',
+    traits:[{name:'Agile',text:'Can take the Disengage action as a Bonus Action.'}],
+    attacks:[{name:'Bite',bonus:0,dice:'1',type:'Piercing',reach:'5 feet'}] },
+  Weasel: { size:'Tiny', ac:13, hp:1, speed:'30 feet, Climb 30 feet', ab:{str:3,dex:16,con:8,int:2,wis:12,cha:3}, skills:{Acrobatics:5,Perception:3,Stealth:5}, senses:'Darkvision 60 feet, Passive Perception 13',
+    traits:[{name:'Keen Hearing and Smell',text:'Has Advantage on Perception checks relying on hearing or smell.'}],
+    attacks:[{name:'Bite',bonus:5,dice:'1',type:'Piercing',reach:'5 feet'}] },
+  Crab: { size:'Tiny', ac:11, hp:3, speed:'20 feet, Swim 20 feet', ab:{str:6,dex:11,con:10,int:1,wis:8,cha:2}, skills:{Stealth:2}, senses:'Blindsight 30 feet, Passive Perception 9',
+    traits:[{name:'Amphibious',text:'Can breathe both air and water.'}],
+    attacks:[{name:'Claw',bonus:0,dice:'1',type:'Bludgeoning',reach:'5 feet'}] },
+  'Sea Horse': { size:'Tiny', ac:12, hp:1, speed:'5 feet, Swim 20 feet', ab:{str:1,dex:12,con:8,int:1,wis:10,cha:2}, skills:{Perception:2,Stealth:5}, senses:'Passive Perception 12',
+    traits:[{name:'Water Breathing',text:'Can breathe only underwater.'}],
+    attacks:[] },
+  Imp: { chain:true, size:'Tiny', ac:13, hp:21, speed:'20 feet, Fly 40 feet', ab:{str:6,dex:17,con:13,int:11,wis:12,cha:14}, skills:{Deception:4,Insight:3,Stealth:5}, senses:'Darkvision 120 feet (sees through magical darkness), Passive Perception 11',
+    traits:[{name:'Magic Resistance',text:'Has Advantage on saving throws against spells and other magical effects.'},{name:'Shape-Shift',text:'Can transform into a rat, raven, or spider as a Bonus Action.'}],
+    attacks:[{name:'Sting',bonus:5,dice:'1d4+3',type:'Piercing',reach:'5 feet',extra:'2d6 Poison'}] },
+  Pseudodragon: { chain:true, size:'Tiny', ac:14, hp:10, speed:'15 feet, Fly 60 feet', ab:{str:6,dex:15,con:13,int:10,wis:12,cha:10}, skills:{Perception:5,Stealth:4}, senses:'Blindsight 10 feet, Darkvision 60 feet, Passive Perception 15',
+    traits:[{name:'Magic Resistance',text:'Has Advantage on saving throws against spells and other magical effects.'}],
+    attacks:[{name:'Bite',bonus:4,dice:'1d4+2',type:'Piercing',reach:'5 feet'},{name:'Sting',bonus:4,dice:'1d4+2',type:'Piercing',reach:'5 feet',note:'Constitution save DC 12 or Poisoned for 1 hour.'}] },
+  Sprite: { chain:true, size:'Tiny', ac:15, hp:10, speed:'10 feet, Fly 40 feet', ab:{str:3,dex:18,con:10,int:14,wis:13,cha:11}, skills:{Perception:3,Stealth:8}, senses:'Passive Perception 13',
+    traits:[{name:'Invisibility',text:'Can turn Invisible until it attacks, casts a spell, or loses Concentration.'}],
+    attacks:[{name:'Needle Sword',bonus:6,dice:'1d4+4',type:'Piercing',reach:'5 feet'},{name:'Enchanting Bow',bonus:6,dice:'1',type:'Piercing',reach:'40/160 feet',note:'Target is Charmed until the start of the sprite\'s next turn.'}] },
+  Quasit: { chain:true, size:'Tiny', ac:13, hp:25, speed:'40 feet', ab:{str:5,dex:17,con:10,int:7,wis:10,cha:10}, skills:{Stealth:5}, senses:'Darkvision 120 feet, Passive Perception 10',
+    traits:[{name:'Magic Resistance',text:'Has Advantage on saving throws against spells and other magical effects.'},{name:'Shape-Shift',text:'Can shift into a bat, centipede, or toad as a Bonus Action.'}],
+    attacks:[{name:'Rend',bonus:5,dice:'1d4+3',type:'Slashing',reach:'5 feet',extra:'1d4 Poison'}] }
+};
+
+const CMP46_STEED_FORMS = ['Warhorse', 'Elk', 'Camel', 'Mastiff', 'Pony', 'Giant Eagle', 'Custom'];
+const CMP46_GREATER_STEEDS = {
+  Griffon: { size:'Large', ac:12, hp:59, speed:'30 feet, Fly 80 feet', ab:{str:18,dex:15,con:16,int:6,wis:13,cha:8}, skills:{Perception:5}, senses:'Darkvision 60 feet, Passive Perception 15',
+    traits:[{name:'Keen Sight',text:'Has Advantage on Wisdom (Perception) checks that rely on sight.'}],
+    attacks:[{name:'Rend',bonus:6,dice:'2d8+4',type:'Piercing',reach:'5 feet'}] },
+  Pegasus: { size:'Large', ac:12, hp:59, speed:'60 feet, Fly 90 feet', ab:{str:18,dex:15,con:16,int:10,wis:15,cha:13}, skills:{Perception:6}, senses:'Passive Perception 16',
+    traits:[{name:'Celestial Steed',text:'Understands Celestial, Common, Elvish, and Sylvan, and bonds telepathically with its rider.'}],
+    attacks:[{name:'Hooves',bonus:6,dice:'2d6+4',type:'Bludgeoning',reach:'5 feet'}] },
+  'Dire Wolf': { size:'Large', ac:14, hp:37, speed:'50 feet', ab:{str:17,dex:15,con:15,int:6,wis:12,cha:7}, skills:{Perception:5,Stealth:4}, senses:'Darkvision 60 feet, Passive Perception 15',
+    traits:[{name:'Pack Tactics',text:'Has Advantage on attack rolls against a creature if at least one ally is within 5 feet of it.'}],
+    attacks:[{name:'Bite',bonus:5,dice:'2d6+3',type:'Piercing',reach:'5 feet',note:'Large or smaller target is knocked Prone.'}] },
+  Rhinoceros: { size:'Large', ac:13, hp:45, speed:'40 feet', ab:{str:21,dex:8,con:15,int:6,wis:12,cha:6}, skills:{}, senses:'Passive Perception 11',
+    traits:[{name:'Charge',text:'Moving at least 20 feet straight toward a target adds 2d8 extra Piercing damage on a Gore hit and can knock it Prone.'}],
+    attacks:[{name:'Gore',bonus:7,dice:'2d8+5',type:'Piercing',reach:'5 feet'}] }
+};
+
+/* ---------- Helper: rules-legal qualification check ---------- */
+function cmp46ClassLevel(ch, id){ return (ch.classes||[]).filter(c=>c.id===id).reduce((s,c)=>s+(+c.level||0),0); }
+function cmp46HasSub(ch, id, subRe){ return (ch.classes||[]).some(c=>c.id===id&&subRe.test(String(c.sub||c.subclass||''))); }
+function cmp46HasSpell(ch, name){
+  const n=lc(name);
+  if((ch.spells||[]).some(s=>lc(s.name)===n)) return true;
+  try{ if(autoSpells(ch).some(a=>lc(a.name)===n)) return true; }catch(e){}
+  return false;
+}
+function cmp46MaxSlot(ch, minLvl){
+  let max=minLvl||1;
+  try{
+    const ci=casterInfo(ch);
+    (ci.slots||[]).forEach((n,i)=>{ if(n>0&&i+1>max) max=i+1; });
+    if(ci.pact&&ci.pact.lvl>max) max=ci.pact.lvl;
+  }catch(e){}
+  return max;
+}
+function cmp46SlotChoices(ch, minLvl){
+  const hi=Math.max(minLvl, cmp46MaxSlot(ch, minLvl));
+  const out=[];
+  for(let l=minLvl;l<=Math.min(9,hi);l++) out.push(l);
+  return out;
+}
+
+function cmp46LegalSources(ch){
+  const out=[];
+  const pal=cmp46ClassLevel(ch,'paladin');
+  const rng=cmp46ClassLevel(ch,'ranger');
+  const drd=cmp46ClassLevel(ch,'druid');
+  const art=cmp46ClassLevel(ch,'artificer');
+  const wlk=cmp46ClassLevel(ch,'warlock');
+
+  // 1. 2024 Find Steed / Paladin Faithful Steed
+  if(pal>=5 || cmp46HasSpell(ch,'Find Steed')){
+    const why = pal>=5 ? ('from Faithful Steed, Paladin ' + pal) : 'from Find Steed spell';
+    out.push({ key:'steed', title:'Otherworldly Steed (Find Steed)', icon:'🐴', art:'act/divine.webp', why,
+      summary:'A loyal Celestial, Fey, or Fiend mount whose Armor Class, Hit Points, damage, and flight scale with the spell slot level.' });
+  }
+  // 2. Find Familiar
+  const hasChain = wlk>=1 && ((ch.features||[]).some(f=>/pact of the chain/i.test(f.name||f)) || (ch.invocations||[]).some(x=>/chain/i.test(String(x))));
+  if(cmp46HasSpell(ch,'Find Familiar') || hasChain){
+    const why = hasChain ? 'from Pact of the Chain, Warlock ' + wlk : 'from Find Familiar spell';
+    out.push({ key:'familiar', title:'Familiar (Find Familiar)', icon:'🦉', art:'act/wildshape.webp', why, hasChain,
+      summary:'A Celestial, Fey, or Fiend spirit in animal form that scouts, shares senses, and delivers Touch spells.' });
+  }
+  // 3. Ranger Beast Master Primal Companion
+  if(rng>=3 && cmp46HasSub(ch,'ranger',/beast/i)){
+    out.push({ key:'primal', title:'Primal Companion (Beast Master)', icon:'🐺', art:'act/wildshape.webp', why:'from Primal Companion, Beast Master Ranger ' + rng,
+      summary:'A Beast of the Land, Sea, or Sky that acts on your turn and scales with your Ranger level and Wisdom.' });
+  }
+  // 4. Ranger Drakewarden Drake Companion
+  if(rng>=3 && cmp46HasSub(ch,'ranger',/drake/i)){
+    out.push({ key:'drake', title:'Drake Companion (Drakewarden)', icon:'🐉', art:'act/breath.webp', why:'from Drake Companion, Drakewarden Ranger ' + rng,
+      summary:'A small elemental drake whose Hit Points, Armor Class, and elemental bite scale with your Ranger level.' });
+  }
+  // 5. Druid Circle of Wildfire Spirit
+  if(drd>=2 && cmp46HasSub(ch,'druid',/wildfire/i)){
+    out.push({ key:'wildfire', title:'Wildfire Spirit (Circle of Wildfire)', icon:'🔥', art:'act/breath.webp', why:'from Summon Wildfire Spirit, Wildfire Druid ' + drd,
+      summary:'A fiery elemental spirit that hurls Flame Seeds and teleports allies in a burst of flame.' });
+  }
+  // 6. Artificer Battle Smith Steel Defender / Homunculus
+  if(art>=3 && cmp46HasSub(ch,'artificer',/battle/i)){
+    out.push({ key:'defender', title:'Steel Defender (Battle Smith)', icon:'🛡️', art:'act/action.webp', why:'from Steel Defender, Battle Smith Artificer ' + art,
+      summary:'A construct guardian that strikes with Force-Empowered Rend and imposes Disadvantage on attacks against allies.' });
+  }
+  if(art>=2 && (ch.infusions||[]).some(x=>/homunculus/i.test(String(x)))){
+    out.push({ key:'homunculus', title:'Homunculus Servant (Artificer)', icon:'✨', art:'spell/school-conjuration.webp', why:'from Homunculus Servant infusion, Artificer ' + art,
+      summary:'A Tiny construct helper that delivers Force Strikes and channels your Touch spells.' });
+  }
+  // 7. Find Greater Steed
+  if(cmp46HasSpell(ch,'Find Greater Steed')){
+    out.push({ key:'gsteed', title:'Greater Steed (Find Greater Steed)', icon:'🦅', art:'act/divine.webp', why:'from Find Greater Steed spell',
+      summary:'An unusually intelligent Celestial, Fey, or Fiend mount such as a Griffon, Pegasus, or Dire Wolf.' });
+  }
+  // 8. Summon X spells
+  const summonNames = ['Summon Beast','Summon Fey','Summon Undead','Summon Aberration','Summon Construct','Summon Elemental','Summon Celestial','Summon Fiend','Summon Dragon'];
+  summonNames.forEach(sn=>{
+    if(cmp46HasSpell(ch, sn)){
+      out.push({ key:'summon:'+sn, title:sn, icon:'✨', art:'spell/school-conjuration.webp', why:'from ' + sn + ' spell', spell:sn,
+        summary:'A summoned creature whose Armor Class, Hit Points, attacks, and damage scale with the spell slot level.' });
+    }
+  });
+  // 9. Custom companion — always available
+  out.push({ key:'custom', title:'Custom Companion', icon:'🐾', art:'act/wildshape.webp', why:'Always available — build any mount, ally, pet, or sidekick',
+    summary:'Set your own name, creature type, Armor Class, Hit Points, abilities, attacks, and custom picture.' });
+  return out;
+}
+
+/* ---------- Default painted art helper ---------- */
+function cmp46DefaultArt(c){
+  if(c.defaultArt) return c.defaultArt;
+  if(c.ruleKind==='steed'||c.ruleKind==='gsteed') return c.spiritType==='Fiend'?'act/breath.webp':c.spiritType==='Fey'?'act/wildshape.webp':'act/divine.webp';
+  if(c.ruleKind==='drake'||c.ruleKind==='wildfire') return 'act/breath.webp';
+  if(c.ruleKind==='defender') return 'act/action.webp';
+  if(c.ruleKind==='summon'||c.type==='summon') return 'spell/school-conjuration.webp';
+  return 'act/wildshape.webp';
+}
+
+function cmp46AvatarHTML(c, cls){
+  if(c.portrait) return '<span class="cmp46-av '+(cls||'')+'" style="background-image:url(\''+esc(c.portrait)+'\')"></span>';
+  const art = cmp46DefaultArt(c);
+  const loaded = typeof ART_URL!=='undefined' && ART_URL[art];
+  return '<span class="cmp46-av art '+(loaded?'on ':'')+(cls||'')+'" data-art="'+esc(art)+'"'+(loaded?' style="background-image:url(\''+esc(ART_URL[art])+'\')"':'')+'>'+(loaded?'':(CMP_ICON[c.type]||'🐾'))+'</span>';
+}
+
+/* ---------- Dynamic owner-derived stat block engine ---------- */
+function cmp46OwnerSpellAtk(ch){ try{ return spellAtk(ch); }catch(e){ return profBonus(ch)+2; } }
+function cmp46OwnerSpellDC(ch){ try{ return spellDC(ch); }catch(e){ return 8+profBonus(ch)+2; } }
+
+function cmp46Derived(ch, c){
+  const base = cmpEff(c);
+  const pb = profBonus(ch);
+  const spAtk = cmp46OwnerSpellAtk(ch);
+  const spDC = cmp46OwnerSpellDC(ch);
+  const out = {
+    size: c.size || 'Medium',
+    creatureType: c.spiritType || c.creatureType || (CMP_TYPES[c.type] || 'Companion'),
+    appearance: c.appearance || c.species || '',
+    ac: +c.ac || 10,
+    acNote: c.acNote || '',
+    hpMax: base.hpMax,
+    hpNote: '',
+    speed: c.speed || '30 feet',
+    ab: clone(base.ab || {str:10,dex:10,con:10,int:10,wis:10,cha:10}),
+    saves: clone(c.saves || {}),
+    skills: clone(base.skills || {}),
+    senses: c.senses || ('Passive Perception ' + (10 + cmpMod((base.ab||{}).wis||10))),
+    languages: c.languages || '—',
+    immunities: c.immunities || '',
+    attacks: clone(c.attacks || []),
+    bonusActions: clone(c.bonusActions || []),
+    reactions: clone(c.reactions || []),
+    traits: clone(c.traits || []),
+    slotLevel: c.slotLevel || 0,
+    sourceNote: c.sourceNote || ''
+  };
+
+  if(c.ruleKind === 'steed'){
+    const sl = Math.max(2, +c.slotLevel || 2);
+    const sp = c.spiritType || 'Celestial';
+    const dmgType = sp==='Fey'?'Psychic':sp==='Fiend'?'Necrotic':'Radiant';
+    out.size = 'Large';
+    out.creatureType = sp;
+    out.ac = 10 + sl;
+    out.acNote = '10 + spell slot level ' + sl;
+    out.hpMax = 5 + 10 * sl;
+    out.hpNote = '5 + 10 × spell level ' + sl;
+    out.speed = sl >= 4 ? '60 feet, Fly 60 feet' : '60 feet (gains Fly 60 feet at level 4+ slot)';
+    out.ab = { str:18, dex:12, con:14, int:6, wis:12, cha:8 };
+    out.senses = 'Passive Perception 11';
+    out.languages = 'Telepathy 1 mile (works only with ' + ch.name + ')';
+    out.slotLevel = sl;
+    out.attacks = [{
+      name: 'Otherworldly Slam',
+      bonus: spAtk,
+      dice: '1d8+' + sl,
+      type: dmgType,
+      reach: '5 feet',
+      note: 'Uses ' + ch.name + '\'s Spell Attack modifier (' + sgn(spAtk) + '). Damage type matches ' + sp + ' spirit.'
+    }];
+    const ba = sp==='Celestial' ? {
+      id:'steed_ba', name:'Healing Touch', limit:'1/Long Rest', heal:'2d8+' + sl,
+      text:'The steed touches a creature within 5 feet, restoring 2d8 + ' + sl + ' Hit Points.'
+    } : sp==='Fey' ? {
+      id:'steed_ba', name:'Fey Step', limit:'1/Long Rest',
+      text:'The steed teleports up to 60 feet along with its rider to an unoccupied space it can see.'
+    } : {
+      id:'steed_ba', name:'Fell Glare', limit:'1/Long Rest', saveDC:spDC, saveAb:'Wisdom',
+      text:'One creature within 60 feet makes a Wisdom saving throw (DC ' + spDC + ') or is Frightened of the steed until the end of your next turn.'
+    };
+    out.bonusActions = [ba];
+    out.traits = [
+      { name:'Life Bond', text:'Whenever you regain Hit Points from a level 1 or higher spell, the steed regains the same number of Hit Points if it is within 5 feet of you.' },
+      { name:'Otherworldly Mount', text:'Acts on your turn as a loyal mount (or independently if you are incapacitated) and disappears if it drops to 0 Hit Points.' }
+    ];
+  } else if(c.ruleKind === 'primal'){
+    const rng = Math.max(3, cmp46ClassLevel(ch,'ranger'));
+    const form = c.form || 'Beast of the Land';
+    const isSky = form === 'Beast of the Sky';
+    const isSea = form === 'Beast of the Sea';
+    out.size = isSky ? 'Small' : 'Medium';
+    out.creatureType = 'Beast';
+    out.ac = 13 + pb;
+    out.acNote = '13 + Proficiency Bonus (' + pb + ')';
+    out.hpMax = (isSky ? 4 : 5) + (isSky ? 4 : 5) * rng;
+    out.hpNote = (isSky?'4 + 4':'5 + 5') + ' × Ranger level ' + rng;
+    out.speed = isSky ? '10 feet, Fly 60 feet' : isSea ? '5 feet, Swim 60 feet' : '40 feet, Climb 40 feet';
+    out.ab = isSky ? {str:6,dex:16,con:13,int:8,wis:14,cha:11} : isSea ? {str:14,dex:14,con:15,int:8,wis:14,cha:11} : {str:14,dex:14,con:15,int:8,wis:14,cha:11};
+    out.senses = 'Darkvision 60 feet, Passive Perception ' + (12 + pb);
+    out.languages = 'Understands the languages ' + ch.name + ' speaks';
+    out.attacks = [{
+      name: "Beast's Strike",
+      bonus: spAtk,
+      dice: (isSky?'1d4+':isSea?'1d6+':'1d8+') + (2 + pb),
+      type: isSky?'Slashing':isSea?'Bludgeoning or Piercing':'Bludgeoning, Piercing, or Slashing',
+      reach: '5 feet',
+      note: isLandNote(form, pb)
+    }];
+    out.traits = [
+      { name:'Primal Bond', text:'Adds your Proficiency Bonus (+' + pb + ') to any ability check or saving throw the beast makes.' },
+      ...(isSky ? [{ name:'Flyby', text:'Does not provoke Opportunity Attacks when flying out of an enemy\'s reach.' }] :
+          isSea ? [{ name:'Amphibious', text:'Can breathe both air and water.' }] :
+          [{ name:'Charge', text:'Moving 20 feet straight toward a target adds 1d6 extra damage on a hit and can knock a Large or smaller target Prone.' }])
+    ];
+  } else if(c.ruleKind === 'drake'){
+    const rng = Math.max(3, cmp46ClassLevel(ch,'ranger'));
+    const ess = c.spiritType || 'Fire';
+    out.size = rng>=15?'Large':rng>=7?'Medium':'Small';
+    out.creatureType = 'Dragon';
+    out.ac = 14 + pb;
+    out.acNote = '14 + Proficiency Bonus (' + pb + ')';
+    out.hpMax = 5 + 5 * rng;
+    out.hpNote = '5 + 5 × Ranger level ' + rng;
+    out.speed = rng>=7 ? '40 feet, Fly 40 feet' : '40 feet';
+    out.ab = { str:16, dex:12, con:15, int:8, wis:14, cha:8 };
+    out.senses = 'Darkvision 60 feet, Passive Perception ' + (12 + pb);
+    out.immunities = ess;
+    out.languages = 'Draconic';
+    out.attacks = [{ name:'Bite', bonus:3 + pb, dice:'1d6+' + pb, type:'Piercing', reach:'5 feet', note:'At Ranger 7+, deals an extra 1d6 ' + ess + ' damage.' }];
+    out.reactions = [{ name:'Infused Strikes', text:'When another creature within 30 feet hits with a weapon attack, add 1d6 ' + ess + ' damage to the hit.' }];
+    out.traits = [{ name:'Draconic Essence (' + ess + ')', text:'Immune to ' + ess + ' damage and channels ' + ess + ' energy through its strikes.' }];
+  } else if(c.ruleKind === 'wildfire'){
+    const drd = Math.max(2, cmp46ClassLevel(ch,'druid'));
+    out.size = 'Small';
+    out.creatureType = 'Elemental';
+    out.ac = 13;
+    out.hpMax = 5 + 5 * drd;
+    out.hpNote = '5 + 5 × Druid level ' + drd;
+    out.speed = '30 feet, Fly 30 feet (hover)';
+    out.ab = { str:10, dex:14, con:14, int:13, wis:15, cha:11 };
+    out.senses = 'Darkvision 60 feet, Passive Perception 12';
+    out.immunities = 'Fire; Charmed, Frightened, Grappled, Prone, Restrained';
+    out.attacks = [{ name:'Flame Seed', bonus:spAtk, dice:'1d6+' + pb, type:'Fire', reach:'60 feet', note:'Ranged weapon attack using your Spell Attack modifier.' }];
+    out.bonusActions = [{ id:'wf_tp', name:'Fiery Teleportation', limit:'At Will (Action)', text:'Teleports up to 15 feet with willing allies within 5 feet; enemies left behind make a Dexterity save (DC ' + spDC + ') or take 1d6 + ' + pb + ' Fire damage.' }];
+  } else if(c.ruleKind === 'defender'){
+    const art = Math.max(3, cmp46ClassLevel(ch,'artificer'));
+    const intMod = abMod(ch,'int');
+    out.size = 'Medium';
+    out.creatureType = 'Construct';
+    out.ac = 15;
+    out.hpMax = 2 + intMod + 5 * art;
+    out.hpNote = '2 + Intelligence modifier + 5 × Artificer level ' + art;
+    out.speed = '40 feet';
+    out.ab = { str:14, dex:12, con:14, int:4, wis:10, cha:6 };
+    out.senses = 'Darkvision 60 feet, Passive Perception ' + (10 + 2 * pb);
+    out.immunities = 'Poison; Charmed, Exhaustion, Poisoned';
+    out.attacks = [{ name:'Force-Empowered Rend', bonus:spAtk, dice:'1d8+' + pb, type:'Force', reach:'5 feet' }];
+    out.bonusActions = [{ id:'def_rep', name:'Repair', limit:'3/Day', heal:'2d8+' + pb, text:'Restores 2d8 + ' + pb + ' Hit Points to itself or a construct/object within 5 feet.' }];
+    out.reactions = [{ name:'Deflect Attack', text:'Imposes Disadvantage on an attack roll made against a creature other than the defender within 5 feet.' }];
+  } else if(c.ruleKind === 'homunculus'){
+    const art = Math.max(2, cmp46ClassLevel(ch,'artificer'));
+    const intMod = abMod(ch,'int');
+    out.size = 'Tiny';
+    out.creatureType = 'Construct';
+    out.ac = 13;
+    out.hpMax = 1 + intMod + art;
+    out.hpNote = '1 + Intelligence modifier + Artificer level ' + art;
+    out.speed = '20 feet, Fly 30 feet';
+    out.ab = { str:4, dex:15, con:12, int:10, wis:10, cha:7 };
+    out.senses = 'Darkvision 60 feet, Passive Perception ' + (10 + 2 * pb);
+    out.attacks = [{ name:'Force Strike', bonus:spAtk, dice:'1d4+' + pb, type:'Force', reach:'30 feet' }];
+    out.reactions = [{ name:'Channel Magic', text:'Delivers a Touch spell you cast while within 120 feet of you.' }];
+  } else if(c.ruleKind === 'summon'){
+    const sl = Math.max(2, +c.slotLevel || 2);
+    out.ac = 11 + sl;
+    out.acNote = '11 + spell level ' + sl;
+    out.hpMax = 20 + 10 * Math.max(0, sl - 2);
+    out.hpNote = 'Scales with spell slot level ' + sl;
+    out.slotLevel = sl;
+    out.attacks = [{ name: (c.form || 'Summoned') + ' Strike', bonus:spAtk, dice:'1d8+' + (3 + sl), type:'Force', reach:'5 feet', note:'Makes ' + Math.max(1, Math.floor(sl/2)) + ' attack(s) per Attack action.' }];
+  }
+
+  return out;
+}
+
+function isLandNote(form, pb){
+  if(form==='Beast of the Sky') return 'Uses your Spell Attack modifier. Gains Flyby.';
+  if(form==='Beast of the Sea') return 'On a hit, a Medium or smaller target is Grappled (escape DC ' + (10+pb) + ').';
+  return 'Uses your Spell Attack modifier. Charge adds 1d6 and can knock Prone.';
+}
+
+/* ---------- Create companion from wizard state ---------- */
+function cmp46BuildFromDraft(ch, d){
+  const c = cmpBlank(d.type || 'mount');
+  c.name = (d.name || '').trim() || d.defaultName || 'Companion';
+  c.ruleKind = d.ruleKind || 'custom';
+  c.spiritType = d.spiritType || '';
+  c.appearance = d.appearance || '';
+  c.form = d.form || '';
+  c.slotLevel = d.slotLevel ? +d.slotLevel : 0;
+  c.sourceNote = d.why || '';
+  c.portrait = d.portrait || '';
+  c.status = 'active';
+  c.conditions = [];
+  c.tempHp = 0;
+  c.baUsed = {};
+  if(d.ruleKind === 'steed'){
+    c.type = 'mount';
+    c.species = (d.appearance || 'Warhorse') + ' (' + (d.spiritType || 'Celestial') + ' Otherworldly Steed)';
+    c.bond.ranks = bondTemplate('mount').ranks;
+    c.defaultArt = cmp46DefaultArt(c);
+  } else if(d.ruleKind === 'familiar'){
+    c.type = 'familiar';
+    const fm = CMP46_FAMILIARS[d.form || 'Owl'] || CMP46_FAMILIARS.Owl;
+    c.species = (d.form || 'Owl') + ' (' + (d.spiritType || 'Fey') + ' Familiar)';
+    c.size = fm.size; c.ac = fm.ac; c.hpMax = fm.hp; c.hp = fm.hp; c.speed = fm.speed;
+    c.ab = clone(fm.ab); c.skills = clone(fm.skills); c.senses = fm.senses;
+    c.traits = clone(fm.traits); c.attacks = clone(fm.attacks);
+    c.languages = 'Telepathy 100 feet (with ' + ch.name + ')';
+    c.bond.ranks = bondTemplate('familiar').ranks;
+    c.defaultArt = 'act/wildshape.webp';
+  } else if(d.ruleKind === 'gsteed'){
+    c.type = 'mount';
+    const fm = CMP46_GREATER_STEEDS[d.form || 'Griffon'] || CMP46_GREATER_STEEDS.Griffon;
+    c.species = (d.form || 'Griffon') + ' (' + (d.spiritType || 'Celestial') + ' Greater Steed)';
+    c.size = fm.size; c.ac = fm.ac; c.hpMax = fm.hp; c.hp = fm.hp; c.speed = fm.speed;
+    c.ab = clone(fm.ab); c.skills = clone(fm.skills); c.senses = fm.senses;
+    c.traits = clone(fm.traits); c.attacks = clone(fm.attacks);
+    c.languages = 'Telepathy 1 mile (with ' + ch.name + ')';
+    c.bond.ranks = bondTemplate('mount').ranks;
+    c.defaultArt = 'act/divine.webp';
+  } else if(d.ruleKind === 'primal' || d.ruleKind === 'drake' || d.ruleKind === 'wildfire' || d.ruleKind === 'defender' || d.ruleKind === 'homunculus' || d.ruleKind === 'summon'){
+    c.type = d.ruleKind === 'summon' ? 'summon' : 'mount';
+    c.species = d.form || d.defaultName || 'Companion';
+    c.bond.ranks = bondTemplate('generic').ranks;
+    c.defaultArt = cmp46DefaultArt(c);
+  } else {
+    c.type = d.customType || 'custom';
+    c.species = d.appearance || 'Custom Companion';
+    c.size = d.size || 'Medium';
+    c.ac = Math.max(1, +d.ac || 12);
+    c.hpMax = Math.max(1, +d.hpMax || 15);
+    c.hp = c.hpMax;
+    c.speed = d.speed || '30 feet';
+    c.ab = { str:12, dex:12, con:12, int:10, wis:10, cha:10 };
+    c.attacks = [{ name:'Strike', bonus:3, dice:'1d6+1', type:'Bludgeoning', reach:'5 feet' }];
+    c.bond.ranks = bondTemplate('generic').ranks;
+    c.defaultArt = 'act/wildshape.webp';
+  }
+  const der = cmp46Derived(ch, c);
+  c.hpMax = der.hpMax;
+  c.hp = der.hpMax;
+  c.ac = der.ac;
+  return c;
+}
+
+/* ---------- Client-side portrait resize & compress ---------- */
+function cmp46ReadImage(file, cb){
+  if(!file) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    const raw = rd.result;
+    const img = new Image();
+    img.onload = () => {
+      try{
+        const max = 320;
+        let w = img.width || max, h = img.height || max;
+        if(w > max || h > max){
+          if(w >= h){ h = Math.round(h * max / w); w = max; }
+          else { w = Math.round(w * max / h); h = max; }
+        }
+        const cv = document.createElement('canvas');
+        cv.width = Math.max(1, w); cv.height = Math.max(1, h);
+        const ctx = cv.getContext('2d');
+        ctx.drawImage(img, 0, 0, cv.width, cv.height);
+        cb(cv.toDataURL('image/jpeg', 0.84));
+      }catch(e){ cb(raw); }
+    };
+    img.onerror = () => cb(raw);
+    img.src = raw;
+  };
+  rd.readAsDataURL(file);
+}
+
+/* ---------- Add Companion Wizard (Step 1: Rules-legal sources; Step 2: Configure + Live Preview) ---------- */
+let CMP46_DRAFT = null;
+let CMP46_TAB = 'play';
+
+function cmp46OpenAdd(){
+  const ch = cur();
+  const sources = cmp46LegalSources(ch);
+  let h = '<div class="cmp46-add">';
+  h += '<p class="cmp46-help">Showing companion options <b>' + esc(ch.name) + '</b> qualifies for by 2024 rules, plus Custom Companion. Tap an option to name it, customize it, and preview its full stats before adding.</p>';
+  h += '<div class="cmp46-src-list">';
+  sources.forEach(s => {
+    h += '<button type="button" class="cmp46-src-card" data-a="cmp46pick" data-k="' + esc(s.key) + '">'
+      + '<span class="cmp46-src-ico">' + s.icon + '</span>'
+      + '<span class="cmp46-src-body"><b>' + esc(s.title) + '</b>'
+      + '<span class="cmp46-why">' + esc(s.why) + '</span>'
+      + '<small>' + esc(s.summary) + '</small></span>'
+      + '<span class="cmp46-chev">›</span></button>';
+  });
+  h += '</div></div>';
+  modal('Add Companion', h, { kind:'cmp46add', full:true });
+}
+
+ACT.cmpattach = () => cmp46OpenAdd();
+ACT.cmp46add = () => cmp46OpenAdd();
+
+ACT.cmp46pick = (el) => {
+  const ch = cur();
+  const key = el.dataset.k;
+  const src = cmp46LegalSources(ch).find(x => x.key === key) || { key:'custom', title:'Custom Companion', why:'Custom' };
+  const isSummon = key.startsWith('summon:');
+  const ruleKind = isSummon ? 'summon' : key;
+  const minSlot = ruleKind==='steed' ? 2 : ruleKind==='summon' ? ((spellByName(src.spell)||{}).l || 2) : 0;
+  CMP46_DRAFT = {
+    key, ruleKind, why: src.why,
+    defaultName: ruleKind==='steed'?'Otherworldly Steed':ruleKind==='familiar'?'Owl Familiar':ruleKind==='primal'?'Primal Companion':ruleKind==='drake'?'Drake Companion':ruleKind==='wildfire'?'Wildfire Spirit':ruleKind==='defender'?'Steel Defender':ruleKind==='homunculus'?'Homunculus Servant':ruleKind==='gsteed'?'Greater Steed':isSummon?src.spell:'Companion',
+    name: '',
+    spiritType: ruleKind==='steed'?'Celestial':ruleKind==='familiar'?'Fey':ruleKind==='drake'?'Fire':ruleKind==='gsteed'?'Celestial':'',
+    appearance: ruleKind==='steed'?'Warhorse':'',
+    form: ruleKind==='familiar'?'Owl':ruleKind==='primal'?'Beast of the Land':ruleKind==='gsteed'?'Griffon':isSummon?src.spell:'',
+    slotLevel: minSlot,
+    minSlot,
+    hasChain: !!src.hasChain,
+    customType: 'custom',
+    size: 'Medium',
+    ac: 12,
+    hpMax: 15,
+    speed: '30 feet',
+    portrait: ''
+  };
+  cmp46RenderStep2();
+};
+
+function cmp46RenderStep2(){
+  const ch = cur();
+  const d = CMP46_DRAFT;
+  if(!d) return cmp46OpenAdd();
+  const previewComp = cmp46BuildFromDraft(ch, d);
+  const der = cmp46Derived(ch, previewComp);
+
+  let h = '<div class="cmp46-cfg">';
+  h += '<div class="cmp46-why-banner"><b>' + esc(d.defaultName) + '</b><span>' + esc(d.why) + '</span></div>';
+
+  // Name & Portrait row
+  h += '<div class="cmp46-toprow">';
+  h += '<div class="cmp46-portbox">' + cmp46AvatarHTML(previewComp, 'lg')
+    + '<label class="btn sm cmp46-upbtn">Upload picture<input type="file" accept="image/*" data-a46="draftimg" hidden></label>'
+    + (d.portrait ? '<button type="button" class="btn sm bad" data-a="cmp46draftclear">Remove picture</button>' : '')
+    + '</div>';
+  h += '<div class="cmp46-namebox"><label>Companion Name<input id="cmp46_name" type="text" value="' + esc(d.name) + '" placeholder="e.g. ' + esc(d.ruleKind==='steed'?'Dawnstrider':d.ruleKind==='familiar'?'Whisper':'Shadow') + '" data-a46="draftname"></label>';
+
+  if(d.ruleKind === 'steed'){
+    h += '<div class="cmp46-field"><span class="cmp46-lbl">Spirit Type <button type="button" class="s44-i" data-a="cmp46info" data-v="steed-type" aria-label="About spirit types">ⓘ</button></span><div class="cmp46-pills">';
+    ['Celestial','Fey','Fiend'].forEach(sp => {
+      h += '<button type="button" class="cmp46-pill' + (d.spiritType===sp?' on':'') + '" data-a="cmp46set" data-f="spiritType" data-v="' + sp + '">' + sp + '</button>';
+    });
+    h += '</div></div>';
+    h += '<label>Mount Appearance<select data-a46="draftfield" data-f="appearance">';
+    CMP46_STEED_FORMS.forEach(fm => {
+      h += '<option value="' + esc(fm) + '"' + (d.appearance===fm?' selected':'') + '>' + esc(fm) + '</option>';
+    });
+    h += '</select></label>';
+    const slots = cmp46SlotChoices(ch, 2);
+    h += '<div class="cmp46-field"><span class="cmp46-lbl">Spell Slot Level (scales Armor Class, Hit Points, damage, and flight at Level 4+)</span><div class="cmp46-pills">';
+    slots.forEach(sl => {
+      h += '<button type="button" class="cmp46-pill' + (+d.slotLevel===sl?' on':'') + '" data-a="cmp46set" data-f="slotLevel" data-v="' + sl + '">Level ' + sl + '</button>';
+    });
+    h += '</div></div>';
+  } else if(d.ruleKind === 'familiar'){
+    h += '<div class="cmp46-field"><span class="cmp46-lbl">Spirit Type</span><div class="cmp46-pills">';
+    ['Celestial','Fey','Fiend'].forEach(sp => {
+      h += '<button type="button" class="cmp46-pill' + (d.spiritType===sp?' on':'') + '" data-a="cmp46set" data-f="spiritType" data-v="' + sp + '">' + sp + '</button>';
+    });
+    h += '</div></div>';
+    h += '<label>Familiar Form<select data-a46="draftfield" data-f="form">';
+    Object.keys(CMP46_FAMILIARS).forEach(fm => {
+      if(CMP46_FAMILIARS[fm].chain && !d.hasChain) return;
+      h += '<option value="' + esc(fm) + '"' + (d.form===fm?' selected':'') + '>' + esc(fm) + (CMP46_FAMILIARS[fm].chain?' (Pact of the Chain)':'') + '</option>';
+    });
+    h += '</select></label>';
+  } else if(d.ruleKind === 'primal'){
+    h += '<div class="cmp46-field"><span class="cmp46-lbl">Primal Beast Form</span><div class="cmp46-pills">';
+    ['Beast of the Land','Beast of the Sea','Beast of the Sky'].forEach(fm => {
+      h += '<button type="button" class="cmp46-pill' + (d.form===fm?' on':'') + '" data-a="cmp46set" data-f="form" data-v="' + esc(fm) + '">' + esc(fm) + '</button>';
+    });
+    h += '</div></div>';
+  } else if(d.ruleKind === 'drake'){
+    h += '<div class="cmp46-field"><span class="cmp46-lbl">Draconic Essence</span><div class="cmp46-pills">';
+    ['Acid','Cold','Fire','Lightning','Poison'].forEach(es => {
+      h += '<button type="button" class="cmp46-pill' + (d.spiritType===es?' on':'') + '" data-a="cmp46set" data-f="spiritType" data-v="' + es + '">' + es + '</button>';
+    });
+    h += '</div></div>';
+  } else if(d.ruleKind === 'gsteed'){
+    h += '<div class="cmp46-field"><span class="cmp46-lbl">Spirit Type</span><div class="cmp46-pills">';
+    ['Celestial','Fey','Fiend'].forEach(sp => {
+      h += '<button type="button" class="cmp46-pill' + (d.spiritType===sp?' on':'') + '" data-a="cmp46set" data-f="spiritType" data-v="' + sp + '">' + sp + '</button>';
+    });
+    h += '</div></div>';
+    h += '<label>Steed Form<select data-a46="draftfield" data-f="form">';
+    Object.keys(CMP46_GREATER_STEEDS).forEach(fm => {
+      h += '<option value="' + esc(fm) + '"' + (d.form===fm?' selected':'') + '>' + esc(fm) + '</option>';
+    });
+    h += '</select></label>';
+  } else if(d.ruleKind === 'summon'){
+    const slots = cmp46SlotChoices(ch, d.minSlot || 2);
+    h += '<div class="cmp46-field"><span class="cmp46-lbl">Spell Slot Level</span><div class="cmp46-pills">';
+    slots.forEach(sl => {
+      h += '<button type="button" class="cmp46-pill' + (+d.slotLevel===sl?' on':'') + '" data-a="cmp46set" data-f="slotLevel" data-v="' + sl + '">Level ' + sl + '</button>';
+    });
+    h += '</div></div>';
+  } else if(d.ruleKind === 'custom'){
+    h += '<label>Category<select data-a46="draftfield" data-f="customType">';
+    [['custom','Custom Companion'],['mount','Mount / Animal Companion'],['familiar','Familiar'],['summon','Summoned Creature']].forEach(([k,l]) => {
+      h += '<option value="' + k + '"' + (d.customType===k?' selected':'') + '>' + l + '</option>';
+    });
+    h += '</select></label>';
+    h += '<label>Creature / Species<input type="text" value="' + esc(d.appearance) + '" placeholder="e.g. Mastiff, Warhorse, Squire" data-a46="draftfield" data-f="appearance"></label>';
+    h += '<div class="cmp46-grid3">'
+      + '<label>Armor Class<input type="number" min="1" value="' + (+d.ac||12) + '" data-a46="draftfield" data-f="ac"></label>'
+      + '<label>Hit Points<input type="number" min="1" value="' + (+d.hpMax||15) + '" data-a46="draftfield" data-f="hpMax"></label>'
+      + '<label>Speed<input type="text" value="' + esc(d.speed||'30 feet') + '" data-a46="draftfield" data-f="speed"></label>'
+      + '</div>';
+  }
+  h += '</div></div>';
+
+  // Live Stat Preview Card (preview before any choice!)
+  h += '<div class="cmp46-preview"><h4>Stat Block Preview</h4>'
+    + '<div class="cmp46-pv-meta">' + esc(der.size) + ' ' + esc(der.creatureType) + (der.appearance?' · '+esc(der.appearance):'') + '</div>'
+    + '<div class="cmp46-pv-stats">'
+    + '<div><span>Armor Class</span><b>' + der.ac + '</b>' + (der.acNote?'<small>'+esc(der.acNote)+'</small>':'') + '</div>'
+    + '<div><span>Hit Points</span><b>' + der.hpMax + '</b>' + (der.hpNote?'<small>'+esc(der.hpNote)+'</small>':'') + '</div>'
+    + '<div><span>Speed</span><b>' + esc(der.speed) + '</b></div>'
+    + '</div>';
+  if(der.attacks.length){
+    h += '<div class="cmp46-pv-line"><b>Attack:</b> ' + der.attacks.map(a => esc(a.name) + ' (' + sgn(a.bonus) + ' to hit, ' + esc(a.dice) + ' ' + esc(a.type) + ')').join('; ') + '</div>';
+  }
+  if(der.bonusActions.length){
+    h += '<div class="cmp46-pv-line"><b>Bonus Action:</b> ' + der.bonusActions.map(b => esc(b.name) + (b.limit?' ('+esc(b.limit)+')':'') + ' — ' + esc(b.text)).join('; ') + '</div>';
+  }
+  if(der.traits.length){
+    h += '<div class="cmp46-pv-line"><b>Traits:</b> ' + der.traits.map(t => esc(t.name)).join(', ') + '</div>';
+  }
+  h += '</div>';
+
+  h += '<div class="cmp46-foot-btns"><button type="button" class="btn" data-a="cmp46add">Back</button>'
+    + '<button type="button" class="btn pri" data-a="cmp46create">Add Companion</button></div>';
+  h += '</div>';
+
+  modal('Configure Companion', h, { kind:'cmp46add', full:true });
+  try{ artScan(document.getElementById('modal')); }catch(e){}
+}
+
+ACT.cmp46set = (el) => {
+  if(!CMP46_DRAFT) return;
+  const f = el.dataset.f, v = el.dataset.v;
+  CMP46_DRAFT[f] = f==='slotLevel' ? +v : v;
+  cmp46RenderStep2();
+};
+ACT.cmp46draftclear = () => {
+  if(!CMP46_DRAFT) return;
+  CMP46_DRAFT.portrait = '';
+  cmp46RenderStep2();
+};
+ACT.cmp46create = () => {
+  if(!CMP46_DRAFT) return;
+  const ch = cur();
+  const nm = document.getElementById('cmp46_name');
+  if(nm) CMP46_DRAFT.name = nm.value.trim();
+  const c = cmp46BuildFromDraft(ch, CMP46_DRAFT);
+  cmpList(ch).push(c);
+  CMP46_DRAFT = null;
+  CMP46_TAB = 'play';
+  closeModal();
+  commit();
+  toast('Added ' + c.name);
+  cmpOpen(c.id);
+};
+
+ACT.cmp46info = (el) => {
+  const v = el.dataset.v;
+  const msgs = {
+    'steed-type': ['Otherworldly Steed Spirit Types',
+      '<p><b>Celestial:</b> Deals Radiant damage with Otherworldly Slam and gains <b>Healing Touch</b> (restores 2d8 + spell level Hit Points once per Long Rest).</p>'
+      + '<p><b>Fey:</b> Deals Psychic damage with Otherworldly Slam and gains <b>Fey Step</b> (teleports up to 60 feet with its rider once per Long Rest).</p>'
+      + '<p><b>Fiend:</b> Deals Necrotic damage with Otherworldly Slam and gains <b>Fell Glare</b> (target makes a Wisdom save against your Spell Save DC or is Frightened once per Long Rest).</p>']
+  };
+  const m = msgs[v];
+  if(m) openPreview({ kind:'listx', v:m[0], html:m[1] });
+};
+
+/* ---------- Player-Style Multi-Tab Companion Sheet (Play | Skills | Combat | Notes) ---------- */
+function cmp46SheetHTML(ch, c){
+  const der = cmp46Derived(ch, c);
+  // Keep c.hpMax synced with derived max HP when derived changes (e.g., owner leveled up)
+  if(c.ruleKind && c.ruleKind !== 'custom' && c.hpMax !== der.hpMax){
+    const diff = der.hpMax - (+c.hpMax || 0);
+    c.hpMax = der.hpMax;
+    if(diff > 0) c.hp = Math.min(c.hpMax, (+c.hp || 0) + diff);
+    else c.hp = Math.min(c.hpMax, +c.hp || 0);
+  }
+  const hp = Math.max(0, +c.hp || 0);
+  const hpMax = Math.max(1, der.hpMax || +c.hpMax || 1);
+  const temp = Math.max(0, +c.tempHp || 0);
+  const pct = Math.max(0, Math.min(100, Math.round(hp * 100 / hpMax)));
+  const tab = CMP46_TAB || 'play';
+
+  let h = '<div class="cmp46-sheet">';
+
+  // Back-to-character switcher bar + Companion Hero Header
+  h += '<div class="cmp46-switchbar">'
+    + '<button type="button" class="cmp46-back" data-a="closemodal">← Back to ' + esc(ch.name) + '</button>'
+    + (cmpList(ch).length > 1 ? '<select class="cmp46-swsel" data-a46="switchcmp" aria-label="Switch companion">'
+        + cmpList(ch).map(x => '<option value="' + esc(x.id) + '"' + (x.id===c.id?' selected':'') + '>' + esc(x.name||'Companion') + '</option>').join('')
+        + '</select>' : '')
+    + '</div>';
+
+  h += '<div class="cmp46-hero">'
+    + '<div class="cmp46-hero-av">' + cmp46AvatarHTML(c, 'hero') + '</div>'
+    + '<div class="cmp46-hero-meta">'
+    + '<b class="cmp46-hero-name">' + esc(c.name || 'Unnamed Companion') + '</b>'
+    + '<div class="cmp46-hero-sub">' + esc(der.size) + ' ' + esc(der.creatureType) + (der.appearance ? ' · ' + esc(der.appearance) : '') + '</div>'
+    + (der.sourceNote ? '<div class="cmp46-hero-src">' + esc(der.sourceNote) + (der.slotLevel ? ' · Level ' + der.slotLevel + ' Slot' : '') + '</div>' : '')
+    + '<div class="seg cmp46-status">' + Object.entries(CMP_STATUS).map(([k,l]) => '<button type="button" class="' + ((c.status||'active')===k?'on':'') + '" data-a="cmp46status" data-id="' + esc(c.id) + '" data-v="' + k + '">' + l + '</button>').join('') + '</div>'
+    + '</div></div>';
+
+  // Player-style 4 Tabs: Play, Skills, Combat, Notes
+  const tabs = [['play','♥','Play'],['skills','◎','Skills'],['combat','⚔','Combat'],['notes','✎','Notes']];
+  h += '<nav class="cmp46-tabs" role="tablist">'
+    + tabs.map(([k,ic,l]) => '<button type="button" role="tab" aria-selected="' + (tab===k?'true':'false') + '" class="' + (tab===k?'on':'') + '" data-a="cmp46tab" data-id="' + esc(c.id) + '" data-t="' + k + '"><span>' + ic + '</span><b>' + l + '</b></button>').join('')
+    + '</nav>';
+
+  // Tab body
+  h += '<div class="cmp46-body">';
+  if(tab === 'play'){
+    // Vital stats row: AC, Speed, Initiative
+    const initMod = cmpMod(der.ab.dex || 10);
+    h += '<div class="cmp46-vitals">'
+      + '<div class="cmp46-vbox"><span>Armor Class</span><b>' + der.ac + '</b>' + (der.acNote?'<small>'+esc(der.acNote)+'</small>':'') + '</div>'
+      + '<div class="cmp46-vbox"><span>Hit Points</span><b>' + hp + ' / ' + hpMax + '</b>' + (temp?'<small>+'+temp+' Temporary</small>':'') + '</div>'
+      + '<div class="cmp46-vbox"><span>Initiative</span><b>' + sgn(initMod) + '</b><button type="button" class="mini" data-a="cmp46roll" data-id="' + esc(c.id) + '" data-k="init">Roll</button></div>'
+      + '</div>';
+
+    // HP Bar & Controls
+    h += '<section class="card cmp46-hpcard"><h3>Hit Points</h3>'
+      + '<div class="cmp46-hpbar"><div class="cmp46-hpfill" style="width:' + pct + '%"></div></div>'
+      + '<div class="cmp46-hpquick">'
+      + [-10,-5,-1,1,5,10].map(v => '<button type="button" class="btn sm ' + (v<0?'bad':'') + '" data-a="cmp46hp" data-id="' + esc(c.id) + '" data-v="' + v + '">' + (v>0?'+':'') + v + '</button>').join('')
+      + '</div>'
+      + '<div class="cmp46-hpcustom">'
+      + '<input type="number" id="cmp46_hpamt" min="1" placeholder="Amount" inputmode="numeric">'
+      + '<button type="button" class="btn bad sm" data-a="cmp46hpact" data-id="' + esc(c.id) + '" data-op="dmg">Damage</button>'
+      + '<button type="button" class="btn pri sm" data-a="cmp46hpact" data-id="' + esc(c.id) + '" data-op="heal">Heal</button>'
+      + '<button type="button" class="btn sm" data-a="cmp46hpact" data-id="' + esc(c.id) + '" data-op="temp">Temp HP</button>'
+      + '<button type="button" class="btn sm" data-a="cmp46hpact" data-id="' + esc(c.id) + '" data-op="full">Full</button>'
+      + '</div></section>';
+
+    // Speeds & Movement
+    h += '<section class="card"><h3>Speed &amp; Movement</h3><p class="cmp46-txt">' + esc(der.speed) + '</p>'
+      + (der.immunities ? '<p class="sm mut"><b>Immunities:</b> ' + esc(der.immunities) + '</p>' : '')
+      + '</section>';
+
+    // Conditions
+    const conds = Array.isArray(c.conditions) ? c.conditions : [];
+    h += '<section class="card"><h3>Conditions</h3><div class="cmp46-conds">'
+      + CMP46_CONDS.map(cn => '<button type="button" class="cmp46-cond' + (conds.includes(cn)?' on':'') + '" data-a="cmp46cond" data-id="' + esc(c.id) + '" data-v="' + esc(cn) + '">' + esc(cn) + '</button>').join('')
+      + '</div></section>';
+
+    // Long Rest button for companion (restores HP and once-per-Long-Rest bonus actions)
+    h += '<div class="cmp46-restrow"><button type="button" class="btn" data-a="cmp46rest" data-id="' + esc(c.id) + '">Long Rest Companion (Full Hit Points &amp; Uses)</button></div>';
+
+  } else if(tab === 'skills'){
+    // Ability Scores grid with tap-to-Roll
+    h += '<section class="card"><h3>Ability Scores</h3><div class="cmp46-abgrid">';
+    CMP_AB.forEach(k => {
+      const sc = +der.ab[k] || 10;
+      const m = cmpMod(sc);
+      h += '<div class="cmp46-abbox"><span>' + CMP46_AB_FULL[k] + '</span><b>' + sgn(m) + '</b><small>Score ' + sc + '</small>'
+        + '<button type="button" class="go cbtn cmp46-rbtn" data-a="cmp46roll" data-id="' + esc(c.id) + '" data-k="ab" data-v="' + k + '">Roll</button></div>';
+    });
+    h += '</div></section>';
+
+    // Saving Throws — right-aligned Roll buttons in one consistent column
+    h += '<section class="card"><h3>Saving Throws</h3><div class="cmp46-rows">';
+    CMP_AB.forEach(k => {
+      const baseM = cmpMod(+der.ab[k] || 10);
+      const val = der.saves && der.saves[k] !== undefined ? +der.saves[k] : (c.ruleKind==='primal' ? baseM + profBonus(ch) : baseM);
+      h += '<div class="cmp46-row"><div class="cmp46-rmain"><b>' + CMP46_AB_FULL[k] + ' Save</b><span class="mut">' + sgn(val) + '</span></div>'
+        + '<div class="cmp46-rside"><button type="button" class="go cbtn" data-a="cmp46roll" data-id="' + esc(c.id) + '" data-k="save" data-v="' + k + '">Roll</button></div></div>';
+    });
+    h += '</div></section>';
+
+    // Skills — right-aligned Roll buttons
+    h += '<section class="card"><h3>Skills</h3><div class="cmp46-rows">';
+    CMP46_SKILLS.forEach(([sk, ab]) => {
+      const baseM = cmpMod(+der.ab[ab] || 10);
+      const hasExplicit = der.skills && der.skills[sk] !== undefined;
+      const val = hasExplicit ? +der.skills[sk] : (c.ruleKind==='primal' ? baseM + profBonus(ch) : baseM);
+      h += '<div class="cmp46-row"><div class="cmp46-rmain"><b>' + esc(sk) + '</b><span class="mut">' + CMP46_AB_FULL[ab] + ' · ' + sgn(val) + (hasExplicit?' (Proficient)':'') + '</span></div>'
+        + '<div class="cmp46-rside"><button type="button" class="go cbtn" data-a="cmp46roll" data-id="' + esc(c.id) + '" data-k="skill" data-v="' + esc(sk) + '">Roll</button></div></div>';
+    });
+    h += '</div></section>';
+
+    // Senses & Languages
+    h += '<section class="card"><h3>Senses &amp; Languages</h3>'
+      + '<p class="cmp46-txt"><b>Senses:</b> ' + esc(der.senses) + '</p>'
+      + '<p class="cmp46-txt"><b>Languages:</b> ' + esc(der.languages) + '</p></section>';
+
+  } else if(tab === 'combat'){
+    // Attacks — right-aligned Roll Attack & Roll Damage buttons
+    h += '<section class="card"><h3>Attacks</h3>';
+    if(der.attacks.length){
+      h += '<div class="cmp46-rows">';
+      der.attacks.forEach((a, idx) => {
+        h += '<div class="cmp46-row cmp46-atkrow"><div class="cmp46-rmain"><b>' + esc(a.name) + '</b>'
+          + '<div class="mchips"><span class="mchip">' + sgn(+a.bonus||0) + ' to hit</span>'
+          + '<span class="mchip dmgc">' + esc(a.dice||'1') + (a.type?' '+esc(a.type):'') + '</span>'
+          + (a.extra ? '<span class="mchip dmgc">+' + esc(a.extra) + '</span>' : '')
+          + (a.reach ? '<span class="mchip">' + esc(a.reach) + '</span>' : '')
+          + '</div>'
+          + (a.note ? '<p class="sm mut" style="margin:4px 0 0">' + esc(a.note) + '</p>' : '')
+          + '</div>'
+          + '<div class="cmp46-rside cmp46-colbtns">'
+          + '<button type="button" class="go cbtn" data-a="cmp46atk" data-id="' + esc(c.id) + '" data-i="' + idx + '">Roll</button>'
+          + '<button type="button" class="mini" data-a="cmp46dmg" data-id="' + esc(c.id) + '" data-i="' + idx + '">Damage</button>'
+          + '</div></div>';
+      });
+      h += '</div>';
+    } else {
+      h += '<p class="mut">No attacks listed for this creature form.</p>';
+    }
+    h += '</section>';
+
+    // Bonus Actions (including Otherworldly Steed's Healing Touch / Fey Step / Fell Glare!)
+    if(der.bonusActions.length){
+      h += '<section class="card"><h3>Bonus Actions</h3><div class="cmp46-rows">';
+      der.bonusActions.forEach((b, idx) => {
+        const used = !!(c.baUsed && c.baUsed[b.id || b.name]);
+        const isOnce = new RegExp('1/Long Rest|1/Day','i').test(b.limit || '');
+        h += '<div class="cmp46-row"><div class="cmp46-rmain"><b>' + esc(b.name) + '</b>'
+          + '<div class="mchips"><span class="mchip atype">Bonus Action</span>'
+          + (b.limit ? '<span class="mchip rest' + (used?' none':'') + '">' + esc(b.limit) + (isOnce?(used?' · Used':' · Ready'):'') + '</span>' : '')
+          + (b.saveDC ? '<span class="mchip">' + esc(b.saveAb||'Wisdom') + ' Save DC ' + b.saveDC + '</span>' : '')
+          + (b.heal ? '<span class="mchip dmgc">Heals ' + esc(b.heal) + '</span>' : '')
+          + '</div><p class="sm mut" style="margin:4px 0 0">' + esc(b.text) + '</p></div>'
+          + '<div class="cmp46-rside">'
+          + '<button type="button" class="go cbtn" data-a="cmp46ba" data-id="' + esc(c.id) + '" data-i="' + idx + '"' + (isOnce&&used?' disabled':'') + '>' + (b.heal?'Heal':'Use') + '</button>'
+          + '</div></div>';
+      });
+      h += '</div></section>';
+    }
+
+    // Reactions
+    if(der.reactions.length){
+      h += '<section class="card"><h3>Reactions</h3><div class="cmp46-rows">';
+      der.reactions.forEach(r => {
+        h += '<div class="cmp46-row"><div class="cmp46-rmain"><b>' + esc(r.name) + '</b><p class="sm mut" style="margin:4px 0 0">' + esc(r.text) + '</p></div></div>';
+      });
+      h += '</div></section>';
+    }
+
+    // Special Traits
+    if(der.traits.length){
+      h += '<section class="card"><h3>Special Traits</h3><div class="cmp46-rows">';
+      der.traits.forEach(t => {
+        h += '<div class="cmp46-row"><div class="cmp46-rmain"><b>' + esc(t.name) + '</b><p class="sm mut" style="margin:4px 0 0">' + esc(t.text) + '</p></div></div>';
+      });
+      h += '</div></section>';
+    }
+
+  } else if(tab === 'notes'){
+    // Identity & Picture Upload
+    h += '<section class="card"><h3>Name &amp; Picture</h3>'
+      + '<label>Companion Name<input type="text" value="' + esc(c.name||'') + '" data-a46="editfield" data-id="' + esc(c.id) + '" data-f="name"></label>'
+      + '<div class="cmp46-picrow">' + cmp46AvatarHTML(c, 'md')
+      + '<div class="cmp46-picbtns">'
+      + '<label class="btn sm">Upload picture<input type="file" accept="image/*" data-a46="cmpimg" data-id="' + esc(c.id) + '" hidden></label>'
+      + (c.portrait ? '<button type="button" class="btn sm bad" data-a="cmp46clearimg" data-id="' + esc(c.id) + '">Remove picture</button>' : '<span class="sm mut">Using painted default art</span>')
+      + '</div></div></section>';
+
+    // Scaling options for Steed / Drake / Primal / Summon
+    if(c.ruleKind === 'steed'){
+      const slots = cmp46SlotChoices(ch, 2);
+      h += '<section class="card"><h3>Otherworldly Steed Options</h3>'
+        + '<div class="cmp46-field"><span class="cmp46-lbl">Spirit Type</span><div class="cmp46-pills">'
+        + ['Celestial','Fey','Fiend'].map(sp => '<button type="button" class="cmp46-pill' + (c.spiritType===sp?' on':'') + '" data-a="cmp46opt" data-id="' + esc(c.id) + '" data-f="spiritType" data-v="' + sp + '">' + sp + '</button>').join('')
+        + '</div></div>'
+        + '<div class="cmp46-field"><span class="cmp46-lbl">Spell Slot Level Used</span><div class="cmp46-pills">'
+        + slots.map(sl => '<button type="button" class="cmp46-pill' + (+c.slotLevel===sl?' on':'') + '" data-a="cmp46opt" data-id="' + esc(c.id) + '" data-f="slotLevel" data-v="' + sl + '">Level ' + sl + '</button>').join('')
+        + '</div></div>'
+        + '<label>Appearance<select data-a46="editfield" data-id="' + esc(c.id) + '" data-f="appearance">'
+        + CMP46_STEED_FORMS.map(fm => '<option value="' + esc(fm) + '"' + (c.appearance===fm?' selected':'') + '>' + esc(fm) + '</option>').join('')
+        + '</select></label></section>';
+    } else if(c.ruleKind === 'primal'){
+      h += '<section class="card"><h3>Primal Companion Form</h3><div class="cmp46-pills">'
+        + ['Beast of the Land','Beast of the Sea','Beast of the Sky'].map(fm => '<button type="button" class="cmp46-pill' + (c.form===fm?' on':'') + '" data-a="cmp46opt" data-id="' + esc(c.id) + '" data-f="form" data-v="' + esc(fm) + '">' + esc(fm) + '</button>').join('')
+        + '</div></section>';
+    } else if(c.ruleKind === 'drake'){
+      h += '<section class="card"><h3>Draconic Essence</h3><div class="cmp46-pills">'
+        + ['Acid','Cold','Fire','Lightning','Poison'].map(es => '<button type="button" class="cmp46-pill' + (c.spiritType===es?' on':'') + '" data-a="cmp46opt" data-id="' + esc(c.id) + '" data-f="spiritType" data-v="' + es + '">' + es + '</button>').join('')
+        + '</div></section>';
+    }
+
+    // Notes textarea
+    h += '<section class="card"><h3>Notes &amp; Personality</h3>'
+      + '<textarea rows="5" placeholder="Write personality, tactics, saddlebags, or campaign notes..." data-a46="editfield" data-id="' + esc(c.id) + '" data-f="notes">' + esc(c.notes||'') + '</textarea></section>';
+
+    // Detach companion (goes to Recently Deleted — never permanently lost!)
+    h += '<section class="card"><h3>Manage Companion</h3>'
+      + '<p class="sm mut">Detaching moves this companion to Recently Deleted for 30 days so you can restore it anytime.</p>'
+      + '<button type="button" class="btn bad" data-a="cmp46detach" data-id="' + esc(c.id) + '">Detach Companion</button></section>';
+  }
+  h += '</div></div>';
+  return h;
+}
+
+/* Override cmpOpen to use the new player-style multi-tab sheet */
+cmpOpen = function(id){
+  CMP_OPEN = id;
+  const ch = cur();
+  const c = cmpFind(id, ch);
+  if(!c) return;
+  const title = esc(c.name || 'Companion');
+  const html = cmp46SheetHTML(ch, c);
+  if(isModal('cmpsheet')) sheetRefresh(title, html);
+  else modal(title, html, { kind:'cmpsheet', full:true });
+  try{ artScan(document.getElementById('modal')); }catch(e){}
+};
+
+/* ---------- Companion Sheet Actions ---------- */
+ACT.cmp46tab = (el) => { CMP46_TAB = el.dataset.t || 'play'; cmpOpen(el.dataset.id); };
+ACT.cmp46status = (el) => { const c = cmpFind(el.dataset.id); if(!c) return; c.status = el.dataset.v; commit(); cmpOpen(c.id); };
+ACT.cmp46hp = (el) => {
+  const ch = cur(), c = cmpFind(el.dataset.id, ch); if(!c) return;
+  const der = cmp46Derived(ch, c);
+  const v = +el.dataset.v || 0;
+  if(v < 0){
+    let dmg = -v;
+    const t = Math.max(0, +c.tempHp || 0);
+    if(t > 0){ const ab = Math.min(t, dmg); c.tempHp = t - ab; dmg -= ab; }
+    c.hp = Math.max(0, (+c.hp || 0) - dmg);
+  } else {
+    c.hp = Math.min(der.hpMax, (+c.hp || 0) + v);
+  }
+  commit(); cmpOpen(c.id);
+};
+ACT.cmp46hpact = (el) => {
+  const ch = cur(), c = cmpFind(el.dataset.id, ch); if(!c) return;
+  const der = cmp46Derived(ch, c);
+  const op = el.dataset.op;
+  if(op === 'full'){ c.hp = der.hpMax; commit(); cmpOpen(c.id); toast(c.name + ' restored to full Hit Points'); return; }
+  const amt = parseInt((document.getElementById('cmp46_hpamt')||{}).value, 10) || 0;
+  if(amt <= 0) return toast('Enter an amount');
+  if(op === 'dmg'){
+    let dmg = amt;
+    const t = Math.max(0, +c.tempHp || 0);
+    if(t > 0){ const ab = Math.min(t, dmg); c.tempHp = t - ab; dmg -= ab; }
+    c.hp = Math.max(0, (+c.hp || 0) - dmg);
+  } else if(op === 'heal'){
+    c.hp = Math.min(der.hpMax, (+c.hp || 0) + amt);
+  } else if(op === 'temp'){
+    c.tempHp = Math.max(+c.tempHp || 0, amt);
+  }
+  commit(); cmpOpen(c.id);
+};
+ACT.cmp46cond = (el) => {
+  const c = cmpFind(el.dataset.id); if(!c) return;
+  c.conditions = Array.isArray(c.conditions) ? c.conditions : [];
+  const v = el.dataset.v;
+  const i = c.conditions.indexOf(v);
+  if(i >= 0) c.conditions.splice(i, 1); else c.conditions.push(v);
+  commit(); cmpOpen(c.id);
+};
+ACT.cmp46rest = (el) => {
+  const ch = cur(), c = cmpFind(el.dataset.id, ch); if(!c) return;
+  const der = cmp46Derived(ch, c);
+  c.hp = der.hpMax;
+  c.baUsed = {};
+  commit(); cmpOpen(c.id);
+  toast(c.name + ' finished a Long Rest');
+};
+ACT.cmp46roll = (el) => {
+  const ch = cur(), c = cmpFind(el.dataset.id, ch); if(!c) return;
+  const der = cmp46Derived(ch, c);
+  const k = el.dataset.k, v = el.dataset.v;
+  let bonus = 0, label = c.name;
+  if(k === 'init'){ bonus = cmpMod(der.ab.dex || 10); label = c.name + ' — Initiative'; }
+  else if(k === 'ab'){ bonus = cmpMod(der.ab[v] || 10); label = c.name + ' — ' + (CMP46_AB_FULL[v]||v) + ' Check'; }
+  else if(k === 'save'){
+    const bm = cmpMod(der.ab[v] || 10);
+    bonus = der.saves && der.saves[v] !== undefined ? +der.saves[v] : (c.ruleKind==='primal' ? bm + profBonus(ch) : bm);
+    label = c.name + ' — ' + (CMP46_AB_FULL[v]||v) + ' Save';
+  } else if(k === 'skill'){
+    const pair = CMP46_SKILLS.find(x => x[0] === v);
+    const bm = cmpMod(der.ab[pair ? pair[1] : 'wis'] || 10);
+    bonus = der.skills && der.skills[v] !== undefined ? +der.skills[v] : (c.ruleKind==='primal' ? bm + profBonus(ch) : bm);
+    label = c.name + ' — ' + v;
+  }
+  const r = d20('n', bonus);
+  recordRoll({ kind:'d20', label, bonus, r, mode:'n', charId:ch.id });
+};
+ACT.cmp46atk = (el) => {
+  const ch = cur(), c = cmpFind(el.dataset.id, ch); if(!c) return;
+  const der = cmp46Derived(ch, c);
+  const a = der.attacks[+el.dataset.i]; if(!a) return;
+  const bonus = +a.bonus || 0;
+  const r = d20('n', bonus);
+  recordRoll({ kind:'attack', label:c.name + ': ' + a.name, bonus, r, mode:'n', dmgExpr:a.dice, dtype:a.type||'', charId:ch.id });
+};
+ACT.cmp46dmg = (el) => {
+  const ch = cur(), c = cmpFind(el.dataset.id, ch); if(!c) return;
+  const der = cmp46Derived(ch, c);
+  const a = der.attacks[+el.dataset.i]; if(!a) return;
+  const expr = String(a.dice || '1').trim();
+  if(/^d+$/.test(expr)){
+    const n = +expr;
+    recordRoll({ kind:'dice', label:c.name + ': ' + a.name + ' damage' + (a.type?' ('+a.type+')':''), expr, r:{total:n,rolls:[],expr}, charId:ch.id });
+  } else {
+    rollDice(expr, c.name + ': ' + a.name + ' damage' + (a.type?' ('+a.type+')':''));
+  }
+};
+ACT.cmp46ba = (el) => {
+  const ch = cur(), c = cmpFind(el.dataset.id, ch); if(!c) return;
+  const der = cmp46Derived(ch, c);
+  const b = der.bonusActions[+el.dataset.i]; if(!b) return;
+  c.baUsed = c.baUsed || {};
+  if(new RegExp('1/Long Rest|1/Day','i').test(b.limit || '')){
+    c.baUsed[b.id || b.name] = true;
+    commit();
+    cmpOpen(c.id);
+  }
+  if(b.heal){
+    rollDice(b.heal, c.name + ': ' + b.name + ' healing');
+  } else {
+    toast(c.name + ' used ' + b.name);
+  }
+};
+ACT.cmp46opt = (el) => {
+  const ch = cur(), c = cmpFind(el.dataset.id, ch); if(!c) return;
+  const f = el.dataset.f, v = el.dataset.v;
+  c[f] = f==='slotLevel' ? +v : v;
+  const der = cmp46Derived(ch, c);
+  c.hpMax = der.hpMax;
+  c.hp = Math.min(c.hpMax, Math.max(+c.hp||0, c.hpMax));
+  c.ac = der.ac;
+  commit(); cmpOpen(c.id);
+};
+ACT.cmp46clearimg = (el) => {
+  const c = cmpFind(el.dataset.id); if(!c) return;
+  c.portrait = '';
+  commit(); cmpOpen(c.id);
+  toast('Removed picture — restored default art');
+};
+ACT.cmp46detach = (el) => {
+  const ch = cur(), c = cmpFind(el.dataset.id, ch); if(!c) return;
+  ch.companions = cmpList(ch).filter(x => x.id !== c.id);
+  cmpTrash(ch).unshift({ ts:Date.now(), item:c });
+  closeModal();
+  commit();
+  toast('Detached ' + (c.name||'companion') + ' (saved in Recently Deleted)');
+};
+
+/* ---------- Delegated input/change handlers for companion forms & image upload ---------- */
+document.addEventListener('change', e => {
+  const el = e.target;
+  if(!el || !el.dataset || !el.dataset.a46) return;
+  const kind = el.dataset.a46;
+  if(kind === 'draftimg' && el.files && el.files[0]){
+    cmp46ReadImage(el.files[0], url => { if(CMP46_DRAFT){ CMP46_DRAFT.portrait = url; cmp46RenderStep2(); } });
+  } else if(kind === 'cmpimg' && el.files && el.files[0]){
+    const id = el.dataset.id;
+    cmp46ReadImage(el.files[0], url => { const c = cmpFind(id); if(c){ c.portrait = url; commit(); cmpOpen(c.id); toast('Updated picture'); } });
+  } else if(kind === 'draftfield' && CMP46_DRAFT){
+    const f = el.dataset.f;
+    CMP46_DRAFT[f] = (f==='ac'||f==='hpMax') ? (+el.value||1) : el.value;
+    cmp46RenderStep2();
+  } else if(kind === 'editfield'){
+    const c = cmpFind(el.dataset.id); if(!c) return;
+    c[el.dataset.f] = el.value;
+    commit();
+    if(el.dataset.f === 'name' || el.dataset.f === 'appearance') cmpOpen(c.id);
+  } else if(kind === 'switchcmp'){
+    if(el.value) cmpOpen(el.value);
+  }
+});
+document.addEventListener('input', e => {
+  const el = e.target;
+  if(!el || !el.dataset || !el.dataset.a46) return;
+  if(el.dataset.a46 === 'draftname' && CMP46_DRAFT){
+    CMP46_DRAFT.name = el.value;
+  } else if(el.dataset.a46 === 'editfield' && el.dataset.f === 'notes'){
+    const c = cmpFind(el.dataset.id); if(c){ c.notes = el.value; save(); }
+  }
+});
+
+/* ---------- Upgraded Play-tab Companions Section + Header Companion Switcher Chip ---------- */
+cmpSectionHTML = function(ch){
+  const list = cmpList(ch);
+  let h = '<section class="card cmp46-sec"><div class="row cmp46-sech"><h3>Companions</h3><button type="button" class="btn sm pri" data-a="cmp46add">+ Add Companion</button></div>';
+  if(!list.length){
+    const legal = cmp46LegalSources(ch).filter(x => x.key !== 'custom');
+    h += '<p class="mut sm">' + (legal.length ? esc(ch.name) + ' qualifies for ' + legal.map(x => esc(x.title)).join(', ') + ' — plus Custom Companions.' : 'No companions attached yet. Add a familiar, mount, summon, or custom companion.') + '</p>';
+  } else {
+    h += '<div class="cmp46-list">';
+    list.forEach(c => {
+      const der = cmp46Derived(ch, c);
+      h += '<button type="button" class="cmp46-card" data-a="cmpopen" data-id="' + esc(c.id) + '">'
+        + cmp46AvatarHTML(c, 'sm')
+        + '<span class="cmp46-cmain"><b>' + esc(c.name || 'Unnamed Companion') + '</b>'
+        + '<small>' + esc(der.size) + ' ' + esc(der.creatureType) + (der.appearance ? ' · ' + esc(der.appearance) : '') + '</small>'
+        + '<span class="cmp46-cstats">HP ' + (+c.hp||0) + '/' + der.hpMax + ' · AC ' + der.ac + ' · ' + esc(CMP_STATUS[c.status||'active']||'Active') + '</span></span>'
+        + '<span class="cmp46-chev">›</span></button>';
+    });
+    h += '</div>';
+  }
+  const tr = cmpTrash(ch).filter(t => t.ts >= Date.now() - 30*864e5);
+  if(tr.length){
+    h += '<details class="cmptrash"><summary class="sm mut">Recently Deleted (' + tr.length + ')</summary>'
+      + tr.map((t,i) => '<div class="row sm"><span>' + esc(t.item.name||'Companion') + '</span><button type="button" class="mini" data-a="cmprestore" data-i="' + i + '">Restore</button></div>').join('')
+      + '</details>';
+  }
+  h += '</section>';
+  return h;
+};
+
+/* Header companion switcher chip: one-tap jump from header to companion! */
+{
+  const _ar = window.afterRender;
+  window.afterRender = function(){
+    if(typeof _ar === 'function') _ar.apply(this, arguments);
+    try{
+      const ch = cur();
+      const hdr = document.querySelector('header.top');
+      if(!ch || !hdr) return;
+      document.querySelectorAll('.cmp46-hdr-bar').forEach(x => x.remove());
+      const list = cmpList(ch);
+      if(!list.length) return;
+      const bar = document.createElement('div');
+      bar.className = 'cmp46-hdr-bar';
+      bar.innerHTML = '<span class="cmp46-hdr-lbl">Companions:</span>' + list.map(c =>
+        '<button type="button" class="cmp46-hdr-chip" data-a="cmpopen" data-id="' + esc(c.id) + '">'
+        + cmp46AvatarHTML(c, 'xs') + '<span>' + esc(c.name || 'Companion') + '</span></button>'
+      ).join('');
+      hdr.insertAdjacentElement('afterend', bar);
+      try{ artScan(bar); }catch(e){}
+    }catch(e){ console.warn('cmp46 header chip', e); }
+  };
+}
 </script></body></html>
