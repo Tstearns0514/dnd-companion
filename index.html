@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.39"><meta name="build-id" content="9b90fbbbfb">
+<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.40"><meta name="build-id" content="3772ae03ee">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -2676,6 +2676,24 @@ body[data-theme=classic] .htier-l,body[data-theme=parchment] .htier-l{color:#9c2
 body[data-theme=classic] .htier-step.on,body[data-theme=parchment] .htier-step.on{border-color:#a87a22;background:linear-gradient(180deg,#f1cf7a,#e0b454);color:#3a2604}
 .atkd .htier{margin:10px 0}
 .atkd .htier-now{display:none}
+
+/* ===== v21.40: Wand of Magic Missiles + Skill item bonuses ===== */
+.wand-box{margin:10px 0;padding:12px;border-radius:14px;border:1px solid color-mix(in srgb,var(--acc,#5cc9c0) 45%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--acc,#5cc9c0) 14%,transparent),color-mix(in srgb,var(--acc,#5cc9c0) 4%,transparent))}
+.wand-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.wand-ch{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wand-pips{display:inline-flex;gap:4px;align-items:center}
+.wand-pip{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--acc,#5cc9c0);background:var(--acc,#5cc9c0);display:inline-block}
+.wand-pip.off{background:transparent;opacity:.4}
+.wand-btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+@media (max-width:420px){.wand-btns{grid-template-columns:1fr}}
+.wand-btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--acc,#5cc9c0) 55%,transparent);background:color-mix(in srgb,var(--acc,#5cc9c0) 16%,var(--card,#141a22));color:inherit;text-align:left;cursor:pointer;min-height:48px}
+.wand-btn b{font-size:13px;line-height:1.2}
+.wand-btn small{font-size:11.5px;opacity:.85;line-height:1.25}
+.wand-btn:disabled{opacity:.38;cursor:not-allowed}
+.wand-sp-badge{display:inline-block;font-size:11px;padding:2px 7px;border-radius:999px;border:1px solid color-mix(in srgb,var(--acc,#5cc9c0) 50%,transparent);background:color-mix(in srgb,var(--acc,#5cc9c0) 14%,transparent);margin-left:6px;vertical-align:middle}
+.sk-mbonus{display:inline-block;font-size:11px;font-style:normal;font-weight:600;padding:1px 6px;border-radius:999px;margin-left:6px;border:1px solid color-mix(in srgb,var(--acc,#5cc9c0) 45%,transparent);background:color-mix(in srgb,var(--acc,#5cc9c0) 14%,transparent);color:inherit}
+.sk-mnote{display:inline-block;font-size:11px;font-style:normal;opacity:.85;margin-left:6px;padding:1px 6px;border-radius:999px;border:1px solid rgba(160,160,180,.35)}
+.tool-note{display:block;font-size:12px;margin-top:4px;opacity:.88}
 </style></head>
 <body><div id="app"></div><div id="modal"></div><div id="rollcard"></div><div id="toast"></div>
 <script type="text/plain" id="pdfjs-main">/**
@@ -2853,7 +2871,7 @@ function fmtW(w){ return (Math.round(w*10)/10)+' lb'; }
 
 /* ---- character calcs ---- */
 function totalLevel(ch){ return ch.classes.reduce((a,c)=>a+(+c.level||0),0)||1; }
-function profBonus(ch){ return Math.ceil(totalLevel(ch)/4)+1; }
+function profBonus(ch){ return Math.ceil(totalLevel(ch)/4)+1+(typeof magicProfBonus==='function'?magicProfBonus(ch):0); }
 function abilityScore(ch,k){ const b=(ch.base[k]||10)+((ch.bgBonus||{})[k]||0)+((ch.asi||{})[k]||0); const s=clamp(Math.min(20,b)+((ch.misc||{})[k]||0),1,30); return typeof magicAbility==='function'?magicAbility(ch,k,s):s; }
 function abMod(ch,k){ return mod(abilityScore(ch,k)); }
 function exhaust(ch){ return ch.exh||0; }
@@ -2861,7 +2879,7 @@ function exhPen(ch){ return 2*exhaust(ch); }
 function hasProfSave(ch,k){ return !!(ch.saves&&ch.saves[k]); }
 function saveBonus(ch,k){ return abMod(ch,k)+(hasProfSave(ch,k)?profBonus(ch):0)+(ch.saveBonus&&ch.saveBonus[k]||0)-exhPen(ch)+(typeof magicSaveBonus==='function'?magicSaveBonus(ch):0); }
 function skillMult(ch,s){ const v=ch.skills&&ch.skills[s]||0; const jack=!v&&classLevel(ch,'bard')>=2?0.5:0; return v||jack; }
-function skillBonus(ch,sk){ const m=skillMult(ch,sk[0]); return abMod(ch,sk[1])+Math.floor(m*profBonus(ch))-exhPen(ch)+(typeof magicCheckBonus==='function'?magicCheckBonus(ch):0); }
+function skillBonus(ch,sk){ const m=skillMult(ch,sk[0]); return abMod(ch,sk[1])+Math.floor(m*profBonus(ch))-exhPen(ch)+(typeof magicCheckBonus==='function'?magicCheckBonus(ch):0)+(typeof magicSkillBonus==='function'?magicSkillBonus(ch,sk[0]):0); }
 function classLevel(ch,id){ const c=ch.classes.find(c=>c.id===id); return c?+c.level:0; }
 function primaryClass(ch){ return ch.classes[0]; }
 function initBonus(ch){ let b=abMod(ch,'dex')-exhPen(ch)+(typeof magicCheckBonus==='function'?magicCheckBonus(ch):0); if(hasFeat(ch,'Alert')) b+=profBonus(ch); return b; }
@@ -7608,13 +7626,13 @@ PVK.info=function(key){ const ch=cur(); const [k,a]=String(key).split(/:(.*)/s);
  if(!ch) return R(key,'',''); 
  if(k==='ab'){ const s=abilityScore(ch,a),m=abMod(ch,a); const base=ch.base[a]||10,bg=(ch.bgBonus||{})[a]||0,asi=(ch.asi||{})[a]||0,misc=(ch.misc||{})[a]||0; const rest=s-Math.min(20,base+bg+asi)-misc;
    return R(ABN[a],'Ability score',isBeg(IS_AB_BEG[a]+` Your modifier (<b>${sgn(m)}</b>) is added to every check, save and attack that uses ${ABN[a]}.`)+isCalc(s,[['base score',base],['background',bg],['ASI / feats',asi],['other',misc],['magic items',rest]],`Modifier: (${s} − 10) ÷ 2, rounded down = <b>${sgn(m)}</b>.`)+isG('Ability Score and Modifier')); }
- if(k==='save'){ const p=hasProfSave(ch,a); const tot=saveBonus(ch,a); const parts=[[a.toUpperCase()+' modifier',abMod(ch,a)],p?['proficiency',pb]:null,['Exhaustion',-exhPen(ch)]]; const known=parts.reduce((t,x)=>t+(x?x[1]:0),0); if(tot-known) parts.push(['items / other',tot-known]);
+ if(k==='save'){ const p=hasProfSave(ch,a); const tot=saveBonus(ch,a); const parts=[[a.toUpperCase()+' modifier',abMod(ch,a)],p?['proficiency',pb]:null,['Exhaustion',-exhPen(ch)]]; if(typeof magicSaveBreakdown==='function') magicSaveBreakdown(ch).forEach(x=>parts.push(x)); const known=parts.reduce((t,x)=>t+(x?x[1]:0),0); if(tot-known) parts.push(['items / other',tot-known]);
    return R(ABN[a]+' saving throw','Saving throw',isBeg(`A saving throw is your roll to resist something bad — a trap, a poison, a spell. Roll a d20 and add <b>${sgn(tot)}</b>; meet the DC to succeed.${p?' You are proficient, so your Proficiency Bonus is added.':''}`)+isCalc(sgn(tot),parts)+isG('Saving Throw')); }
- if(k==='skill'){ const sk=SKILLS.find(x=>x[0]===a); if(!sk) return R(a,'',''); const mult=skillMult(ch,a); const tot=skillBonus(ch,sk); const parts=[[sk[1].toUpperCase()+' modifier',abMod(ch,sk[1])],mult?[mult===2?'Expertise (2× proficiency)':mult<1?'Jack of All Trades (½ proficiency)':'proficiency',Math.floor(mult*pb)]:null,['Exhaustion',-exhPen(ch)]]; const known=parts.reduce((t,x)=>t+(x?x[1]:0),0); if(tot-known) parts.push(['items / other',tot-known]);
-   return R(a,'Skill · '+ABN[sk[1]],isBeg(`Use it to: ${PV_SKILL_USE[a]||''} Roll a d20 and add <b>${sgn(tot)}</b>.`)+isCalc(sgn(tot),parts,mult?'':'Not proficient: just the ability modifier.')+isG('Skill')+isG('Proficiency')); }
+ if(k==='skill'){ const sk=SKILLS.find(x=>x[0]===a); if(!sk) return R(a,'',''); const mult=skillMult(ch,a); const tot=skillBonus(ch,sk); const parts=[[sk[1].toUpperCase()+' modifier',abMod(ch,sk[1])],mult?[mult===2?'Expertise (2× proficiency)':mult<1?'Jack of All Trades (½ proficiency)':'proficiency',Math.floor(mult*pb)]:null,['Exhaustion',-exhPen(ch)]]; if(typeof magicSkillBreakdown==='function') magicSkillBreakdown(ch,a).forEach(x=>parts.push(x)); const known=parts.reduce((t,x)=>t+(x?x[1]:0),0); if(tot-known) parts.push(['items / other',tot-known]); const snotes=typeof magicSkillNotes==='function'?magicSkillNotes(ch,a):[];
+   return R(a,'Skill · '+ABN[sk[1]],isBeg(`Use it to: ${PV_SKILL_USE[a]||''} Roll a d20 and add <b>${sgn(tot)}</b>.`)+isCalc(sgn(tot),parts,(mult?'':'Not proficient: just the ability modifier.')+(snotes.length?(mult?'':' · ')+snotes.map(x=>x.text+' ('+x.src+')').join(' · '):''))+isG('Skill')+isG('Proficiency')); }
  if(k==='ac'){ const ac=acInfo(ch); return R('Armor Class','AC',isBeg('How hard you are to hit. An attack hits you if its total equals or beats your AC.')+isCalc(ac.total,ac.lines.map(l=>[l[0],l[1]]))+(ac.warn||[]).map(w=>`<p class="warn">${esc(w)}</p>`).join('')+isG('Armor Class')); }
- if(k==='init'){ const t=initBonus(ch); const parts=[['DEX modifier',abMod(ch,'dex')],hasFeat(ch,'Alert')?['Alert feat (Proficiency Bonus)',pb]:null,['Exhaustion',-exhPen(ch)]]; const kn=parts.reduce((s,x)=>s+(x?x[1]:0),0); if(t-kn) parts.push(['items / other',t-kn]);
-   return R('Initiative','Who acts first',isBeg('When a fight starts everyone rolls Initiative; highest goes first. It is a Dexterity check.')+isCalc(sgn(t),parts)+isG('Initiative')); }
+ if(k==='init'){ const t=initBonus(ch); const parts=[['DEX modifier',abMod(ch,'dex')],hasFeat(ch,'Alert')?['Alert feat (Proficiency Bonus)',pb]:null,['Exhaustion',-exhPen(ch)]]; if(typeof magicInitBreakdown==='function') magicInitBreakdown(ch).forEach(x=>parts.push(x)); const kn=parts.reduce((s,x)=>s+(x?x[1]:0),0); if(t-kn) parts.push(['items / other',t-kn]); const iadv=typeof magicInitAdv==='function'?magicInitAdv(ch):[];
+   return R('Initiative','Who acts first',isBeg('When a fight starts everyone rolls Initiative; highest goes first. It is a Dexterity check.')+isCalc(sgn(t),parts,iadv.length?'Advantage from '+iadv.join(', '):'')+isG('Initiative')); }
  if(k==='speed'){ const s=speedInfo(ch); return R('Speed','Movement',isBeg(`How far you can move on your turn, in feet. You can split it up around your action. ${s.total} ft = ${s.total/5} squares on a grid.`)+isCalc(s.total+' ft',s.lines.map(l=>[l[0],l[1]]))+(Object.keys(s.extra).length?`<p>${Object.entries(s.extra).map(([k,v])=>cap(k)+' '+v+' ft').join(' · ')}</p>`:'')+isG('Speed')); }
  if(k==='pb'){ const lv=totalLevel(ch); return R('Proficiency Bonus','PB',isBeg('A bonus you add to anything you are trained in: proficient skills, saves, weapons, and your spells. It grows with your total level.')+isCalc(sgn(pb),[['for character level '+lv,pb]],'Levels 1–4: +2 · 5–8: +3 · 9–12: +4 · 13–16: +5 · 17–20: +6')+isG('Proficiency')); }
  if(k==='pp'||k==='pi'||k==='pinv'){ const sk={pp:'Perception',pi:'Insight',pinv:'Investigation'}[k]; const b=skillBonus(ch,SKILLS.find(x=>x[0]===sk)); const se=sensesInfo(ch); const v={pp:se.pp,pi:se.pi,pinv:se.pinv}[k];
@@ -8272,7 +8290,7 @@ function artHas(p){ return !!(p&&ART_MANIFEST.files&&ART_MANIFEST.files[p]); }
 function artSrc(p){ const f=ART_MANIFEST.files[p]; return ART_BASE+p+'?h='+(f?f.h:''); }
 function artCanCache(){ try{ return typeof caches!=='undefined'&&/^https?:$/.test(location.protocol); }catch(e){ return false; } }
 async function artFetchUrl(p){ const url=artSrc(p);
-  if(artCanCache()){ try{ const c=await caches.open(ART_CACHE); let r=await c.match(url); if(r) ART_STAT.cache++; else { const f=await fetch(url); if(!f.ok) throw new Error('http '+f.status); ART_STAT.net++; try{ await c.put(url,f.clone()); }catch(e){} r=f; } return URL.createObjectURL(await r.blob()); }catch(e){ ART_STAT.fail++; return null; } }
+  if(artCanCache()){ try{ const c=await caches.open(ART_CACHE); let r=await c.match(url); if(r) ART_STAT.cache++; else { const f=await fetch(url); if(!f.ok) throw new Error('http '+f.status); ART_STAT.net++; try{ await c.put(url,f.clone()); }catch(e){} r=f; } return URL.createObjectURL(await r.blob()); }catch(e){ ART_STAT.fail++; return url; } }
   return url; }
 function artDecode(u){ return new Promise((res,rej)=>{ if(!u) return rej(); const i=new Image(); i.onload=()=>res(u); i.onerror=()=>rej(); i.src=u; }); }
 function loadArt(p){ if(!artHas(p)) return Promise.resolve(null); if(ART_URL[p]) return Promise.resolve(ART_URL[p]); if(ART_BAD[p]&&Date.now()-ART_BAD[p]<30000) return Promise.resolve(null);
@@ -8521,10 +8539,10 @@ function loFigKey(ch){ let ty=null; try{ const a=acInfo(ch).armor; if(a&&a.def) 
 function loShield(ch){ return (ch.inventory||[]).some(i=>i.eq&&i.kind==='shield'); }
 function loadoutWidget(ch){ migrateSlots(ch); const c=plCtx(ch); const L=lookOf(ch); const ac=plSafe(()=>acInfo(ch).total,10); const spd=plSafe(()=>speedInfo(ch).total,30);
   let best=null; plSafe(()=>allAttacks(ch).forEach(a=>{ if(!/unarmed/i.test(a.name)&&(best===null||a.atk>best)) best=a.atk; }),0); const att=(ch.inventory||[]).filter(i=>i&&i.att).length;
-  const key=loFigKey(ch), sh=loShield(ch)?'shield':'noshield'; const fp=L.libId===''?null:artFig(c.sp,c.opt,key,sh); const doll=`<span class="lo-svg">${plSafe(()=>dollSvg(ch),'')}</span>`; let fig;
+  const key=loFigKey(ch), sh=loShield(ch)?'shield':'noshield'; const fp=L&&L.libId===''?null:plSafe(()=>artFig(c.sp,c.opt,key,sh),null); const doll=`<span class="lo-svg">${plSafe(()=>dollSvg(ch),'')}</span>`; let fig;
   if(fp){ const last=window.LO_LAST; const prev=last&&last.id===ch.id&&last.p!==fp&&artHas(last.p)?artEl('span',last.p,'lo-img prev',''):''; fig=prev+artEl('span',fp,'lo-img'+(prev?' fade':''),'',`<span class="afb">${doll}</span>`); window.LO_LAST={id:ch.id,p:fp}; }
   else fig=doll;
-  const mw=slotOf(ch,'main'); const wp=fp&&mw?artWpnPath(mw):null; const wpn=wp?artEl('span',wp,'lo-wpn',''):'';
+  const mw=plSafe(()=>slotOf(ch,'main'),null); const wp=fp&&mw?plSafe(()=>artWpnPath(mw),null):null; const wpn=wp?artEl('span',wp,'lo-wpn',''):'';
   const strip=`<div class="lo-strip"><div ${rcTap(1,'info','ac')}><small>Armor Class</small><b>${ac}</b></div><div ${rcTap(1,'info','gloss:Attack Roll')}><small>Best attack</small><b>${best===null?'—':sgnp(best)}</b></div><div ${rcTap(1,'info','speed')}><small>Speed</small><b>${spd}<span> ft</span></b></div><div class="${att>3?'bad':''}" ${rcTap(1,'info','attune')}><small>Attuned</small><b>${att}<span>/3</span></b></div></div>`;
   return `<div class="lo"><div class="lo-col">${LO_L.map(s=>plSafe(()=>loTile(ch,s),'')).join('')}</div>
    <div class="lo-fig ${fp?'painted':'drawn'}">${fig}${wpn}${fp?'<i class="lo-embers"></i><i class="lo-vig"></i>':''}</div>
@@ -8553,14 +8571,14 @@ function gcPortraitGender(id){ const G=ART_MANIFEST.gender&&ART_MANIFEST.gender.
    if(g&&id&&artHas('port/'+id+'.webp')){ const pg=gcPortraitGender(id); if(pg&&pg!==g){ const a=gcPorts(c.sp,c.opt,g); if(a.length) return a[plHash(c.id)%a.length]; } }
    if(g&&(id===undefined)){ const a=gcPorts(c.sp,c.opt,g); if(a.length) return a[plHash(c.id)%a.length]; }
    return _pc(L,c); }; }
-function artFigG(sp,opt,arm,sh,g){ if(g==='f'){ const FF=(ART_MANIFEST.gender&&ART_MANIFEST.gender.figF)||[];
-    for(const k of artKeys(sp,opt)) for(const s of [sh,sh==='shield'?'noshield':'shield']){ const p='fig/'+k+'-'+arm+'-'+s+'-f.webp'; if(FF.includes(k+'-'+arm+'-'+s+'-f')&&artHas(p)) return p; } }
-  return artFig(sp,opt,arm,sh); }
-{ const _lw=loadoutWidget; loadoutWidget=function(ch){ /* swap in the gendered figure by temporarily pointing artFig */ return _lw(ch); };
-  const _af=artFig; /* figure choice happens inside loadoutWidget via artFig; wrap artFig with a gender hint set around the call */
+const _artFigBase=artFig;
+function artFigG(sp,opt,arm,sh,g){ if(g==='f'){
+    for(const k of artKeys(sp,opt)) for(const s of [sh,sh==='shield'?'noshield':'shield']){ const p='fig/'+k+'-'+arm+'-'+s+'-f.webp'; if(artHas(p)) return p; } }
+  return _artFigBase(sp,opt,arm,sh); }
+{ const _lw=loadoutWidget;
   let GC_HINT='';
-  artFig=function(sp,opt,arm,sh){ return GC_HINT?artFigG(sp,opt,arm,sh,GC_HINT):_af(sp,opt,arm,sh); };
-  loadoutWidget=function(ch){ const L=lookOf(ch); GC_HINT=gcOf(L); try{ return _lw(ch); } finally { GC_HINT=''; } };
+  artFig=function(sp,opt,arm,sh){ return GC_HINT?artFigG(sp,opt,arm,sh,GC_HINT):_artFigBase(sp,opt,arm,sh); };
+  loadoutWidget=function(ch){ const L=plSafe(()=>lookOf(ch),{}); GC_HINT=gcOf(L); try{ return _lw(ch); } finally { GC_HINT=''; } };
   dollWidget=loadoutWidget; }
 { const _aw=artWanted; artWanted=function(ch){ const out=_aw(ch); const L=lookOf(ch); if(gcOf(L)==='f'){ const c=plCtx(ch); ['none','light','medium','heavy'].forEach(a=>['shield','noshield'].forEach(s=>{ const f=artFigG(c.sp,c.opt,a,s,'f'); if(f) out.push(f); })); } return [...new Set(out)]; }; }
 /* drawn avatar follows the choice too */
@@ -14200,5 +14218,552 @@ function spellColorKeyHTML(){
   itemPicker = function(){ const r = _ip.apply(this, arguments); try{ decorateItemPicker(); }catch(e){ console.error(e); } return r; };
   const _rp = renderPreview;
   renderPreview = function(){ const r = _rp.apply(this, arguments); try{ decorateItemPicker(); }catch(e){ console.error(e); } return r; };
+})();
+
+/* ===== v21.40: Data-driven Magic Item Powers (Wand of Magic Missiles, Pearl of Power, charged/spell items) + Passive Skill/Save/PB/Advantage Audit ===== */
+(function(){
+  /* ---- 1. Register missing SRD/DMG items & patch missing fx on MAGIC_DB ---- */
+  function registerItem(d){
+    if(!d||!d.id||typeof MAGIC_DB==='undefined') return;
+    if(!MAGIC_BY_ID[d.id]){ MAGIC_DB.push(d); MAGIC_BY_ID[d.id]=d; MAGIC_BY_NAME[d.n.toLowerCase()]=d; }
+  }
+  registerItem({
+    id:'gloves-of-thievery', n:'Gloves of Thievery', c:'Wondrous Item', r:'Uncommon', sl:'hands', w:0,
+    s:'While wearing these invisible gloves, you gain a +5 bonus to Dexterity (Sleight of Hand) checks and Dexterity checks made to pick locks.',
+    t:'These gloves are invisible while worn. While wearing them, you gain a +5 bonus to Dexterity (Sleight of Hand) checks and Dexterity checks made to pick locks.',
+    fx:{skills:{'Sleight of Hand':5}, toolNotes:{"Thieves' Tools":'+5 to pick locks'}}
+  });
+  registerItem({
+    id:'sentinel-shield', n:'Sentinel Shield', c:'Armor', r:'Uncommon', sl:'off', w:6, b:{k:'shield',n:['Shield']},
+    s:'While holding this Shield, you have Advantage on Initiative rolls and Wisdom (Perception) checks.',
+    t:'While holding this Shield, you have Advantage on Initiative rolls and Wisdom (Perception) checks. The Shield is emblazoned with the symbol of an eye.',
+    fx:{adv:{Perception:'Advantage on Perception', init:'Advantage on Initiative'}}
+  });
+
+  const FX_PATCH = {
+    'ioun-stone-mastery': {pb:1},
+    'robe-of-stars': {save:1},
+    'scarab-of-protection': {ac:1, carry:1},
+    'cloak-of-elvenkind': {adv:{Stealth:'Advantage on Stealth'}},
+    'boots-of-elvenkind': {adv:{Stealth:'Advantage on Stealth'}},
+    'cloak-of-the-bat': {adv:{Stealth:'Advantage on Stealth'}},
+    'eyes-of-the-eagle': {adv:{Perception:'Advantage on Perception (sight)'}},
+    'eyes-of-minute-seeing': {adv:{Investigation:'Advantage on Investigation (within 1 ft)'}},
+    'ioun-stone-awareness': {adv:{Perception:'Advantage on Perception', init:'Advantage on Initiative'}},
+    'rod-of-alertness': {adv:{Perception:'Advantage on Perception'}},
+    'robe-of-eyes': {adv:{Perception:'Advantage on Perception (sight)'}},
+    'weapon-of-warning': {adv:{init:'Advantage on Initiative'}},
+    'gloves-of-swimming-and-climbing': {skillNote:{Athletics:'+5 to climb/swim'}}
+  };
+  if(typeof MAGIC_BY_ID!=='undefined'){
+    Object.keys(FX_PATCH).forEach(id=>{
+      const d = MAGIC_BY_ID[id];
+      if(d) d.fx = Object.assign({}, d.fx||{}, FX_PATCH[id]);
+    });
+  }
+
+  /* ---- 2. Passive & Advantage magic item helpers (always respect eq + att) ---- */
+  window.magicProfBonus = function(ch){
+    let n=0; if(typeof magicActive!=='function') return 0;
+    magicActive(ch).forEach(a=>{ if(a.fx&&typeof a.fx.pb==='number') n+=a.fx.pb; });
+    return n;
+  };
+  window.magicSkillBonus = function(ch, skillName){
+    let n=0; if(typeof magicActive!=='function'||!skillName) return 0;
+    magicActive(ch).forEach(a=>{
+      if(a.fx&&a.fx.skills&&typeof a.fx.skills[skillName]==='number') n+=a.fx.skills[skillName];
+    });
+    return n;
+  };
+  window.magicSkillBreakdown = function(ch, skillName){
+    const out=[]; if(typeof magicActive!=='function') return out;
+    magicActive(ch).forEach(a=>{
+      if(a.fx&&typeof a.fx.chk==='number'&&a.fx.chk) out.push([a.it.name, a.fx.chk]);
+      if(a.fx&&a.fx.skills&&typeof a.fx.skills[skillName]==='number'&&a.fx.skills[skillName]) out.push([a.it.name, a.fx.skills[skillName]]);
+    });
+    return out;
+  };
+  window.magicSaveBreakdown = function(ch){
+    const out=[]; if(typeof magicActive!=='function') return out;
+    magicActive(ch).forEach(a=>{
+      if(a.fx&&typeof a.fx.save==='number'&&a.fx.save) out.push([a.it.name, a.fx.save]);
+    });
+    return out;
+  };
+  window.magicInitBreakdown = function(ch){
+    const out=[]; if(typeof magicActive!=='function') return out;
+    magicActive(ch).forEach(a=>{
+      if(a.fx&&typeof a.fx.chk==='number'&&a.fx.chk) out.push([a.it.name, a.fx.chk]);
+    });
+    return out;
+  };
+  window.magicSkillNotes = function(ch, skillName){
+    const out=[]; if(typeof magicActive!=='function'||!skillName) return out;
+    magicActive(ch).forEach(a=>{
+      if(a.fx&&a.fx.adv&&a.fx.adv[skillName]) out.push({kind:'adv', text:a.fx.adv[skillName], src:a.it.name});
+      if(a.fx&&a.fx.skillNote&&a.fx.skillNote[skillName]) out.push({kind:'note', text:a.fx.skillNote[skillName], src:a.it.name});
+    });
+    return out;
+  };
+  window.magicToolNotes = function(ch){
+    const out=[]; if(typeof magicActive!=='function') return out;
+    magicActive(ch).forEach(a=>{
+      if(a.fx&&a.fx.toolNotes){
+        Object.keys(a.fx.toolNotes).forEach(tool=>out.push({tool, text:a.fx.toolNotes[tool], src:a.it.name}));
+      }
+    });
+    return out;
+  };
+  window.magicInitAdv = function(ch){
+    const out=[]; if(typeof magicActive!=='function') return out;
+    magicActive(ch).forEach(a=>{ if(a.fx&&a.fx.adv&&a.fx.adv.init) out.push(a.it.name); });
+    return out;
+  };
+
+  /* Decorate Skills tab with named magic item bonuses, advantage notes, Thieves' Tools note, and Initiative advantage */
+  if(typeof tabSkills==='function'){
+    const _ts40 = tabSkills;
+    tabSkills = function(ch){
+      let h = _ts40(ch);
+      try{
+        SKILLS.forEach(s=>{
+          const name = s[0];
+          const bds = magicSkillBreakdown(ch, name).filter(x=>x[1]);
+          const notes = magicSkillNotes(ch, name);
+          if(!bds.length && !notes.length) return;
+          let extra = '';
+          bds.forEach(([src, val])=>{ extra += ` <em class="sk-mbonus">${sgn(val)} ${esc(src)}</em>`; });
+          notes.forEach(n=>{ extra += ` <em class="sk-mnote">${n.kind==='adv'?'Adv.':'Note'} (${esc(n.src)})</em>`; });
+          const marker = `data-k="${name}"><span class="pmark"`;
+          const idx = h.indexOf(marker);
+          if(idx>=0){
+            const closeSpan = h.indexOf('</span><b>', idx);
+            if(closeSpan>=0) h = h.slice(0, closeSpan) + extra + h.slice(closeSpan);
+          }
+        });
+        const tnotes = magicToolNotes(ch);
+        if(tnotes.length){
+          const noteHtml = tnotes.map(n=>`<span class="tool-note"><b>${esc(n.tool)}:</b> ${esc(n.text)} (${esc(n.src)})</span>`).join('');
+          h = h.replace(/(<p><b>Tools:<\/b>[\s\S]*?<\/p>)/, '$1'+noteHtml);
+        }
+        const iadv = magicInitAdv(ch);
+        if(iadv.length && !ch.initAdv){
+          h = h.replace(/(data-a="rollinit">Roll initiative \([^)]+)\)/, '$1 · Adv)');
+        }
+      }catch(e){ console.error('tabSkills v21.40 decorate error', e); }
+      return h;
+    };
+  }
+  if(typeof ACT!=='undefined' && ACT.rollinit){
+    ACT.rollinit = ()=>{
+      const ch = cur();
+      const adv = ch.initAdv || (typeof magicInitAdv==='function' && magicInitAdv(ch).length>0);
+      rollD20('Initiative', initBonus(ch), adv ? 'adv' : undefined);
+    };
+  }
+
+  /* ---- 3. Data-driven Active / Charged / Spell-Casting / Slot-Recovery Item Registry ---- */
+  const ITEM_POWERS = [
+    {
+      id:'wand-of-magic-missiles', re:/^wand of magic missiles?\b/i, kind:'spell-charges', act:'A', att:false,
+      ch:{n:7, d:'1d6+1', w:'dawn', u:0}, crumbleOnZero:true, spell:'Magic Missile', range:'120 ft', dmgType:'Force',
+      options:[
+        {cost:1, lvl:1, darts:3, label:'1 Charge', sub:'3 darts · Level 1 · 3×(1d4+1) force', dice:'3d4+3', dmgType:'Force'},
+        {cost:2, lvl:2, darts:4, label:'2 Charges', sub:'4 darts · Level 2 · 4×(1d4+1) force', dice:'4d4+4', dmgType:'Force'},
+        {cost:3, lvl:3, darts:5, label:'3 Charges', sub:'5 darts · Level 3 · 5×(1d4+1) force', dice:'5d4+5', dmgType:'Force'}
+      ]
+    },
+    {
+      id:'pearl-of-power', re:/^pearl of power\b/i, kind:'slot-recover', act:'A', att:true, maxSlotLvl:3,
+      ch:{n:1, d:'all', w:'dawn', u:1}, label:'Pearl of Power: Recover a slot (once per dawn)',
+      desc:'Take a Magic action to regain one expended spell slot of level 3 or lower (once per dawn).'
+    },
+    {
+      id:'wand-of-fireballs', re:/^wand of fireballs?\b/i, kind:'spell-charges', act:'A', att:true,
+      ch:{n:7, d:'1d6+1', w:'dawn', u:0}, crumbleOnZero:true, spell:'Fireball', range:'150 ft', dmgType:'Fire',
+      options:[
+        {cost:1, lvl:3, label:'1 Charge', sub:'Level 3 · 8d6 fire (DC 15 DEX)', dice:'8d6', dmgType:'Fire'},
+        {cost:2, lvl:4, label:'2 Charges', sub:'Level 4 · 9d6 fire (DC 15 DEX)', dice:'9d6', dmgType:'Fire'},
+        {cost:3, lvl:5, label:'3 Charges', sub:'Level 5 · 10d6 fire (DC 15 DEX)', dice:'10d6', dmgType:'Fire'}
+      ]
+    },
+    {
+      id:'wand-of-lightning-bolts', re:/^wand of lightning bolts?\b/i, kind:'spell-charges', act:'A', att:true,
+      ch:{n:7, d:'1d6+1', w:'dawn', u:0}, crumbleOnZero:true, spell:'Lightning Bolt', range:'100 ft line', dmgType:'Lightning',
+      options:[
+        {cost:1, lvl:3, label:'1 Charge', sub:'Level 3 · 8d6 lightning (DC 15 DEX)', dice:'8d6', dmgType:'Lightning'},
+        {cost:2, lvl:4, label:'2 Charges', sub:'Level 4 · 9d6 lightning (DC 15 DEX)', dice:'9d6', dmgType:'Lightning'},
+        {cost:3, lvl:5, label:'3 Charges', sub:'Level 5 · 10d6 lightning (DC 15 DEX)', dice:'10d6', dmgType:'Lightning'}
+      ]
+    },
+    {
+      id:'wand-of-web', re:/^wand of web\b/i, kind:'spell-charges', act:'A', att:true,
+      ch:{n:7, d:'1d6+1', w:'dawn', u:0}, crumbleOnZero:true, spell:'Web', range:'60 ft',
+      options:[{cost:1, lvl:2, label:'1 Charge', sub:'Cast Web (Level 2 · DC 15 DEX)'}]
+    },
+    {
+      id:'wand-of-magic-detection', re:/^wand of magic detection\b/i, kind:'spell-charges', act:'A', att:false,
+      ch:{n:3, d:'1d3', w:'dawn', u:0}, spell:'Detect Magic', range:'Self (30 ft)',
+      options:[{cost:1, lvl:1, label:'1 Charge', sub:'Cast Detect Magic (Level 1)'}]
+    },
+    {
+      id:'wand-of-secrets', re:/^wand of secrets\b/i, kind:'action-charges', act:'A', att:false,
+      ch:{n:3, d:'1d3', w:'dawn', u:0},
+      options:[{cost:1, label:'1 Charge', sub:'Detect secret door or trap within 30 ft'}]
+    },
+    {
+      id:'necklace-of-fireballs', re:/^necklace of fireballs\b/i, kind:'spell-charges', act:'A', att:false,
+      ch:{n:6, d:'', w:'never', u:0}, spell:'Fireball', range:'60 ft', dmgType:'Fire',
+      options:[
+        {cost:1, lvl:3, label:'1 Bead', sub:'Level 3 · 8d6 fire (DC 15 DEX)', dice:'8d6', dmgType:'Fire'},
+        {cost:2, lvl:4, label:'2 Beads', sub:'Level 4 · 9d6 fire (DC 15 DEX)', dice:'9d6', dmgType:'Fire'},
+        {cost:3, lvl:5, label:'3 Beads', sub:'Level 5 · 10d6 fire (DC 15 DEX)', dice:'10d6', dmgType:'Fire'}
+      ]
+    },
+    {
+      id:'cape-of-the-mountebank', re:/^cape of the mountebank\b/i, kind:'spell-charges', act:'A', att:false,
+      ch:{n:1, d:'all', w:'dawn', u:1}, spell:'Dimension Door', range:'500 ft',
+      options:[{cost:1, lvl:4, label:'Use (1/dawn)', sub:'Cast Dimension Door (500 ft)'}]
+    },
+    {
+      id:'boots-of-speed', re:/^boots of speed\b/i, kind:'action-charges', act:'B', att:true,
+      ch:{n:1, d:'all', w:'dawn', u:1},
+      options:[{cost:1, label:'Click Heels (Bonus Action)', sub:'Double walking speed · Opportunity Attacks have Disadvantage (10 min)'}]
+    },
+    {
+      id:'ring-of-the-ram', re:/^ring of the ram\b/i, kind:'action-charges', act:'A', att:true,
+      ch:{n:3, d:'1d3', w:'dawn', u:0},
+      options:[
+        {cost:1, label:'1 Charge', sub:'Ranged attack (+7) · 2d10 force + 5 ft push', dice:'2d10', dmgType:'Force'},
+        {cost:2, label:'2 Charges', sub:'Ranged attack (+7) · 4d10 force + 10 ft push', dice:'4d10', dmgType:'Force'},
+        {cost:3, label:'3 Charges', sub:'Ranged attack (+7) · 6d10 force + 15 ft push', dice:'6d10', dmgType:'Force'}
+      ]
+    },
+    {
+      id:'staff-of-healing', re:/^staff of healing\b/i, kind:'spell-charges', act:'A', att:true,
+      ch:{n:10, d:'1d6+4', w:'dawn', u:0}, spell:'Cure Wounds',
+      options:[
+        {cost:1, lvl:1, label:'1 Charge', sub:'Cure Wounds (Level 1)', dice:'2d8', dmgType:'Healing'},
+        {cost:2, lvl:2, label:'2 Charges', sub:'Lesser Restoration (Level 2)'},
+        {cost:5, lvl:5, label:'5 Charges', sub:'Mass Cure Wounds (Level 5)', dice:'5d8', dmgType:'Healing'}
+      ]
+    }
+  ];
+  window.ITEM_POWERS = ITEM_POWERS;
+
+  function powerForItem(it){
+    if(!it||typeof it!=='object') return null;
+    const id = String(it.mag||it.mid||'').toLowerCase();
+    const nm = String(it.name||it.ref||'').trim();
+    return ITEM_POWERS.find(p => (id && p.id===id) || (p.re && p.re.test(nm))) || null;
+  }
+  window.powerForItem = powerForItem;
+
+  function powerCharges(it, p){
+    p = p || powerForItem(it);
+    if(!it || !p || !p.ch) return typeof chOf==='function' ? chOf(it) : null;
+    if(!it.ch) it.ch = {cur:p.ch.n, max:p.ch.n, d:p.ch.d||'', w:p.ch.w||'dawn', u:p.ch.u?1:0};
+    return it.ch;
+  }
+  window.powerCharges = powerCharges;
+
+  /* Wrap chOf & magicDawn so unlinked/custom matching items (e.g. Wand of Magic Missiles or Pearl of Power added by name) still track & recharge charges */
+  if(typeof chOf==='function'){
+    const _co40 = chOf;
+    chOf = function(it){
+      const r = _co40(it);
+      if(r) return r;
+      const p = powerForItem(it);
+      return p && p.ch ? powerCharges(it, p) : null;
+    };
+  }
+  if(typeof magicDawn==='function'){
+    const _md40 = magicDawn;
+    magicDawn = function(ch){
+      const out = _md40(ch) || [];
+      const seen = new Set(out.map(x=>x.name));
+      (ch&&ch.inventory||[]).forEach(it=>{
+        const p = powerForItem(it);
+        if(!p || !p.ch || p.ch.w!=='dawn' || !p.ch.d) return;
+        const d = typeof magicDef==='function' ? magicDef(it) : null;
+        if(d && d.ch) return; // already handled by _md40
+        powerCharges(it, p);
+        const r = typeof chRecharge==='function' ? chRecharge(it) : null;
+        if(r && r.gain>0 && !seen.has(r.name)) out.push(r);
+      });
+      return out;
+    };
+  }
+
+  function itemPowersOf(ch, filterFn){
+    const out = [];
+    (ch&&Array.isArray(ch.inventory)?ch.inventory:[]).forEach(it=>{
+      const p = powerForItem(it);
+      if(!p) return;
+      if(filterFn && !filterFn(p, it)) return;
+      out.push({it, p, c:powerCharges(it, p)});
+    });
+    return out;
+  }
+  window.itemPowersOf = itemPowersOf;
+
+  function itemSlotStatusBadge(it, p){
+    if(p.att && !it.att) return '<span class="mchip bad">Needs attunement</span>';
+    if(it.eq){
+      const sl = it.slot==='main'?'Main hand':it.slot==='off'?'Off hand':it.slot==='feet'?'Feet':it.slot==='cloak'?'Cloak':'';
+      return `<span class="eqbadge on">${sl?'Equipped · '+esc(sl):'Equipped'}</span>`;
+    }
+    return '<span class="eqbadge off">In pack</span>';
+  }
+
+  function chargePipsHTML(c){
+    if(!c || c.max>12) return '';
+    let h='<span class="wand-pips" aria-hidden="true">';
+    for(let i=0;i<c.max;i++) h+=`<i class="wand-pip ${i<c.cur?'':'off'}"></i>`;
+    return h+'</span>';
+  }
+
+  /* ---- 4. Charge-cast & Action-charge UI + Handlers ---- */
+  function chargePowerBoxHTML(it, p, c, inModal){
+    const blocked = !!(p.att && !it.att);
+    const dawnBtn = (c && c.w==='dawn' && c.d && c.cur<c.max)
+      ? `<button class="mini" data-a="pwrdawn" data-id="${esc(it.id)}">Dawn recharge (${esc(c.d==='all'?'full':c.d)})</button>` : '';
+    const statusTxt = c.u
+      ? (c.cur>0 ? 'Ready (1/dawn)' : 'Used until dawn')
+      : `${c.cur} / ${c.max} charges`;
+    const btns = (p.options||[]).map((o, idx)=>{
+      const dis = blocked || c.cur < o.cost;
+      return `<button type="button" class="wand-btn" data-a="pwrcast" data-id="${esc(it.id)}" data-idx="${idx}" ${dis?'disabled':''}><b>${esc(o.label)}</b><small>${esc(o.sub)}</small></button>`;
+    }).join('');
+    return `<div class="wand-box" data-pwr-id="${esc(p.id)}">
+      <div class="wand-top">
+        <div class="wand-ch"><b>${esc(it.name)}</b><span class="mchip ${c.cur===0?'bad':''}">${esc(statusTxt)}</span>${chargePipsHTML(c)}</div>
+        <div class="row" style="gap:6px">${itemSlotStatusBadge(it, p)}${dawnBtn}</div>
+      </div>
+      ${blocked?'<p class="mut sm" style="margin:4px 0 6px">Requires attunement — attune to this item in Gear to use its charges.</p>':''}
+      <div class="wand-btns">${btns}</div>
+      ${p.spell?`<p class="mut sm" style="margin:8px 0 0">Uses item charges — does not spend spell slots.${c.w==='dawn'&&c.d?' Regains '+esc(c.d==='all'?'all uses':c.d.replace('+',' + ')+' charges')+' at dawn (Long Rest).':''}</p>`:''}
+    </div>`;
+  }
+
+  ACT.pwrcast = (el)=>{
+    const ch = cur();
+    const it = (ch.inventory||[]).find(x=>x.id===el.dataset.id);
+    if(!it) return;
+    const p = powerForItem(it); if(!p) return;
+    const opt = (p.options||[])[+el.dataset.idx]; if(!opt) return;
+    if(p.att && !it.att){ toast(it.name+' requires attunement first'); return; }
+    const c = powerCharges(it, p);
+    if(!c || c.cur < opt.cost){ toast('Not enough charges ('+(c?c.cur:0)+'/'+(c?c.max:0)+' left)'); return; }
+    c.cur = Math.max(0, c.cur - opt.cost);
+    save();
+    let msg = '';
+    if(opt.dice){
+      const lbl = it.name + (opt.lvl?' (Lvl '+opt.lvl+(opt.darts?' · '+opt.darts+' darts':'')+')':'') + (opt.dmgType?' · '+opt.dmgType:'');
+      const r = rollDice(opt.dice, lbl);
+      if(opt.darts && r && r.rolls && r.rolls[0] && r.rolls[0].kept){
+        const perDart = r.rolls[0].kept.map(v=>v+1);
+        msg = `${it.name} (Lvl ${opt.lvl}, ${opt.darts} darts): ${r.total} ${opt.dmgType||''} [${perDart.join(', ')}] · ${c.cur}/${c.max} charges left`;
+      } else {
+        msg = `${it.name}: rolled ${r?r.total:''} ${opt.dmgType||''} · ${c.cur}/${c.max} ${c.u?'uses':'charges'} left`;
+      }
+    } else {
+      msg = `Used ${it.name}: ${opt.sub} · ${c.cur}/${c.max} ${c.u?'uses':'charges'} left`;
+    }
+    if(p.crumbleOnZero && c.cur===0) msg += ' · Last charge spent — roll d20 (crumbles to ashes on a 1)!';
+    toast(msg, 4200);
+    if(p.spell && typeof isModal==='function' && isModal('cast') && typeof spellDetail==='function') spellDetail(p.spell);
+    render();
+  };
+
+  ACT.pwrdawn = (el)=>{
+    const ch = cur();
+    const it = (ch.inventory||[]).find(x=>x.id===el.dataset.id);
+    if(!it) return;
+    const p = powerForItem(it);
+    powerCharges(it, p);
+    const r = typeof chRecharge==='function' ? chRecharge(it) : null;
+    save();
+    toast(r ? (r.gain>0 ? it.name+' regains '+r.gain+' (now '+r.cur+'/'+r.max+')' : it.name+' is already full') : 'Does not recharge at dawn');
+    if(p && p.spell && typeof isModal==='function' && isModal('cast') && typeof spellDetail==='function') spellDetail(p.spell);
+    render();
+  };
+
+  /* ---- 5. Slot Recovery Items (Pearl of Power) ---- */
+  function pearlExpendedSlots(ch, maxLvl){
+    const ci = casterInfo(ch);
+    const out = [];
+    for(let l=1; l<=Math.min(maxLvl||3, 9); l++){
+      const tot = ci.slots[l-1]||0;
+      const used = (ch.slotsUsed && ch.slotsUsed[l-1])||0;
+      if(tot>0 && used>0) out.push({lvl:l, used, tot, left:tot-used});
+    }
+    return out;
+  }
+
+  function pearlControlHTML(ch, it, p, c, compact){
+    const exp = pearlExpendedSlots(ch, p.maxSlotLvl||3);
+    const ready = c && c.cur > 0;
+    const attOk = !p.att || !!it.att;
+    const canUse = attOk && ready && exp.length > 0;
+    let status = '';
+    if(!attOk) status = 'Needs attunement';
+    else if(!ready) status = 'Used until dawn';
+    else if(!exp.length) status = 'No expended level 1–3 slots';
+    else status = 'Ready · ' + exp.map(x=>'Lv '+x.lvl).join(', ') + ' expended';
+    const dawnBtn = (!ready && attOk) ? ` <button class="mini" data-a="pwrdawn" data-id="${esc(it.id)}">Dawn reset</button>` : '';
+    return `<div class="pearl-bar ${compact?'compact':''}" data-pearl-id="${esc(it.id)}">
+      <div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn ${canUse?'pri':''}" data-a="pearlopen" data-id="${esc(it.id)}" ${canUse?'':'disabled'}>✨ ${esc(p.label||'Pearl of Power: Recover a slot (once per dawn)')}</button>
+        <span class="mut sm">${esc(status)}${dawnBtn}</span>
+      </div>
+    </div>`;
+  }
+
+
+  ACT.pearlopen = (el)=>{
+    const ch = cur();
+    const it = (ch.inventory||[]).find(x=>x.id===el.dataset.id);
+    if(!it) return;
+    const p = powerForItem(it); if(!p) return;
+    const c = powerCharges(it, p);
+    if(p.att && !it.att){ toast(it.name+' requires attunement'); return; }
+    if(!c || c.cur<=0){ toast(it.name+' was already used today (resets at dawn / Long Rest)'); return; }
+    const exp = pearlExpendedSlots(ch, p.maxSlotLvl||3);
+    if(!exp.length){ toast('No expended level 1–3 spell slots to recover'); return; }
+    const choices = exp.map(x=>`<button type="button" class="btn pri" data-a="pearlpick" data-id="${esc(it.id)}" data-v="${x.lvl}">Recover Level ${x.lvl} slot (${x.left}/${x.tot} → ${x.left+1}/${x.tot})</button>`).join('');
+    modal(esc(it.name), `<p class="mut sm">Choose one expended spell slot (level 1–${p.maxSlotLvl||3}) to regain. Once used, ${esc(it.name)} can’t be used again until the next dawn.</p><div class="col" style="gap:8px">${choices}</div>`, {kind:'pearl'});
+  };
+
+  ACT.pearlpick = (el)=>{
+    const ch = cur();
+    const it = (ch.inventory||[]).find(x=>x.id===el.dataset.id);
+    if(!it) return;
+    const p = powerForItem(it); if(!p) return;
+    const c = powerCharges(it, p);
+    const lvl = +el.dataset.v;
+    if(!c || c.cur<=0 || !lvl || lvl<1 || lvl>(p.maxSlotLvl||3)) return;
+    if(!ch.slotsUsed || (ch.slotsUsed[lvl-1]||0)<=0){ closeModal(); toast('No expended level '+lvl+' slot'); return; }
+    ch.slotsUsed[lvl-1] = Math.max(0, (ch.slotsUsed[lvl-1]||0) - 1);
+    c.cur = 0;
+    save();
+    closeModal();
+    toast(it.name+': regained 1 level '+lvl+' spell slot (used until dawn)');
+    render();
+  };
+
+  /* ---- 6. Combat tab integration: Magic Items under Actions / Bonus Actions ---- */
+  if(typeof combatActions==='function'){
+    const _ca40 = combatActions;
+    combatActions = function(ch){
+      let h = _ca40(ch);
+      try{
+        const actItems = itemPowersOf(ch, p => p.act==='A');
+        const bonusItems = itemPowersOf(ch, p => p.act==='B');
+        if(actItems.length){
+          const body = actItems.map(({it,p,c})=> p.kind==='slot-recover'
+            ? pearlControlHTML(ch, it, p, c, false)
+            : chargePowerBoxHTML(it, p, c, false)
+          ).join('');
+          const sec = `<section class="card wand-sec"><h3>Magic Items · Actions</h3>${body}</section>`;
+          const anchor = h.indexOf('<section class="card"><h3>Class &amp; Species Actions</h3>');
+          const anchor2 = h.indexOf('<section class="card"><h3>Bonus Actions</h3>');
+          const pos = anchor>=0 ? anchor : anchor2;
+          h = pos>=0 ? h.slice(0,pos) + sec + h.slice(pos) : h + sec;
+        }
+        if(bonusItems.length){
+          const body = bonusItems.map(({it,p,c})=>chargePowerBoxHTML(it, p, c, false)).join('');
+          const m = '<section class="card"><h3>Bonus Actions</h3>';
+          const pos = h.indexOf(m);
+          if(pos>=0){
+            h = h.replace('<p class="mut">No Bonus Actions prepared or tagged.</p>', '');
+            h = h.slice(0, pos+m.length) + body + h.slice(pos+m.length);
+          }
+        }
+      }catch(e){ console.error('combatActions v21.40 error', e); }
+      return h;
+    };
+  }
+
+  /* ---- 7. Spells tab integration: Item Spells + Pearl of Power next to Spell Slots ---- */
+  if(typeof tabSpells==='function'){
+    const _tsp40 = tabSpells;
+    tabSpells = function(ch){
+      const spellItems = itemPowersOf(ch, p => p.kind==='spell-charges' && p.spell);
+      const pearls = itemPowersOf(ch, p => p.kind==='slot-recover');
+      let h = _tsp40(ch);
+      try{
+        if(pearls.length){
+          const pHtml = pearls.map(({it,p,c})=>pearlControlHTML(ch, it, p, c, true)).join('');
+          const slotClose = h.indexOf('</section>', h.indexOf('Spell slots'));
+          if(slotClose>=0) h = h.slice(0, slotClose) + pHtml + h.slice(slotClose);
+          else h = `<section class="card">${pHtml}</section>` + h;
+        }
+        if(spellItems.length){
+          const rows = spellItems.map(({it,p,c})=>{
+            const sp = typeof spellByName==='function' ? spellByName(p.spell) : null;
+            const chTxt = c ? (c.u ? (c.cur>0?'Ready':'Used') : `${c.cur}/${c.max} charges`) : '';
+            const blocked = p.att && !it.att;
+            return `<div class="spr2 wand-sprow" data-item-spell="${esc(p.spell)}">
+              <div class="spn" data-a="castopen" data-n="${esc(p.spell)}">
+                <b>${esc(p.spell)}</b>
+                <span class="wand-sp-badge">From ${esc(it.name)}</span>
+                <div class="mut sm">${sp&&sp.l?'Level '+sp.l:'Item spell'} · ${esc(chTxt)}${blocked?' · Needs attunement':' · No spell slot'}</div>
+              </div>
+              <button class="go" data-a="castopen" data-n="${esc(p.spell)}">Cast</button>
+            </div>`;
+          }).join('');
+          const card = `<section class="card spcard wand-spcard"><h3>Item Spells</h3>${rows}</section>`;
+          if(h.includes('This character has no spellcasting yet')){
+            h = card + h;
+          } else {
+            const addIdx = h.indexOf('<button class="btn" data-a="addspell">');
+            h = addIdx>=0 ? h.slice(0, addIdx) + card + h.slice(addIdx) : h + card;
+          }
+        }
+      }catch(e){ console.error('tabSpells v21.40 error', e); }
+      return h;
+    };
+  }
+
+  /* ---- 8. Spell casting sheet integration: Cast from Wand / Charged Item with explicit buttons ---- */
+  if(typeof spellDetailHTML==='function'){
+    const _sdh40 = spellDetailHTML;
+    spellDetailHTML = function(ch, n){
+      let h = _sdh40(ch, n);
+      try{
+        const matches = itemPowersOf(ch, p => p.kind==='spell-charges' && p.spell && lc(p.spell)===lc(n));
+        if(matches.length){
+          const boxes = matches.map(({it,p,c})=>chargePowerBoxHTML(it, p, c, true)).join('');
+          const ci = casterInfo(ch);
+          if(!ci || !ci.isCaster){
+            h = h.replace(/<p class="warn">No spell slot of level[^<]*<\/p>/, '');
+            h = h.replace(/<button class="btn pri big" data-a="castgo"[^>]*disabled[^>]*>[^<]*<\/button>/, '');
+          }
+          const i = h.indexOf('<div class="spd">');
+          h = i>=0 ? h.slice(0, i+17) + boxes + h.slice(i+17) : boxes + h;
+        }
+      }catch(e){ console.error('spellDetailHTML v21.40 error', e); }
+      return h;
+    };
+  }
+
+  /* ---- 9. Gear item detail sheet: clear Ready / Used until dawn state for once-per-dawn items ---- */
+  if(typeof magicDetailHTML==='function'){
+    const _mdh40 = magicDetailHTML;
+    magicDetailHTML = function(ch, i, d){
+      let h = _mdh40(ch, i, d);
+      try{
+        const p = powerForItem(i);
+        if(p && p.kind==='slot-recover' && !i._pv){
+          const c = powerCharges(i, p);
+          const st = (p.att && !i.att) ? 'Needs attunement' : (c && c.cur>0 ? 'Ready (1/dawn)' : 'Used until dawn');
+          const pill = `<div class="mchg-state" style="margin:6px 0"><span class="mchip ${c&&c.cur>0&&(!p.att||i.att)?'':'bad'}">Status: ${esc(st)}</span></div>`;
+          h = pill + h;
+        }
+      }catch(e){}
+      return h;
+    };
+  }
 })();
 </script></body></html>
