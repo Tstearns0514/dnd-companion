@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.52"><meta name="build-id" content="5c72de9a10">
+<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.53"><meta name="build-id" content="60f757862e">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -3156,6 +3156,19 @@ body .seg.cseg.gt51sub[data-gt51="rarity"] > button:first-child{grid-column:span
 .ct52details{margin-top:10px;border-top:1px solid var(--line2);padding-top:6px}
 .ct52details > summary{cursor:pointer;min-height:36px;padding:7px 0;box-sizing:border-box;color:var(--mut);font-size:13px}
 .ct52details > p{line-height:1.4}
+
+/* ===== v21.53: companion Gear ===== */
+.cmp53-override{margin-top:8px;border-top:1px solid var(--line2);padding-top:6px}
+.cmp53-override>summary{cursor:pointer;min-height:36px;padding:7px 0;box-sizing:border-box;color:var(--mut);font-size:13px}
+.cmp53-override label{display:block;margin:8px 0}
+.cmp53-override label input{display:block;width:100%;box-sizing:border-box;margin-top:4px}
+.cmp53-override>.btn{width:100%}
+.cmp53-intro{margin:6px 0 0;line-height:1.4}
+.cmp53-pay{margin:8px 0 0;line-height:1.4}
+.cmp53-moveh{margin:12px 0 0;font-size:14px}
+.cmp53-calc p{margin:6px 0;line-height:1.4}
+.cmp53-carry .wbar[data-a],.cmp53-carry .row[data-a]{cursor:pointer}
+.cmp49-sheet .tabs.cmp49-tabs button{min-width:0}
 </style></head>
 <body><div id="app"></div><div id="modal"></div><div id="rollcard"></div><div id="toast"></div>
 <script type="text/plain" id="pdfjs-main">/**
@@ -3940,6 +3953,7 @@ function undoEvent(evId){
   let ch=cur(),camp=campOf(ch); if(!camp) return false; const last=lastActiveEvent(camp); if(!last||(evId&&last.id!==evId)) return false; if(last.charId&&S.chars[last.charId]) ch=S.chars[last.charId];
   Object.keys(last.undo.ch).forEach(k=>{ ch[k]=last.undo.ch[k]===null&&!(k in blankChar())?undefined:clone(last.undo.ch[k]); });
   Object.keys(last.undo.camp).forEach(k=>{ camp[k]=clone(last.undo.camp[k]); });
+  (last.undo.comp53||[]).forEach(u=>{ const c=(ch.companions||[]).find(x=>x&&String(x.id)===String(u.cid)); if(!c) return; Object.keys(u.before).forEach(k=>{ c[k]=clone(u.before[k]); }); });
   last.undone=true; logAdd(camp,'system','↶ Undone: '+last.msg); save(); return true;
 }
 /* ---- helpers ---- */
@@ -16086,7 +16100,8 @@ function spellColorKeyHTML(){
   quiver:{key:'quiver',cap:null,desc:'20 Arrows',std:1,note:'2024 rules: a Quiver holds up to 20 Arrows.'},
   chest:{key:'chest',cap:null,desc:'12 cubic feet',std:25,note:'2024 rules: a Chest holds up to 12 cubic feet of contents.'},
   sack:{key:'sack',cap:30,desc:'30 lb / 1 cubic foot',std:.5,note:'2024 rules: a Sack holds up to 30 lb within 1 cubic foot.'},
-  custom:{key:'custom',cap:null,desc:'No capacity limit set',std:null,note:'You marked this item as one that holds items. Its contents count toward your carrying weight.'}
+  saddlebag:{key:'saddlebag',cap:null,desc:'No capacity limit set',std:null,note:'A saddlebag or pack saddle carries items on a mount. Its contents count toward the carrying weight.'},
+ custom:{key:'custom',cap:null,desc:'No capacity limit set',std:null,note:'You marked this item as one that holds items. Its contents count toward your carrying weight.'}
  };
  const same=(a,b)=>a!=null&&b!=null&&String(a)===String(b);
  const inv=ch=>(ch&&Array.isArray(ch.inventory)?ch.inventory:[]).filter(Boolean);
@@ -16110,6 +16125,7 @@ function spellColorKeyHTML(){
        if(s==='quiver'||s==='quivers') return T.quiver;
        if(s==='chest'||s==='chests'||s==='wooden chest') return T.chest;
        if(s==='sack'||s==='sacks') return T.sack;
+     if(/^(saddle ?bags?|pack saddle|saddle bags)$/.test(s)||/[\s-]saddle ?bags?$/.test(s)) return T.saddlebag;
        return null;
      };
      const t=test(n)||test(ref); if(t) return t;
@@ -16320,7 +16336,7 @@ function spellColorKeyHTML(){
  ACT.ctopen=el=>{
    const ch=cur(),c=ch&&find(ch,el.dataset.id); if(!c) return;
    if(c.id==null||c.id==='') c.id=uid();
-   S.ui.tab='gear'; S.ui.gearTab=zero51(c)?'inventory':'containers'; S.ui.ctSearch='';
+   if(!ch.__cmp53) S.ui.tab='gear'; S.ui.gearTab=zero51(c)?'inventory':'containers'; S.ui.ctSearch='';
    searchMemory={char:ch.id,q:''};
    if(!zero51(c)) expand52(ch,c);
    closeModal(); commit();
@@ -16433,7 +16449,7 @@ function spellColorKeyHTML(){
      seen.add(c); rendered.add(c);
      const t=info(c)||T.custom,kids=children(ch,c),used=contentWeight(ch,c),folded=isFolded52(ch,c);
      const id=esc(itemIdKey(ch,c));
-     let weight=fmtW(used)+(t.cap!=null?' of '+t.cap+' lb':t.key==='custom'?' · No capacity limit set':' · Capacity: '+t.desc);
+     let weight=fmtW(used)+(t.cap!=null?' of '+t.cap+' lb':(t.key==='custom'||t.key==='saddlebag')?' · No capacity limit set':' · Capacity: '+t.desc);
      if(t.key==='quiver') weight=quiverCount(ch,c)+' of 20 Arrows · '+fmtW(used);
      const note=t.extra?'Extradimensional — contents do not count toward carrying weight':'';
      const over=t.cap!=null&&used>t.cap;
@@ -16572,7 +16588,7 @@ function spellColorKeyHTML(){
  };
  let searchMemory={char:null,q:''};
  function findSection52(id){
-   return [...document.querySelectorAll('#main .ct52')].find(x=>x.dataset.ct52===String(id))||null;
+   return [...document.querySelectorAll((cur()&&cur().__cmp53?'#modal .cmp49-sheet':'#main')+' .ct52')].find(x=>x.dataset.ct52===String(id))||null;
  }
  ACT.cttab=el=>{
    const ch=cur(),c=ch&&find(ch,el.dataset.id); if(!c) return;
@@ -17159,7 +17175,7 @@ function spellColorKeyHTML(){
    return r;
  };
 
- window.containers43={info,children,descendants,containers,excluded,contentWeight,excludedWeight,parent};
+ window.containers43={info,children,descendants,containers,excluded,contentWeight,excludedWeight,parent,setSearch(ch,q){searchMemory={char:ch.id,q};return q.trim()?searchHTML(ch,q):'';}};
 })();
 
 /* ===== v21.44: spell slot level chooser with a preview of each level, and upcast scaling for damage / healing rolls ===== */
@@ -20643,13 +20659,13 @@ window.a48Entries=a48Entries;
  }
  function getTab(){
    if(!S||!S.ui) return 'equipped';
-   const u=this||S.ui, m=map(u), k=String(S.cur||'');
+   const u=this||S.ui, m=map(u), k=String((window.cmp53ActiveKey&&window.cmp53ActiveKey())||S.cur||'');
    return own(m,k)&&m[k]?m[k]:'equipped';
  }
  function setTab(v){
    if(!S||!S.ui) return;
    const u=this&&typeof this==='object'?this:S.ui;
-   const m=map(u),k=String(S.cur||'');
+   const m=map(u),k=String((window.cmp53ActiveKey&&window.cmp53ActiveKey())||S.cur||'');
    Object.defineProperty(m,k,{value:v,writable:true,enumerable:true,configurable:true});
  }
  function install(){
@@ -20688,9 +20704,733 @@ window.a48Entries=a48Entries;
    let n=e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;
    e.preventDefault();
    tabs[n].click();
-   const next=document.querySelectorAll('#main .gt51 > button')[n];
+   const next=document.querySelectorAll((window.cmp53ActiveKey&&window.cmp53ActiveKey()?'#modal .cmp49-sheet':'#main')+' .gt51 > button')[n];
    if(next) next.focus({preventScroll:true});
  });
  install();
+})();
+
+/* ===== v21.53: companion Gear, using the character's Gear components =====
+   c.inventory remains the untouched original v17 list. c.gear53 is the working inventory. */
+(function(){
+ let G=null, suspended=0, opening=false, returning=false;
+ const isVM=x=>!!(x&&x.__cmp53);
+ const same=(a,b)=>a!=null&&b!=null&&String(a)===String(b);
+ const ownerNow=()=>S&&S.chars?S.chars[S.cur]||null:null;
+ const comps=o=>o&&Array.isArray(o.companions)?o.companions:[];
+ const findC=(o,id)=>comps(o).find(c=>c&&same(c.id,id))||null;
+ const active=()=>!!(G&&S&&same(G.ownerId,S.cur)&&findC(ownerNow(),G.cid));
+ const C=()=>window.containers43;
+ const numSet=v=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v))&&Number(v)>0;
+
+ function without(fn){
+   suspended++;
+   const prev=CMP49_VM; CMP49_VM=null;
+   try{return fn();}finally{CMP49_VM=prev;suspended--;}
+ }
+ function scope(fn){
+   const prev=CMP49_VM;
+   CMP49_VM=G.vm;
+   try{return fn();}finally{CMP49_VM=prev;}
+ }
+
+ /* Exact catalog matches only: an unknown custom name must not inherit another item's weight. */
+ function catalog(name){
+   const n=lc(String(name||'')).trim().replace(/^(an?|the)\s+/,'');
+   if(!n)return null;
+   const alias=typeof GEAR_ALIASES!=='undefined'&&GEAR_ALIASES[n]?GEAR_ALIASES[n]:n;
+   const custom=(S.custom&&Array.isArray(S.custom.items))?S.custom.items:[];
+   const pool=[].concat(
+     allWeapons().map(w=>({n:w.n,w:w.w,kind:'weapon'})),
+     allArmors().map(w=>({n:w.n,w:w.w,kind:w.ty==='S'?'shield':'armor'})),
+     DATA.gear.map(w=>({n:w.n,w:w.w,kind:w.tool?'tool':'gear'})),
+     custom.map(w=>({n:w.n||w.name||(w.data&&w.data.n),w:w.w!=null?w.w:w.data&&w.data.w,kind:w.kind||'gear'}))
+   );
+   for(const k of [alias,singular(alias)]){
+     const hit=pool.find(p=>p.n&&lc(p.n)===k);
+     if(hit)return hit;
+   }
+   try{
+     const m=magicDefByName(name);
+     if(m&&lc(m.n)===lc(String(name).trim()))return {n:m.n,w:+m.w||0,kind:'magic',mag:m.id};
+   }catch(e){}
+   /* Parenthetical catalog names, for example "Rations (1 day)". */
+   const hit=pool.find(p=>p.n&&lc(p.n).replace(/\s*\([^)]*\)\s*$/,'')===alias);
+   return hit||null;
+ }
+
+ function migrate(c){
+   if(!c||typeof c!=='object')return false;
+   if(c.gear53!=null&&!Array.isArray(c.gear53))throw new Error('Saved companion Gear is not a list. Nothing was changed.');
+   const old=Array.isArray(c.inventory)?c.inventory:[];
+   let changed=false;
+   if(!Array.isArray(c.gear53)){c.gear53=[];c.gear53From=0;changed=true;}
+   let start=Number.isInteger(c.gear53From)?c.gear53From:old.length;
+   const ids=new Set(c.gear53.filter(Boolean).map(i=>String(i.id)));
+   for(let n=start;n<old.length;n++){
+     const entry=old[n];
+     if(entry==null)continue;
+     const raw=typeof entry==='object'?entry:{name:String(entry),qty:1};
+     const name=String(raw.name!=null?raw.name:raw.n!=null?raw.n:'Unnamed item');
+     const def=catalog(name);
+     const qty=raw.qty!=null&&raw.qty!==''&&Number.isFinite(+raw.qty)?raw.qty:1;
+     const hasWeight=raw.w!=null&&raw.w!==''&&Number.isFinite(+raw.w);
+     const weight=hasWeight?raw.w:def?+def.w||0:0;
+     let id=raw.id!=null&&raw.id!==''?raw.id:uid();
+     while(ids.has(String(id)))id=uid();
+     ids.add(String(id));
+     const item=Object.assign({id,name,qty,w:weight,eq:false,att:false,kind:def?def.kind:'gear',ref:def?def.n:'',bonus:0,notes:''},clone(raw),{id,name,qty,w:weight});
+     if(def&&def.mag&&!item.mag)item.mag=def.mag;
+     if(!hasWeight&&!def)item.weightUnknown53=true;
+     c.gear53.push(item);
+     changed=true;
+   }
+   if(c.gear53From!==old.length){c.gear53From=old.length;changed=true;}
+   /* Legacy items without an id cannot be moved until they have one; all converted items have ids. */
+   return changed;
+ }
+
+ function capacity(o,c){
+   const d=cmp46Derived(o,c);
+   const rawSize=String(d.size||c.size||'Medium');
+   const size=SIZES.find(s=>lc(s)===lc(rawSize))||SIZES.find(s=>new RegExp('\\b'+s+'\\b','i').test(rawSize))||'Medium';
+   const sv=d.ab&&d.ab.str;
+   const str=sv!=null&&sv!==''&&Number.isFinite(+sv)?+sv:10;
+   const traits=[];
+   const add=t=>{
+     if(t==null)return;
+     if(Array.isArray(t)){t.forEach(add);return;}
+     if(typeof t==='object'){traits.push(String(t.name||t.n||'')+' '+String(t.text||t.desc||''));return;}
+     traits.push(String(t));
+   };
+   add(d.traits);add(c.traits);
+   const text=traits.join('\n');
+   let trait='';
+   const m=text.match(/\b(Beast of Burden|Powerful Build)\b/i);
+   if(m)trait=/beast/i.test(m[1])?'Beast of Burden':'Powerful Build';
+   else if(/counts? as one size larger for (the purpose of determining )?carrying capacity/i.test(text))trait='Counts as one size larger';
+   else if(lc(c.species||'')==='mule'&&(c.traits==null||c.traits===''))trait='Beast of Burden';
+   const effective=trait?SIZES[Math.min(SIZES.length-1,SIZES.indexOf(size)+1)]:size;
+   const mult=SIZE_MULT[effective];
+   const base=Math.floor(str*15*mult*100)/100;
+   let bond=null;
+   const b=c.bond;
+   if(b&&Array.isArray(b.applied)){
+     b.applied.forEach(a=>{(a&&Array.isArray(a.fx)?a.fx:[]).forEach(f=>{
+       if(f&&f.t==='carry'){
+         if(numSet(f.set))bond={value:+f.set,rank:String(a.key!=null?a.key:''),add:false};
+         else if(f.add!=null&&Number.isFinite(+f.add))bond={value:(bond?bond.value:base)+(+f.add),rank:String(a.key!=null?a.key:''),add:true};
+       }
+     });});
+   }
+   const manual=numSet(c.carry)?+c.carry:null;
+   /* Preserve the original companion rule when both exist: an applied bond rank takes precedence. */
+   const value=bond?bond.value:manual!=null?manual:base;
+   return {str,size,trait,effective,mult,base,bond,manual,value,source:bond?'bond':manual!=null?'manual':'rules'};
+ }
+
+ function makeVM(o,c){
+   const vm=without(()=>cmp49VM(o,c));
+   vm.__cmp53=true;
+   Object.defineProperty(vm,'__c',{value:null,writable:true,enumerable:false,configurable:true});
+   vm.id='cmp53:'+o.id+':'+c.id;
+   vm.campId=o.campId;
+   vm._slotsV=1;
+   const oid=o.id,cid=c.id;
+   const getC=()=>{const ow=S.chars[oid];return findC(ow,cid)||c;};
+   const getO=()=>S.chars[oid]||o;
+   const link=(key,obj,field,fallback)=>{
+     Object.defineProperty(vm,key,{enumerable:true,configurable:true,
+       get(){const x=obj()[field];return x===undefined&&typeof fallback==='function'?fallback():x;},
+       set(v){obj()[field]=v;}});
+   };
+   link('inventory',getC,'gear53');
+   link('itemTrash',getC,'gearTrash53',()=>[]);
+   link('coins',getO,'coins',()=>({cp:0,sp:0,ep:0,gp:0,pp:0}));
+   return vm;
+ }
+
+ const _cur=cur;
+ cur=function(){
+   if(CMP49_VM)return CMP49_VM;
+   if(suspended)return ownerNow();
+   if(active())return G.vm;
+   return _cur.apply(this,arguments);
+ };
+ const _camp=campOf;
+ campOf=function(ch){
+   if(isVM(ch)){const o=S.chars[ch.__owner];return o?_camp(o):null;}
+   return _camp.apply(this,arguments);
+ };
+ const _carry=carryCap;
+ carryCap=function(ch){
+   if(isVM(ch)){const o=S.chars[ch.__owner],c=findC(o,ch.__cid);if(o&&c)return capacity(o,c).value;}
+   return _carry.apply(this,arguments);
+ };
+
+ window.cmp53ActiveKey=function(){return !suspended&&active()?G.vm.id:(CMP49_VM&&CMP49_VM.__cmp53?CMP49_VM.id:null);};
+
+ function adaptGear(o,c,vm,h){
+   const tpl=document.createElement('template');tpl.innerHTML=h;
+   const root=tpl.content;
+   root.querySelectorAll('.dollcard').forEach(e=>e.remove());
+   [...root.querySelectorAll('section.card')].forEach(s=>{
+     const t=s.querySelector(':scope > h3');
+     if(t&&/Currency/.test(t.textContent))s.remove();
+   });
+   const cap=capacity(o,c),w=totalWeight(vm);
+   const card=[...root.querySelectorAll('section.card')].find(s=>{const t=s.querySelector(':scope > h3');return t&&/Carrying capacity/.test(t.textContent);});
+   if(card){
+     card.classList.add('cmp53-carry');
+     const row=card.querySelector('.row');
+     if(row){
+       let formula='Strength '+cap.str+' × 15 × '+cap.effective+' '+cap.mult;
+       if(cap.source==='bond')formula='bond rank'+(cap.bond.rank?' '+cap.bond.rank:'');
+       if(cap.source==='manual')formula='manual override';
+       row.innerHTML='<b>'+fmtW(w)+'</b><span>of '+cap.value+' lb ('+esc(formula)+')</span>';
+       row.insertAdjacentHTML('afterend',w>cap.value?'<p class="c43warn cmp53-enc">Encumbered: '+esc(vm.name)+' is carrying '+fmtW(w-cap.value)+' more than its carrying capacity.</p>':'<p class="mut sm cmp53-enc">'+(w>0&&cap.value>0&&w/cap.value>.75?'Near carrying capacity. ':'')+'Tap for the carrying capacity calculation.</p>');
+     }
+     isDecorate(root,'gear');
+     const bar=card.querySelector('.wbar');
+     if(bar){bar.dataset.a='pvx';bar.dataset.kind='info';bar.dataset.v='carry';bar.classList.add('tapinfo');}
+     if(row){row.dataset.a='pvx';row.dataset.kind='info';row.dataset.v='carry';row.setAttribute('role','button');row.setAttribute('tabindex','0');row.setAttribute('aria-label','Show carrying capacity calculation');const b=row.querySelector('b');if(b)b.classList.add('tapinfo');}
+     card.insertAdjacentHTML('beforeend','<details class="cmp53-override"><summary>Set carrying capacity manually</summary><label>Carrying capacity (lb)<input id="cmp53-cap" type="number" min="0" step="any" value="'+(cap.manual!=null?esc(cap.manual):'')+'" placeholder="'+esc(cap.base)+'"></label><p class="mut sm">Leave this empty to calculate capacity from Strength and size.'+(cap.bond?' An active bond rank carrying effect takes priority, as it did before.':'')+'</p><button type="button" class="btn" data-a="cmp53capsave">Save carrying capacity</button></details>');
+   }
+   const gt=root.querySelector('section.gtabs');
+   if(gt){
+     const sub=gt.querySelector('.gsub');
+     const intro=document.createElement('p');intro.className='mut sm cmp53-intro';
+     intro.textContent='Equip items on '+vm.name+', store them in its containers, or use Move to… to give them to '+o.name+' or another companion.';
+     if(sub){const next=sub.nextElementSibling;if(next&&next.classList.contains('hint'))next.remove();sub.replaceWith(intro);}
+     const q=gt.querySelector('#ctsearch'),res=gt.querySelector('#ctsearchresults');
+     if(q){q.id='cmp53-search';}
+     if(res){res.id='cmp53-searchresults';}
+     gt.insertAdjacentHTML('beforeend','<p class="mut sm cmp53-pay">Items bought here are paid for with '+esc(o.name)+'’s coins.</p>');
+   }
+   const unknown=vm.inventory.filter(i=>i&&i.weightUnknown53&&(+i.w||0)===0);
+   if(unknown.length&&gt){
+     const p=document.createElement('p');p.className='mut sm cmp53-unknown';
+     p.textContent=unknown.length+(unknown.length===1?' item has':' items have')+' no known weight and '+ (unknown.length===1?'counts':'count')+' as 0 lb. Open '+(unknown.length===1?'the item':'an item')+' to enter its weight.';
+     gt.prepend(p);
+   }
+   root.querySelectorAll('.glist .mut').forEach(e=>{
+     if(e.textContent==='Nothing equipped. Equip something from the Inventory tab or tap a slot on your character.')
+       e.textContent='Nothing equipped. Equip something from the Inventory tab or use Move to…';
+   });
+   // Restore-missing compares against the owner's backups; keep its items separate.
+   root.querySelectorAll('.restore-missing').forEach(e=>e.remove());
+   root.querySelectorAll('[data-b]').forEach(e=>{e.removeAttribute('data-b');e.disabled=true;});
+   return tpl.innerHTML;
+ }
+
+ const _header=cmp49HeaderHTML;
+ cmp49HeaderHTML=function(ch,c,der){
+   const h=_header.apply(this,arguments);
+   const tpl=document.createElement('template');tpl.innerHTML=h;
+   const nav=tpl.content.querySelector('.cmp49-tabs');
+   if(nav&&!nav.querySelector('[data-t="gear"]')){
+     const btn=document.createElement('button');btn.type='button';btn.setAttribute('role','tab');
+     const on=CMP46_TAB==='gear';
+     btn.setAttribute('aria-selected',String(on));if(on)btn.classList.add('on');
+     btn.dataset.a='cmp46tab';btn.dataset.id=c.id;btn.dataset.t='gear';
+     btn.innerHTML='<i>'+ico('gear')+'</i><span>Gear</span>';
+     const notes=nav.querySelector('[data-t="notes"]');
+     nav.insertBefore(btn,notes||null);
+   }
+   return tpl.innerHTML;
+ };
+
+ const _tabHTML=cmp49TabHTML;
+ cmp49TabHTML=function(ch,c,tab){
+   if(tab!=='gear')return _tabHTML.apply(this,arguments);
+   if(!G||!same(G.ownerId,ch.id)||!same(G.cid,c.id))begin(ch,c);
+   else G.vm=makeVM(ch,c);
+   const vm=G.vm;
+   const prevTab=S.ui.tab;
+   try{
+     return scope(()=>adaptGear(ch,c,vm,tabGear(vm)));
+   }finally{S.ui.tab=prevTab;}
+ };
+
+ function begin(o,c){
+   const changed=migrate(c);
+   G={ownerId:o.id,cid:c.id,vm:makeVM(o,c)};
+   if(changed){ /* Persist the additive migration after rendering. */ G.dirty=true; }
+ }
+
+ const _open=cmpOpen;
+ cmpOpen=function(id){
+   const o=ownerNow();
+   const c=findC(o,id!=null?id:CMP_OPEN);
+   if(c&&CMP46_TAB==='gear'){
+     if(!G||!same(G.ownerId,o.id)||!same(G.cid,c.id))begin(o,c);
+   }else G=null;
+   const g=G;
+   let r;
+   opening=true;
+   try{
+     if(g){
+       /* The companion header and owner lookup must see the owner. */
+       r=withoutOpen(()=>_open.apply(this,arguments));
+     }else r=_open.apply(this,arguments);
+   }finally{opening=false;}
+   if(g&&G===g&&g.dirty){g.dirty=false;save();}
+   return r;
+ };
+ /* cmpOpen itself reads cur(); suspend only around a call while retaining G. */
+ function withoutOpen(fn){suspended++;try{return fn();}finally{suspended--;}}
+
+ const _adapt=cmp49Adapt;
+ cmp49Adapt=function(ch,c,sheet){
+   if((CMP46_TAB||'play')!=='gear')return _adapt.apply(this,arguments);
+   try{artScan(sheet);}catch(e){}
+ };
+
+ function reopen(){
+   if(!active()){G=null;return;}
+   const cid=G.cid;
+   const m=document.getElementById('modal'),b=m&&m.querySelector('.cmp46-body');
+   const scroll=b?b.scrollTop:null;
+   const outer=m&&m.querySelector('.sh-b'),outerScroll=outer?outer.scrollTop:null;
+   CMP46_TAB='gear';
+   cmpOpen(cid);
+   const m2=document.getElementById('modal'),b2=m2&&m2.querySelector('.cmp46-body');
+   if(b2&&scroll!=null)b2.scrollTop=scroll;
+   const outer2=m2&&m2.querySelector('.sh-b');
+   if(outer2&&outerScroll!=null)outer2.scrollTop=outerScroll;
+ }
+
+ const _close=closeModal;
+ closeModal=function(){
+   if(!G)return _close.apply(this,arguments);
+   const m=document.getElementById('modal');
+   const companionSheet=!!(m&&m.querySelector('.cmp49-sheet'));
+   const userClosing=closingUser;
+   if(companionSheet&&(userClosing||!(internalClose||gearAction>0||gearClick))){
+     G=null;return _close.apply(this,arguments);
+   }
+   const r=_close.apply(this,arguments);
+   if(active()&&!returning){
+     returning=true;
+     try{reopen();}finally{returning=false;}
+   }
+   return r;
+ };
+ let closingUser=false,internalClose=false,gearAction=0,gearClick=false;
+ /* Using or removing an item must keep the companion's Gear tab open. */
+ window.addEventListener('click',e=>{
+   const el=e.target&&e.target.closest&&e.target.closest('[data-a]');
+   gearClick=!!(G&&el&&el.dataset.a!=='closemodal'&&!String(el.dataset.a).startsWith('cmp')&&
+     (el.closest('#modal .cmp49-main')||el.closest('#toast')));
+ },true);
+ window.addEventListener('click',()=>{gearClick=false;},false);
+ ['idel','ddrop','itemdrop','itemuse','itemeq','itemeqto','itemuneq','ctdialog','cttake','trashrestore','iqty','pvadd','iacustom','ihcustomadd','ctputone','cmp53transfer'].forEach(name=>{
+   const old=ACT[name];if(!old)return;
+   ACT[name]=function(){
+     if(!G)return old.apply(this,arguments);
+     gearAction++;
+     try{return old.apply(this,arguments);}finally{gearAction--;}
+   };
+ });
+ /* Header and companion-specific controls still operate on the owning character. */
+ Object.keys(ACT).filter(name=>name.startsWith('cmp')&&!name.startsWith('cmp53')).forEach(name=>{
+   const old=ACT[name];if(typeof old!=='function')return;
+   ACT[name]=function(){
+     if(!G||suspended)return old.apply(this,arguments);
+     return withoutOpen(()=>old.apply(this,arguments));
+   }.bind(null);
+ });
+ const _cmpFind=cmpFind;
+ cmpFind=function(id,ch){
+   if(!ch&&G&&!CMP49_VM&&active())ch=ownerNow();
+   return ch?_cmpFind(id,ch):_cmpFind.apply(this,arguments);
+ };
+
+ const _closeAct=ACT.closemodal;
+ ACT.closemodal=function(el,e){
+   if(!G)return _closeAct.apply(this,arguments);
+   const m=document.getElementById('modal');
+   if(m&&m.querySelector('.cmp49-sheet'))closingUser=true;
+   try{return _closeAct.apply(this,arguments);}finally{closingUser=false;}
+ };
+
+ const _render=render;
+ render=function(){
+   if(!G)return _render.apply(this,arguments);
+   if(!active()){G=null;return _render.apply(this,arguments);}
+   const r=withoutOpen(()=>_render.apply(this,arguments));
+   const m=document.getElementById('modal');
+   if(active()&&m&&m.classList.contains('open')&&m.querySelector('.cmp49-sheet'))reopen();
+   return r;
+ };
+
+ /* Leaving through the character underneath the modal ends the companion editing session. */
+ ['click','input','change'].forEach(type=>window.addEventListener(type,e=>{
+   if(!G||!e.target||!e.target.closest)return;
+   if(e.target.closest('#app')){
+     G=null;
+     const m=document.getElementById('modal');
+     if(m&&m.classList.contains('open'))_close();
+   }
+ },true));
+
+ for(const name of ['switch','menu']){
+   const old=ACT[name];if(!old)continue;
+   ACT[name]=function(){G=null;return old.apply(this,arguments);};
+ }
+ const _import=doImport;
+ doImport=function(){G=null;return _import.apply(this,arguments);};
+
+ /* ---------- search ---------- */
+ document.addEventListener('input',e=>{
+   if(!e.target||e.target.id!=='cmp53-search'||!active())return;
+   const sheet=e.target.closest('.cmp49-sheet');if(!sheet)return;
+   const q=e.target.value,res=sheet.querySelector('#cmp53-searchresults'),list=sheet.querySelector('section.gtabs > .glist:not(.ctresults)');
+   scope(()=>{
+     const html=C().setSearch(G.vm,q);
+     if(res){res.hidden=!q.trim();res.innerHTML=html;}
+     if(list)list.hidden=!!q.trim();
+     try{if(typeof artScan==='function'&&res)artScan(res);}catch(err){}
+   });
+ });
+
+ /* ---------- undo: record companion events against the owner's saved companion list ---------- */
+ const addUndo=new Map();
+ const _run=runEvent;
+ runEvent=function(ev,o){
+   if(!active()||suspended||CMP49_VM!==G.vm&&CMP49_VM!=null)return _run.apply(this,arguments);
+   const owner=ownerNow(),c=findC(owner,G.cid);
+   const gearFields={};
+   ['gear53','gear53From','gearTrash53'].forEach(k=>{if(c[k]!==undefined)gearFields[k]=clone(c[k]);});
+   const before={coins:owner.coins===undefined?undefined:clone(owner.coins)};
+   const r=_run.apply(this,arguments);
+   if(r&&r.rec){
+     const rec=r.rec;
+     rec.charId=owner.id;
+     rec.companion53=c.id;
+     rec.undo=rec.undo||{ch:{},camp:{}};
+     rec.undo.ch={};
+     rec.undo.comp53=[{cid:c.id,before:clone(gearFields)}];
+     if(JSON.stringify(owner.coins)!==JSON.stringify(before.coins))rec.undo.ch.coins=before.coins===undefined?null:before.coins;
+     save();
+   }
+   if(r&&r.costTx43&&ev&&ev.type==='add_item'){
+     addUndo.clear();
+     addUndo.set(String(r.costTx43),{ownerId:owner.id,cid:c.id,before:{gear:clone(gearFields.gear53||[]),coins:before.coins},
+       after:JSON.stringify({gear:c.gear53||[],coins:owner.coins}),recs:r.rec?[r.rec.id]:[],used:false});
+   }else if(r&&r.ok&&ev&&ev.type==='equip'){
+     for(const tx of addUndo.values()){
+       if(!tx.used&&tx.ownerId===owner.id){
+         /* Add & Equip follows immediately; only extend if the caller is completing an addition. */
+         if(tx.allowEquip>Date.now()){
+           tx.after=JSON.stringify({gear:c.gear53||[],coins:owner.coins});
+           if(r.rec)tx.recs.push(r.rec.id);
+         }
+       }
+     }
+   }
+   if(r&&r.costTx43&&addUndo.has(String(r.costTx43)))addUndo.get(String(r.costTx43)).allowEquip=Date.now()+1000;
+   return r;
+ };
+
+ const _costUndo=ACT.cost43undo;
+ ACT.cost43undo=function(el){
+   const tx=el&&addUndo.get(String(el.dataset.t));
+   if(!tx)return _costUndo.apply(this,arguments);
+   if(tx.used)return toast('This addition was already undone');
+   const o=S.chars[tx.ownerId],c=findC(o,tx.cid);
+   if(!o||!c)return toast('This companion is no longer available');
+   if(JSON.stringify({gear:c.gear53||[],coins:o.coins})!==tx.after)
+     return toast('Your inventory or coins changed after this item was added. Undo the later changes from the log first.',5000);
+   c.gear53=clone(tx.before.gear);
+   if(tx.before.coins===undefined)delete o.coins;else o.coins=clone(tx.before.coins);
+   const camp=_camp(o);
+   if(camp)(camp.events||[]).forEach(e=>{if(tx.recs.includes(e.id))e.undone=true;});
+   tx.used=true;
+   const t=document.getElementById('toast');if(t)t.classList.remove('show','act');
+   commit();toast('Undone — inventory and coins restored');
+ };
+
+ const _undo=undoEvent;
+ undoEvent=function(){
+   if(!G)return _undo.apply(this,arguments);
+   return without(()=>_undo.apply(this,arguments));
+ };
+
+ const _restore=ACT.trashrestore;
+ ACT.trashrestore=function(el){
+   const cid=el&&el.dataset&&el.dataset.cid;
+   if(cid&&String(cid).startsWith('cmp53:')){
+     const o=ownerNow();
+     const c=o&&comps(o).find(x=>x&&cid==='cmp53:'+o.id+':'+x.id);
+     if(!c)return toast('This companion is no longer available');
+     if(active()&&same(G.cid,c.id))return _restore.apply(this,arguments);
+     /* The toast remained after leaving the companion sheet. Restore into that same companion. */
+     const prev=G;
+     migrate(c);
+     G={ownerId:o.id,cid:c.id,vm:makeVM(o,c)};
+     try{return scope(()=>_restore.apply(this,arguments));}
+     finally{G=prev;}
+   }
+   return _restore.apply(this,arguments);
+ };
+
+ /* ---------- carrying capacity information and override ---------- */
+ const _info=PVK.info;
+ PVK.info=function(key){
+   const ch=cur();
+   if(!isVM(ch)||key!=='carry')return _info.apply(this,arguments);
+   const o=S.chars[ch.__owner],c=findC(o,ch.__cid);
+   if(!o||!c)return _info.apply(this,arguments);
+   const k=capacity(o,c),w=totalWeight(ch);
+   let h=isBeg('How much '+esc(ch.name)+' can carry. A creature can carry its Strength score × 15 lb, multiplied by its size.') ;
+   h+='<div class="pvcalc cmp53-calc"><b>Final carrying capacity: '+fmtW(k.value)+'</b>'+
+     '<p>'+esc(ch.name)+': Strength '+k.str+' × 15 = '+fmtW(k.str*15)+'</p>'+
+     '<p>Size: '+esc(k.size)+(k.trait?' · '+esc(k.trait)+' counts as one size larger ('+esc(k.effective)+')':'')+' → × '+k.mult+'</p>'+
+     '<p>'+k.str+' × 15 × '+k.mult+' = <b>'+fmtW(k.base)+'</b> by the rules</p>';
+   if(k.manual!=null)h+='<p>Manual override: <b>'+fmtW(k.manual)+'</b>'+(k.source==='manual'?' — used now':' — replaced by the bond rank effect')+'</p>';
+   if(k.bond)h+='<p>Bond rank'+(k.bond.rank?' '+esc(k.bond.rank):'')+' carrying effect: <b>'+fmtW(k.bond.value)+'</b> — used now</p>';
+   h+='<p><b>Carrying '+fmtW(w)+' now</b></p></div>';
+   h+='<div class="dsec"><h4>What is being carried</h4>';
+   const items=(ch.inventory||[]).filter(Boolean);
+   h+=items.length?'<div class="pvcalc">'+items.map(i=>{
+     const hidden=C().excluded(ch,i);
+     return '<p>'+esc(i.name||'Item')+(+i.qty!==1?' × '+esc(i.qty):'')+' — '+(hidden?'0 lb carried ('+fmtW((+i.w||0)*(+i.qty||0))+' inside an extradimensional container)':fmtW((+i.w||0)*(+i.qty||0)))+'</p>';
+   }).join('')+'</div>':'<p class="mut sm">No items carried.</p>';
+   const coins=coinWeight(ch);if(coins)h+='<p class="mut sm">Coins: '+fmtW(coins)+'</p>';
+   h+='</div><div class="dsec"><h4>Push, drag, or lift</h4><p>'+fmtW(k.value)+' × 2 = <b>'+fmtW(k.value*2)+'</b></p><p class="mut sm">While pushing or dragging anything heavier than its carrying capacity, the creature’s Speed is reduced to 5 feet.</p>'+
+      '<p>Pulled or towed loads: use this same limit unless your Dungeon Master rules otherwise.</p></div>';
+   h+='<div class="dsec"><h4>Size multipliers</h4><p class="mut sm">Tiny × 0.5 · Small and Medium × 1 · Large × 2 · Huge × 4 · Gargantuan × 8</p></div>';
+   return {title:'Carrying Capacity',sub:ch.name,html:h};
+ };
+
+ ACT.cmp53capsave=()=>{
+   if(!active())return;
+   const el=document.getElementById('cmp53-cap');if(!el)return;
+   const raw=el.value.trim(),v=Number(raw);
+   if(raw!==''&&(!Number.isFinite(v)||v<=0))return toast('Enter a carrying capacity greater than zero, or leave it empty.');
+   const c=findC(ownerNow(),G.cid);
+   c.carry=raw===''?null:v;
+   commit();
+ };
+
+ /* Coins shown while buying for a companion belong to its owner; don't count them as the companion's carried weight. */
+ const _coin=coinWeight;
+ coinWeight=function(ch){return isVM(ch)?0:_coin.apply(this,arguments);};
+
+ /* ---------- transfers between the character and companions ---------- */
+ function holder(o,key){
+   if(key==='owner')return {key,name:o.name,companion:null,obj:o,list:'inventory'};
+   const c=findC(o,key);
+   return c?{key:String(c.id),name:c.name||'Companion',companion:c,obj:c,list:'gear53'}:null;
+ }
+ function viewOf(h){return {inventory:h.obj[h.list]||[]};}
+ let moving=null;
+
+ APPLY.transfer53=function(ev,o){
+   const src=holder(o,ev.from),dst=holder(o,ev.to);
+   if(!src||!dst)return {ok:false,msg:'The character or companion is no longer available'};
+   if(same(src.key,dst.key))return {ok:false,msg:'Choose a different character or companion'};
+   if(src.companion)migrate(src.companion);
+   if(dst.companion)migrate(dst.companion);
+   const from=src.obj[src.list],to=dst.obj[dst.list];
+   if(!Array.isArray(from)||!Array.isArray(to))return {ok:false,msg:'Inventory not found'};
+   const it=findItemByKey({inventory:from},ev.id);
+   if(!it)return {ok:false,msg:'Item not found'};
+   const tree=[it].concat(C().descendants({inventory:from},it));
+   let dest=null;
+   if(ev.dest!=null&&ev.dest!==''){
+     dest=to.find(x=>x&&same(x.id,ev.dest));
+     if(!dest||!(C().info(dest)||C().children({inventory:to},dest).length))return {ok:false,msg:'Destination container not found'};
+     if(dest.qty!=null&&dest.qty!==''&&Number(dest.qty)<=0)return {ok:false,msg:'Destination container has a quantity of zero'};
+   }
+   const totalQty=it.qty==null?1:+it.qty;
+   const qty=ev.qty==null?totalQty:+ev.qty;
+   if(!Number.isInteger(qty)||qty<1||qty>totalQty){
+     if(!(qty===totalQty&&totalQty===0))return {ok:false,msg:'Choose a valid quantity to move'};
+   }
+   const partial=qty<totalQty;
+   if(partial&&tree.length>1)return {ok:false,msg:'Move a container with its contents all together'};
+   const used=new Set(to.filter(Boolean).map(x=>String(x.id)));
+   const mapping=new Map();
+   let copies;
+   if(partial){
+     const one=clone(it);one.qty=qty;one.id=uid();
+     it.qty=totalQty-qty;
+     copies=[one];
+   }else copies=tree.map(x=>clone(x));
+
+   copies.forEach(x=>{
+     const old=x.id;
+     if(x.id==null||x.id===''||used.has(String(x.id)))x.id=uid();
+     while(used.has(String(x.id)))x.id=uid();
+     used.add(String(x.id));
+     if(old!=null&&!partial)mapping.set(String(old),x.id);
+   });
+   copies.slice(1).forEach(x=>{if(x.in!=null&&mapping.has(String(x.in)))x.in=mapping.get(String(x.in));});
+   const root=copies[0];
+   delete root.in;delete root.inPart;
+   root.eq=false;delete root.slot;
+   if(dest){
+     root.in=dest.id;
+     const t=C().info(dest);
+     if(t&&t.key==='haversack')root.inPart='central';
+   }else if(ev.equip){
+     root.eq=true;
+     const k=itemSlotKind(root);
+     root.slot=k==='hand'?'main':k||'worn';
+   }
+   if(!partial){
+     const remove=new Set(tree);
+     src.obj[src.list]=from.filter(x=>!remove.has(x));
+   }
+   dst.obj[dst.list]=to.concat(copies);
+   return {ok:true,msg:(qty>1?qty+' × ':'')+root.name+' moved from '+src.name+' to '+dst.name+(dest?' ('+dest.name+')':'')};
+ };
+
+ const _move=ACT.ctmove;
+ ACT.ctmove=function(el){
+   const ch=cur();
+   const r=_move.apply(this,arguments);
+   const o=ownerNow();
+   if(!o||!ch||(!comps(o).length&&!isVM(ch)))return r;
+   const it=findItemByKey(ch,el&&el.dataset&&el.dataset.id);
+   if(!it)return r;
+   const body=document.querySelector('#modal .ctchoices');
+   if(!body)return r;
+   const from=isVM(ch)?String(ch.__cid):'owner';
+   moving={ownerId:o.id,from,id:String(itemIdKey(ch,it))};
+   const targets=[];
+   if(from!=='owner')targets.push(holder(o,'owner'));
+   comps(o).forEach(c=>{if(c&&String(c.id)!==from)targets.push(holder(o,String(c.id)));});
+   if(!targets.length)return r;
+   body.insertAdjacentHTML('beforeend','<h4 class="cmp53-moveh">Give to another character or companion</h4>'+targets.map(t=>{
+     let weight='';
+     try{
+       if(t.companion){
+         /* Show the same weight before and after the first time this companion's Gear is opened. */
+         const snapshot=Array.isArray(t.companion.gear53)?t.companion:clone(t.companion);
+         if(!Array.isArray(snapshot.gear53))migrate(snapshot);
+         const list=snapshot.gear53;
+         const vm={inventory:list,coins:{}};
+         weight=' · carrying '+fmtW(totalWeight(vm))+' of '+fmtW(capacity(o,t.companion).value);
+       }else weight=' · carrying '+fmtW(totalWeight(o))+' of '+fmtW(_carry(o));
+     }catch(e){}
+     return '<button type="button" class="btn ctchoice" data-a="cmp53target" data-to="'+esc(t.key)+'"><b>'+esc(t.name)+'</b><small>'+(t.companion?'Companion':'Character')+esc(weight)+'</small></button>';
+   }).join(''));
+   return r;
+ };
+
+ function movingData(){
+   if(!moving)return null;
+   const o=S.chars[moving.ownerId];if(!o)return null;
+   const src=holder(o,moving.from);if(!src)return null;
+   if(src.companion)migrate(src.companion);
+   const it=findItemByKey(viewOf(src),moving.id);
+   return it?{o,src,it}:null;
+ }
+ ACT.cmp53target=el=>{
+   const d=movingData();if(!d)return toast('Item not found');
+   const dst=holder(d.o,String(el.dataset.to));if(!dst)return toast('Destination not found');
+   if(dst.companion&&migrate(dst.companion))save();
+   moving.to=String(dst.key);
+   const dv=viewOf(dst),tree=[d.it].concat(C().descendants(viewOf(d.src),d.it));
+   const Q=+d.it.qty||1;
+   let h='<p class="mut">Choose where '+esc(dst.name)+' should keep '+esc(d.it.name)+(tree.length>1?' and everything inside it':'')+'.</p>';
+   if(Q>1&&tree.length===1)h+='<label>Quantity to move<input id="cmp53-qty" type="number" min="1" max="'+Q+'" step="1" value="'+Q+'"></label>';
+   h+='<div class="col ctchoices"><button type="button" class="btn ctchoice" data-a="cmp53transfer" data-place="inventory"><b>Inventory</b><small>Carry it unequipped, outside any container</small></button>'+
+      '<button type="button" class="btn ctchoice" data-a="cmp53transfer" data-place="equipped"><b>Equipped / worn</b><small>Equip or wear it</small></button>';
+   C().containers(dv).filter(c=>!(c.qty!=null&&c.qty!==''&&Number(c.qty)<=0)).forEach(c=>{
+     const t=C().info(c);
+     if(c.id==null||c.id==='')c.id=uid();
+     const conflict=C().extraConflict?C().extraConflict({inventory:[d.it].concat(dv.inventory)},d.it,c):'';
+     const actual=transferConflict(d.src,d.it,dv,c);
+     h+='<button type="button" class="btn ctchoice" data-a="cmp53transfer" data-place="container" data-dest="'+esc(c.id)+'"><b>'+esc(c.name)+'</b><small>Inside this container · '+fmtW(C().contentWeight(dv,c))+(t&&t.cap!=null?' of '+t.cap+' lb':'')+(actual?' — Danger: extradimensional conflict':'')+'</small></button>';
+   });
+   h+='</div><button type="button" class="btn" style="width:100%;margin-top:8px" data-a="ctmove" data-id="'+esc(moving.id)+'">Back to other locations</button>';
+   modal('Move '+esc(d.it.name)+' to '+esc(dst.name),h,{kind:'cmp53transfer'});
+ };
+ function transferConflict(src,it,dv,dest){
+   const tree=[it].concat(C().descendants(viewOf(src),it));
+   const chain=[];const seen=new Set();let p=dest;
+   while(p&&!seen.has(p)){seen.add(p);chain.push(p);p=C().parent(dv,p);}
+   const a=tree.filter(x=>{const t=C().info(x);return t&&t.extra;});
+   const b=chain.filter(x=>{const t=C().info(x);return t&&t.extra;});
+   return a.length&&b.length?'Danger: placing one extradimensional space inside another destroys both and opens a gate to the Astral Plane.':'' ;
+ }
+ ACT.cmp53transfer=el=>{
+   const d=movingData();if(!d)return toast('Item not found');
+   const dst=holder(d.o,moving.to);if(!dst)return toast('Destination not found');
+   const place=el.dataset.place,dest=place==='container'?el.dataset.dest:null;
+   const qel=document.getElementById('cmp53-qty');
+   if(qel)moving.qty=qel.value;
+   if(dest!=null&&!el.dataset.force){
+     const target=dst.obj[dst.list].find(x=>x&&same(x.id,dest));
+     const conflict=target&&transferConflict(d.src,d.it,viewOf(dst),target);
+     if(conflict){
+       modal('Danger: extradimensional spaces','<div class="c43warn" role="alert">'+esc(conflict)+' All items will still be kept.</div><div class="col ctchoices"><button class="btn" data-a="cmp53target" data-to="'+esc(dst.key)+'">Choose another location</button><button class="btn" data-a="cmp53transfer" data-place="container" data-dest="'+esc(dest)+'" data-force="1">Move anyway — I understand the danger</button></div>',{kind:'cmp53transfer'});
+       return;
+     }
+   }
+   const ev={type:'transfer53',from:moving.from,to:moving.to,id:moving.id,dest:dest,equip:place==='equipped'};
+   if(moving.qty!=null)ev.qty=+moving.qty;
+   const previousG=G;
+   let r;
+   /* The transfer changes the owner and its companions in one undoable event. */
+   const transferBefore=[d.src,dst].filter(h=>h.companion).map(h=>{
+     const before={};
+     ['gear53','gear53From','gearTrash53'].forEach(k=>{if(h.obj[k]!==undefined)before[k]=clone(h.obj[k]);});
+     return {cid:h.obj.id,before};
+   });
+   const savedG=G;G=null;
+   try{
+     r=without(()=>runEvent(ev,{src:'manual'}));
+     if(r&&r.rec&&r.rec.undo&&r.rec.undo.ch&&'companions' in r.rec.undo.ch){
+       delete r.rec.undo.ch.companions;
+       r.rec.undo.comp53=transferBefore;
+       save();
+     }
+   }
+   finally{G=savedG||previousG;}
+   if(!r||!r.ok)return toast((r&&r.msg)||'Could not move item');
+   moving=null;
+   closeModal();render();
+   let msg=r.msg||'Item moved';
+   const o=ownerNow(),h=holder(o,ev.to);
+   if(h){
+     const w=h.companion?totalWeight({inventory:h.obj.gear53||[],coins:{}}):totalWeight(o);
+     const cap=h.companion?capacity(o,h.companion).value:_carry(o);
+     if(w>cap)msg+=' — '+h.name+' is over carrying capacity';
+   }
+   toast(msg,4500);
+ };
+
+ /* Keep the earlier name-only inventory controls compatible. */
+ const _legacyAdd=ACT.cmpinvadd,_legacyRemove=ACT.cmpinvrm;
+ if(_legacyAdd)ACT.cmpinvadd=function(el){
+   const o=ownerNow(),c=findC(o,el&&el.dataset.id);
+   const r=_legacyAdd.apply(this,arguments);
+   if(c&&Array.isArray(c.gear53)&&migrate(c)){save();render();}
+   return r;
+ };
+ if(_legacyRemove)ACT.cmpinvrm=function(el){
+   const o=ownerNow(),c=findC(o,el&&el.dataset.id);
+   if(c&&Array.isArray(c.gear53)){
+     CMP46_TAB='gear';cmpOpen(c.id);return toast('Remove items from the Gear tab.');
+   }
+   return _legacyRemove.apply(this,arguments);
+ };
+
+ /* Once edited, a manually entered weight of zero is a known weight. */
+ const _isave=ACT.isave;
+ if(_isave)ACT.isave=function(el){
+   const ch=cur();
+   const it=isVM(ch)&&findItemByKey(ch,el&&el.dataset.id);
+   const r=_isave.apply(this,arguments);
+   if(it&&it.weightUnknown53){delete it.weightUnknown53;commit();}
+   return r;
+ };
+
+ window.compGear53={migrate,capacity,catalog,active:()=>active()?{ownerId:G.ownerId,cid:G.cid}:null};
 })();
 </script></body></html>
