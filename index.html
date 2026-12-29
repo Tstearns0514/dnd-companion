@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.47"><meta name="build-id" content="68f6c93251">
+<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.48"><meta name="build-id" content="3192b0eb90">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -3050,6 +3050,27 @@ main .card.spcard .spr2.v21 .spchips .spchip.p44alwayswrap{white-space:normal;ov
 .cmp47-stor-card{padding:12px;border-radius:12px;border:1px solid var(--line2);background:var(--bg2);margin-bottom:10px;display:flex;flex-direction:column;gap:6px}
 .cmp47-stor-stat{font-size:13px;color:var(--tx)}
 .cmp47-stor-acts{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+/* v21.48 companion info sheets */
+#cmp48d{position:fixed;inset:0;z-index:75;display:none;align-items:flex-end;justify-content:center}
+#cmp48d.open{display:flex}
+.cmp48-scrim{position:absolute;inset:0;background:var(--scrim,rgba(0,0,0,.55))}
+.cmp48-sheet{position:relative;width:100%;max-width:760px;max-height:92dvh;display:flex;flex-direction:column}
+.cmp48-sheet .sh-b{overflow:auto;padding-bottom:0}
+@media(min-width:700px){#cmp48d{align-items:center}.cmp48-sheet{border-radius:20px;margin:3dvh auto}}
+.cmp48-hero{display:flex;align-items:center;gap:12px;margin:0 0 10px}
+.cmp48-hero-av .cmp46-av{width:64px;height:64px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;background-size:cover;background-position:center;font-size:30px}
+.cmp48-hero-meta{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cmp48-hero-meta b{font-size:17px}
+.cmp48-hero-meta small{font-size:12.5px}
+.cmp48-tap{cursor:pointer}
+.cmp46-vbox{position:relative}
+.cmp46-vbox .cmp48-i{position:absolute;top:4px;right:4px;width:18px;height:18px;font-size:10px;margin:0}
+.cmp48-vitals2{margin-top:8px}
+.cmp46-abbox{position:relative}
+.cmp46-abbox .cmp48-i{position:absolute;top:3px;right:3px;width:18px;height:18px;font-size:10px;margin:0}
+.cmp48-condwrap{display:inline-flex;align-items:center;gap:2px}
+.cmp46-rmain.cmp48-tap,.cmp46-row.cmp48-tap{cursor:pointer}
+.cmp48-atkd .atkd-foot .atkd-acts{justify-content:flex-end}
 </style></head>
 <body><div id="app"></div><div id="modal"></div><div id="rollcard"></div><div id="toast"></div>
 <script type="text/plain" id="pdfjs-main">/**
@@ -4741,7 +4762,7 @@ ACT.dtray=(el)=>{ const d=+el.dataset.d; const ex='1d'+d; if(window.diceAnim&&S.
 ACT.dexp=()=>{ const v=$('#dexp').value||'1d20'; S.ui.dexp=v; rollDice(v); };
 /* ---- menu ---- */
 ACT.menu=()=>{ const ch=cur(); modal('Menu',`<h3>Characters</h3>${S.order.map(id=>{const c=S.chars[id];return `<div class="row"><button class="line ${id===S.cur?'cur':''}" data-a="switch" data-id="${id}"><span><b>${esc(c.name)}${c.sample?' (sample)':''}</b><small> ${c.classes.map(k=>(getClass(k.id)||{name:k.id}).name+' '+k.level).join('/')}</small></span><b>${id===S.cur?'●':''}</b></button><button class="mini x" data-a="delchar" data-id="${id}" aria-label="Delete character">🗑</button></div>`;}).join('')}${charTrashHTML()}
-   <div class="col"><button class="btn pri" data-a="newchar">+ New character (builder)</button><button class="btn" data-a="levelup">Level Up</button><button class="btn" data-a="edit">Edit character</button><button class="btn" data-a="ufopen">📄 Update from file</button><button class="btn" data-a="history">↶ History, undo & backups</button><button class="btn" data-a="customs">Custom content</button><button class="btn" data-a="duplicate">Duplicate character</button><button class="btn" data-a="settings">Settings (sound, display)</button><button class="btn" data-a="export">Export (JSON)</button><label class="btn filebtn">Import (JSON)<input type="file" accept="application/json,.json" data-a="importfile" hidden></label><button class="btn" data-a="about">About & licenses</button></div><div class="menu-ver">${esc((document.querySelector('meta[name=app-version]')||{}).content||'v21.47')}</div>`,{kind:'menu'}); };
+   <div class="col"><button class="btn pri" data-a="newchar">+ New character (builder)</button><button class="btn" data-a="levelup">Level Up</button><button class="btn" data-a="edit">Edit character</button><button class="btn" data-a="ufopen">📄 Update from file</button><button class="btn" data-a="history">↶ History, undo & backups</button><button class="btn" data-a="customs">Custom content</button><button class="btn" data-a="duplicate">Duplicate character</button><button class="btn" data-a="settings">Settings (sound, display)</button><button class="btn" data-a="export">Export (JSON)</button><label class="btn filebtn">Import (JSON)<input type="file" accept="application/json,.json" data-a="importfile" hidden></label><button class="btn" data-a="about">About & licenses</button></div><div class="menu-ver">${esc((document.querySelector('meta[name=app-version]')||{}).content||'v21.48')}</div>`,{kind:'menu'}); };
 ACT.switch=(el)=>{ S.cur=el.dataset.id; const c=cur(); if(c.campId&&S.camps[c.campId]) S.curCamp=c.campId; save(); closeModal(); render(); };
 ACT.delchar=(el)=>{ const id=el.dataset.id; const c=S.chars[id]; confirmBox('Delete character','Move “'+esc(c.name)+'” to Recently Deleted characters? You can restore it later from the Characters menu.','Move to Recently Deleted',()=>{ charTrashPut(id); S.order=S.order.filter(x=>x!==id); if(S.cur===id) S.cur=S.order[0]||''; save(); render(); }); };
 ACT.duplicate=()=>{ const c=clone(cur()); c.id=uid(); c.name+=' (copy)'; c.sample=false; c.campId=''; addChar(c); closeModal(); render(); };
@@ -19231,5 +19252,547 @@ ACT.cmp47restorego = (el) => {
 if(!CMP47_BOOTED){
   CMP47_BOOTED = true;
   setTimeout(() => { cmp47MigrateStorage().catch(() => {}); }, 80);
+}
+
+/* ===== v21.48: Companion info sheets — every companion stat, attack, action, trait, skill, save,
+   condition and bond rank is tappable and opens a detail sheet in the same style as the character
+   attack / resource sheets, with the companion's own math breakdown. Display-only: saved companion
+   data is never rewritten (old v17 shapes are normalized on a copy for display). ===== */
+
+/* ---------- normalization of old (v17) companion shapes, on copies only ---------- */
+function cmp48NormAttack(a){
+  if(!a || typeof a !== 'object') return { name:String(a||'Attack'), bonus:0, dice:'1', type:'' };
+  const o = Object.assign({}, a);
+  if(o.name == null) o.name = o.n != null ? o.n : 'Attack';
+  if(o.bonus === undefined) o.bonus = o.b !== undefined ? o.b : 0;
+  if(o.dice == null) o.dice = o.d != null ? String(o.d) : '1';
+  if(o.type == null) o.type = o.t || '';
+  return o;
+}
+function cmp48NormTraits(t){
+  if(Array.isArray(t)) return t.map(x => typeof x === 'string' ? cmp48TraitFromText(x) : x).filter(Boolean);
+  if(typeof t !== 'string') return [];
+  const s = t.trim();
+  if(!s || s === '—' || s === '-') return [];
+  // split "Name. text Name2. text" — a new trait starts at "Capitalized words." after a sentence end
+  const parts = [];
+  const re = /(?:^|\.\s+)([A-Z][A-Za-z'’\- ]{1,40}?(?:\s*\([^)]*\))?)\.\s*/g;
+  let m, last = null;
+  while((m = re.exec(s))){
+    if(last) parts.push({ name:last.name, text:s.slice(last.start, m.index + (m.index>0?1:0)).trim() });
+    last = { name:m[1].trim(), start:re.lastIndex };
+  }
+  if(last) parts.push({ name:last.name, text:s.slice(last.start).trim() });
+  if(!parts.length) parts.push({ name:'Traits', text:s });
+  return parts;
+}
+function cmp48TraitFromText(x){ const p = cmp48NormTraits(x); return p.length === 1 ? p[0] : { name:'Trait', text:x }; }
+function cmp48SpeedText(c){
+  if(c.speed) return c.speed;
+  const sp = c.speeds;
+  if(sp && typeof sp === 'object'){
+    const out = [];
+    ['walk','fly','swim','climb','burrow'].forEach(k => { if(sp[k]) out.push((k==='walk'?'':cap(k)+' ') + sp[k] + ' feet'); });
+    if(out.length) return out.join(', ');
+  }
+  return '30 feet';
+}
+{
+  const _d = cmp46Derived;
+  cmp46Derived = function(ch, c){
+    const out = _d(ch, c);
+    try{
+      out.attacks = (Array.isArray(out.attacks) ? out.attacks : []).map(cmp48NormAttack);
+      out.traits = cmp48NormTraits(out.traits);
+      out.bonusActions = Array.isArray(out.bonusActions) ? out.bonusActions : [];
+      out.reactions = (Array.isArray(out.reactions) ? out.reactions : []).map(r => typeof r === 'string' ? cmp48TraitFromText(r) : r);
+      if(!c.speed && !['steed','primal','drake','wildfire','defender','homunculus'].includes(c.ruleKind)) out.speed = cmp48SpeedText(c);
+      // old v17 Otherworldly Steed: its once-per-Long-Rest Bonus Action lives inside the traits text
+      if(!c.ruleKind && /otherworldly steed/i.test(String(c.species||'') + ' ' + String(c.name||'')) && !out.bonusActions.length){
+        const tt = typeof c.traits === 'string' ? c.traits : '';
+        const L = (String(c.hd||'').match(/^(\d+)d10/) || [])[1] || Math.max(2, (+c.ac||12) - 10);
+        const sp = /fiend/i.test(c.creatureType||c.species||'') ? 'Fiend' : /fey/i.test(c.creatureType||c.species||'') ? 'Fey' : 'Celestial';
+        if(/Healing Touch/i.test(tt) || sp==='Celestial') out.bonusActions = [{ id:'steed_ba', name:'Healing Touch', limit:'1/Long Rest', heal:'2d8+' + L, text:'The steed touches a creature within 5 feet, restoring 2d8 + ' + L + ' Hit Points.' }];
+        else if(sp==='Fey') out.bonusActions = [{ id:'steed_ba', name:'Fey Step', limit:'1/Long Rest', text:'The steed teleports up to 60 feet along with its rider to an unoccupied space it can see.' }];
+        else out.bonusActions = [{ id:'steed_ba', name:'Fell Glare', limit:'1/Long Rest', saveDC:cmp46OwnerSpellDC(ch), saveAb:'Wisdom', text:'One creature within 60 feet makes a Wisdom saving throw (DC ' + cmp46OwnerSpellDC(ch) + ') or is Frightened of the steed until the end of your next turn.' }];
+        out._oldSteed = { slot: +L, sp };
+      }
+    }catch(e){ console.warn('cmp48 normalize', e); }
+    return out;
+  };
+}
+
+/* ---------- helpers ---------- */
+function cmp48RankIndex(b, ranks){ let i = 0; ranks.forEach((r, k) => { if((+b.xp || 0) >= (+r.xp || 0)) i = k; }); return i; }
+function cmp48IsSteed(c){ return c.ruleKind === 'steed' || (!c.ruleKind && /otherworldly steed/i.test(String(c.species||'') + ' ' + String(c.name||''))); }
+function cmp48KindLabel(c){
+  const M = { steed:'Otherworldly Steed', gsteed:'Greater Steed', familiar:'Familiar', primal:'Primal Companion', drake:'Drake Companion', wildfire:'Wildfire Spirit', defender:'Steel Defender', homunculus:'Homunculus Servant', summon:'Summoned Creature', custom:'Custom Companion' };
+  if(c.ruleKind) return M[c.ruleKind] || 'Companion';
+  return (CMP_TYPES[c.type] || 'Companion') + ' (added in an earlier version)';
+}
+function cmp48I(kind, label, i, extra){
+  return '<button type="button" class="ibtn sm cmp48-i" data-a="cmp48info" data-kind="' + esc(kind) + '"' + (i!=null?' data-i="' + i + '"':'') + (extra?' data-v="' + esc(extra) + '"':'') + ' aria-label="What is ' + esc(label) + '?">i</button>';
+}
+function cmp48TapAttrs(kind, i, label, extra){
+  return ' data-a="cmp48info" data-kind="' + esc(kind) + '"' + (i!=null?' data-i="' + i + '"':'') + (extra?' data-v="' + esc(extra) + '"':'') + ' role="button" tabindex="0" aria-label="' + esc(label) + ' — tap for details"';
+}
+function cmp48EscDC(ch){ return cmp46OwnerSpellDC(ch); }
+function cmp48Calc(total, parts, note){ try{ return isCalc(total, parts, note); }catch(e){ return '<p><b>' + esc(total) + '</b></p>'; } }
+function cmp48Gloss(n){ try{ return isG(n); }catch(e){ return ''; } }
+
+const CMP48_SKILL_USE = (typeof PV_SKILL_USE !== 'undefined') ? PV_SKILL_USE : {};
+const CMP48_AB_TEXT = {
+  str:'Strength measures physical power. It is used for Athletics, lifting, pushing, and breaking things.',
+  dex:'Dexterity measures agility and reflexes. It is used for Acrobatics, Stealth, Sleight of Hand, Initiative, and Armor Class for many creatures.',
+  con:'Constitution measures endurance and health. It is used for resisting poison, disease, and exhaustion.',
+  int:'Intelligence measures reasoning and memory. It is used for Arcana, History, Investigation, Nature, and Religion.',
+  wis:'Wisdom measures awareness and intuition. It is used for Animal Handling, Insight, Medicine, Perception, and Survival.',
+  cha:'Charisma measures force of personality. It is used for Deception, Intimidation, Performance, and Persuasion.'
+};
+const CMP48_COND_TEXT = {
+  Blinded:"Can't see and automatically fails checks that need sight. Attack rolls against it have Advantage, and its own attack rolls have Disadvantage.",
+  Charmed:"Can't attack the charmer or target the charmer with damaging abilities or magical effects. The charmer has Advantage on social checks against it.",
+  Deafened:"Can't hear and automatically fails checks that need hearing.",
+  Exhaustion:'Each level of Exhaustion gives −2 to every d20 Test and −5 feet of Speed. Level 6 is death. A Long Rest removes 1 level.',
+  Frightened:'Has Disadvantage on ability checks and attack rolls while the source of fear is in sight, and can\'t willingly move closer to it.',
+  Grappled:'Speed is 0. Attack rolls have Disadvantage against anyone other than the grappler. Ends if the grappler is Incapacitated or the creature is moved out of reach.',
+  Incapacitated:"Can't take any action, Bonus Action, or Reaction, can't speak, and loses Concentration. Its Initiative has Disadvantage.",
+  Invisible:"Can't be seen without special senses, and isn't affected by effects that need a target to be seen. Attack rolls against it have Disadvantage, and its attacks have Advantage.",
+  Paralyzed:'Incapacitated, Speed 0, and automatically fails Strength and Dexterity saves. Attacks against it have Advantage, and hits from within 5 feet are Critical Hits.',
+  Petrified:'Turned to stone: Incapacitated, weight multiplied by 10, unaware of surroundings. Resistant to all damage and Immune to Poisoned. Attacks against it have Advantage.',
+  Poisoned:'Has Disadvantage on attack rolls and ability checks.',
+  Prone:'Can only crawl. Attack rolls have Disadvantage. Attacks from within 5 feet have Advantage; other attacks against it have Disadvantage.',
+  Restrained:'Speed 0. Attack rolls have Disadvantage, and attacks against it have Advantage. Dexterity saves have Disadvantage.',
+  Stunned:'Incapacitated and can\'t move, and speaks only falteringly. Automatically fails Strength and Dexterity saves. Attacks against it have Advantage.',
+  Unconscious:'Incapacitated, drops held items, and falls Prone. Speed 0, unaware, automatically fails Strength and Dexterity saves. Hits from within 5 feet are Critical Hits.'
+};
+
+/* ---------- descriptions (own words, 2024 mechanics) ---------- */
+function cmp48AttackText(ch, c, a){
+  const n = a.name || '';
+  if(/otherworldly slam/i.test(n)) return 'The steed strikes a creature within 5 feet. It attacks with ' + esc(ch.name) + '\'s spell attack modifier, and its damage grows with the spell slot level used to summon it. The damage type follows the steed\'s spirit: Radiant for Celestial, Psychic for Fey, Necrotic for Fiend.';
+  if(/beast's strike/i.test(n)) return 'The primal beast attacks a creature within 5 feet, using ' + esc(ch.name) + '\'s spell attack modifier. Its damage bonus is 2 plus ' + esc(ch.name) + '\'s Proficiency Bonus.';
+  if(/^bite$/i.test(n) && c.ruleKind === 'drake') return 'The drake bites a target within 5 feet. Its attack and damage both add ' + esc(ch.name) + '\'s Proficiency Bonus, and from Ranger level 7 the bite deals an extra 1d6 damage of its essence type.';
+  if(/flame seed/i.test(n)) return 'The spirit hurls a seed of fire at a target within 60 feet as a ranged attack, using ' + esc(ch.name) + '\'s spell attack modifier.';
+  if(/force-empowered rend/i.test(n)) return 'The defender slashes a target within 5 feet with a force-charged limb, using ' + esc(ch.name) + '\'s spell attack modifier.';
+  if(/force strike/i.test(n)) return 'The homunculus fires a bolt of force at a target within 30 feet, using ' + esc(ch.name) + '\'s spell attack modifier.';
+  if(/strike$/i.test(n) && c.ruleKind === 'summon') return 'The summoned creature attacks with ' + esc(ch.name) + '\'s spell attack modifier. How many attacks it makes grows with the spell slot level.';
+  if(c.type === 'familiar' || c.ruleKind === 'familiar') return 'A familiar normally can\'t take the Attack action. It can still use this attack if a feature or your DM allows it. Familiars can take other actions such as Help.';
+  if(!c.ruleKind || c.ruleKind === 'custom') return 'A custom attack entered for this companion. The numbers shown are the ones saved on the companion.';
+  return 'An attack made by this companion.';
+}
+const CMP48_TRAIT_TEXT = {
+  'Life Bond':'When you regain Hit Points from a spell of level 1 or higher, the steed also regains the same number of Hit Points if it is within 5 feet of you.',
+  'Otherworldly Mount':'The steed acts on your turn and follows your commands. While you ride it as a controlled mount it can Dash, Disengage, or Dodge. It vanishes if it drops to 0 Hit Points or you die, and casting Find Steed again can bring back the same steed.',
+  'Primal Bond':'Add your Proficiency Bonus to any ability check or saving throw the beast makes.',
+  'Flyby':'The creature does not provoke Opportunity Attacks when it flies out of an enemy\'s reach.',
+  'Amphibious':'The creature can breathe both air and water.',
+  'Charge':'If the beast moves at least 20 feet straight toward a target and then hits it with a strike on the same turn, the target takes an extra 1d6 damage and, if Large or smaller, makes a Strength save or is knocked Prone.',
+  'Keen Hearing and Sight':'The owl has Advantage on Wisdom (Perception) checks that rely on hearing or sight.',
+  'Keen Sight':'Has Advantage on Wisdom (Perception) checks that rely on sight.',
+  'Keen Hearing and Smell':'Has Advantage on Wisdom (Perception) checks that rely on hearing or smell.',
+  'Jumper':'Uses its Dexterity, rather than Strength, to work out how far it can jump.',
+  'Echolocation':'The bat can\'t use its Blindsight while it is Deafened.',
+  'Mimicry':'Can copy simple sounds it has heard, such as a voice or an animal call. A listener who hears it can tell it is a mimicry with a Wisdom (Insight) check.',
+  'Spider Climb':'Can climb difficult surfaces, including upside down on ceilings, without needing an ability check.',
+  'Web Walker':'Ignores movement restrictions caused by webbing.',
+  'Standing Leap':'Its long jump is up to 10 feet and its high jump up to 5 feet, with or without a running start.',
+  'Water Breathing':'Can breathe only underwater.',
+  'Agile':'Can take the Disengage action as a Bonus Action.',
+  'Magic Resistance':'Has Advantage on saving throws against spells and other magical effects.',
+  'Shape-Shift':'Can change into another small animal form as a Bonus Action.',
+  'Invisibility':'Can turn Invisible until it attacks, casts a spell, or its Concentration ends.',
+  'Pack Tactics':'Has Advantage on an attack roll against a creature if at least one ally is within 5 feet of the target and the ally isn\'t Incapacitated.',
+  'Beast of Burden':'Counts as one size larger when working out how much it can carry.',
+  'Celestial Steed':'Understands Celestial, Common, Elvish, and Sylvan, and shares a telepathic bond with its rider.'
+};
+function cmp48TraitText(t){
+  const base = String(t.name||'').replace(/\s*\(.*\)$/, '');
+  if(/^Draconic Essence/i.test(t.name||'')) return 'The drake is Immune to damage of its essence type, and it channels that energy into its Bite and Infused Strikes.';
+  return CMP48_TRAIT_TEXT[base] || t.text || 'A trait of this companion.';
+}
+
+/* ---------- the detail sheet ---------- */
+let CMP48_CUR = null;
+function cmp48El(){ let e = document.getElementById('cmp48d'); if(!e){ e = document.createElement('div'); e.id = 'cmp48d'; document.body.appendChild(e); } return e; }
+function cmp48Close(){ const e = document.getElementById('cmp48d'); if(e){ e.className = ''; e.innerHTML = ''; } CMP48_CUR = null; }
+ACT.cmp48close = () => cmp48Close();
+
+function cmp48Head(c, der, sub){
+  return '<div class="cmp48-hero"><div class="cmp48-hero-av">' + cmp46AvatarHTML(c, 'md') + '</div>'
+    + '<div class="cmp48-hero-meta"><b>' + esc(c.name || 'Companion') + '</b><small>' + esc(der.size) + ' ' + esc(der.creatureType) + (der.appearance ? ' · ' + esc(der.appearance) : '') + '</small>'
+    + '<small class="mut">' + esc(cmp48KindLabel(c)) + (sub ? ' · ' + esc(sub) : '') + '</small></div></div>';
+}
+function cmp48Tags(tags){ return '<div class="atkd-tags">' + tags.filter(Boolean).map(t => '<span class="atkd-tag' + (t[1] ? ' ' + t[1] : '') + '">' + esc(t[0]) + '</span>').join('') + '</div>'; }
+function cmp48Grid(cells){ return '<div class="atkd-grid">' + cells.filter(Boolean).map(x => '<div><span>' + esc(x[0]) + '</span><b>' + esc(x[1]) + '</b></div>').join('') + '</div>'; }
+
+function cmp48AttackUsesSpell(ch, c, a){
+  const b = +a.bonus || 0;
+  if(a.bonus == null) return false;
+  if(cmp48IsSteed(c) || ['primal','drake','wildfire','defender','homunculus','summon'].includes(c.ruleKind)) return b === cmp46OwnerSpellAtk(ch) || c.ruleKind === 'drake';
+  return false;
+}
+function cmp48DmgParts(ch, c, a){
+  const d = String(a.dice || '1');
+  const m = d.match(/^(\d*d\d+)\s*([+\-−]\s*\d+)?$/i);
+  const die = m ? m[1] : d;
+  const mod = m && m[2] ? parseInt(m[2].replace(/\s|−/g, x => x === '−' ? '-' : ''), 10) : 0;
+  const parts = [];
+  if(cmp48IsSteed(c) && /slam/i.test(a.name)){
+    const sl = Math.max(2, +c.slotLevel || (der48Slot(c)) || 2);
+    parts.push(['damage die', die]); parts.push(['spell slot level ' + sl, mod]);
+    return { die, mod, parts, text: d + (a.type ? ' ' + a.type : '') + ' = ' + die + ' + spell slot level ' + sl };
+  }
+  parts.push(['damage die', die]);
+  if(mod) parts.push([c.ruleKind === 'primal' ? '2 + ' + ch.name + '\'s Proficiency Bonus' : (c.ruleKind === 'drake' || c.ruleKind === 'wildfire' || c.ruleKind === 'defender' || c.ruleKind === 'homunculus') ? ch.name + '\'s Proficiency Bonus (or saved bonus)' : 'damage bonus', mod]);
+  return { die, mod, parts, text: d + (a.type ? ' ' + a.type : '') + ' = ' + die + (mod ? ' ' + sgn(mod) + ' bonus' : '') };
+}
+function der48Slot(c){ const m = String(c.hd||'').match(/^(\d+)d10/); return m ? +m[1] : 0; }
+
+function cmp48AttackHTML(ch, c, der, i){
+  const a = der.attacks[i]; if(!a) return null;
+  const ranged = /\b([1-9]\d+)\s*feet/.test(a.reach || '') && !/^5 feet/.test(a.reach || '');
+  const spell = cmp48AttackUsesSpell(ch, c, a);
+  const bonus = a.bonus == null ? null : (+a.bonus || 0);
+  const dp = cmp48DmgParts(ch, c, a);
+  let h = '<div class="atkd cmp48-atkd">' + cmp48Head(c, der, 'Attack');
+  h += '<section class="atkd-sum">' + cmp48Tags([[ranged ? 'Ranged Attack' : 'Melee Attack', 'atype'], a.reach ? [(/\d/.test(a.reach) && ranged ? 'Range ' : 'Reach ') + a.reach] : ['Reach 5 feet'], a.type ? [a.type + ' damage', 'dmg'] : null, spell ? ['Uses ' + ch.name + '\'s spell attack'] : null]);
+  h += cmp48Grid([['Attack bonus', bonus == null ? 'Saving throw' : sgn(bonus) + ' to hit'], ['Damage', String(a.dice) + (a.type ? ' ' + a.type : '')], [ranged ? 'Range' : 'Reach', a.reach || '5 feet'], a.extra ? ['Extra damage', a.extra] : null]);
+  if(bonus != null){
+    let note;
+    if(cmp48IsSteed(c) || ['primal','wildfire','defender','homunculus','summon'].includes(c.ruleKind)){
+      const sa = cmp46OwnerSpellAtk(ch);
+      note = cmp48Calc(sgn(bonus) + ' to hit', [[ch.name + '\'s spell attack modifier', sa], bonus - sa ? ['other (saved on this companion)', bonus - sa] : null], 'This companion uses its owner\'s spell attack modifier, so it rises when ' + esc(ch.name) + '\'s Proficiency Bonus or spellcasting ability goes up.');
+    } else if(c.ruleKind === 'drake'){
+      const pb = profBonus(ch);
+      note = cmp48Calc(sgn(bonus) + ' to hit', [['base', 3], [ch.name + '\'s Proficiency Bonus', pb], bonus - 3 - pb ? ['other', bonus - 3 - pb] : null]);
+    } else {
+      note = cmp48Calc(sgn(bonus) + ' to hit', [['attack bonus saved on this companion', bonus]], 'Roll a d20 and add ' + sgn(bonus) + '. If the total meets or beats the target\'s Armor Class, it hits.');
+    }
+    h += note;
+  }
+  h += '<p class="atkd-note">Damage: ' + esc(dp.text) + '.</p>';
+  h += '</section>';
+  h += '<section class="atkd-sec"><h4>What it does</h4><p class="atkd-sp">' + cmp48AttackText(ch, c, a) + '</p>' + (a.note ? '<p class="atkd-sp"><b>Note:</b> ' + esc(a.note) + '</p>' : '') + '</section>';
+  if(c.type === 'familiar' || c.ruleKind === 'familiar') h += '<section class="atkd-sec"><h4>Familiar rule</h4><p class="atkd-sp">A familiar can\'t attack unless a feature says otherwise. It shares your Initiative and acts on its own turn, and it can take the Help action.</p></section>';
+  h += '<div class="atkd-foot"><div class="atkd-acts' + (bonus == null ? ' one' : '') + '">' + (bonus != null ? '<button type="button" class="btn pri" data-a="cmp48rollatk" data-i="' + i + '">⚔ Roll Attack</button>' : '') + '<button type="button" class="btn" data-a="cmp48rolldmg" data-i="' + i + '">🎲 Roll Damage</button></div><p class="atkd-note ctr">Roll Attack rolls only the d20 to hit. If it hits, tap Roll Damage.</p></div></div>';
+  return { title: a.name, html: h };
+}
+function cmp48BAHTML(ch, c, der, i){
+  const b = der.bonusActions[i]; if(!b) return null;
+  const used = !!(c.baUsed && c.baUsed[b.id || b.name]);
+  const isOnce = /1\/Long Rest|1\/Day/i.test(b.limit || '');
+  const perDay = (String(b.limit||'').match(/^(\d+)\/Day/) || [])[1];
+  let h = '<div class="atkd rsd cmp48-atkd">' + cmp48Head(c, der, 'Bonus Action');
+  h += '<section class="atkd-sum rsd-sum">';
+  if(isOnce){
+    const max = perDay ? +perDay : 1;
+    const rem = used ? 0 : max;
+    h += '<div class="rsd-count"><b class="rsd-rem">' + rem + '</b><span class="rsd-max"> / ' + max + ' ' + (max === 1 ? 'use' : 'uses') + '</span><span class="rsd-left">left</span></div><div class="rsd-pips" aria-hidden="true">' + Array.from({length:max}, (_, k) => '<i class="' + (k < rem ? 'on' : '') + '"></i>').join('') + '</div>';
+  }
+  h += cmp48Tags([[/Action\)/.test(b.limit||'') ? 'Action' : 'Bonus Action', 'atype'], b.limit ? [b.limit] : null]);
+  h += cmp48Grid([['Action', /Action\)/.test(b.limit||'') ? 'Action' : 'Bonus Action'], ['Recharges on', /Long Rest/i.test(b.limit||'') ? 'Long Rest' : /Day/i.test(b.limit||'') ? 'Long Rest (daily)' : 'At will'], b.saveDC ? [b.saveAb + ' Save DC', String(b.saveDC)] : null, b.heal ? ['Healing', b.heal + ' Hit Points'] : null]);
+  if(b.saveDC) h += cmp48Calc('DC ' + b.saveDC, [['base', 8], [ch.name + '\'s spellcasting', cmp48EscDC(ch) - 8 - profBonus(ch)], ['Proficiency Bonus', profBonus(ch)]], 'Equals ' + esc(ch.name) + '\'s Spell Save DC.');
+  if(b.heal){
+    const m = String(b.heal).match(/^(\d*d\d+)\+(\d+)$/);
+    if(m) h += cmp48Calc(b.heal + ' Hit Points', [['healing dice', m[1]], [cmp48IsSteed(c) ? 'spell slot level ' + m[2] : 'bonus', +m[2]]]);
+  }
+  h += '</section>';
+  let txt = b.text || '';
+  if(/healing touch/i.test(b.name)) txt = 'As a Bonus Action, the Celestial steed touches a creature within 5 feet and restores Hit Points equal to 2d8 + the spell slot level used to summon it. It can do this once, and regains the use after a Long Rest.';
+  if(/fey step/i.test(b.name)) txt = 'As a Bonus Action, the Fey steed teleports up to 60 feet to an unoccupied space it can see, carrying its rider along. It can do this once, and regains the use after a Long Rest.';
+  if(/fell glare/i.test(b.name)) txt = 'As a Bonus Action, the Fiend steed glares at one creature it can see within 60 feet. The target makes a Wisdom saving throw against your Spell Save DC or becomes Frightened of the steed until the end of your next turn. Once used, it recharges on a Long Rest.';
+  if(/fiery teleportation/i.test(b.name)) txt = 'The spirit teleports up to 15 feet, bringing willing creatures of your choice within 5 feet of it. Each creature within 5 feet of the space it left makes a Dexterity save or takes Fire damage.';
+  if(/^repair$/i.test(b.name)) txt = 'The defender repairs itself or a construct or object within 5 feet, restoring Hit Points. It can do this a limited number of times per day.';
+  h += '<section class="atkd-sec"><h4>What it does</h4><p class="atkd-sp">' + esc(txt) + '</p></section>';
+  const btns = '<button type="button" class="btn pri" data-a="cmp48use" data-i="' + i + '"' + (isOnce && used ? ' disabled' : '') + '>' + (b.heal ? '✚ Use &amp; Roll Healing' : 'Use') + '</button>' + (isOnce && used ? '<button type="button" class="btn" data-a="cmp48restore" data-i="' + i + '">Restore use</button>' : '');
+  h += '<div class="atkd-foot rsd-foot"><div class="atkd-acts' + (isOnce && used ? '' : ' one') + '">' + btns + '</div><p class="atkd-note ctr">' + (isOnce ? (used ? 'Already used. A Long Rest for this companion restores it.' : 'Ready to use.') : 'Can be used freely.') + '</p></div></div>';
+  return { title: b.name, html: h };
+}
+function cmp48SimpleHTML(ch, c, der, title, sub, tags, grid, body, calc, gloss){
+  let h = '<div class="atkd cmp48-atkd">' + cmp48Head(c, der, sub);
+  h += '<section class="atkd-sum">' + cmp48Tags(tags || []) + (grid && grid.length ? cmp48Grid(grid) : '') + (calc || '') + '</section>';
+  h += '<section class="atkd-sec"><h4>What it means</h4>' + body + '</section>' + (gloss || '');
+  h += '<div class="atkd-foot"><div class="atkd-acts one"><button type="button" class="btn" data-a="cmp48close">‹ Back to ' + esc(c.name || 'companion') + '</button></div></div></div>';
+  return { title, html: h };
+}
+function cmp48RollFoot(h, label, kind, v){
+  return h.replace(/<div class="atkd-foot">[\s\S]*$/, '<div class="atkd-foot"><div class="atkd-acts one"><button type="button" class="btn pri" data-a="cmp46roll" data-id="' + esc(CMP48_CUR.id) + '" data-k="' + kind + '"' + (v ? ' data-v="' + esc(v) + '"' : '') + '>' + label + '</button></div><p class="atkd-note ctr">Rolls a d20 and adds the bonus shown above.</p></div></div>');
+}
+function cmp48SkillVal(ch, c, der, sk){
+  const pair = CMP46_SKILLS.find(x => x[0] === sk); const ab = pair ? pair[1] : 'wis';
+  const bm = cmpMod(+der.ab[ab] || 10);
+  const has = der.skills && der.skills[sk] !== undefined;
+  const val = has ? +der.skills[sk] : (c.ruleKind === 'primal' ? bm + profBonus(ch) : bm);
+  return { ab, bm, has, val };
+}
+function cmp48SaveVal(ch, c, der, k){
+  const bm = cmpMod(+der.ab[k] || 10);
+  const ex = der.saves && der.saves[k] !== undefined;
+  const val = ex ? +der.saves[k] : (c.ruleKind === 'primal' ? bm + profBonus(ch) : bm);
+  return { bm, ex, val };
+}
+function cmp48Passive(der, sk){
+  const pair = CMP46_SKILLS.find(x => x[0] === sk);
+  const bm = cmpMod(+der.ab[pair ? pair[1] : 'wis'] || 10);
+  return der.skills && der.skills[sk] !== undefined ? +der.skills[sk] : bm;
+}
+
+function cmp48Build(ch, c, kind, i, v){
+  const der = cmp46Derived(ch, c);
+  const pb = profBonus(ch);
+  if(kind === 'atk') return cmp48AttackHTML(ch, c, der, i);
+  if(kind === 'ba') return cmp48BAHTML(ch, c, der, i);
+  if(kind === 'reaction'){
+    const r = der.reactions[i]; if(!r) return null;
+    let t = r.text || '';
+    if(/infused strikes/i.test(r.name)) t = 'When another creature the drake can see within 30 feet hits with a weapon attack, the drake can use its Reaction to add 1d6 damage of its essence type to that hit.';
+    if(/deflect attack/i.test(r.name)) t = 'When a creature the defender can see attacks a target other than the defender within 5 feet of it, the defender can use its Reaction to give that attack roll Disadvantage.';
+    if(/channel magic/i.test(r.name)) t = 'When you cast a spell with a range of Touch, the homunculus can use its Reaction to deliver the spell, as long as it is within 120 feet of you.';
+    return cmp48SimpleHTML(ch, c, der, r.name, 'Reaction', [['Reaction', 'atype']], [['Action', 'Reaction']], '<p class="atkd-sp">' + esc(t) + '</p><p class="atkd-note">A Reaction is taken in response to a trigger, and each creature gets one per round.</p>');
+  }
+  if(kind === 'trait'){
+    const t = der.traits[i]; if(!t) return null;
+    return cmp48SimpleHTML(ch, c, der, t.name, 'Trait', [['Trait']], [], '<p class="atkd-sp">' + esc(cmp48TraitText(t)) + '</p>' + (t.text && !CMP48_TRAIT_TEXT[String(t.name||'').replace(/\s*\(.*\)$/, '')] && !/^Draconic Essence/i.test(t.name||'') && lc(t.text).replace(/[^a-z0-9]/g,'') !== lc(cmp48TraitText(t)).replace(/[^a-z0-9]/g,'') ? '<p class="atkd-note">Saved text: ' + esc(t.text) + '</p>' : ''));
+  }
+  if(kind === 'ac'){
+    let calc, body = '<p class="atkd-sp">How hard ' + esc(c.name) + ' is to hit. An attack hits if its total equals or beats this Armor Class.</p>';
+    if(cmp48IsSteed(c)){ const sl = Math.max(2, +c.slotLevel || der48Slot(c) || 2); calc = cmp48Calc('Armor Class ' + der.ac, [['base', 10], ['spell slot level ' + sl, der.ac - 10]]); }
+    else if(c.ruleKind === 'primal') calc = cmp48Calc('Armor Class ' + der.ac, [['base', 13], [ch.name + '\'s Proficiency Bonus', pb], der.ac - 13 - pb ? ['other', der.ac - 13 - pb] : null]);
+    else if(c.ruleKind === 'drake') calc = cmp48Calc('Armor Class ' + der.ac, [['base', 14], [ch.name + '\'s Proficiency Bonus', pb], der.ac - 14 - pb ? ['other', der.ac - 14 - pb] : null]);
+    else if(c.ruleKind === 'summon'){ const sl = Math.max(2, +c.slotLevel || 2); calc = cmp48Calc('Armor Class ' + der.ac, [['base', 11], ['spell slot level ' + sl, der.ac - 11]]); }
+    else calc = cmp48Calc('Armor Class ' + der.ac, [['Armor Class saved on this companion', der.ac]], der.acNote || '');
+    return cmp48SimpleHTML(ch, c, der, 'Armor Class', 'Defense', [['Armor Class']], [['Armor Class', String(der.ac)]], body, calc, cmp48Gloss('Armor Class'));
+  }
+  if(kind === 'hp'){
+    const temp = Math.max(0, +c.tempHp || +c.temp || 0);
+    let calc;
+    if(cmp48IsSteed(c)){ const sl = Math.max(2, +c.slotLevel || der48Slot(c) || 2); calc = cmp48Calc('Hit Points ' + der.hpMax, [['base', 5], ['10 × spell slot level ' + sl, 10 * sl], der.hpMax - 5 - 10 * sl ? ['bond or other', der.hpMax - 5 - 10 * sl] : null]); }
+    else if(der.hpNote) calc = cmp48Calc('Hit Points ' + der.hpMax, [[der.hpNote, der.hpMax]]);
+    else calc = cmp48Calc('Hit Points ' + der.hpMax, [['maximum saved on this companion', der.hpMax]]);
+    const body = '<p class="atkd-sp">How much damage ' + esc(c.name) + ' can take before it drops. Current Hit Points: <b>' + Math.max(0, +c.hp || 0) + ' / ' + der.hpMax + '</b>.' + (temp ? ' Temporary Hit Points: <b>' + temp + '</b> (lost first and don\'t stack).' : ' No Temporary Hit Points right now.') + '</p>'
+      + (c.hd ? '<p class="atkd-sp"><b>Hit Point Dice:</b> ' + esc(c.hd) + '.</p>' : '')
+      + (cmp48IsSteed(c) ? '<p class="atkd-note">An Otherworldly Steed disappears when it drops to 0 Hit Points. Casting Find Steed again can bring back the same steed.</p>' : '');
+    return cmp48SimpleHTML(ch, c, der, 'Hit Points', 'Health', [['Hit Points'], temp ? ['Temporary Hit Points ' + temp] : null], [['Current', String(Math.max(0, +c.hp || 0))], ['Maximum', String(der.hpMax)], ['Temporary', String(temp)]], body, calc, cmp48Gloss('Hit Points'));
+  }
+  if(kind === 'init'){
+    const m = cmpMod(der.ab.dex || 10);
+    const r = cmp48SimpleHTML(ch, c, der, 'Initiative', 'Who acts first', [['Dexterity check']], [['Initiative', sgn(m)]], '<p class="atkd-sp">When a fight starts, Initiative decides who acts first. It is a Dexterity check.' + (cmp48IsSteed(c) ? ' A controlled steed shares its rider\'s Initiative count and acts on your turn.' : (c.type === 'familiar' ? ' A familiar shares your Initiative count but takes its own turn.' : '')) + '</p>', cmp48Calc(sgn(m), [['Dexterity modifier (Dexterity ' + (der.ab.dex || 10) + ')', m]]), cmp48Gloss('Initiative'));
+    r.html = cmp48RollFoot(r.html, '🎲 Roll Initiative', 'init');
+    return r;
+  }
+  if(kind === 'speed'){
+    return cmp48SimpleHTML(ch, c, der, 'Speed', 'Movement', [['Speed']], [['Speed', der.speed]], '<p class="atkd-sp">How far ' + esc(c.name) + ' can move on its turn. ' + (cmp48IsSteed(c) ? 'The steed\'s Speed is 60 feet, and it gains a Fly Speed of 60 feet when summoned with a level 4 or higher spell slot.' : 'Each movement type listed can be used on its turn.') + '</p>', '', cmp48Gloss('Speed'));
+  }
+  if(kind === 'pb'){
+    return cmp48SimpleHTML(ch, c, der, 'Proficiency Bonus', 'Borrowed from ' + ch.name, [['Proficiency Bonus']], [['Proficiency Bonus', sgn(pb)]], '<p class="atkd-sp">A companion uses its owner\'s Proficiency Bonus wherever its rules add one, such as the primal beast\'s Armor Class, saves, and damage. ' + esc(ch.name) + '\'s Proficiency Bonus is ' + sgn(pb) + '.</p>', cmp48Calc(sgn(pb), [['for ' + ch.name + '\'s level ' + totalLevel(ch), pb]], 'Levels 1–4: +2 · 5–8: +3 · 9–12: +4 · 13–16: +5 · 17–20: +6'), cmp48Gloss('Proficiency'));
+  }
+  if(kind === 'spellatk'){
+    const sa = cmp46OwnerSpellAtk(ch);
+    return cmp48SimpleHTML(ch, c, der, 'Spell Attack Modifier', 'From ' + ch.name, [['Spell attack']], [['Spell attack', sgn(sa)]], '<p class="atkd-sp">The bonus added to the d20 when ' + esc(ch.name) + ' makes a spell attack. This companion uses the same bonus for its attacks.</p>', cmp48Calc(sgn(sa), [[ch.name + '\'s spell attack modifier', sa]]));
+  }
+  if(kind === 'senses' || kind === 'pp'){
+    const m = String(der.senses || '').match(/Passive Perception (\d+)/);
+    const pp = m ? +m[1] : 10 + cmp48Passive(der, 'Perception');
+    const body = '<p class="atkd-sp">' + esc(der.senses || '—') + '</p><p class="atkd-note">Darkvision lets a creature see in darkness as if it were dim light. Blindsight lets it sense its surroundings without sight. Passive Perception is what it notices without actively looking.</p>';
+    return cmp48SimpleHTML(ch, c, der, kind === 'pp' ? 'Passive Perception' : 'Senses', 'Senses', [['Senses']], [['Passive Perception', String(pp)]], body, cmp48Calc(pp, [['base', 10], ['Perception bonus', pp - 10]]), cmp48Gloss('Passive Perception'));
+  }
+  if(kind === 'imm'){
+    return cmp48SimpleHTML(ch, c, der, 'Immunities', 'Defenses', [['Immunities']], [], '<p class="atkd-sp">' + esc(der.immunities) + '</p><p class="atkd-note">Immune to a damage type means it takes no damage of that type. Immune to a condition means it can\'t be affected by that condition.</p>');
+  }
+  if(kind === 'lang'){
+    return cmp48SimpleHTML(ch, c, der, 'Languages', 'Communication', [['Languages']], [], '<p class="atkd-sp">' + esc(der.languages || '—') + '</p>' + (/telepath/i.test(der.languages || '') ? '<p class="atkd-note">Telepathy lets it share thoughts with the linked creature within the listed distance, without speaking.</p>' : ''));
+  }
+  if(kind === 'cond'){
+    const on = Array.isArray(c.conditions) && c.conditions.includes(v);
+    return cmp48SimpleHTML(ch, c, der, v, 'Condition', [['Condition'], [on ? 'Active on ' + c.name : 'Not active']], [], '<p class="atkd-sp">' + esc(CMP48_COND_TEXT[v] || '') + '</p><p class="atkd-note">Tap the condition\'s name on the Play tab to turn it on or off for ' + esc(c.name) + '.</p>', '', cmp48Gloss('Condition'));
+  }
+  if(kind === 'conds'){
+    return cmp48SimpleHTML(ch, c, der, 'Conditions', 'Rules', [['Conditions']], [], '<p class="atkd-sp">Conditions describe a state that changes what a creature can do, such as Prone or Poisoned. Tap the ⓘ next to any condition to read what it does.</p>', '', cmp48Gloss('Condition'));
+  }
+  if(kind === 'ab'){
+    const sc = +der.ab[v] || 10, m = cmpMod(sc);
+    const r = cmp48SimpleHTML(ch, c, der, CMP46_AB_FULL[v], 'Ability score', [['Ability']], [['Score', String(sc)], ['Modifier', sgn(m)]], '<p class="atkd-sp">' + esc(CMP48_AB_TEXT[v]) + '</p>', cmp48Calc(sgn(m), [['(' + sc + ' − 10) ÷ 2, rounded down', m]]), cmp48Gloss('Ability Score and Modifier'));
+    r.html = cmp48RollFoot(r.html, '🎲 Roll ' + CMP46_AB_FULL[v] + ' Check', 'ab', v);
+    return r;
+  }
+  if(kind === 'save'){
+    const s = cmp48SaveVal(ch, c, der, v);
+    const parts = [[CMP46_AB_FULL[v] + ' modifier', s.bm]];
+    if(c.ruleKind === 'primal' && !s.ex) parts.push([ch.name + '\'s Proficiency Bonus (Primal Bond)', pb]);
+    const rest = s.val - s.bm - (c.ruleKind === 'primal' && !s.ex ? pb : 0);
+    if(rest) parts.push([s.ex ? 'saved saving throw bonus' : 'other', rest]);
+    const r = cmp48SimpleHTML(ch, c, der, CMP46_AB_FULL[v] + ' Saving Throw', 'Saving throw', [['Saving throw']], [['Bonus', sgn(s.val)]], '<p class="atkd-sp">A saving throw is a roll to resist something harmful, like a spell or poison. Roll a d20 and add <b>' + sgn(s.val) + '</b>; meet or beat the DC to succeed.</p>', cmp48Calc(sgn(s.val), parts), cmp48Gloss('Saving Throw'));
+    r.html = cmp48RollFoot(r.html, '🎲 Roll Save', 'save', v);
+    return r;
+  }
+  if(kind === 'skill'){
+    const s = cmp48SkillVal(ch, c, der, v);
+    const parts = [[CMP46_AB_FULL[s.ab] + ' modifier', s.bm]];
+    if(c.ruleKind === 'primal' && !s.has) parts.push([ch.name + '\'s Proficiency Bonus (Primal Bond)', pb]);
+    else if(s.has && s.val - s.bm === pb) parts.push(['Proficiency Bonus', pb]);
+    const rest = s.val - parts.reduce((t, p) => t + p[1], 0);
+    if(rest) parts.push([s.has ? 'listed skill bonus (proficient or trained)' : 'other', rest]);
+    const r = cmp48SimpleHTML(ch, c, der, v, 'Skill · ' + CMP46_AB_FULL[s.ab], [['Skill'], [s.has ? 'Proficient' : null]], [['Bonus', sgn(s.val)]], '<p class="atkd-sp">' + esc(CMP48_SKILL_USE[v] ? 'Use it to: ' + CMP48_SKILL_USE[v] : 'Roll a d20 and add the bonus shown.') + ' Roll a d20 and add <b>' + sgn(s.val) + '</b>.</p>', cmp48Calc(sgn(s.val), parts, s.has ? '' : (c.ruleKind === 'primal' ? '' : 'Not proficient: just the ability modifier.')), cmp48Gloss('Skill'));
+    r.html = cmp48RollFoot(r.html, '🎲 Roll ' + v, 'skill', v);
+    return r;
+  }
+  if(kind === 'skills') return cmp48SimpleHTML(ch, c, der, 'Skills', 'Rules', [['Skills']], [], '<p class="atkd-sp">A skill check is a d20 roll plus the ability modifier for that skill, plus a Proficiency Bonus if the creature is trained in it. Tap any skill to see its breakdown.</p>', '', cmp48Gloss('Skill'));
+  if(kind === 'saves') return cmp48SimpleHTML(ch, c, der, 'Saving Throws', 'Rules', [['Saving throws']], [], '<p class="atkd-sp">A saving throw is a d20 roll plus an ability modifier to resist harm. Tap any saving throw to see its breakdown.</p>', '', cmp48Gloss('Saving Throw'));
+  if(kind === 'bond'){
+    const b = c.bond || {}; const ranks = (Array.isArray(b.ranks) && b.ranks.length) ? b.ranks : bondTemplate('generic').ranks; const ri = cmp48RankIndex(b, ranks); const r = ranks[i]; if(!r) return null;
+    const unlocked = i <= ri;
+    return cmp48SimpleHTML(ch, c, der, 'Rank ' + r.n + ': ' + r.name, b.title || 'Bond', [['Bond rank'], [unlocked ? 'Unlocked' : 'Locked']], [['Bond XP needed', String(r.xp || 0)], ['Current Bond XP', String(+b.xp || 0)]], '<p class="atkd-sp">' + esc(r.benefit || '') + '</p><p class="atkd-note">' + (unlocked ? 'This rank is unlocked.' : 'This rank unlocks at ' + r.xp + ' Bond XP.') + ' Bond ranks are a campaign house rule for companions.</p>');
+  }
+  if(kind === 'bondxp'){
+    const b = c.bond || {}; const ranks = (Array.isArray(b.ranks) && b.ranks.length) ? b.ranks : bondTemplate('generic').ranks; const ri = cmp48RankIndex(b, ranks);
+    return cmp48SimpleHTML(ch, c, der, 'Bond', 'Companion bond', [['Bond']], [['Bond XP', String(+b.xp || 0)], ['Current rank', (ranks[ri] ? ranks[ri].n + ': ' + ranks[ri].name : '—')]], '<p class="atkd-sp">Bond XP measures how close this companion is to its owner. Reaching a rank\'s XP unlocks that rank\'s benefit. This is a campaign house rule.</p>');
+  }
+  if(kind === 'spirit'){
+    const sp = c.spiritType || 'Celestial';
+    const t = sp === 'Fey' ? 'A Fey steed deals Psychic damage with Otherworldly Slam and can use Fey Step.' : sp === 'Fiend' ? 'A Fiend steed deals Necrotic damage with Otherworldly Slam and can use Fell Glare.' : 'A Celestial steed deals Radiant damage with Otherworldly Slam and can use Healing Touch.';
+    return cmp48SimpleHTML(ch, c, der, sp + ' Spirit', 'Otherworldly Steed', [[sp]], [], '<p class="atkd-sp">' + t + '</p>');
+  }
+  if(kind === 'slot'){
+    const sl = Math.max(2, +c.slotLevel || 2);
+    return cmp48SimpleHTML(ch, c, der, 'Spell Slot Level ' + sl, 'Summoning', [['Spell slot']], [['Armor Class', String(der.ac)], ['Hit Points', String(der.hpMax)]], '<p class="atkd-sp">The level of the spell slot used to cast Find Steed. The steed\'s Armor Class, Hit Points, Slam damage, and Healing Touch all grow with it, and a level 4 or higher slot gives it a Fly Speed.</p>', cmp48Calc('Hit Points ' + der.hpMax, [['base', 5], ['10 × spell slot level ' + sl, 10 * sl]]));
+  }
+  return null;
+}
+
+function cmp48Render(){
+  const e = cmp48El();
+  if(!CMP48_CUR){ e.className = ''; e.innerHTML = ''; return; }
+  const ch = cur(); const c = cmpFind(CMP48_CUR.id, ch);
+  if(!c){ cmp48Close(); return; }
+  let r = null;
+  try{ r = cmp48Build(ch, c, CMP48_CUR.kind, CMP48_CUR.i, CMP48_CUR.v); }catch(err){ console.error('cmp48 build', err); }
+  if(!r){ cmp48Close(); return; }
+  const sc = e.querySelector('.sh-b'); const top = sc ? sc.scrollTop : 0;
+  e.className = 'open';
+  e.innerHTML = '<div class="cmp48-scrim" data-a="cmp48close"></div><div class="sheet cmp48-sheet" role="dialog" aria-modal="true" aria-label="' + esc(r.title) + ' details"><div class="sh-h"><h2>' + esc(r.title) + '</h2><button type="button" class="ib" data-a="cmp48close" aria-label="Close details">✕</button></div><div class="sh-b">' + r.html + '</div></div>';
+  const sc2 = e.querySelector('.sh-b'); if(sc2) sc2.scrollTop = top;
+  try{ artScan(e); }catch(x){}
+}
+ACT.cmp48info = (el) => {
+  const host = el.closest('.cmp46-sheet');
+  const id = (host && (host.querySelector('[data-a="cmp46tab"]') || {}).dataset || {}).id || el.dataset.id || CMP_OPEN;
+  if(!id) return;
+  CMP48_CUR = { id, kind: el.dataset.kind, i: el.dataset.i != null ? +el.dataset.i : null, v: el.dataset.v || '' };
+  cmp48Render();
+};
+ACT.cmp48rollatk = (el) => { if(!CMP48_CUR) return; ACT.cmp46atk({ dataset:{ id:CMP48_CUR.id, i:el.dataset.i } }); };
+ACT.cmp48rolldmg = (el) => { if(!CMP48_CUR) return; ACT.cmp46dmg({ dataset:{ id:CMP48_CUR.id, i:el.dataset.i } }); };
+ACT.cmp48use = (el) => { if(!CMP48_CUR) return; ACT.cmp46ba({ dataset:{ id:CMP48_CUR.id, i:el.dataset.i } }); cmp48Render(); };
+ACT.cmp48restore = (el) => {
+  if(!CMP48_CUR) return; const c = cmpFind(CMP48_CUR.id); if(!c) return;
+  const b = cmp46Derived(cur(), c).bonusActions[+el.dataset.i]; if(!b) return;
+  c.baUsed = c.baUsed || {}; c.baUsed[b.id || b.name] = false; commit(); cmpOpen(c.id); cmp48Render();
+};
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape' && CMP48_CUR){ cmp48Close(); return; }
+  const t = e.target; if(!t || !t.classList || !t.classList.contains('cmp48-tap')) return;
+  if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); ACT.cmp48info(t); }
+});
+{ const _cm = closeModal; closeModal = function(){ cmp48Close(); return _cm.apply(this, arguments); }; }
+
+/* ---------- decorate the companion sheet ---------- */
+function cmp48Mark(el, kind, i, label, extra){
+  if(!el || el.dataset.a) return;
+  el.dataset.a = 'cmp48info'; el.dataset.kind = kind; if(i != null) el.dataset.i = i; if(extra) el.dataset.v = extra;
+  el.classList.add('cmp48-tap'); el.setAttribute('role', 'button'); el.setAttribute('tabindex', '0'); el.setAttribute('aria-label', label + ' — tap for details');
+}
+function cmp48Card(root, title){ return [...root.querySelectorAll('section.card')].find(s => { const h = s.querySelector('h3'); return h && h.textContent.trim().startsWith(title); }); }
+function cmp48Decorate(){
+  const m = document.getElementById('modal');
+  if(!m || !m.classList.contains('open')) return;
+  const sheet = m.querySelector('.cmp46-sheet'); if(!sheet || sheet.dataset.cmp48) return;
+  const tabBtn = sheet.querySelector('[data-a="cmp46tab"]'); const id = tabBtn && tabBtn.dataset.id;
+  const ch = cur(); const c = id && cmpFind(id, ch); if(!c) return;
+  sheet.dataset.cmp48 = '1';
+  sheet.dataset.cmpid = id;
+  const der = cmp46Derived(ch, c);
+  const tab = CMP46_TAB || 'play';
+  if(tab === 'play'){
+    const vb = sheet.querySelectorAll('.cmp46-vbox');
+    if(vb[0]){ cmp48Mark(vb[0], 'ac', null, 'Armor Class'); vb[0].insertAdjacentHTML('beforeend', cmp48I('ac', 'Armor Class')); }
+    if(vb[1]){ cmp48Mark(vb[1], 'hp', null, 'Hit Points'); vb[1].insertAdjacentHTML('beforeend', cmp48I('hp', 'Hit Points')); }
+    if(vb[2]){ cmp48Mark(vb[2], 'init', null, 'Initiative'); const rb = vb[2].querySelector('button'); if(rb) rb.insertAdjacentHTML('beforebegin', cmp48I('init', 'Initiative')); else vb[2].insertAdjacentHTML('beforeend', cmp48I('init', 'Initiative')); }
+    // Proficiency Bonus & Spell Attack tiles (companions borrow these from their owner)
+    const vit = sheet.querySelector('.cmp46-vitals');
+    if(vit && !sheet.querySelector('.cmp48-vitals2')){
+      vit.insertAdjacentHTML('afterend', '<div class="cmp46-vitals cmp48-vitals2">'
+        + '<div class="cmp46-vbox cmp48-tap"' + cmp48TapAttrs('pb', null, 'Proficiency Bonus') + '><span>Proficiency Bonus</span><b>' + sgn(profBonus(ch)) + '</b><small>from ' + esc(ch.name) + '</small>' + cmp48I('pb', 'Proficiency Bonus') + '</div>'
+        + '<div class="cmp46-vbox cmp48-tap"' + cmp48TapAttrs('spellatk', null, 'Spell Attack Modifier') + '><span>Spell Attack</span><b>' + sgn(cmp46OwnerSpellAtk(ch)) + '</b><small>from ' + esc(ch.name) + '</small>' + cmp48I('spellatk', 'Spell Attack Modifier') + '</div>'
+        + '<div class="cmp46-vbox cmp48-tap"' + cmp48TapAttrs('pp', null, 'Passive Perception') + '><span>Passive Perception</span><b>' + esc(((String(der.senses).match(/Passive Perception (\d+)/) || [])[1]) || String(10 + cmp48Passive(der, 'Perception'))) + '</b>' + cmp48I('pp', 'Passive Perception') + '</div>'
+        + '</div>');
+    }
+    const hpc = cmp48Card(sheet, 'Hit Points');
+    if(hpc){ const h3 = hpc.querySelector('h3'); if(h3 && !h3.querySelector('.cmp48-i')) h3.insertAdjacentHTML('beforeend', ' ' + cmp48I('hp', 'Hit Points')); }
+    const spc = cmp48Card(sheet, 'Speed');
+    if(spc){ const h3 = spc.querySelector('h3'); if(h3) h3.insertAdjacentHTML('beforeend', ' ' + cmp48I('speed', 'Speed')); const p = spc.querySelector('p.cmp46-txt'); cmp48Mark(p, 'speed', null, 'Speed');
+      const im = [...spc.querySelectorAll('p')].find(x => /^Immunities:/.test(x.textContent.trim())); if(im){ cmp48Mark(im, 'imm', null, 'Immunities'); im.insertAdjacentHTML('beforeend', ' ' + cmp48I('imm', 'Immunities')); } }
+    const cc = cmp48Card(sheet, 'Conditions');
+    if(cc){ const h3 = cc.querySelector('h3'); if(h3) h3.insertAdjacentHTML('beforeend', ' ' + cmp48I('conds', 'Conditions'));
+      cc.querySelectorAll('button.cmp46-cond').forEach(b => { if(b.parentElement.classList.contains('ibwrap')) return; const w = document.createElement('span'); w.className = 'ibwrap cmp48-condwrap'; b.replaceWith(w); w.appendChild(b); w.insertAdjacentHTML('beforeend', cmp48I('cond', b.dataset.v, null, b.dataset.v)); }); }
+  }
+  if(tab === 'skills'){
+    sheet.querySelectorAll('.cmp46-abbox').forEach((d, k) => { const key = CMP_AB[k]; cmp48Mark(d, 'ab', null, CMP46_AB_FULL[key], key); d.insertAdjacentHTML('beforeend', cmp48I('ab', CMP46_AB_FULL[key], null, key)); });
+    const sv = cmp48Card(sheet, 'Saving Throws');
+    if(sv){ sv.querySelector('h3').insertAdjacentHTML('beforeend', ' ' + cmp48I('saves', 'saving throws'));
+      sv.querySelectorAll('.cmp46-row').forEach((row, k) => { const key = CMP_AB[k]; cmp48Mark(row.querySelector('.cmp46-rmain'), 'save', null, CMP46_AB_FULL[key] + ' saving throw', key); const side = row.querySelector('.cmp46-rside'); if(side) side.insertAdjacentHTML('afterbegin', cmp48I('save', CMP46_AB_FULL[key] + ' saving throw', null, key)); }); }
+    const sk = cmp48Card(sheet, 'Skills');
+    if(sk){ sk.querySelector('h3').insertAdjacentHTML('beforeend', ' ' + cmp48I('skills', 'skills'));
+      sk.querySelectorAll('.cmp46-row').forEach((row, k) => { const name = CMP46_SKILLS[k][0]; cmp48Mark(row.querySelector('.cmp46-rmain'), 'skill', null, name, name); const side = row.querySelector('.cmp46-rside'); if(side) side.insertAdjacentHTML('afterbegin', cmp48I('skill', name, null, name)); }); }
+    const se = cmp48Card(sheet, 'Senses');
+    if(se){ se.querySelector('h3').insertAdjacentHTML('beforeend', ' ' + cmp48I('senses', 'senses'));
+      const ps = se.querySelectorAll('p.cmp46-txt'); cmp48Mark(ps[0], 'senses', null, 'Senses'); if(ps[0]) ps[0].insertAdjacentHTML('beforeend', ' ' + cmp48I('senses', 'senses')); cmp48Mark(ps[1], 'lang', null, 'Languages'); if(ps[1]) ps[1].insertAdjacentHTML('beforeend', ' ' + cmp48I('lang', 'Languages')); }
+  }
+  if(tab === 'combat'){
+    const at = cmp48Card(sheet, 'Attacks');
+    if(at) at.querySelectorAll('.cmp46-atkrow').forEach((row, k) => { cmp48Mark(row.querySelector('.cmp46-rmain'), 'atk', k, (der.attacks[k] || {}).name || 'Attack'); const b = row.querySelector('.cmp46-rmain b'); if(b) b.insertAdjacentHTML('beforeend', ' ' + cmp48I('atk', (der.attacks[k] || {}).name || 'Attack', k)); });
+    const ba = cmp48Card(sheet, 'Bonus Actions');
+    if(ba) ba.querySelectorAll('.cmp46-row').forEach((row, k) => { cmp48Mark(row.querySelector('.cmp46-rmain'), 'ba', k, (der.bonusActions[k] || {}).name || 'Bonus Action'); const b = row.querySelector('.cmp46-rmain b'); if(b) b.insertAdjacentHTML('beforeend', ' ' + cmp48I('ba', (der.bonusActions[k] || {}).name || 'Bonus Action', k)); });
+    const re = cmp48Card(sheet, 'Reactions');
+    if(re) re.querySelectorAll('.cmp46-row').forEach((row, k) => { cmp48Mark(row, 'reaction', k, (der.reactions[k] || {}).name || 'Reaction'); const b = row.querySelector('.cmp46-rmain b'); if(b) b.insertAdjacentHTML('beforeend', ' ' + cmp48I('reaction', (der.reactions[k] || {}).name || 'Reaction', k)); });
+    const tr = cmp48Card(sheet, 'Special Traits');
+    if(tr) tr.querySelectorAll('.cmp46-row').forEach((row, k) => { cmp48Mark(row, 'trait', k, (der.traits[k] || {}).name || 'Trait'); const b = row.querySelector('.cmp46-rmain b'); if(b) b.insertAdjacentHTML('beforeend', ' ' + cmp48I('trait', (der.traits[k] || {}).name || 'Trait', k)); });
+    // old v17 companions kept their Bonus Action text only in traits; show the derived Bonus Actions too
+    if(!ba && der.bonusActions.length){
+      const anchor = at || sheet.querySelector('.cmp46-body');
+      if(anchor) anchor.insertAdjacentHTML('afterend', '<section class="card"><h3>Bonus Actions</h3><div class="cmp46-rows">' + der.bonusActions.map((b, idx) => {
+        const used = !!(c.baUsed && c.baUsed[b.id || b.name]); const isOnce = /1\/Long Rest|1\/Day/i.test(b.limit || '');
+        return '<div class="cmp46-row"><div class="cmp46-rmain"><b>' + esc(b.name) + '</b> ' + cmp48I('ba', b.name, idx) + '<div class="mchips"><span class="mchip atype">Bonus Action</span>' + (b.limit ? '<span class="mchip rest' + (used ? ' none' : '') + '">' + esc(b.limit) + (isOnce ? (used ? ' · Used' : ' · Ready') : '') + '</span>' : '') + '</div><p class="sm mut" style="margin:4px 0 0">' + esc(b.text) + '</p></div><div class="cmp46-rside"><button type="button" class="go cbtn" data-a="cmp46ba" data-id="' + esc(c.id) + '" data-i="' + idx + '"' + (isOnce && used ? ' disabled' : '') + '>' + (b.heal ? 'Heal' : 'Use') + '</button></div></div>';
+      }).join('') + '</div></section>');
+      const nba = cmp48Card(sheet, 'Bonus Actions');
+      if(nba) nba.querySelectorAll('.cmp46-row').forEach((row, k) => cmp48Mark(row.querySelector('.cmp46-rmain'), 'ba', k, der.bonusActions[k].name));
+    }
+  }
+  if(tab === 'notes'){
+    // Bond & ranks (campaign house rule) — shown so bond items are readable, tap for details
+    if(c.bond && Array.isArray(c.bond.ranks) && c.bond.ranks.length && !sheet.querySelector('.cmp48-bond')){
+      const b = c.bond || {}; const ranks = (Array.isArray(b.ranks) && b.ranks.length) ? b.ranks : bondTemplate('generic').ranks; const ri = cmp48RankIndex(b, ranks);
+      const html = '<section class="card cmp48-bond"><h3>Bond ' + cmp48I('bondxp', 'Bond') + '</h3><p class="sm mut">Bond XP: <b>' + (+b.xp || 0) + '</b> · Current rank: <b>' + esc(ranks[ri] ? ranks[ri].n + ' · ' + ranks[ri].name : '—') + '</b>. Tap a rank to read its benefit.</p><div class="cmp46-rows">'
+        + ranks.map((r, k) => '<div class="cmp46-row cmp48-tap"' + cmp48TapAttrs('bond', k, 'Rank ' + r.n + ' ' + r.name) + '><div class="cmp46-rmain"><b>Rank ' + esc(r.n) + ': ' + esc(r.name) + '</b><span class="mut sm">' + (k <= ri ? 'Unlocked' : 'Locked') + ' · ' + esc(r.xp || 0) + ' Bond XP</span></div><div class="cmp46-rside">' + cmp48I('bond', 'Rank ' + r.n, k) + '</div></div>').join('')
+        + '</div></section>';
+      const mg = cmp48Card(sheet, 'Manage Companion');
+      if(mg) mg.insertAdjacentHTML('beforebegin', html); else sheet.querySelector('.cmp46-body').insertAdjacentHTML('beforeend', html);
+    }
+    const so = cmp48Card(sheet, 'Otherworldly Steed Options');
+    if(so){
+      const lbls = so.querySelectorAll('.cmp46-lbl');
+      if(lbls[0]) lbls[0].insertAdjacentHTML('beforeend', ' ' + cmp48I('spirit', 'Spirit Type'));
+      if(lbls[1]) lbls[1].insertAdjacentHTML('beforeend', ' ' + cmp48I('slot', 'Spell Slot Level'));
+    }
+    const nn = cmp48Card(sheet, 'Notes');
+    if(nn && der.traits.length && !sheet.querySelector('.cmp48-notetraits')){
+      nn.insertAdjacentHTML('beforebegin', '<section class="card cmp48-notetraits"><h3>Traits &amp; Features</h3><p class="sm mut">Tap a trait to read what it does.</p><div class="cmp46-rows">' + der.traits.map((t, k) => '<div class="cmp46-row cmp48-tap"' + cmp48TapAttrs('trait', k, t.name) + '><div class="cmp46-rmain"><b>' + esc(t.name) + '</b></div><div class="cmp46-rside">' + cmp48I('trait', t.name, k) + '</div></div>').join('') + '</div></section>');
+    }
+  }
+  try{ artScan(sheet); }catch(e){}
+}
+{
+  const _co = cmpOpen;
+  cmpOpen = function(){ const r = _co.apply(this, arguments); try{ cmp48Decorate(); }catch(e){ console.error('cmp48 decorate', e); } if(CMP48_CUR && !document.getElementById('cmp48d').classList.contains('open')) cmp48Render(); return r; };
 }
 </script></body></html>
