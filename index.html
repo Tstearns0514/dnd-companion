@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.43"><meta name="build-id" content="a7577a34ea">
+<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.44"><meta name="build-id" content="b8dbab496a">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -2856,6 +2856,48 @@ body[data-theme=classic] .ih .ih-mastery,body[data-theme=parchment] .ih .ih-mast
 .c43 legend{float:left;width:100%;padding:0 0 6px;margin:0}
 .c43 .c43grid label>span{display:block;min-height:2.6em}
 .c43 .c43grid label input{margin:0}
+/* ===== v21.44 spell slot level chooser ===== */
+.s44{margin:10px 0 12px;text-align:center}
+.s44-h{display:flex;align-items:center;justify-content:center;gap:6px;font-size:16px;color:var(--gold2)}
+.s44-i{min-width:44px;min-height:44px;border:0;background:transparent;color:var(--gold2);font-size:20px;cursor:pointer}
+.s44-help{margin:0 0 8px;font-size:13px;color:var(--mut);text-align:center}
+.s44-list{display:flex;flex-direction:column;gap:8px;align-items:stretch;max-width:520px;margin:0 auto}
+.s44-chip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:100%;min-height:58px;padding:9px 12px;border-radius:14px;border:2px solid var(--line);background:var(--inp);color:var(--tx);font:inherit;cursor:pointer;text-align:center}
+.s44-top{display:flex;align-items:baseline;justify-content:center;gap:8px;flex-wrap:wrap}
+.s44-top b{font-size:17px}
+.s44-top small{font-size:13px;color:var(--mut)}
+.s44-prev{font-size:13.5px;line-height:1.3}
+.s44-chip.on{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 18%,var(--inp));box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 35%,transparent)}
+.s44-chip.on .s44-top b{color:var(--gold2)}
+.s44-chip.off{opacity:.5;cursor:not-allowed;border-style:dashed}
+.s44-sel{margin:9px auto 0;max-width:520px;font-size:14px;text-align:center}
+.s44-parts{margin-top:4px;text-align:center}
+#rollcard .rc .s44-parts{grid-column:1/-1;grid-area:auto;width:100%;text-align:center;margin-top:4px}
+/* ===== v21.44 Extra Attack on the Combat tab ===== */
+.ea44{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 6px;margin:8px 0;padding:8px 10px;border:1px solid var(--gold);border-radius:14px;background:color-mix(in srgb,var(--gold) 12%,transparent);text-align:center}
+.ea44-badge b{font-size:16px;color:var(--gold2)}
+.ea44 small{flex:1 1 100%;font-size:12.5px;color:var(--mut)}
+.ea44-all{margin-top:8px}
+.ea44-stack{grid-column:1/-1;width:100%;display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.ea44-line{padding:6px 8px;border:1px solid var(--line);border-radius:10px;font-size:13.5px;text-align:left}
+.ea44-line.crit{border-color:var(--gold);color:var(--gold2);font-weight:700}
+.ea44-line.tot{text-align:center;font-weight:700}
+.sp44fly{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;margin:8px 0;padding:10px;border:1px solid var(--gold);border-radius:14px;background:color-mix(in srgb,var(--gold) 14%,transparent);text-align:center}
+.sp44fly b{font-size:17px;color:var(--gold2)}
+.sp44fly small{flex:1 1 100%;color:var(--mut)}
+.sp44-i{min-width:36px;min-height:36px;font-size:17px}
+.p44free{margin:10px auto;max-width:520px;text-align:center}
+.p44frow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;margin:6px 0;padding:8px;border:1px solid var(--line);border-radius:12px}
+.p44ftrk{font-weight:800;color:var(--gold2)}
+.spchip.p44prep{opacity:.85}
+.p44always{text-align:center}
+
+/* v21.44: always-prepared source stays fully readable instead of being cut off */
+main .card.spcard .spr2.v21 .spchips .spchip.p44alwayswrap{white-space:normal;overflow:visible;text-overflow:clip;max-width:100%}
+.asp-pill.p44always{white-space:normal}
+
+.s44{position:relative}
+.s44-native{position:absolute;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none;border:0;padding:0;margin:0}
 </style></head>
 <body><div id="app"></div><div id="modal"></div><div id="rollcard"></div><div id="toast"></div>
 <script type="text/plain" id="pdfjs-main">/**
@@ -4522,7 +4564,7 @@ ACT.dtray=(el)=>{ const d=+el.dataset.d; const ex='1d'+d; if(window.diceAnim&&S.
 ACT.dexp=()=>{ const v=$('#dexp').value||'1d20'; S.ui.dexp=v; rollDice(v); };
 /* ---- menu ---- */
 ACT.menu=()=>{ const ch=cur(); modal('Menu',`<h3>Characters</h3>${S.order.map(id=>{const c=S.chars[id];return `<div class="row"><button class="line ${id===S.cur?'cur':''}" data-a="switch" data-id="${id}"><span><b>${esc(c.name)}${c.sample?' (sample)':''}</b><small> ${c.classes.map(k=>(getClass(k.id)||{name:k.id}).name+' '+k.level).join('/')}</small></span><b>${id===S.cur?'●':''}</b></button><button class="mini x" data-a="delchar" data-id="${id}" aria-label="Delete character">🗑</button></div>`;}).join('')}${charTrashHTML()}
-   <div class="col"><button class="btn pri" data-a="newchar">+ New character (builder)</button><button class="btn" data-a="levelup">Level Up</button><button class="btn" data-a="edit">Edit character</button><button class="btn" data-a="ufopen">📄 Update from file</button><button class="btn" data-a="history">↶ History, undo & backups</button><button class="btn" data-a="customs">Custom content</button><button class="btn" data-a="duplicate">Duplicate character</button><button class="btn" data-a="settings">Settings (sound, display)</button><button class="btn" data-a="export">Export (JSON)</button><label class="btn filebtn">Import (JSON)<input type="file" accept="application/json,.json" data-a="importfile" hidden></label><button class="btn" data-a="about">About & licenses</button></div><div class="menu-ver">${esc((document.querySelector('meta[name=app-version]')||{}).content||'v21.43')}</div>`,{kind:'menu'}); };
+   <div class="col"><button class="btn pri" data-a="newchar">+ New character (builder)</button><button class="btn" data-a="levelup">Level Up</button><button class="btn" data-a="edit">Edit character</button><button class="btn" data-a="ufopen">📄 Update from file</button><button class="btn" data-a="history">↶ History, undo & backups</button><button class="btn" data-a="customs">Custom content</button><button class="btn" data-a="duplicate">Duplicate character</button><button class="btn" data-a="settings">Settings (sound, display)</button><button class="btn" data-a="export">Export (JSON)</button><label class="btn filebtn">Import (JSON)<input type="file" accept="application/json,.json" data-a="importfile" hidden></label><button class="btn" data-a="about">About & licenses</button></div><div class="menu-ver">${esc((document.querySelector('meta[name=app-version]')||{}).content||'v21.44')}</div>`,{kind:'menu'}); };
 ACT.switch=(el)=>{ S.cur=el.dataset.id; const c=cur(); if(c.campId&&S.camps[c.campId]) S.curCamp=c.campId; save(); closeModal(); render(); };
 ACT.delchar=(el)=>{ const id=el.dataset.id; const c=S.chars[id]; confirmBox('Delete character','Move “'+esc(c.name)+'” to Recently Deleted characters? You can restore it later from the Characters menu.','Move to Recently Deleted',()=>{ charTrashPut(id); S.order=S.order.filter(x=>x!==id); if(S.cur===id) S.cur=S.order[0]||''; save(); render(); }); };
 ACT.duplicate=()=>{ const c=clone(cur()); c.id=uid(); c.name+=' (copy)'; c.sample=false; c.campId=''; addChar(c); closeModal(); render(); };
@@ -16721,4 +16763,358 @@ function spellColorKeyHTML(){
 
  window.containers43={info,children,descendants,containers,excluded,contentWeight,excludedWeight,parent};
 })();
+
+/* ===== v21.44: spell slot level chooser with a preview of each level, and upcast scaling for damage / healing rolls ===== */
+
+/* ---- structured upcast scaling for spells whose dice live only in the rules text ---- */
+const S44_UP = {
+  'Chromatic Orb': {dmg:(l)=>sprDice(3+Math.max(0,l-1),8), dt:'chosen type'},
+  'Spiritual Weapon': {dmg:(l,ch)=>sprDice(1+Math.max(0,l-2),8)+sprModTxt(ch), dt:'Force'},
+  'Flame Blade': {dmg:(l,ch)=>sprDice(3+Math.max(0,l-2),6)+sprModTxt(ch), dt:'Fire'},
+  'Conjure Fey': {dmg:(l,ch)=>sprDice(3+Math.max(0,l-6),12)+sprModTxt(ch), dt:'Psychic'},
+  'Magic Missile': {dmg:(l)=>{ const d=3+Math.max(0,l-1); return sprDice(d,4)+' + '+d; }, dt:'Force'},
+  'Delayed Blast Fireball': {dmg:(l)=>sprDice(12+Math.max(0,l-7),6), dt:'Fire', note:'base damage; grows by 1d6 each time your turn ends while the bead waits'},
+  'Disintegrate': {dmg:(l)=>sprDice(10+3*Math.max(0,l-6),6)+' + 40', dt:'Force'},
+  "Dragon's Breath": {dmg:(l)=>sprDice(3+Math.max(0,l-2),6), dt:'chosen type'},
+  'Conjure Elemental': {dmg:(l)=>sprDice(8+Math.max(0,l-5),8), dt:'spirit type', note:'when the spirit Restrains a creature; a Restrained creature takes '+'{half}'+' at the start of its turn'},
+  'Conjure Minor Elementals': {dmg:(l)=>sprDice(2+Math.max(0,l-4),8), dt:'chosen type', note:'extra damage on each of your hits'},
+  'Prayer of Healing': {heal:(l)=>sprDice(2+Math.max(0,l-2),8)},
+  'Heal': {flat:(l)=>70+10*Math.max(0,l-6)},
+  'Wall of Ice': {dmg:(l)=>sprDice(10+2*Math.max(0,l-6),6), dt:'Cold', note:'when the wall appears'},
+  'Arcane Hand': {dmg:(l)=>sprDice(5+2*Math.max(0,l-5),8), dt:'Force', note:'Clenched Fist'},
+  'Storm Sphere': {dmg:(l)=>sprDice(2+Math.max(0,l-4),6), dt:'Bludgeoning', note:'inside the sphere'}
+};
+/* Ice Knife: 1d10 Piercing on the attack hit, plus Cold damage (2d6, +1d6 per slot level above 1) on a failed Dexterity save */
+function s44IceKnifeCold(l){ return sprDice(2+Math.max(0,(l||1)-1),6); }
+
+/* count-based scaling (projectiles, targets, duration) shown as preview text */
+function s44CountNote(sp,l){ const up=Math.max(0,l-sp.l); const n=sp.n;
+  if(n==='Magic Missile'){ const d=3+up; return d+' darts (1d4 + 1 Force each, all hit automatically)'; }
+  if(n==='Scorching Ray'){ const d=3+up; return d+' rays (2d6 Fire each, separate attack roll per ray)'; }
+  if(n==='Chain Lightning'){ return (4+up)+' targets (10d8 Lightning each)'; }
+  if(n==='Chromatic Orb'){ return 'can leap up to '+l+' time'+(l===1?'':'s')+' when two or more d8s match'; }
+  if(n==='Tasha\'s Mind Whip'){ return (1+up)+' target'+(up?'s':''); }
+  if(n==='Elemental Bane'){ return (1+up)+' target'+(up?'s':''); }
+  if(n==='Flame Arrows'){ return (12+2*up)+' pieces of ammunition'; }
+  if(n==='Melf\u2019s Minute Meteors'){ return (6+2*up)+' meteors (2d6 Fire each)'; }
+  if(n==='Crown of Stars'){ return (7+2*up)+' motes (4d12 Radiant each)'; }
+  if(n==='Bones of the Earth'){ return (6+2*up)+' pillars'; }
+  if(n==='Cordon of Arrows'){ return 'up to '+(4+2*up)+' arrows or bolts (2d4 Piercing each)'; }
+  if(n==='Hex'){ return 'Concentration up to '+(l>=5?'24 hours':l>=3?'8 hours':l>=2?'4 hours':'1 hour'); }
+  if(n==='Hunter\'s Mark'){ return 'Concentration up to '+(l>=5?'24 hours':l>=3?'8 hours':'1 hour'); }
+  if(n==='Bestow Curse'){ return l>=9?'lasts until dispelled, no Concentration':l>=7?'lasts 24 hours, no Concentration':l>=5?'lasts 8 hours, no Concentration':l===4?'Concentration up to 10 minutes':'Concentration up to 1 minute'; }
+  if(n==='Geas'){ return l>=9?'lasts until ended by the spells named in its description':l>=7?'lasts 365 days':'lasts 30 days'; }
+  if(n==='Ice Knife'){ return '1d10 Piercing on a hit, plus '+s44IceKnifeCold(l)+' Cold on a failed Dexterity save'; }
+  if(n==='Acid Arrow'){ return 'plus '+(2+up)+'d4 Acid at the end of the target\'s next turn'; }
+  if(n==='Wall of Ice'){ return (10+2*up)+'d6 Cold when it appears; '+(5+up)+'d6 Cold through the frigid air'; }
+  if(n==='Arcane Hand'){ return 'Clenched Fist '+(5+2*up)+'d8 Force; Grasping Hand crush '+(4+2*up)+'d6 + modifier Bludgeoning'; }
+  if(n==='Storm Sphere'){ return (2+up)+'d6 Bludgeoning in the sphere; '+(4+up)+'d6 Lightning from its bolt'; }
+  if(n==='Ice Storm'){ return 'plus 4d6 Cold'; }
+  if(n==='Flame Strike'){ return 'Fire and Radiant, each '+(5+up)+'d6'; }
+  if(n==='False Life'){ return '2d4 + '+(4+5*up)+' Temporary Hit Points'; }
+  return ''; }
+/* non-damage spells: short preview of what a higher slot changes */
+function s44OtherNote(ch,sp,l){ let t=''; try{ t=sprText(sp); }catch(e){}
+  const m=t.match(/(?:Using a Higher-Level Spell Slot\.|At Higher Levels\.)\s*([\s\S]*)/);
+  if(l<=sp.l) return 'Base level';
+  if(!m) return 'Same effect as level '+sp.l;
+  let s=m[1].trim().replace(/\s+/g,' ');
+  if(s.length>150) s=s.slice(0,147).replace(/\s+\S*$/,'')+'...';
+  return s; }
+
+function s44Dmg(ch,sp,lvl){ const U=S44_UP[sp.n]; lvl=lvl||sp.l;
+  if(U&&U.dmg){ let note=U.note||''; if(sp.n==='Conjure Elemental') note='when the spirit Restrains a creature; a Restrained creature takes '+sprDice(4+Math.max(0,lvl-5),8)+' at the start of its turn';
+    return {expr:U.dmg(lvl,ch),dt:U.dt||sp.dt||'',note}; }
+  return null; }
+
+{ const _sd=sprDmg; sprDmg=function(ch,sp,lvl){ const o=s44Dmg(ch,sp,lvl); if(o) return o; const r=_sd.apply(this,arguments);
+    if(r&&sp.n==='Scorching Ray') r.note='per ray'; return r; }; }
+{ const _sh=sprHeal; sprHeal=function(ch,sp,lvl){ const U=S44_UP[sp.n]; lvl=lvl||sp.l;
+    if(U&&(U.heal||U.flat)){ const life=(sp.l>0&&sprLifeDisciple(ch))?(2+lvl):0;
+      if(U.flat){ const f=U.flat(lvl); return {flat:f+life,life,expr:null}; }
+      let e=U.heal(lvl); if(life) e+=' + '+life; return {expr:e,life,flat:null}; }
+    return _sh.apply(this,arguments); }; }
+
+/* ---- slot choices ---- */
+function s44Choices(ch,sp){ const ci=casterInfo(ch); const out=[]; if(!sp||!sp.l) return out;
+  const pactOnly=!!ci.pact&&!(ci.slots||[]).some(x=>x>0);
+  if(pactOnly){ if(ci.pact.lvl>=sp.l) out.push({lvl:ci.pact.lvl,left:Math.max(0,ci.pact.n-(ch.pactUsed||0)),pact:true,max:ci.pact.n}); return out; }
+  let top=0; for(let l=1;l<=9;l++) if((ci.slots[l-1]||0)>0) top=l;
+  if(ci.pact&&ci.pact.lvl>top) top=ci.pact.lvl;
+  for(let l=sp.l;l<=top;l++){ const mx=(ci.slots[l-1]||0); let left=Math.max(0,mx-(ch.slotsUsed[l-1]||0)); let pact=false; let has=mx>0;
+    if(ci.pact&&ci.pact.lvl===l){ const pl=Math.max(0,ci.pact.n-(ch.pactUsed||0)); if(!has){ has=true; pact=true; left=pl; } else left+=pl; }
+    if(has) out.push({lvl:l,left,pact,max:mx}); }
+  return out; }
+function s44Default(sp,chs){ const base=chs.find(c=>c.lvl===sp.l&&c.left>0); if(base) return base.lvl;
+  const low=chs.find(c=>c.left>0); if(low) return low.lvl; return chs.length?chs[0].lvl:sp.l; }
+function s44Selected(ch,sp,chs){ const d=(typeof SPRC!=='undefined')?SPRC.done:null;
+  if(d&&d.n===sp.n&&d.lock&&d.charId===ch.id&&d.lvl) return d.lvl;
+  if(window.__castLv&&chs.some(c=>c.lvl===window.__castLv&&c.left>0)) return window.__castLv;
+  return s44Default(sp,chs); }
+function s44Preview(ch,sp,l){ const parts=[];
+  const dmg=sprDmg(ch,sp,l); const heal=sprIsAttack(sp)?null:sprHeal(ch,sp,l);
+  if(dmg&&!/^(Magic Missile|Scorching Ray|Ice Knife|Wall of Ice|Arcane Hand|Storm Sphere)$/.test(sp.n)) parts.push(dmg.expr+(dmg.dt?' '+dmg.dt:'')+(dmg.note&&sp.n!=='Scorching Ray'?' ('+dmg.note+')':''));
+  if(heal) parts.push((heal.flat!==null?heal.flat+' Hit Points':heal.expr+' Hit Points')+(heal.life?' (includes Disciple of Life)':''));
+  const cn=s44CountNote(sp,l); if(cn) parts.push(cn);
+  if(!parts.length) parts.push(s44OtherNote(ch,sp,l));
+  return parts.join(' \u00b7 '); }
+
+function s44ChooserHTML(ch,sp){ const chs=s44Choices(ch,sp); if(!chs.length) return '';
+  const sel=s44Selected(ch,sp,chs); const ci=casterInfo(ch);
+  const anyLeft=chs.some(c=>c.left>0);
+  let h='<div class="s44" data-s44="1"><select id="castlv" data-a3="castlv" class="s44-native" aria-hidden="true" tabindex="-1">'+chs.filter(c=>c.left>0).map(c=>'<option value="'+c.lvl+'"'+(c.lvl===sel?' selected':'')+'>'+c.lvl+'</option>').join('')+'</select>';
+  h+='<div class="s44-h"><b>Which spell slot?</b> <button type="button" class="s44-i" data-a="s44info" aria-label="About choosing a spell slot">\u24d8</button></div>';
+  h+='<p class="s44-help">Tap a level to see what changes before you cast. A higher slot can add damage, healing, or targets.</p>';
+  h+='<div class="s44-list" role="radiogroup" aria-label="Spell slot level">';
+  chs.forEach(c=>{ const on=c.lvl===sel&&c.left>0; const dis=c.left<=0;
+    h+='<button type="button" class="s44-chip'+(on?' on':'')+(dis?' off':'')+'" role="radio" aria-checked="'+(on?'true':'false')+'" data-a="s44pick" data-l="'+c.lvl+'" '+(dis?'disabled aria-disabled="true"':'')+'>'
+      +'<span class="s44-top"><b>Level '+c.lvl+'</b><small>'+c.left+' left'+(c.pact?' \u00b7 Pact slot':'')+(c.lvl>sp.l?' \u00b7 higher slot':'')+'</small></span>'
+      +'<span class="s44-prev">Level '+c.lvl+': '+esc(s44Preview(ch,sp,c.lvl))+'</span></button>'; });
+  h+='</div>';
+  if(anyLeft) h+='<p class="s44-sel" role="status">Selected: <b>Level '+sel+'</b> \u2014 '+esc(s44Preview(ch,sp,sel))+'</p>';
+  else h+='<p class="warn">No spell slot of level '+sp.l+' or higher is left. Slots come back on a Long Rest'+(ci.pact?' (Pact slots on a Short Rest)':'')+'.</p>';
+  h+='</div>';
+  return h; }
+
+{ const _sdh=spellDetailHTML; spellDetailHTML=function(ch,n){ let h=_sdh(ch,n); const sp=spellByName(n); if(!sp||!sp.l) return h;
+  try{
+    const chooser=s44ChooserHTML(ch,sp);
+    const selRe=/<label>Cast with a spell slot of level <select id="castlv"[\s\S]*?<\/select><\/label>/;
+    const noneRe=/<p class="warn">No spell slot of level \d+ or higher is left\.[^<]*<\/p>/;
+    if(selRe.test(h)) h=h.replace(selRe,chooser);
+    else if(noneRe.test(h)&&chooser) h=h.replace(noneRe,chooser);
+    /* Cast button names the chosen level */
+    const chs=s44Choices(ch,sp); const sel=s44Selected(ch,sp,chs);
+    if(chs.some(c=>c.left>0)) h=h.replace(/(<button class="btn pri big" data-a="castgo"[^>]*>)\u2728 Cast(?: at level \d+)? \(uses a slot\)/,'$1\u2728 Cast at Level '+sel+' (uses a slot)');
+  }catch(e){ console.error('slot chooser v21.44',e); }
+  return h; }; }
+
+ACT.s44pick=(el)=>{ if(el.disabled) return; const l=+el.dataset.l; window.__castLv=l; if(typeof SPRC!=='undefined') SPRC.done=null;
+  const n=window.__castN; if(n) spellDetail(n); };
+ACT.s44info=()=>{ try{ modal('Choosing a spell slot','<div class="spd"><p>A spell can be cast with a slot of its own level or any higher level you have. Casting it with a higher slot is called upcasting, and many spells grow stronger when you do: more damage or healing dice, more darts, rays, or targets, or a longer duration.</p><p>Each level below shows how many slots you have left and what the spell does at that level. Levels with 0 left cannot be chosen. Nothing is spent until you tap Cast.</p><p>Warlocks use Pact Magic, where every slot is the same level, so only that level is listed. Cantrips never use a slot, and a spell cast as a Ritual uses no slot.</p></div>',{kind:'s44info'}); }catch(e){} };
+
+/* ---- cast level shown in roll breakdowns ---- */
+function s44CastTag(sp){ if(!sp||!sp.l) return ''; const l=sprLevel(sp); return l?' \u2014 Cast at Level '+l:''; }
+{ const _d=ACT.sprdmg; ACT.sprdmg=(el)=>{ const ch=cur(); const sp=spellByName(el.dataset.n); if(!sp) return _d(el);
+  const lvl=sprLevel(sp); const tag=s44CastTag(sp);
+  const proj = sp.n==='Magic Missile' ? {count:3+Math.max(0,lvl-1),expr:'1d4 + 1',unit:'Dart',dt:'Force'}
+    : sp.n==='Scorching Ray' ? {count:3+Math.max(0,lvl-2),expr:'2d6',unit:'Ray',dt:'Fire'}
+    : sp.n==='Eldritch Blast' ? {count:(()=>{const L=totalLevel(ch); return L>=17?4:L>=11?3:L>=5?2:1;})(),expr:'1d10',unit:'Beam',dt:'Force'} : null;
+  if(proj){ const isAtk=sprIsAttack(sp); const crit=isAtk&&atkPendingCrit(ch,sp.n,proj.expr); if(isAtk) atkMarkCrit(ch,sp.n);
+    const parts=[]; let total=0; const rolls=[];
+    for(let i=0;i<proj.count;i++){ const r=rollExpr(proj.expr,crit?{crit:true}:undefined); if(!r) break; total+=r.total; parts.push(proj.unit+' '+(i+1)+': '+r.total+' ['+r.rolls.map(x=>x.kept.join(', ')).join(' | ')+']'); r.rolls.forEach(x=>rolls.push(x)); }
+    const label=sp.n+' damage ('+proj.dt+') \u2014 '+proj.count+' '+proj.unit.toLowerCase()+(proj.count===1?'':'s')+(sp.n==='Magic Missile'?'':' (each '+proj.unit.toLowerCase()+' needs its own attack roll)')+(crit?' \u2014 critical':'')+tag;
+    recordRoll({kind:'dice',label,expr:proj.count+'\u00d7 ('+proj.expr+')',r:{total,rolls,expr:proj.expr},s44parts:parts});
+    return; }
+  if(sp.n==='Ice Knife'){ const cold=s44IceKnifeCold(lvl); const a=rollExpr('1d10'), b=rollExpr(cold);
+    recordRoll({kind:'dice',label:'Ice Knife damage \u2014 Piercing '+a.total+' (on a hit), Cold '+b.total+' ('+cold+', on a failed Dexterity save)'+tag,expr:'1d10 + '+cold,r:{total:a.total+b.total,rolls:a.rolls.concat(b.rolls),expr:'1d10 + '+cold},s44parts:['Piercing: '+a.total+' ['+a.rolls.map(x=>x.kept.join(', ')).join(' | ')+']','Cold: '+b.total+' ['+b.rolls.map(x=>x.kept.join(', ')).join(' | ')+']']});
+    return; }
+  const before=S.rolls?S.rolls[0]:null; _d(el); const now=S.rolls?S.rolls[0]:null;
+  if(tag&&now&&now!==before&&now.label&&now.label.indexOf('Cast at Level')<0){ now.label+=tag; save(); showRollCard(now); }
+}; }
+{ const _h=ACT.sprheal; ACT.sprheal=(el)=>{ const sp=spellByName(el.dataset.n); const tag=s44CastTag(sp); const before=S.rolls?S.rolls[0]:null; _h(el); const now=S.rolls?S.rolls[0]:null;
+  if(tag&&now&&now!==before&&now.label&&now.label.indexOf('Cast at Level')<0){ now.label+=tag; save(); showRollCard(now); } }; }
+{ const _rc=rollCard; rollCard=function(rec){ let h=_rc.apply(this,arguments); if(rec&&rec.s44parts&&rec.s44parts.length){ h=h.replace(/<\/div>\s*$/,'')+'<div class="rd s44-parts">'+rec.s44parts.map(esc).join('<br>')+'</div></div>'; } return h; }; }
+
+/* ===== v21.44: Extra Attack visible on the Combat tab, and "Roll all N attacks" on weapon sheets ===== */
+function ea44Info(ch){ const src=[]; let n=1, cantrip=false;
+  const L=id=>classLevel(ch,id);
+  [['barbarian','Barbarian'],['monk','Monk'],['paladin','Paladin'],['ranger','Ranger']].forEach(([id,nm])=>{ if(L(id)>=5){ n=Math.max(n,2); src.push(nm+' 5: Extra Attack'); } });
+  const f=L('fighter');
+  if(f>=20){ n=Math.max(n,4); src.push('Fighter 20: Three Extra Attacks'); } else if(f>=11){ n=Math.max(n,3); src.push('Fighter 11: Two Extra Attacks'); } else if(f>=5){ n=Math.max(n,2); src.push('Fighter 5: Extra Attack'); }
+  ch.classes.forEach(c=>{ const lv=+c.level;
+    if(c.id==='bard'&&c.sub==='college-of-valor'&&lv>=6){ n=Math.max(n,2); cantrip=true; src.push('College of Valor 6: Extra Attack'); }
+    if(c.id==='wizard'&&c.sub==='bladesinging'&&lv>=6){ n=Math.max(n,2); cantrip=true; src.push('Bladesinging 6: Extra Attack'); } });
+  try{ const inv=[].concat(((ch.choices||{})['invocations:warlock'])||[], (ch.invocations||[]), (ch.customFeatures||[]).map(x=>x.name||''));
+    const has=nm=>inv.some(x=>lc(String(x&&x.name||x))===lc(nm)) || featureList(ch).some(x=>lc(x.name||'')===lc(nm));
+    if(L('warlock')>=5&&has('Thirsting Blade')){ if(has('Devouring Blade')){ n=Math.max(n,3); src.push('Devouring Blade'); } else { n=Math.max(n,2); src.push('Thirsting Blade'); } }
+  }catch(e){}
+  if(lc(ch.conc||'').replace(/[^a-z]/g,'')==='tenserstransformation'){ n=Math.max(n,2); src.push("Tenser's Transformation (while concentrating)"); }
+  return {n, src, cantrip}; }
+function ea44BadgeHTML(ch){ const e=ea44Info(ch); if(e.n<2) return '';
+  return '<div class="ea44" role="status"><span class="ea44-badge"><b>Attacks per Attack action: '+e.n+'</b></span><button type="button" class="s44-i" data-a="ea44info" aria-label="About Extra Attack">\u24d8</button><small>'+esc(e.src.join(' \u00b7 '))+'</small></div>'; }
+{ const _ca=combatActions; combatActions=function(ch){ let h=_ca.apply(this,arguments); const b=ea44BadgeHTML(ch); if(!b) return h;
+  const re=/<section class="card"><div class="row c-sec-h"><h3>Equipped Weapons · Melee<\/h3>/;
+  if(re.test(h)) h=h.replace(re, m=>m.replace('<section class="card">','<section class="card">')+'');
+  const i=h.indexOf('<h3>Equipped Weapons · Melee</h3>');
+  if(i>=0){ const s=h.lastIndexOf('<section',i); h=h.slice(0,s)+b.replace('class="ea44"','class="ea44 ea44-top"')+h.slice(s); }
+  else h=b+h;
+  const e=ea44Info(ch);
+  h=h.replace('Make one attack with a weapon or an Unarmed Strike (more with Extra Attack).','You make '+e.n+' attacks when you take the Attack action (Extra Attack).');
+  return h; }; }
+ACT.ea44info=()=>{ const ch=cur(); const e=ea44Info(ch);
+  modal('Extra Attack','<div class="spd ea44-info"><p>When you take the Attack action, you normally make one attack. With Extra Attack you make <b>'+e.n+'</b> attacks as part of that same action.</p><p>You can move between these attacks, for example to strike one creature and then walk over to another, as long as you have movement left.</p><p>Each attack is rolled separately, and each one that hits rolls its own damage. A natural 20 is a critical hit for that attack only.</p><p>Extra attacks from other sources are separate. The Bonus Action attack from a Light weapon, or from the Nick mastery, is not counted here, and neither are attacks granted by features that use a Bonus Action.</p>'+(e.cantrip?'<p>Your Extra Attack lets you replace one of these attacks with casting one of your cantrips.</p>':'')+'<p class="hint">Source: '+esc(e.src.join(', '))+'</p></div>',{kind:'ea44info'}); };
+
+{ const _adh=atkDetailHTML; atkDetailHTML=function(ch,R){ let h=_adh.apply(this,arguments); try{ const e=ea44Info(ch); if(e.n<2||!R) return h;
+  const btn='<div class="atkd-acts ea44-all"><button class="btn" data-a="ea44all" data-i="'+R.i+'">\u2694 Roll all '+e.n+' attacks</button></div><p class="atkd-note ctr ea44-note">Roll all '+e.n+' attacks rolls each attack and its damage separately, as when you take the Attack action with Extra Attack. Each critical hit doubles only its own damage dice.</p>';
+  const i=h.indexOf('<p class="atkd-note ctr">Roll Attack rolls only');
+  h = i>=0 ? h.slice(0,i)+btn+h.slice(i) : h.replace('</div></div>','</div>'+btn+'</div>');
+  }catch(err){ console.error('extra attack v21.44',err); } return h; }; }
+ACT.ea44all=(el)=>{ const ch=cur(); const R=atkResolved(ch,+el.dataset.i); if(!R) return; const e=ea44Info(ch); if(e.n<2) return;
+  let a=R.a; const it=a.src&&ch.inventory.find(x=>x.id===a.src); if(it&&it.two){ try{ a=weaponAttack(ch,it,true); }catch(err){} }
+  const mode=rollMode(); const bonus=a.atk; const expr=atkDmgExpr(a); const lines=[]; let dmgTotal=0, hits=0;
+  for(let k=1;k<=e.n;k++){ const r=d20(mode,bonus); const crit=!!r.crit; const d=rollExpr(expr,crit?{crit:true}:undefined);
+    const hit=crit?true:r.fumble?false:null; if(hit!==false){ hits++; dmgTotal+=d?d.total:0; }
+    lines.push({k, d20:r.all.slice(), v:r.v, total:r.total, crit, fumble:!!r.fumble, dmg:d?d.total:0, dmgRolls:d?d.rolls.map(x=>x.kept.join('+')).join(' | '):''}); }
+  const parts=lines.map(x=>'Attack '+x.k+': '+x.total+' to hit (d20 '+x.d20.join('/')+' '+sgn(bonus)+')'+(x.crit?' \u2014 CRITICAL HIT':x.fumble?' \u2014 natural 1, miss':'')+' \u00b7 Damage '+x.dmg+(a.type?' '+a.type:'')+' ('+expr+(x.crit?', doubled dice':'')+': '+x.dmgRolls+')'+(x.fumble?' \u2014 not counted, natural 1 misses':''));
+  recordRoll({kind:'dice',label:a.name+' \u2014 all '+e.n+' attacks'+(mode==='a'?' (Advantage)':mode==='d'?' (Disadvantage)':''),expr:e.n+'\u00d7 attack and damage',r:{total:dmgTotal,rolls:[],expr:''},ea44:parts,ea44total:'Damage if every attack except natural 1s hits: '+dmgTotal});
+};
+{ const _rc=rollCard; rollCard=function(rec){ let h=_rc.apply(this,arguments); if(rec&&rec.ea44&&rec.ea44.length){
+  h=h.replace(/<div class="rn">[\s\S]*?<\/div>/,'<div class="rn ea44-rn">'+rec.r.total+'</div>');
+  h=h.replace(/<\/div>\s*$/,'')+'<div class="ea44-stack">'+rec.ea44.map(x=>'<div class="ea44-line'+(x.crit?' crit':'')+'">'+esc(x)+'</div>').join('')+'<div class="ea44-line tot">'+esc(rec.ea44total||'')+'</div></div></div>'; } return h; }; }
+
+function sp44SpellIco(sp){ try{ return typeof v211SpellIcon==='function'?v211SpellIcon(sp):null; }catch(e){ return null; } }
+function sp44Ico(h,icon){ try{ return typeof v211Insert==='function'?v211Insert(h,'v211c',v211IconHtml(icon,'')):h; }catch(e){ return h; } }
+/* ===== v21.44: species traits with an action / bonus action / reaction shown in Combat at the right level, Draconic Flight status ===== */
+function sp44Gem(ch){ const o=lc(ch.species&&ch.species.opt||''); return !!(ch.species&&ch.species.id==='dragonborn'&&/gem|amethyst|crystal|emerald|sapphire|topaz/.test(o)); }
+function sp44FlightName(ch){ return sp44Gem(ch)?'Gem Flight':'Draconic Flight'; }
+function sp44FlightRes(ch){ return (ch.resources||[]).find(r=>/^draconic flight/i.test(r.name||''))||null; }
+/* additive: make sure limited-use species resources exist on older / imported / newly leveled saves */
+function sp44Ensure(ch){ if(!ch) return; try{ const id=ch.species&&ch.species.id; const lv=totalLevel(ch);
+  const need=[]; const pb=profBonus(ch);
+  if(id==='dragonborn'){ need.push(['sp:Breath Weapon','Breath Weapon',pb,'long']); if(lv>=5) need.push(['sp:Draconic Flight','Draconic Flight',1,'long']); }
+  if(id==='goliath'){ need.push(['sp:Giant Ancestry','Giant Ancestry',pb,'long']); if(lv>=5) need.push(['sp:Large Form','Large Form',1,'long']); }
+  if(!need.length) return; ch.resources=ch.resources||[];
+  need.forEach(([key,name,max,r])=>{ if(ch.resources.some(x=>x.auto===key||lc(String(x.name||'').replace(/\s*\(.*\)$/,''))===lc(name))) return;
+    ch.resources.push({id:uid(),auto:key,name,max,used:0,r,sr:0}); });
+}catch(e){ console.warn('species resources v21.44',e); } }
+{ const _sr=syncResources; syncResources=function(ch){ const r=_sr.apply(this,arguments); sp44Ensure(ch); return r; }; }
+
+/* level gates and action types for species traits */
+const SP44_GATE={'Draconic Flight':5,'Large Form':5,'Celestial Revelation':3};
+function sp44GiantKind(opt){ const o=lc(opt||''); if(/cloud/.test(o)) return 'B'; if(/stone|storm/.test(o)) return 'R'; return ''; }
+{ const _fl=featureList; featureList=function(ch){ let out=_fl.apply(this,arguments); try{ const lv=totalLevel(ch);
+  out=out.filter(f=>{ if(!f.species) return true; const n=String(f.name||'').replace(/\s*\(Level \d+\)/,''); const g=SP44_GATE[n]; return !(g&&lv<g); });
+  const id=ch.species&&ch.species.id;
+  if(id==='dragonborn'&&sp44Gem(ch)) out=out.map(f=>f.species&&f.name==='Draconic Flight'?Object.assign({},f,{name:'Gem Flight',sum:'From level 5, as a Bonus Action, manifest spectral wings and gain a Fly Speed equal to your Speed for 1 minute. You can hover. Once per Long Rest.'}):f);
+  if(id==='goliath'){ const k=sp44GiantKind(ch.species.opt); if(k){ const so=speciesOptEntry(ch); const ex=out.find(f=>f.species&&/^Giant Ancestry:/.test(f.name));
+    if(ex){ if(!ex.act) ex=Object.assign({},ex,{act:k}); out=out.map(f=>(f.species&&/^Giant Ancestry:/.test(f.name))?Object.assign({},f,{act:f.act||k}):f); }
+    else out.push({name:'Giant Ancestry: '+(ch.species.opt||''),act:k,sum:(so&&so.o&&so.o.note)||'Use your giant ancestry boon.',src:'Goliath',lvl:1,species:true}); } }
+}catch(e){ console.warn('species traits v21.44',e); } return out; }; }
+
+/* resource lookup for renamed / prefixed rows */
+function sp44ResFor(ch,f){ const n=String(f.name||'');
+  if(n==='Gem Flight') return sp44FlightRes(ch);
+  if(/^Giant Ancestry/.test(n)) return (ch.resources||[]).find(r=>/^giant ancestry/i.test(r.name||''))||null;
+  if(/^Celestial Revelation/.test(n)) return (ch.resources||[]).find(r=>/^celestial revelation/i.test(r.name||''))||null;
+  return null; }
+{ const _rf=resFor; resFor=function(ch,name){ const f={name}; const r=sp44ResFor(ch,f); if(r) return r; return _rf.apply(this,arguments); }; }
+
+/* species spells (Elf / Tiefling / Gnome lineage) as Combat rows, with their free-cast tracker */
+function sp44SpeciesSpellRows(ch,tag){ const out=[]; try{ const id=ch.species&&ch.species.id; if(!['elf','tiefling','gnome'].includes(id)) return out;
+  autoSpells(ch).forEach(a=>{ if(!new RegExp('^'+((getSpecies(id)||{}).name||id),'i').test(a.src||'')) return; const sp=spellByName(a.name); if(!sp) return;
+    const t=actionTag(sp); const k=t==='B'?'B':t==='R'?'R':'A'; if(k!==tag) return;
+    const res=(ch.resources||[]).find(r=>lc(r.name||'').endsWith(': '+lc(sp.n))&&/^(high elf|wood elf|drow|tiefling)/i.test(r.name||''));
+    const chips=['<span class="mchip atype">'+(k==='B'?'Bonus Action':k==='R'?'Reaction':'Action')+'</span>','<span class="mchip">Always prepared · '+esc(a.src)+'</span>'];
+    if(res) chips.push('<span class="mchip uses '+(res.max-res.used<=0?'none':'')+'">Free cast '+(res.max-res.used)+'/'+res.max+'</span><span class="mchip rest">Long Rest</span>');
+    out.push(sp44Ico('<div class="crow sp sp44sp"><div class="cmain" data-a="castopen" data-n="'+esc(sp.n)+'"><b class="cname">'+esc(sp.n)+'</b><div class="cmeta">'+(sp.l?'Level '+sp.l:'Cantrip')+' · '+esc(a.src)+'</div><div class="mchips">'+chips.join('')+'</div></div><div class="cside"><button class="go cbtn" data-a="castopen" data-n="'+esc(sp.n)+'">Cast</button></div></div>', sp44SpellIco(sp)));
+  }); }catch(e){ console.warn('species spells v21.44',e); } return out; }
+function sp44GiantRow(ch,tag){ try{ if(!(ch.species&&ch.species.id==='goliath')) return ''; const k=sp44GiantKind(ch.species.opt); if(!k||k!==tag) return '';
+  const so=speciesOptEntry(ch); const r=(ch.resources||[]).find(x=>/^giant ancestry/i.test(x.name||''));
+  const chips=['<span class="mchip atype">'+(k==='B'?'Bonus Action':'Reaction')+'</span>']; if(r) chips.push('<span class="mchip uses '+(r.max-r.used<=0?'none':'')+'">'+(r.max-r.used)+'/'+r.max+' uses</span><span class="mchip rest">Long Rest</span>');
+  const side=r?'<button class="go cbtn" data-a="cuse" data-id="'+esc(r.id)+'" '+(r.max-r.used<=0?'disabled':'')+' aria-label="Use Giant Ancestry">Use</button>':'<span class="cph" aria-hidden="true"></span>';
+  return sp44Ico('<div class="crow feat sp44giant"><div class="cmain"><b class="cname">Giant Ancestry: '+esc(ch.species.opt||'')+'</b><div class="cmeta"><span class="csrc">Goliath</span></div><div class="mchips">'+chips.join('')+'</div>'+cdesc((so&&so.o&&so.o.note)||'Use your giant ancestry boon.','f:Giant Ancestry')+'</div><div class="cside">'+side+'</div></div>', typeof v211FeatIcon==='function'?v211FeatIcon({name:'Giant Ancestry',src:'Goliath'},''):null); }catch(e){ return ''; } }
+function sp44LuckRow(ch){ if(!(ch.species&&ch.species.id==='halfling')) return '';
+  return sp44Ico('<div class="crow feat sp44luck"><div class="cmain"><b class="cname">Luck</b><div class="cmeta"><span class="csrc">Halfling</span></div><div class="mchips"><span class="mchip atype">When you roll a 1</span><span class="mchip">No use limit</span></div>'+cdesc('When you roll a 1 on the d20 for an attack roll, ability check, or saving throw, you can reroll the die, and you must use the new roll.','f:Luck')+'</div><div class="cside"><span class="cph" aria-hidden="true"></span></div></div>', typeof v211FeatIcon==='function'?v211FeatIcon({name:'Luck',src:'Halfling'},''):null); }
+
+function sp44FlightStatusHTML(ch){ const f=ch.sp44Flight; if(!f) return '';
+  return '<div class="sp44fly" role="status"><b>Flying — '+esc(f.dur)+'</b><small>'+esc(f.name)+' is active. Tap End when the flight ends early.</small><button type="button" class="btn" data-a="sp44endfly">End flight</button></div>'; }
+ACT.sp44endfly=()=>{ const ch=cur(); if(!ch.sp44Flight) return; delete ch.sp44Flight; commit(); toast('Flight ended'); };
+
+{ const _ca=combatActions; combatActions=function(ch){ sp44Ensure(ch); let h=_ca.apply(this,arguments);
+  try{
+    const add=(title,rows)=>{ if(!rows.length) return; const m='<section class="card"><h3>'+title+'</h3>'; const i=h.indexOf(m);
+      if(i>=0){ const end=h.indexOf('</section>',i); const sec=h.slice(i,end); rows=rows.filter(rw=>{ const mm=rw.match(/data-n="([^"]+)"/); return !(mm&&sec.indexOf('data-n="'+mm[1]+'"')>=0); }); if(!rows.length) return; }
+      if(i>=0){ const j=i+m.length; h=h.slice(0,j)+rows.join('')+h.slice(j); } else h+='<section class="card"><h3>'+title+'</h3>'+rows.join('')+'</section>'; };
+    add('Class &amp; Species Actions', sp44SpeciesSpellRows(ch,'A'));
+    add('Bonus Actions', sp44SpeciesSpellRows(ch,'B').concat(sp44GiantRow(ch,'B')?[sp44GiantRow(ch,'B')]:[]));
+    add('Reactions', sp44SpeciesSpellRows(ch,'R').concat(sp44GiantRow(ch,'R')?[sp44GiantRow(ch,'R')]:[]).concat(sp44LuckRow(ch)?[sp44LuckRow(ch)]:[]));
+    const fs=sp44FlightStatusHTML(ch); if(fs){ const i=h.indexOf('<section'); h=i>=0?h.slice(0,i)+fs+h.slice(i):fs+h; }
+    /* Draconic Flight / Gem Flight rows: tap-to-info button */
+    const fn=sp44FlightName(ch);
+    h=h.replace(new RegExp('(<b class="cname">'+fn+'</b>[\\s\\S]*?<span class="csrc">[^<]*</span>)'), '$1 <button type="button" class="s44-i sp44-i" data-a="sp44flyinfo" aria-label="About '+fn+'">\u24d8</button>');
+  }catch(e){ console.error('species combat v21.44',e); }
+  return h; }; }
+ACT.sp44flyinfo=()=>{ const ch=cur(); const gem=sp44Gem(ch); const sp=speedInfo(ch).total;
+  modal(sp44FlightName(ch),'<div class="spd"><p>'+(gem?'Starting at character level 5, a Gem Dragonborn can use a Bonus Action to manifest spectral wings.':'Starting at character level 5, a Dragonborn can use a Bonus Action to sprout spectral wings.')+' While they last, you have a Fly Speed equal to your Speed (now '+sp+' feet)'+(gem?', and you can hover':'')+'.</p><p>The wings last '+(gem?'1 minute':'10 minutes')+', and you can use this once per Long Rest. Tapping Use marks the use and shows a Flying status on the Combat tab until you end it.</p></div>',{kind:'sp44flyinfo'}); };
+
+/* Use on Draconic Flight starts the flying status */
+{ const _cu=ACT.cuse; ACT.cuse=function(el){ const ch=cur(); const r=(ch.resources||[]).find(x=>x.id===el.dataset.id);
+  const flight=r&&/^draconic flight/i.test(r.name||'')&&r.used<r.max;
+  const out=_cu.apply(this,arguments);
+  if(flight){ const gem=sp44Gem(ch); ch.sp44Flight={name:sp44FlightName(ch),dur:gem?'1 minute':'10 minutes',ts:Date.now()}; save(); render(); toast(sp44FlightName(ch)+': Flying — '+(gem?'1 minute':'10 minutes')); }
+  return out; }; }
+/* flights end on a Long Rest */
+['longRest'].forEach(fn=>{ if(typeof globalThis[fn]==='function'){ const _f=globalThis[fn]; globalThis[fn]=function(ch){ const o=_f.apply(this,arguments); try{ if(ch&&ch.sp44Flight) delete ch.sp44Flight; }catch(e){} return o; }; } });
+
+/* ===== v21.44: distinguish always-prepared spells, prepared counter excludes them, free-cast trackers in the cast flow ===== */
+function p44Always(ch,n){ try{ const a=autoSpells(ch).find(x=>lc(x.name)===lc(n)); if(a) return a.src||'feature';
+  const e=(ch.spells||[]).find(s=>lc(s.name)===lc(n)); if(e&&(e.always||e.src==='feat'||e.src==='species'||e.src==='item')) return e.src||'feature'; }catch(e){} return ''; }
+function p44SourceLabel(src){ src=String(src||'feature'); const m=src.match(/^[^(]*\((.*)\)$/); if(m) return m[1]; return src; }
+
+/* prepared counter: chosen prepared spells only, plus always prepared shown separately */
+function p44Counter(ch){ const sc=spellCounts(ch); const always=(sc.bonus&&sc.bonus.spells||[]).length;
+  const n=Math.max(0,sc.prepared.n-always), max=Math.max(0,sc.prepared.max-always); return {n,max,always}; }
+{ const _ts=tabSpells; tabSpells=function(ch){ let h=_ts.apply(this,arguments); try{ const c=p44Counter(ch);
+  h=h.replace(/(<span class="cnt[^"]*">)Prepared \d+ \/ \d+(<\/span>)/, (m,a,b)=>a+'Prepared '+c.n+' / '+c.max+(c.always?' · plus '+c.always+' always prepared':'')+b);
+  h=h.replace(/<p class="sm mut spbonus"><b>Includes (\d+) always prepared:<\/b>/, '<p class="sm mut spbonus"><b>$1 always prepared (not counted against your prepared limit):</b>');
+  /* mark chosen prepared spells so they are distinct from always prepared */
+}catch(e){ console.error('prepared counter v21.44',e); } return h; }; }
+
+/* label chosen prepared spells "Prepared" */
+{ const _sr=spellRowHtml; spellRowHtml=function(d,e,hasBook){ let h=_sr.apply(this,arguments); try{ e=e||{}; const ch=cur();
+  const auto=p44Always(ch,e.name||d.n);
+  if(d.l>0&&!e.always&&!auto&&e.prep&&!/Always prepared/.test(h)) h=h.replace('<span class="spchips">','<span class="spchips"><em class="spchip p44prep">Prepared</em>');
+  if(d.l>0&&!e.always&&!auto&&e.prep&&!/<span class="spchips">/.test(h)) h=h.replace('</button>','</button><span class="spchips"><em class="spchip p44prep">Prepared</em></span>');
+  if(auto&&!/Always prepared/.test(h)) h=h.replace('</button>','</button><span class="spchips"><em class="spchip">Always prepared · '+esc(p44SourceLabel(auto))+'</em></span>');
+  h=h.replace(/<em class="spchip">Always prepared/g,'<em class="spchip p44alwayswrap">Always prepared');
+}catch(err){} return h; }; }
+
+/* spell sheet: always prepared label with source, no unprepare */
+{ const _sd=spellDetailHTML; spellDetailHTML=function(ch,n){ let h=_sd.apply(this,arguments); try{ const src=p44Always(ch,n); const sp=spellByName(n);
+  if(src&&sp&&sp.l>0){ h=h.replace(/<button class="btn[^"]*" data-a="spdprep"[^>]*>[\s\S]*?<\/button>/g,'');
+    if(!/p44always/.test(h)){ const lab='<p class="hint p44always"><b>Always prepared · '+esc(p44SourceLabel(src))+'</b> — granted by '+esc(src)+'. It cannot be unprepared and does not count against your prepared-spell limit.</p>';
+      const i=h.indexOf('<div class="col spdbtns">'); h=i>=0?h.slice(0,i)+lab+h.slice(i):lab+h; } }
+  const fc=p44FreeCasts(ch,sp); if(fc.length){ const box=p44FreeHTML(ch,sp,fc); const k=h.indexOf('<div class="s44"'); const j=h.indexOf('<div class="col spdbtns">');
+    if(j>=0) h=h.slice(0,j)+box+h.slice(j); else h=box+h; }
+}catch(e){ console.error('always prepared v21.44',e); } return h; }; }
+
+/* free casts */
+function p44FreeCasts(ch,sp){ const out=[]; if(!sp) return out; const n=lc(sp.n); const res=ch.resources||[];
+  const add=(r,label)=>{ if(r) out.push({r,label}); };
+  if(n==='divine smite') add(res.find(r=>/paladin's smite/i.test(r.name||'')), "Paladin's Smite");
+  if(n==='find steed'&&classLevel(ch,'paladin')>=5) add(res.find(r=>/^faithful steed/i.test(r.name||'')), 'Faithful Steed');
+  if(n==="hunter's mark") add(res.find(r=>/favored enemy/i.test(r.name||'')), 'Favored Enemy');
+  res.forEach(r=>{ const m=String(r.name||'').match(/^(Fey-Touched|Shadow-Touched|Magic Initiate|High Elf|Wood Elf|Drow|Tiefling):\s*(.+)$/i); if(m&&lc(m[2])===n) add(r,m[1]); });
+  if(n==='misty step') res.forEach(r=>{ if(/^fey-touched: level 1 spell/i.test(r.name||'')&&!out.some(x=>x.r===r)) {} });
+  return out; }
+function p44FreeHTML(ch,sp,fc){ return '<div class="p44free"><b>Free casts</b>'+fc.map(x=>{ const left=Math.max(0,x.r.max-(x.r.used||0));
+  return '<div class="p44frow"><span class="p44ftrk">Free cast '+left+'/'+x.r.max+'</span><small>'+esc(x.label)+' · Long Rest</small><button type="button" class="btn" data-a="p44freecast" data-id="'+esc(x.r.id)+'" data-n="'+esc(sp.n)+'" '+(left<=0?'disabled':'')+'>Cast with free cast (no slot)</button></div>'; }).join('')+'<p class="s44-help">A free cast does not spend a spell slot. It is cast at the spell\'s normal level.</p></div>'; }
+ACT.p44freecast=(el)=>{ const ch=cur(); const r=(ch.resources||[]).find(x=>x.id===el.dataset.id); const sp=spellByName(el.dataset.n); if(!r||!sp) return;
+  if((r.used||0)>=r.max){ toast('No free cast left'); return; }
+  const res=fire({type:'p44free',rid:r.id,spell:sp.n},{src:'play'}); if(!res||res.ok===false) return;
+  if(typeof sprcHasRoll==='function'&&sprcHasRoll(ch,sp)){ SPRC.done={n:sp.n,lvl:sp.l,lock:true,pact:false,charId:ch.id,free:true}; spellDetail(sp.n); } else closeModal();
+};
+APPLY.p44free=(ev,ch)=>{ const r=(ch.resources||[]).find(x=>x.id===ev.rid); const sp=spellByName(ev.spell); if(!r||!sp) return {ok:false,msg:'Free cast not found'};
+  if((r.used||0)>=r.max) return {ok:false,msg:'No free cast of '+sp.n+' left'}; r.used=(r.used||0)+1; const prev=ch.conc; if(sp.cc) ch.conc=sp.n;
+  return {ok:true,msg:'Cast '+sp.n+' with a free cast (no slot, '+(r.max-r.used)+'/'+r.max+' left)'+(sp.cc?' — concentrating':'')+(sp.cc&&prev&&lc(prev)!==lc(sp.n)?'; ended Concentration on '+prev:'')}; };
+
+/* Faithful Steed free cast resource, additive */
+{ const _sr=syncResources; syncResources=function(ch){ const o=_sr.apply(this,arguments); try{ if(classLevel(ch,'paladin')>=5){ ch.resources=ch.resources||[];
+  if(!ch.resources.some(r=>/^faithful steed/i.test(r.name||''))) ch.resources.push({id:uid(),auto:'paladin:Faithful Steed (free cast)',name:'Faithful Steed (free cast)',max:1,used:0,r:'long',sr:0}); } }catch(e){} return o; }; }
+
+/* Add Spell picker: mark spells that are always prepared vs chosen prepared */
+{ const _pk=spellPicker; spellPicker=function(){ const o=_pk.apply(this,arguments); try{ const ch=cur(); const m=document.querySelector('#modal[data-kind="spellpick"]'); if(!m||!ch) return o;
+  m.querySelectorAll('.asp-card').forEach(card=>{ const nm=card.querySelector('.asp-name'); if(!nm) return; const name=nm.textContent.trim();
+    const tags=card.querySelector('.asp-tags'); if(!tags) return; tags.querySelectorAll('.p44pick').forEach(x=>x.remove());
+    const src=p44Always(ch,name); const e=(ch.spells||[]).find(x=>lc(x.name)===lc(name)); const sp=spellByName(name);
+    let lab='';
+    if(src&&sp&&sp.l>0) lab='<span class="asp-pill p44pick p44always">Always prepared · '+esc(p44SourceLabel(src))+'</span>';
+    else if(e&&e.prep&&sp&&sp.l>0) lab='<span class="asp-pill p44pick">Prepared</span>';
+    else if(e) lab='<span class="asp-pill p44pick">On your list</span>';
+    if(lab) tags.insertAdjacentHTML('beforeend',lab);
+    const btn=card.querySelector('.asp-add');
+    if(btn&&src&&sp&&sp.l>0){ btn.textContent='Always prepared'; btn.setAttribute('aria-label',name+' is always prepared'); }
+  });
+}catch(e){ console.error('add spell always prepared',e); } return o; }; }
 </script></body></html>
