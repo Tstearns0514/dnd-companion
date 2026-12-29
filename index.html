@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.51"><meta name="build-id" content="034c05a084">
+<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.52"><meta name="build-id" content="5c72de9a10">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -3102,6 +3102,60 @@ body .gt51[data-fade=left],body .gt51sub[data-fade=left]{-webkit-mask-image:line
 body .gt51[data-fade=both],body .gt51sub[data-fade=both]{-webkit-mask-image:linear-gradient(to right,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
 .gt51help{margin:4px 0 0;line-height:1.4}
 .gt51help[hidden]{display:none}
+/* ===== v21.52: all Gear tabs on one fitting row; Add item filters wrap ===== */
+body .seg.cseg.gt51,body .seg.cseg.gt51sub{box-sizing:border-box;width:auto;min-width:0;max-width:100%;overflow:hidden;overscroll-behavior-x:auto;touch-action:pan-y;-webkit-mask-image:none;mask-image:none}
+body .seg.cseg.gt51{flex-flow:row nowrap}
+body .seg.cseg.gt51 > button{flex:1 1 auto;min-width:0;max-width:100%;padding-left:3px;padding-right:3px;gap:3px;box-sizing:border-box;letter-spacing:0}
+body .gt51 .cnt2{min-width:18px;padding:0 4px;box-sizing:border-box}
+body .seg.cseg.gt51sub{flex-flow:row wrap;align-items:stretch;width:100%}
+body .seg.cseg.gt51sub > button{flex:1 0 auto;min-width:0;max-width:100%;padding:4px 7px;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;text-align:center;line-height:1.2}
+
+.gtabs .ct52{margin:0 0 10px;min-width:0;box-sizing:border-box;scroll-margin-top:8px}
+.gtabs .ct52:last-child{margin-bottom:0}
+.gtabs .ct52 > .ct52head{min-height:44px;align-items:center;box-sizing:border-box}
+.ct52title{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1;text-align:left}
+.ct52 .spfold-t{overflow-wrap:anywhere;white-space:normal;line-height:1.25}
+.ct52meta{display:block;font-family:var(--font);font-size:12.5px;font-weight:500;line-height:1.35;color:var(--mut);overflow-wrap:anywhere;white-space:normal}
+.ct52meta.bad{color:var(--danger,#ef4444);font-weight:700}
+.gtabs .ct52body{min-width:0;padding-top:6px}
+.gtabs .ct52body[hidden]{display:none!important}
+.ct52 .ctsummary{padding:0 0 10px;border:0;border-bottom:1px solid var(--line2);border-radius:0;background:none;box-shadow:none;margin:0 0 8px}
+.ct52 .cthead{align-items:center}
+.ct52capacity{margin:5px 0 6px}
+.ct52 .ctsummary > p{margin:7px 0;line-height:1.4}
+.gtabs .ct52 .ct52, .gtabs .ct52nesteditems{margin:2px 0 12px 8px;padding:10px;width:auto}
+.gtabs .ct52nesteditems{border-left:2px solid var(--line2);padding:4px 0 4px 8px}
+@media(max-width:420px){
+ .gtabs .ct52{padding:10px}
+ .gtabs .ct52 .ct52{margin-left:4px;padding:8px}
+ .gtabs .ct52 .ct52 .ct52{margin-left:0;padding:6px}
+}
+/* The side dice rail was removed in v20.1; Gear tabs use the full width of their card. */
+body main .seg.cseg.gt51{margin-right:0;width:100%}
+body main .seg.cseg.gt51:has(> button:nth-child(3)) > button{font-size:13px;padding-left:2px;padding-right:2px;gap:3px;letter-spacing:-.1px}
+.ct52 .cthead{flex-wrap:nowrap;align-items:center}
+.ct52 .cthead > div{flex:1;min-width:0}
+.ct52 .cthead > button{flex:none;max-width:60%;white-space:normal}
+
+/* Balanced category rows: four categories, then three. */
+body .seg.cseg.gt51sub[data-gt51="category"]{display:grid;grid-template-columns:repeat(12,minmax(0,1fr))}
+body .seg.cseg.gt51sub[data-gt51="category"] > button{grid-column:span 3;padding-left:2px;padding-right:2px}
+body .seg.cseg.gt51sub[data-gt51="category"] > button:nth-child(n+5){grid-column:span 4}
+body .seg.cseg.gt51sub[data-gt51="rarity"]{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+body .seg.cseg.gt51sub[data-gt51="rarity"] > button{padding-left:2px;padding-right:2px;font-size:12px}
+body .seg.cseg.gt51sub[data-gt51="rarity"] > button:first-child{grid-column:span 2}
+
+/* Container header: title and count on the first line, capacity across the full width. */
+.gtabs .ct52 > .ct52head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;align-items:center}
+.ct52 .ct52title{display:contents}
+.ct52 .ct52head > .ct52title > .spfold-t{grid-column:1;grid-row:1}
+.ct52 .ct52head > .spfold-r{grid-column:2;grid-row:1}
+.ct52 .ct52head .ct52meta{grid-column:1/-1}
+.ct52 .ct52head{width:100%}
+
+.ct52details{margin-top:10px;border-top:1px solid var(--line2);padding-top:6px}
+.ct52details > summary{cursor:pointer;min-height:36px;padding:7px 0;box-sizing:border-box;color:var(--mut);font-size:13px}
+.ct52details > p{line-height:1.4}
 </style></head>
 <body><div id="app"></div><div id="modal"></div><div id="rollcard"></div><div id="toast"></div>
 <script type="text/plain" id="pdfjs-main">/**
@@ -16266,9 +16320,11 @@ function spellColorKeyHTML(){
  ACT.ctopen=el=>{
    const ch=cur(),c=ch&&find(ch,el.dataset.id); if(!c) return;
    if(c.id==null||c.id==='') c.id=uid();
-   S.ui.tab='gear'; S.ui.gearTab=zero51(c)?'inventory':'container:'+c.id; S.ui.ctSearch='';
+   S.ui.tab='gear'; S.ui.gearTab=zero51(c)?'inventory':'containers'; S.ui.ctSearch='';
+   searchMemory={char:ch.id,q:''};
+   if(!zero51(c)) expand52(ch,c);
    closeModal(); commit();
-   const el2=document.querySelector('.gtabs'); if(el2) el2.scrollIntoView({block:'start'});
+   const el2=findSection52(itemIdKey(ch,c))||document.querySelector('.gtabs'); if(el2) el2.scrollIntoView({block:'start'});
  };
 
  ACT.ctholds=el=>{
@@ -16295,14 +16351,12 @@ function spellColorKeyHTML(){
  function containerHTML(ch,c){
    const t=info(c)||T.custom,list=children(ch,c),used=contentWeight(ch,c),p=parent(ch,c);
    const saved=c.w==null||c.w===''?null:+c.w;
-   let h='<div class="ctsummary"><div class="cthead"><div><h3>'+esc(label(ch,c))+'</h3><div class="mut sm">'+(t.extra?'Extradimensional container':'Mundane container')+' · '+esc(plural(list.length))+(p?' · Inside '+esc(p.name):'')+'</div></div><button type="button" class="mini" data-a="itemedit" data-id="'+esc(itemIdKey(ch,c))+'">Open container sheet</button></div>';
-   h+='<div class="ctweight"><b>'+fmtW(used)+'</b><span>'+(t.cap!=null?' of '+t.cap+' lb':'')+'</span><span class="mut sm">Capacity: '+esc(t.desc)+'</span></div>';
+   let h='<div class="ctsummary"><div class="cthead"><div class="mut sm">'+esc(p?'Inside '+p.name:(t.key==='custom'?'Custom container':t.desc))+'</div><button type="button" class="mini" data-a="itemedit" data-id="'+esc(itemIdKey(ch,c))+'">Open container sheet</button></div>';
+   if(p) h+='<div class="ct52capacity mut sm">'+esc(t.desc)+'</div>';
    if(t.cap!=null) h+='<div class="wbar '+(used>t.cap?'over':used/t.cap>.75?'warn':'')+'"><i style="width:'+Math.min(100,used/t.cap*100)+'%"></i></div>';
    if(t.cap!=null&&used>t.cap) h+='<div class="c43warn">Over capacity by '+fmtW(used-t.cap)+'. All items are still kept here.</div>';
    if(t.key==='haversack') h+='<div class="ctparts">'+compartments(ch,c).map(x=>'<div><b>'+x.name+'</b><span>'+fmtW(x.used)+' / '+x.cap+' lb</span><small class="mut">'+x.vol+' cubic feet'+(x.used>x.cap?' · Over capacity':'')+'</small></div>').join('')+'</div>';
    if(t.key==='quiver') h+='<p class="sm">'+quiverCount(ch,c)+' / 20 Arrows or other stored objects.'+(quiverCount(ch,c)>20?' Over capacity.':'')+'</p>';
-   h+='<p class="mut sm">Container weight: <b>'+(saved==null?'not recorded':fmtW(saved))+'</b>'+(+c.qty>1?' each':'')+(t.std!=null&&saved!==t.std?' (2024 standard: '+fmtW(t.std)+'; your saved weight is unchanged)':'')+'. '+(t.extra?'Contents do not count toward your carrying weight.':'Contents count toward your carrying weight.')+'</p>';
-   h+='<p class="mut sm">'+esc(t.note)+'</p>';
    const warnings=[];
    [c].concat(descendants(ch,c)).forEach(x=>{ const pp=parent(ch,x); if(pp){const w=extraConflict(ch,x,pp); if(w&&!warnings.includes(w)) warnings.push(w);} });
    if(warnings.length) h+='<div class="c43warn" role="alert">'+warnings.map(esc).join('<br>')+'</div>';
@@ -16354,6 +16408,86 @@ function spellColorKeyHTML(){
    return '<div class="ctsearchcount mut sm">'+plural(list.length)+' found across Equipped, Inventory, and all containers</div>'+(list.length?list.map(i=>safeGearRow(ch,i,i.eq?'equipped':'inventory')).join(''):'<p class="mut">No matching items.</p>');
  }
 
+ /* ---------- v21.52: all containers in one tab, with remembered collapsible sections ---------- */
+ const isObj52=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
+ const own52=(o,k)=>isObj52(o)&&Object.prototype.hasOwnProperty.call(o,k);
+ const set52=(o,k,v)=>Object.defineProperty(o,k,{value:v,writable:true,enumerable:true,configurable:true});
+ function isFolded52(ch,c){
+   const all=S.ui&&S.ui.ctFold52,ck=String(ch.id),k=String(itemIdKey(ch,c));
+   if(!own52(all,ck)||!own52(all[ck],k)) return false;
+   return !!all[ck][k];
+ }
+ function setFolded52(ch,c,value){
+   const u=S.ui,ck=String(ch.id),k=String(itemIdKey(ch,c));
+   if(!isObj52(u.ctFold52)) u.ctFold52={};
+   if(!own52(u.ctFold52,ck)||!isObj52(u.ctFold52[ck])) set52(u.ctFold52,ck,{});
+   set52(u.ctFold52[ck],k,!!value);
+ }
+ function expand52(ch,c){
+   [c].concat(ancestors(ch,c)).forEach(x=>{ if(isFolded52(ch,x)) setFolded52(ch,x,false); });
+ }
+ function allContainers52(ch,cs){
+   const seen=new Set(),shown=new Set(cs),rendered=new Set();
+   const section=(c,depth)=>{
+     if(seen.has(c)) return '';
+     seen.add(c); rendered.add(c);
+     const t=info(c)||T.custom,kids=children(ch,c),used=contentWeight(ch,c),folded=isFolded52(ch,c);
+     const id=esc(itemIdKey(ch,c));
+     let weight=fmtW(used)+(t.cap!=null?' of '+t.cap+' lb':t.key==='custom'?' · No capacity limit set':' · Capacity: '+t.desc);
+     if(t.key==='quiver') weight=quiverCount(ch,c)+' of 20 Arrows · '+fmtW(used);
+     const note=t.extra?'Extradimensional — contents do not count toward carrying weight':'';
+     const over=t.cap!=null&&used>t.cap;
+     let body=containerHTML(ch,c),items='';
+     kids.forEach(i=>{ items+=child(i,depth); });
+     body+=kids.length?items:'<p class="mut">This container is empty. Use Move to… on any item to put it here.</p>';
+     const savedWeight=c.w==null||c.w===''?null:+c.w;
+     body+='<details class="ct52details"><summary>Container weight and rules</summary><p class="mut sm">Container weight: <b>'+(savedWeight==null?'not recorded':fmtW(savedWeight))+'</b>'+(+c.qty>1?' each':'')+(t.std!=null&&savedWeight!==t.std?' (2024 standard: '+fmtW(t.std)+'; your saved weight is unchanged)':'')+'. '+(t.extra?'Contents do not count toward your carrying weight.':'Contents count toward your carrying weight.')+'</p><p class="mut sm">'+esc(t.note)+'</p></details>';
+     return '<section class="card spcard ct52'+(depth?' ct52nested':'')+(folded?' spcard-folded':'')+'" data-ct52="'+id+'">'+
+       '<button type="button" class="spfold-h ct52head'+(folded?' folded':'')+'" data-a="ctfold52" data-id="'+id+'" aria-expanded="'+(folded?'false':'true')+'">'+
+       '<span class="ct52title"><span class="spfold-t">'+esc(label(ch,c))+'</span>'+
+       '<span class="ct52meta'+(over?' bad':'')+'">'+esc(weight)+(over?' · Over capacity':'')+'</span>'+
+       (note?'<span class="ct52meta">'+note+'</span>':'')+'</span>'+
+       '<span class="spfold-r"><span class="spfold-cnt">'+esc(plural(kids.length))+'</span>'+
+       '<span class="spfold-chv" aria-hidden="true">'+(folded?'▸':'▾')+'</span></span></button>'+
+       '<div class="ct52body"'+(folded?' hidden':'')+'>'+body+'</div></section>';
+   };
+   const visitedItems=new Set();
+   const child=(i,depth)=>{
+     if(visitedItems.has(i)) return '';
+     visitedItems.add(i);
+     let h=safeGearRow(ch,i,'inventory');
+     if(shown.has(i)) h+=section(i,depth+1);
+     else if(children(ch,i).length){
+       h+='<div class="ct52nesteditems"><p class="mut sm">'+esc(i.name||'This container')+' has a quantity of zero. These items are still kept here.</p>'+children(ch,i).map(x=>child(x,depth+1)).join('')+'</div>';
+     }
+     return h;
+   };
+   let h='';
+   cs.forEach(c=>{
+     const p=parent(ch,c);
+     if(!p||!shown.has(p)){ visitedItems.add(c); h+=section(c,0); }
+   });
+   /* Preserve access even if an older save contains a circular containment link. */
+   cs.forEach(c=>{ if(!rendered.has(c)){ visitedItems.add(c); h+=section(c,0); } });
+   return h;
+ }
+ ACT.ctfold52=el=>{
+   const ch=cur(),c=ch&&find(ch,el.dataset.id); if(!c) return;
+   const hadId=c.id!=null&&c.id!=='';
+   if(!hadId) c.id=uid();
+   const folded=!isFolded52(ch,c);
+   setFolded52(ch,c,folded);
+   save();
+   const sec=el.closest&&el.closest('.ct52');
+   if(!sec||!hadId){ render(); return; }
+   sec.classList.toggle('spcard-folded',folded);
+   el.classList.toggle('folded',folded);
+   el.setAttribute('aria-expanded',folded?'false':'true');
+   const chv=el.querySelector('.spfold-chv'); if(chv) chv.textContent=folded?'▸':'▾';
+   const body=[...sec.children].find(x=>x.classList.contains('ct52body'));
+   if(body) body.hidden=folded;
+ };
+
  const _gear=tabGear;
  tabGear=function(ch){
    const h=_gear.apply(this,arguments);
@@ -16369,46 +16503,47 @@ function spellColorKeyHTML(){
      bar.classList.add('seg','cseg','cttabs','gt51');
      bar.dataset.gt51='gear:'+ch.id;
      const current=String(S.ui.gearTab||'equipped');
-     let active=current.startsWith('container:')?byId(ch,current.slice(10)):null;
-     if(active&&!cs.includes(active)) active=null;
      const stranded=inv(ch).filter(i=>!i.eq&&parent(ch,i)&&zero51(parent(ch,i)));
      const loose=inv(ch).filter(i=>!i.eq&&(!parent(ch,i)||stranded.includes(i)));
      const stored=inv(ch).filter(i=>parent(ch,i)&&!stranded.includes(i));
-     const eqd=inv(ch).filter(i=>i.eq&&!parent(ch,i));
      const inventoryBtn=bar.querySelector('[data-v="inventory"]');
      if(inventoryBtn){ const n=inventoryBtn.querySelector('.cnt2'); if(n) n.textContent=String(loose.length); }
 
-     const lost=current.startsWith('container:')&&!active;
-     const view=lost?'inventory':current;
-     if(lost){
-       S.ui.gearTab='inventory';
-       bar.querySelectorAll('button[data-a="geartab"]').forEach(b=>{
-         const on=b.dataset.v==='inventory';
-         b.classList.toggle('on',on);b.setAttribute('aria-selected',String(on));
-       });
+     /* Earlier versions remembered one tab per container. Keep the user in Containers. */
+     let view=current;
+     if(current.startsWith('container:')){
+       const previous=byId(ch,current.slice(10));
+       view=previous&&cs.includes(previous)?'containers':'inventory';
      }
-     if(active){
-       bar.querySelectorAll('button').forEach(b=>{b.classList.remove('on');b.setAttribute('aria-selected','false');});
-       list.innerHTML=containerHTML(ch,active)+(children(ch,active).length?children(ch,active).map(i=>safeGearRow(ch,i,'inventory')).join(''):'<p class="mut">This container is empty. Use Move to… on any item to put it here.</p>');
-     }else if(view==='inventory'&&(stored.length||stranded.length||lost)){
-       list.innerHTML=loose.length?loose.map(i=>safeGearRow(ch,i,'inventory')).join(''):'<p class="mut">No loose items. Your other items are equipped or stored in containers.</p>';
-       if(stranded.length) list.insertAdjacentHTML('afterbegin','<p class="mut sm ctstranded">Some items shown here were inside a container with a quantity of zero. Nothing was removed. Use Move to… to choose where to keep them.</p>');
-       if(stored.length) list.insertAdjacentHTML('beforeend','<p class="mut sm ctstored">'+plural(stored.length)+' stored in containers. Open a container tab or search to see '+(stored.length===1?'it':'them')+'.</p>');
-     }
-     cs.forEach((c,idx)=>{
+     if(view==='containers'&&!cs.length) view='inventory';
+     if(!['equipped','inventory','containers'].includes(view)) view='equipped';
+     if(view!==current) S.ui.gearTab=view;
+
+     if(cs.length){
        const b=document.createElement('button');
        b.type='button'; b.setAttribute('role','tab');
-       const key=c.id!=null&&c.id!==''?String(c.id):itemIdKey(ch,c);
-       b.dataset.a='cttab'; b.dataset.id=key;
-       b.setAttribute('aria-selected',String(active===c));
-       if(active===c) b.classList.add('on');
-       b.innerHTML='<span>'+esc(label(ch,c))+'</span> <span class="cnt2">'+children(ch,c).length+'</span>';
+       b.dataset.a='geartab'; b.dataset.v='containers';
+       b.innerHTML='Containers <span class="cnt2">'+stored.length+'</span>';
        bar.appendChild(b);
+     }
+     bar.querySelectorAll('button[data-a="geartab"]').forEach(b=>{
+       const on=b.dataset.v===view;
+       b.classList.toggle('on',on);b.setAttribute('aria-selected',String(on));
+       b.setAttribute('tabindex',on?'0':'-1');
      });
 
+     if(view==='containers'){
+       list.classList.add('ct52list');
+       list.innerHTML=allContainers52(ch,cs);
+     }else if(view==='inventory'&&(stored.length||stranded.length||view!==current)){
+       list.innerHTML=loose.length?loose.map(i=>safeGearRow(ch,i,'inventory')).join(''):'<p class="mut">No loose items. Your other items are equipped or stored in containers.</p>';
+       if(stranded.length) list.insertAdjacentHTML('afterbegin','<p class="mut sm ctstranded">Some items shown here were inside a container with a quantity of zero. Nothing was removed. Use Move to… to choose where to keep them.</p>');
+       if(stored.length) list.insertAdjacentHTML('beforeend','<p class="mut sm ctstored">'+plural(stored.length)+' stored in containers. Open the Containers tab or search to see '+(stored.length===1?'it':'them')+'.</p>');
+     }
+
      const help=document.createElement('p');help.className='mut sm gt51help';
-     help.textContent='Swipe the tabs sideways to see all of your containers. The number on each tab is its item count.';
-     help.hidden=true;bar.after(help);
+     help.textContent=cs.length?'Each tab counts the items in it. In Containers, tap a container’s name to expand or collapse it.':'Each tab counts the items in it. Add a container, such as a Bag of Holding, to show the Containers tab.';
+     bar.after(help);
      const search=document.createElement('div');
      search.className='ctsearch';
      search.innerHTML='<input id="ctsearch" type="search" autocomplete="off" placeholder="Search all gear and containers" aria-label="Search all gear and containers">';
@@ -16436,10 +16571,13 @@ function spellColorKeyHTML(){
    }catch(e){ console.error('container gear render',e); return h; }
  };
  let searchMemory={char:null,q:''};
+ function findSection52(id){
+   return [...document.querySelectorAll('#main .ct52')].find(x=>x.dataset.ct52===String(id))||null;
+ }
  ACT.cttab=el=>{
    const ch=cur(),c=ch&&find(ch,el.dataset.id); if(!c) return;
-   if(c.id==null||c.id==='') c.id=uid();
-   S.ui.gearTab='container:'+c.id;
+   S.ui.gearTab=zero51(c)?'inventory':'containers';
+   expand52(ch,c);
    searchMemory={char:ch.id,q:''};
    commit();
  };
@@ -16500,7 +16638,8 @@ function spellColorKeyHTML(){
      }
    }
    ch.inventory=ch.inventory.filter(x=>x!==c);
-   if(S.ui.gearTab==='container:'+c.id) S.ui.gearTab='inventory';
+   if(S.ui.gearTab==='container:'+c.id) S.ui.gearTab=ownedContainers51(ch).length?'containers':'inventory';
+   else if(S.ui.gearTab==='containers'&&!ownedContainers51(ch).length) S.ui.gearTab='inventory';
    return entry;
  }
 
@@ -20529,79 +20668,18 @@ window.a48Entries=a48Entries;
 
  ['render','save','tabGear','doImport','init'].forEach(name=>{
    try{
-     if(name==='render'){ const old=render; render=function(){ install(); const r=old.apply(this,arguments); install(); refresh(); return r; }; }
+     if(name==='render'){ const old=render; render=function(){ install(); const r=old.apply(this,arguments); install(); return r; }; }
      if(name==='save'){ const old=save; save=function(){ install(); return old.apply(this,arguments); }; }
      if(name==='tabGear'){ const old=tabGear; tabGear=function(){ install(); return old.apply(this,arguments); }; }
      if(name==='doImport'){ const old=doImport; doImport=function(){ install(); return old.apply(this,arguments); }; }
    }catch(e){ console.error('gear tabs',e); }
  });
 
- const positions=new Map();
- const initialized=new WeakSet();
- function keyOf(bar){
-   const k=bar.dataset.gt51||'';
-   return k;
- }
- function fade(bar){
-   const max=bar.scrollWidth-bar.clientWidth;
-   const left=bar.scrollLeft>1,right=max>1&&bar.scrollLeft<max-1;
-   const f=left&&right?'both':left?'left':right?'right':'none';
-   if(bar.dataset.fade!==f) bar.dataset.fade=f;
-   const help=bar.nextElementSibling;
-   if(help&&help.classList.contains('gt51help')&&help.hidden!==!(max>1)) help.hidden=!(max>1);
- }
- function reveal(bar){
-   if(!bar.isConnected||!bar.clientWidth) return;
-   const active=bar.querySelector('button.on')||bar.querySelector('[aria-selected="true"]');
-   const max=Math.max(0,bar.scrollWidth-bar.clientWidth);
-   if(active&&max>0){
-     const tabs=[...bar.querySelectorAll('button')];
-     if(active===tabs[0]) bar.scrollLeft=0;
-     else{
-       const br=bar.getBoundingClientRect(),ar=active.getBoundingClientRect(),edge=26;
-       const start=ar.left-br.left-bar.clientLeft;
-       const end=ar.right-br.left-bar.clientLeft;
-       let x=bar.scrollLeft;
-       const avail=bar.clientWidth;
-       if(ar.width>=avail-edge*2){
-         if(start<0||end>avail) x+=start-4;
-       }else{
-         if(start<(x>1?edge:3)) x-=(edge-start);
-         else if(end>(x<max-1?avail-edge:avail-3)) x+=end-(avail-edge);
-       }
-       bar.scrollLeft=Math.max(0,Math.min(max,x));
-     }
-   }
-   fade(bar);
- }
- function setup(bar){
-   if(!bar.isConnected) return;
-   const k=keyOf(bar);
-   if(!initialized.has(bar)){
-     initialized.add(bar);
-     bar.addEventListener('scroll',()=>{ if(bar.isConnected){ positions.set(k,bar.scrollLeft); fade(bar); } },{passive:true});
-   }
-   if(positions.has(k)) bar.scrollLeft=positions.get(k);
-   reveal(bar);
- }
- const SEL='.gt51,.gt51sub';
- function collect(node,out){
-   if(!node||node.nodeType!==1) return;
-   if(node.matches(SEL)) out.add(node);
-   node.querySelectorAll(SEL).forEach(x=>out.add(x));
- }
- function refresh(){
-   document.querySelectorAll(SEL).forEach(bar=>{ if(!initialized.has(bar)) setup(bar); });
- }
+ /* v21.52: Gear tabs and Add item filters fit on screen; nothing scrolls sideways. */
  const mo=new MutationObserver(records=>{
-   const out=new Set();
-   records.forEach(r=>r.addedNodes.forEach(n=>collect(n,out)));
-   out.forEach(bar=>{ if(bar.isConnected) setup(bar); });
-   install();
+   if(records.some(r=>r.addedNodes.length)) install();
  });
  mo.observe(document.body,{childList:true,subtree:true});
- window.addEventListener('resize',()=>document.querySelectorAll(SEL).forEach(reveal));
- if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>document.querySelectorAll(SEL).forEach(reveal));
 
  document.addEventListener('keydown',e=>{
    const b=e.target&&e.target.closest&&e.target.closest('.gt51 > button');
@@ -20614,6 +20692,5 @@ window.a48Entries=a48Entries;
    if(next) next.focus({preventScroll:true});
  });
  install();
- refresh();
 })();
 </script></body></html>
