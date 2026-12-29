@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.48"><meta name="build-id" content="3192b0eb90">
+<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.49"><meta name="build-id" content="2195f17df3">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -3071,6 +3071,24 @@ main .card.spcard .spr2.v21 .spchips .spchip.p44alwayswrap{white-space:normal;ov
 .cmp48-condwrap{display:inline-flex;align-items:center;gap:2px}
 .cmp46-rmain.cmp48-tap,.cmp46-row.cmp48-tap{cursor:pointer}
 .cmp48-atkd .atkd-foot .atkd-acts{justify-content:flex-end}
+
+/* v21.49: companion sheet uses the character header, tabs and section styling */
+#modal[data-kind="cmpsheet"] .sheet.full > .sh-h{padding:4px 12px;border-bottom:0}
+#modal[data-kind="cmpsheet"] .sheet.full > .sh-h h2{display:none}
+#modal[data-kind="cmpsheet"] .sheet.full > .sh-h .ib{margin-left:auto}
+#modal[data-kind="cmpsheet"] .sh-b{padding:0;display:flex;flex-direction:column}
+.cmp49-sheet{gap:0;flex:1;min-height:0}
+.cmp49-switch{padding:6px 12px}
+.cmp49-head{padding-top:8px}
+.cmp49-port .cmp46-av{width:100%;height:100%;border-radius:50%;border:0}
+.cmp49-status{margin:8px 12px 0}
+.cmp49-body{padding:0;flex:1}
+.cmp49-body > main{display:block}
+.cmp49-tabs{position:sticky;bottom:0;z-index:3}
+.cmp49-ncard .cmp46-picrow{margin-top:8px}
+.cmp49-sheet > *{flex-shrink:0}
+.cmp49-status{overflow:visible}
+.cmp49-sheet > nav.tabs.cmp49-tabs{position:sticky;bottom:0;z-index:3}
 </style></head>
 <body><div id="app"></div><div id="modal"></div><div id="rollcard"></div><div id="toast"></div>
 <script type="text/plain" id="pdfjs-main">/**
@@ -19591,6 +19609,11 @@ function cmp48Build(ch, c, kind, i, v){
     const sa = cmp46OwnerSpellAtk(ch);
     return cmp48SimpleHTML(ch, c, der, 'Spell Attack Modifier', 'From ' + ch.name, [['Spell attack']], [['Spell attack', sgn(sa)]], '<p class="atkd-sp">The bonus added to the d20 when ' + esc(ch.name) + ' makes a spell attack. This companion uses the same bonus for its attacks.</p>', cmp48Calc(sgn(sa), [[ch.name + '\'s spell attack modifier', sa]]));
   }
+  if(kind === 'spelldc'){
+    const dc = spellDC(ch), sa = cmp46OwnerSpellAtk(ch), ci = casterInfo(ch);
+    const abn = ci.ab ? ({ str: 'Strength', dex: 'Dexterity', con: 'Constitution', int: 'Intelligence', wis: 'Wisdom', cha: 'Charisma' }[ci.ab] || ci.ab) : '';
+    return cmp48SimpleHTML(ch, c, der, 'Spell Save DC', 'From ' + ch.name, [['Spell Save DC'], ['Spell attack']], [['Spell Save DC', String(dc)], ['Spell attack', sgn(sa)]], '<p class="atkd-sp">The number a target must reach on its saving throw to resist ' + esc(ch.name) + '\'s spells. When one of ' + esc(c.name || 'this companion') + '\'s actions forces a saving throw, it uses this same Spell Save DC. Its attacks use ' + esc(ch.name) + '\'s spell attack modifier, ' + sgn(sa) + '.</p>', cmp48Calc('DC ' + dc, [['base', 8], [ch.name + '\'s Proficiency Bonus', profBonus(ch)], ci.ab ? [ch.name + '\'s ' + abn + ' modifier', dc - 8 - profBonus(ch)] : null], 'Spell attack modifier ' + sgn(sa) + ' = Spell Save DC ' + dc + ' − 8.'), cmp48Gloss('Difficulty Class'));
+  }
   if(kind === 'senses' || kind === 'pp'){
     const m = String(der.senses || '').match(/Passive Perception (\d+)/);
     const pp = m ? +m[1] : 10 + cmp48Passive(der, 'Perception');
@@ -19795,4 +19818,530 @@ function cmp48Decorate(){
   const _co = cmpOpen;
   cmpOpen = function(){ const r = _co.apply(this, arguments); try{ cmp48Decorate(); }catch(e){ console.error('cmp48 decorate', e); } if(CMP48_CUR && !document.getElementById('cmp48d').classList.contains('open')) cmp48Render(); return r; };
 }
+
+/* ===== v21.49: Companion tabs rendered with the character sheet's own renderers =====
+   Tyler: "Have each section look just like the character." Play, Skills, Combat and Notes for a companion
+   are produced by tabPlay / tabSkills / tabCombat / tabNotes themselves, fed a companion "view model"
+   (a character-shaped object built from the companion's derived stats). Sections that do not apply to a
+   creature are hidden. Every tap is routed to the companion, never to the owner. Saved companion data is
+   only changed by the same explicit actions as before (Hit Points, conditions, rests, uses, edits). ===== */
+
+let CMP49_VM = null;          // view model while a companion tab is being rendered
+let CMP49_CSEG = 'actions';   // companion Combat segment (Actions / Defenses / Speed & Senses)
+const CMP49_NOTES_TAB = {};   // companion id -> notes sub-tab
+
+/* ---- cur() points at the view model only while rendering a companion tab ---- */
+{ const _cur49 = cur; cur = function(){ return CMP49_VM || _cur49(); }; }
+
+function cmp49IsVM(ch){ return !!(ch && ch.__cmp49); }
+
+/* ---- stat overrides: the view model carries the companion's derived numbers ---- */
+{ const _as = abilityScore; abilityScore = function(ch, k){ if(cmp49IsVM(ch)) return +ch.base[k] || 10; return _as(ch, k); }; }
+{ const _mh = maxHP; maxHP = function(ch){ if(cmp49IsVM(ch)) return ch.__d.hpMax; return _mh(ch); }; }
+{ const _ac = acInfo; acInfo = function(ch){ if(cmp49IsVM(ch)) return { total: ch.__d.ac, lines: ch.__acLines, warn: [], armor: null }; return _ac(ch); }; }
+{ const _sp = speedInfo; speedInfo = function(ch){ if(cmp49IsVM(ch)) return { total: ch.__walk, lines: [['Base', ch.__walk]], extra: ch.__extra }; return _sp(ch); }; }
+{ const _se = sensesInfo; sensesInfo = function(ch){
+    if(!cmp49IsVM(ch)) return _se(ch);
+    const d = ch.__d;
+    const pp = ((String(d.senses).match(/Passive Perception (\d+)/) || [])[1]);
+    return { list: ch.__senseList, pp: pp ? +pp : 10 + ch.__skill('Perception'), pi: 10 + ch.__skill('Insight'), pinv: 10 + ch.__skill('Investigation') };
+  }; }
+{ const _ib = initBonus; initBonus = function(ch){ if(cmp49IsVM(ch)) return mod(+ch.base.dex || 10); return _ib(ch); }; }
+{ const _sb = saveBonus; saveBonus = function(ch, k){ if(cmp49IsVM(ch)) return ch.__save(k); return _sb(ch, k); }; }
+{ const _kb = skillBonus; skillBonus = function(ch, sk){ if(cmp49IsVM(ch)) return ch.__skill(sk[0]); return _kb(ch, sk); }; }
+{ const _sm = skillMult; skillMult = function(ch, s){ if(cmp49IsVM(ch)) return ch.__skillProf(s) ? 1 : 0; return _sm(ch, s); }; }
+{ const _hs = hasProfSave; hasProfSave = function(ch, k){ if(cmp49IsVM(ch)) return ch.__saveProf(k); return _hs(ch, k); }; }
+{ const _hd = hdInfo; hdInfo = function(ch){ if(cmp49IsVM(ch)) return ch.__hd; return _hd(ch); }; }
+{ const _aa = allAttacks; allAttacks = function(ch){ if(cmp49IsVM(ch)) return ch.__attacks; return _aa(ch); }; }
+{ const _ua = unequippedWeaponAttacks; unequippedWeaponAttacks = function(ch){ if(cmp49IsVM(ch)) return []; return _ua(ch); }; }
+{ const _fl = featureList; featureList = function(ch){ if(cmp49IsVM(ch)) return ch.__features; return _fl(ch); }; }
+{ const _ft = feats; feats = function(ch){ if(cmp49IsVM(ch)) return []; return _ft(ch); }; }
+{ const _pa = profArmor; profArmor = function(ch){ if(cmp49IsVM(ch)) return new Set(); return _pa(ch); }; }
+{ const _wp = weaponProfText; weaponProfText = function(ch){ if(cmp49IsVM(ch)) return 'Natural weapons'; return _wp(ch); }; }
+{ const _ad = allDefenses; allDefenses = function(ch){ if(cmp49IsVM(ch)) return ch.__def; return _ad(ch); }; }
+{ const _ci = casterInfo; casterInfo = function(ch){ if(cmp49IsVM(ch)) return { slots: Array(9).fill(0), pact: null, ab: null, isCaster: false, maxLevel: 0 }; return _ci(ch); }; }
+
+/* ---- build the view model ---- */
+function cmp49SpeedParts(txt){
+  txt = String(txt || '30 feet');
+  const extra = {}, list = [];
+  const walk = (txt.match(/(\d+)\s*(?:feet|ft)/i) || [])[1];
+  ['fly', 'swim', 'climb', 'burrow'].forEach(k => { const m = txt.match(new RegExp(k + '\\s*(\\d+)', 'i')); if(m) extra[k] = +m[1]; });
+  return { walk: walk ? +walk : 30, extra };
+}
+function cmp49VM(ch, c){
+  const d = cmp46Derived(ch, c);
+  const vm = blankChar();
+  vm.__cmp49 = true; vm.__cid = c.id; vm.__owner = ch.id; vm.__d = d; vm.__c = c;
+  vm.id = 'cmp49:' + c.id;
+  vm.name = c.name || 'Companion';
+  vm.classes = [{ id: '__companion', level: Math.max(1, totalLevel(ch)), sub: '' }];
+  vm.species = { id: '', opt: '', size: d.size || 'Medium' };
+  vm.bg = { id: '', feat: '' };
+  CMP_AB.forEach(k => { vm.base[k] = +d.ab[k] || 10; });
+  vm.size = d.size || 'Medium';
+  vm.hpMode = 'manual'; vm.hpMaxManual = d.hpMax;
+  vm.hp = Math.max(0, +c.hp || 0);
+  vm.temp = Math.max(0, +c.tempHp || +c.temp || 0);
+  vm.tempMax = Math.max(vm.temp, +c.tempMax || 0);
+  vm.conditions = Array.isArray(c.conditions) ? c.conditions.slice() : [];
+  vm.death = { s: 0, f: 0 };
+  vm.turn = (c.turn && typeof c.turn === 'object') ? c.turn : { a: false, b: false, r: false, m: 0 };
+  vm.languages = String(d.languages || '').split(/\s*[,;]\s*/).filter(x => x && x !== '—');
+  vm.tools = [];
+  vm.notes = ''; vm.generalNotes = [];
+  vm.ac = { override: '', bonus: 0, mageArmor: false };
+  vm.speed = { base: '', fly: 0, swim: 0, climb: 0, burrow: 0 };
+
+  const pb = profBonus(ch);
+  vm.__skill = function(sk){
+    const pair = CMP46_SKILLS.find(x => x[0] === sk) || [sk, 'wis'];
+    const bm = mod(+d.ab[pair[1]] || 10);
+    if(d.skills && d.skills[sk] !== undefined) return +d.skills[sk];
+    return c.ruleKind === 'primal' ? bm + pb : bm;
+  };
+  vm.__skillProf = function(sk){
+    const pair = CMP46_SKILLS.find(x => x[0] === sk) || [sk, 'wis'];
+    const bm = mod(+d.ab[pair[1]] || 10);
+    if(d.skills && d.skills[sk] !== undefined) return +d.skills[sk] > bm;
+    return c.ruleKind === 'primal';
+  };
+  vm.__save = function(k){
+    const bm = mod(+d.ab[k] || 10);
+    if(d.saves && d.saves[k] !== undefined) return +d.saves[k];
+    return c.ruleKind === 'primal' ? bm + pb : bm;
+  };
+  vm.__saveProf = function(k){
+    const bm = mod(+d.ab[k] || 10);
+    if(d.saves && d.saves[k] !== undefined) return +d.saves[k] > bm;
+    return c.ruleKind === 'primal';
+  };
+  vm.__acLines = d.acNote ? [[d.acNote, d.ac]] : [['Armor Class saved on this companion', d.ac]];
+  const sp = cmp49SpeedParts(d.speed);
+  vm.__walk = sp.walk; vm.__extra = sp.extra; vm.__speedText = String(d.speed || '');
+  vm.__senseList = String(d.senses || '').split(/\s*[,;]\s*/).map(s => s.trim()).filter(s => s && !/^Passive Perception/i.test(s));
+
+  // Hit Point Dice: show the saved dice expression when the companion has one
+  vm.__hd = [];
+  const hm = String(c.hd || '').match(/^(\d+)d(\d+)(?:\s*([+-]\s*\d+))?/);
+  if(hm) vm.__hd = [{ id: 'cmp', die: +hm[2], total: +hm[1], used: 0, name: c.name || 'Companion' }];
+
+  // defenses
+  const imm = String(d.immunities || '').split(/\s*[;,]\s*/).map(s => s.trim()).filter(Boolean);
+  const dmgImm = [], condImm = [];
+  imm.forEach(x => { if(CONDITIONS.some(cn => lc(cn) === lc(x)) || /^(charmed|frightened|grappled|prone|restrained|exhaustion|poisoned|paralyzed|petrified|stunned|unconscious|incapacitated|blinded|deafened|invisible)$/i.test(x)) condImm.push(x); else dmgImm.push(x); });
+  vm.__def = { res: [], imm: dmgImm, vul: [], cond: condImm, notes: [] };
+
+  // attacks -> manual attack rows (same crow.atk markup as character weapons)
+  vm.__attacks = (d.attacks || []).map((a, i) => {
+    const dice = String(a.dice || '1').trim();
+    const rg = /\b(range|ranged)\b/i.test(String(a.reach || '') + ' ' + String(a.note || '')) || /\d+\s*\/\s*\d+/.test(String(a.reach || '')) ? 'R' : 'M';
+    const reach = String(a.reach || '').replace(/\s*(feet|ft\.?)\s*$/i, '').trim();
+    return { name: a.name || 'Attack', atk: +a.bonus || 0, dice, dmgBonus: 0, type: a.type || '', mastery: '', props: [], manual: true, id: 'cmp49atk' + i, range: reach && reach !== '5' ? reach : '', prof: true, rg, __cmpIdx: i, extraDmg: a.extra || '' };
+  });
+
+  // bonus actions / reactions / traits -> feature rows
+  const featsOut = [], res = [];
+  (d.bonusActions || []).forEach((b, i) => {
+    const once = /1\/Long Rest|1\/Day/i.test(b.limit || '');
+    const used = !!(c.baUsed && c.baUsed[b.id || b.name]);
+    const rid = 'cmp49ba' + i;
+    if(once) res.push({ id: rid, name: b.name, max: 1, used: used ? 1 : 0, r: 'long' });
+    featsOut.push({ name: b.name, act: 'B', sum: b.text || '', src: (d.size ? d.size + ' ' : '') + (d.creatureType || 'Companion'), __kind: 'ba', __i: i, __heal: !!b.heal });
+  });
+  (d.reactions || []).forEach((r, i) => { featsOut.push({ name: r.name, act: 'R', sum: r.text || '', src: d.creatureType || 'Companion', __kind: 'reaction', __i: i }); });
+  vm.__traits = (d.traits || []).map((t, i) => ({ name: t.name, act: '', sum: t.text || '', src: d.creatureType || 'Companion', __kind: 'trait', __i: i }));
+  vm.__features = featsOut.concat(vm.__traits);
+  vm.__combatFeatures = featsOut;
+  vm.resources = res;
+  vm.customFeatures = [];
+  return vm;
+}
+
+/* ---- run a character renderer with the view model ---- */
+function cmp49With(vm, fn){
+  const prevVM = CMP49_VM, prevSeg = S.ui.cseg, prevNotes = S.ui.notesTab, prevBio = S.ui.cxBio;
+  CMP49_VM = vm;
+  try{
+    S.ui.cseg = CMP49_CSEG;
+    S.ui.notesTab = 'bio';
+    return fn();
+  } finally {
+    CMP49_VM = prevVM; S.ui.cseg = prevSeg; S.ui.notesTab = prevNotes; S.ui.cxBio = prevBio;
+  }
+}
+
+function cmp49TabHTML(ch, c, tab){
+  const vm = cmp49VM(ch, c);
+  return cmp49With(vm, () => {
+    if(tab === 'skills') return tabSkills(vm);
+    if(tab === 'combat') return tabCombat(vm);
+    if(tab === 'notes') return tabNotes(vm);
+    return tabPlay(vm);
+  });
+}
+
+/* ---- header styled like the character header ---- */
+function cmp49HeaderHTML(ch, c, der){
+  const tab = CMP46_TAB || 'play';
+  let h = '<div class="cmp46-switchbar cmp49-switch">'
+    + '<button type="button" class="cmp46-back" data-a="closemodal">← Back to ' + esc(ch.name) + '</button>'
+    + (cmpList(ch).length > 1 ? '<select class="cmp46-swsel" data-a46="switchcmp" aria-label="Switch companion">'
+        + cmpList(ch).map(x => '<option value="' + esc(x.id) + '"' + (x.id === c.id ? ' selected' : '') + '>' + esc(x.name || 'Companion') + '</option>').join('')
+        + '</select>' : '')
+    + '</div>';
+  h += '<header class="top cmp49-head">'
+    + '<span class="hport cmp49-port" aria-hidden="true">' + cmp46AvatarHTML(c, 'hero') + '</span>'
+    + '<span class="who"><span class="nm">' + esc(c.name || 'Unnamed Companion') + '</span><span class="sub">' + esc(der.size) + ' ' + esc(der.creatureType) + (der.appearance ? ' · ' + esc(der.appearance) : '') + (der.sourceNote ? ' · ' + esc(der.sourceNote) : '') + (der.slotLevel ? ' · Level ' + der.slotLevel + ' Slot' : '') + '</span></span>'
+    + '</header>';
+  h += '<div class="seg cmp46-status cmp49-status" role="group" aria-label="Companion status">' + Object.entries(CMP_STATUS).map(([k, l]) => '<button type="button" class="' + ((c.status || 'active') === k ? 'on' : '') + '" data-a="cmp46status" data-id="' + esc(c.id) + '" data-v="' + k + '">' + l + '</button>').join('') + '</div>';
+  const tabs = [['play', 'Play'], ['skills', 'Skills'], ['combat', 'Combat'], ['notes', 'Notes']];
+  h += '<nav class="tabs cmp49-tabs" role="tablist">'
+    + tabs.map(([k, l]) => '<button type="button" role="tab" aria-selected="' + (tab === k ? 'true' : 'false') + '" class="' + (tab === k ? 'on' : '') + '" data-a="cmp46tab" data-id="' + esc(c.id) + '" data-t="' + k + '"><i>' + ico(k) + '</i><span>' + l + '</span></button>').join('')
+    + '</nav>';
+  return h;
+}
+
+cmp46SheetHTML = function(ch, c){
+  const der = cmp46Derived(ch, c);
+  if(c.ruleKind && c.ruleKind !== 'custom' && c.hpMax !== der.hpMax){
+    const diff = der.hpMax - (+c.hpMax || 0);
+    c.hpMax = der.hpMax;
+    if(diff > 0) c.hp = Math.min(c.hpMax, (+c.hp || 0) + diff);
+    else c.hp = Math.min(c.hpMax, +c.hp || 0);
+  }
+  const tab = CMP46_TAB || 'play';
+  let body = '';
+  try{ body = cmp49TabHTML(ch, c, tab); }catch(e){ console.error('cmp49 tab', e); body = '<div class="card">Error rendering companion tab: ' + esc(e.message) + '</div>'; }
+  const head = cmp49HeaderHTML(ch, c, der);
+  const ni = head.indexOf('<nav class="tabs cmp49-tabs"');
+  const nav = head.slice(ni);
+  return '<div class="cmp46-sheet cmp49-sheet" data-cmpid="' + esc(c.id) + '">' + head.slice(0, ni)
+    + '<div class="cmp46-body cmp49-body" data-tab="' + tab + '"><main class="cmp49-main">' + body + '</main></div>' + nav + '</div>';
+};
+
+/* ---- notes: companion-specific cards in the character Notes (Features & Bio) styling ---- */
+function cmp49NotesExtras(ch, c, der, body){
+  const bio = body.querySelector('details.cx-bio[data-bio="features"]');
+  const anchorParent = bio ? bio.parentElement : body;
+  const mk = html => { const t = document.createElement('template'); t.innerHTML = html; return t.content.firstElementChild; };
+  const card = (key, title, inner, open) => '<details class="card cx-bio cmp49-ncard" data-bio="' + key + '"' + (open ? ' open' : '') + '><summary><span class="cx-bio-t">' + title + '</span><span class="cx-chev" aria-hidden="true">▾</span></summary><div class="cx-bio-b">' + inner + '</div></details>';
+  // Name & picture
+  const pic = mk(card('cmpname', 'Name &amp; Picture',
+    '<label class="cx-lbl">Companion Name<input type="text" value="' + esc(c.name || '') + '" data-a46="editfield" data-id="' + esc(c.id) + '" data-f="name"></label>'
+    + '<div class="cmp46-picrow">' + cmp46AvatarHTML(c, 'md')
+    + '<div class="cmp46-picbtns"><label class="btn sm">Upload picture<input type="file" accept="image/*" data-a46="cmpimg" data-id="' + esc(c.id) + '" hidden></label>'
+    + (c.portrait ? '<button type="button" class="btn sm bad" data-a="cmp46clearimg" data-id="' + esc(c.id) + '">Remove picture</button>' : '<span class="sm mut">Using painted default art</span>')
+    + '</div></div>', true));
+  anchorParent.insertBefore(pic, anchorParent.firstElementChild);
+  // Options
+  let opt = '';
+  if(c.ruleKind === 'steed'){
+    const slots = cmp46SlotChoices(ch, 2);
+    opt = '<div class="cmp46-field"><span class="cmp46-lbl">Spirit Type ' + cmp48I('spirit', 'Spirit Type') + '</span><div class="cmp46-pills">'
+      + ['Celestial', 'Fey', 'Fiend'].map(s => '<button type="button" class="cmp46-pill' + (c.spiritType === s ? ' on' : '') + '" data-a="cmp46opt" data-id="' + esc(c.id) + '" data-f="spiritType" data-v="' + s + '">' + s + '</button>').join('')
+      + '</div></div>'
+      + '<div class="cmp46-field"><span class="cmp46-lbl">Spell Slot Level Used ' + cmp48I('slot', 'Spell Slot Level') + '</span><div class="cmp46-pills">'
+      + slots.map(sl => '<button type="button" class="cmp46-pill' + (+c.slotLevel === sl ? ' on' : '') + '" data-a="cmp46opt" data-id="' + esc(c.id) + '" data-f="slotLevel" data-v="' + sl + '">Level ' + sl + '</button>').join('')
+      + '</div></div>'
+      + '<label class="cx-lbl">Appearance<select data-a46="editfield" data-id="' + esc(c.id) + '" data-f="appearance">'
+      + CMP46_STEED_FORMS.map(fm => '<option value="' + esc(fm) + '"' + (c.appearance === fm ? ' selected' : '') + '>' + esc(fm) + '</option>').join('')
+      + '</select></label>';
+    anchorParent.insertBefore(mk(card('cmpopt', 'Otherworldly Steed Options', opt, true)), pic.nextElementSibling);
+  } else if(c.ruleKind === 'primal'){
+    opt = '<div class="cmp46-pills">' + ['Beast of the Land', 'Beast of the Sea', 'Beast of the Sky'].map(fm => '<button type="button" class="cmp46-pill' + (c.form === fm ? ' on' : '') + '" data-a="cmp46opt" data-id="' + esc(c.id) + '" data-f="form" data-v="' + esc(fm) + '">' + esc(fm) + '</button>').join('') + '</div>';
+    anchorParent.insertBefore(mk(card('cmpopt', 'Primal Companion Form', opt, true)), pic.nextElementSibling);
+  } else if(c.ruleKind === 'drake'){
+    opt = '<div class="cmp46-pills">' + ['Acid', 'Cold', 'Fire', 'Lightning', 'Poison'].map(es => '<button type="button" class="cmp46-pill' + (c.spiritType === es ? ' on' : '') + '" data-a="cmp46opt" data-id="' + esc(c.id) + '" data-f="spiritType" data-v="' + es + '">' + es + '</button>').join('') + '</div>';
+    anchorParent.insertBefore(mk(card('cmpopt', 'Draconic Essence', opt, true)), pic.nextElementSibling);
+  }
+  // Notes
+  const notes = card('cmpnotes', 'Notes &amp; Personality', '<label class="cx-lbl">Personality, tactics, saddlebags, or campaign notes<textarea rows="5" data-a46="editfield" data-id="' + esc(c.id) + '" data-f="notes" placeholder="Write personality, tactics, saddlebags, or campaign notes...">' + esc(c.notes || '') + '</textarea></label>', true);
+  const story = body.querySelector('details.cx-bio[data-bio="story"]');
+  if(story) story.replaceWith(mk(notes)); else anchorParent.appendChild(mk(notes));
+  // Bond
+  if(c.bond && Array.isArray(c.bond.ranks) && c.bond.ranks.length){
+    const b = c.bond, ranks = b.ranks, ri = cmp48RankIndex(b, ranks);
+    const inner = '<p class="sm mut">Bond XP: <b>' + (+b.xp || 0) + '</b> · Current rank: <b>' + esc(ranks[ri] ? ranks[ri].n + ' · ' + ranks[ri].name : '—') + '</b>. Tap a rank to read its benefit.</p>'
+      + ranks.map((r, k) => '<details class="cx-feat cmp48-bondrow"><summary data-a="cmp48info" data-kind="bond" data-i="' + k + '"><span class="cx-feat-n"><b>Rank ' + esc(r.n) + ': ' + esc(r.name) + '</b> <small class="mut">' + (k <= ri ? 'Unlocked' : 'Locked') + ' · ' + esc(r.xp || 0) + ' Bond XP</small></span></summary><div class="sm cx-feat-s">' + esc(r.benefit || '') + '</div></details>').join('');
+    const look = body.querySelector('details.cx-bio[data-bio="look"]');
+    const el = mk(card('cmpbond', 'Bond ' + cmp48I('bondxp', 'Bond'), inner, false).replace('cmp49-ncard', 'cmp49-ncard cmp48-bond'));
+    if(look) look.insertAdjacentElement('beforebegin', el); else anchorParent.appendChild(el);
+  }
+  // Manage
+  anchorParent.appendChild(mk(card('cmpmanage', 'Manage Companion', '<p class="sm mut">Detaching moves this companion to Recently Deleted for 30 days so you can restore it anytime.</p><button type="button" class="btn bad" data-a="cmp46detach" data-id="' + esc(c.id) + '">Detach Companion</button>', false)));
+}
+
+/* ---- adapt the rendered character markup for a companion ---- */
+function cmp49Adapt(ch, c, sheet){
+  const body = sheet.querySelector('.cmp49-body'); if(!body) return;
+  const tab = CMP46_TAB || 'play';
+  const der = cmp46Derived(ch, c);
+  const vm = cmp49VM(ch, c);
+  const rm = el => { if(el) el.remove(); };
+  const cardByH3 = (root, re) => [...root.querySelectorAll('section.card, details.card')].find(s => { const h = s.querySelector('h3'); return h && re.test(h.textContent.trim()); });
+
+  // character-only sections
+  body.querySelectorAll('.fs-card, .ch-card, .tp-quick, .cmp46-sec, .card.xp, .tp-ds, .concprompt').forEach(rm);
+  [...body.querySelectorAll('section.card')].forEach(s => { const h = s.querySelector('h3'); if(h && /^Death Saving Throws/.test(h.textContent.trim())) rm(s); });
+  body.querySelectorAll('.sp-link-card, .ea44').forEach(rm);
+
+  if(tab === 'play'){
+    rm(body.querySelector('section.flags'));
+    const res = cardByH3(body, /^Class resources/); rm(res);
+    // Hit Points input ids must not collide with the character sheet underneath the modal
+    const hd = cardByH3(body, /^Hit Point Dice/);
+    if(hd){
+      const row = hd.querySelector('.hdrow');
+      if(row && !vm.__hd.length) row.innerHTML = '<div class="hdb"><b>—</b> <span class="mut">' + esc(c.name || 'This companion') + ' has no Hit Point Dice; a Long Rest restores all of its Hit Points and uses.</span></div>';
+      const lb = hd.querySelector('[data-a="long"]'); if(lb){ lb.textContent = 'Take a Long Rest'; }
+      const hintEl = hd.querySelector('small.hint'); if(hintEl) hintEl.textContent = 'Long Rest: restores all of ' + (c.name || 'this companion') + '\'s Hit Points and once-per-rest uses.';
+    }
+  }
+  if(tab === 'combat'){
+    body.querySelectorAll('.mast-chg').forEach(b => { b.remove(); });
+    const melee = cardByH3(body, /^Equipped Weapons · Melee/);
+    if(melee){
+      const h3 = melee.querySelector('h3'); if(h3) h3.textContent = 'Attacks';
+      const none = [...melee.querySelectorAll('p.mut')].find(p => /No melee weapons/.test(p.textContent)); if(none) none.textContent = 'No attacks listed for this creature.';
+      [...melee.querySelectorAll('p.sm.mut')].forEach(p => { if(/Unarmed Strike/.test(p.textContent)) rm(p); });
+      melee.querySelectorAll('.crow.atk').forEach((row, k) => {
+        const a = vm.__attacks[k]; if(!a) return;
+        const meta = row.querySelector('.cmeta'); if(meta) meta.textContent = a.rg === 'R' ? 'Ranged attack' : 'Melee attack';
+        row.classList.add('cmp49-atk');
+      });
+    }
+    // traits: character-style feature rows in their own card
+    if(vm.__traits.length && !body.querySelector('.cmp49-traits')){
+      const rows = vm.__traits.map(t => '<div class="crow feat cmp49-trait" data-a="cmp48info" data-kind="trait" data-i="' + t.__i + '" role="button" tabindex="0"><div class="cmain"><b class="cname">' + esc(t.name) + '</b><div class="cmeta"><span class="csrc">' + esc(t.src) + '</span></div>' + cdesc(t.sum, 'f:' + t.name) + '</div><div class="cside"><span class="cph" aria-hidden="true"></span></div></div>').join('');
+      const sec = document.createElement('section'); sec.className = 'card cmp49-traits'; sec.innerHTML = '<h3>Traits</h3>' + rows;
+      const sa = body.querySelector('.sa-card');
+      const host = melee ? melee.parentElement : body;
+      if(sa && sa.parentElement === host) host.insertBefore(sec, sa); else host.appendChild(sec);
+    }
+    // defenses / speed segments: remove edit controls that would write to the owner
+    body.querySelectorAll('[data-a="defadd"], [data-a="addsense"]').forEach(b => { const r = b.closest('.row'); rm(r || b); });
+    body.querySelectorAll('select[id^="add_"]').forEach(rm);
+    body.querySelectorAll('label').forEach(l => { if(l.querySelector('[data-b]')) rm(l); });
+    body.querySelectorAll('.grid2').forEach(g => { if(!g.children.length) rm(g); });
+    body.querySelectorAll('.pills .pill button').forEach(rm);
+    const spCard = cardByH3(body, /^Speed$/);
+    if(spCard && der.speed){ const p = [...spCard.querySelectorAll('p')].pop(); if(p) p.textContent = der.speed; }
+    if(spCard){ const big = spCard.querySelector('.acbig'); if(big && der.speed) big.innerHTML = '<b>' + vm.__walk + '</b> ft'; }
+  }
+  if(tab === 'skills'){
+    const prof = cardByH3(body, /^Proficiencies/);
+    if(prof){ const ps = prof.querySelectorAll('p'); if(ps[0]) ps[0].innerHTML = '<b>Armor:</b> None'; }
+  }
+  if(tab === 'notes'){
+    // only Features & Bio applies; keep the character sub-tab bar look with the one relevant tab
+    const tabsBar = body.querySelector('.cx-tabs');
+    if(tabsBar) tabsBar.innerHTML = '<button role="tab" aria-selected="true" class="cx-tab on" data-a="cmp49noop"><span>Features &amp; Bio</span></button>';
+    body.querySelectorAll('details.cx-bio[data-bio="feats"]').forEach(rm);
+    body.querySelectorAll('[data-a="addfeature"], [data-a="addfeat"]').forEach(rm);
+    const look = body.querySelector('details.cx-bio[data-bio="look"]');
+    if(look){ const t = look.querySelector('textarea'); if(t){ t.removeAttribute('data-b'); t.readOnly = true; t.value = [der.size, der.creatureType, der.appearance].filter(Boolean).join(' · '); } }
+    // trait rows: tap opens companion trait sheet
+    const featCard = body.querySelector('details.cx-bio[data-bio="features"]');
+    if(featCard){
+      const h = featCard.querySelector('.cx-bio-t'); if(h) h.textContent = 'Traits & Features';
+      const nBA = (der.bonusActions || []).length, nRe = (der.reactions || []).length;
+      [...featCard.querySelectorAll('details.cx-feat')].forEach((d, k0) => {
+        if(k0 < nBA + nRe){ d.remove(); return; }
+        const k = k0 - nBA - nRe; const t = vm.__traits[k]; if(!t) return; const s = d.querySelector('summary'); s.dataset.a = 'cmp48info'; s.dataset.kind = 'trait'; s.dataset.i = t.__i; d.classList.add('cmp48-notetraits'); });
+      const cnt = featCard.querySelector('.gn-cnt'); if(cnt) cnt.textContent = vm.__traits.length;
+      if(!vm.__traits.length){ const b = featCard.querySelector('.cx-bio-b'); if(b) b.innerHTML = '<p class="mut">None</p>'; }
+    }
+    cmp49NotesExtras(ch, c, der, body);
+    // journal/quests/people content from the owner's notes state is not relevant; if another sub-tab was active, show bio
+    if(!featCard){ /* bio not rendered: force it next time */ }
+  }
+
+  // strip bindings that would write into the owner character
+  body.querySelectorAll('[data-b]').forEach(el => { el.removeAttribute('data-b'); if('readOnly' in el) el.readOnly = true; el.disabled = el.tagName === 'SELECT' || el.type === 'checkbox'; });
+
+  // character info decoration (same ⓘ buttons and positions as the character sheet)
+  try{ cmp49With(vm, () => isDecorate(body, tab)); }catch(e){ console.error('cmp49 decorate', e); }
+  { const amt = body.querySelector('#hpamt'); if(amt){ amt.id = 'cmp49_hpamt'; const l = body.querySelector('label[for="hpamt"]'); if(l) l.htmlFor = 'cmp49_hpamt'; }
+    const dt = body.querySelector('#dtype'); if(dt){ dt.id = 'cmp49_dtype'; const l = body.querySelector('label[for="dtype"]'); if(l) l.htmlFor = 'cmp49_dtype'; } }
+
+  body.querySelectorAll('section.card > h3 > .cmp48-i').forEach(b => { const h = b.parentElement; if(/^Senses/.test(h.textContent.trim()) && tab === 'skills') b.remove(); });
+
+  // route every action to the companion
+  const MAP = { hpdmg: 'cmp49hpdmg', hpheal: 'cmp49hpheal', hptemp: 'cmp49hptemp', hpq: 'cmp49hpq', cond: 'cmp46cond', long: 'cmp49long',
+    rollcheck: 'cmp49roll', rollinit: 'cmp49init', atkroll: 'cmp49atk', atkinfo: 'cmp48info', cuse: 'cmp49use', cseg: 'cmp49cseg',
+    tt: 'cmp49tt', mv: 'cmp49mv', nextturn: 'cmp49next', tpmvspend: 'cmp49mvspend', cxp: 'cmp49cxp' };
+  body.querySelectorAll('[data-a]').forEach(el => {
+    const a = el.dataset.a;
+    if(a === 'cmp48info'){ return; }
+    if(MAP[a]){
+      el.dataset.a = MAP[a]; el.dataset.id = c.id;
+      if(a === 'atkinfo' || a === 'atkroll'){ const i = +el.dataset.i; el.dataset.i = i; }
+      if(a === 'atkinfo'){ el.dataset.kind = 'atk'; }
+    } else if(['rm', 'cxbio', 'cmp49noop', 'isdmg', 'pvx'].includes(a)){
+      /* global roll mode / harmless */
+    } else {
+      el.dataset.cmp49off = a; el.removeAttribute('data-a');
+    }
+  });
+  // feature rows: Use buttons -> companion bonus action index; row taps -> info
+  body.querySelectorAll('.crow.feat').forEach(row => {
+    const nm = (row.querySelector('.cname') || {}).textContent || '';
+    const ba = (der.bonusActions || []).findIndex(b => b.name === nm.trim());
+    const re = (der.reactions || []).findIndex(r => r.name === nm.trim());
+    const use = row.querySelector('[data-a="cmp49use"]');
+    if(use && ba >= 0){ use.dataset.i = ba; const b = der.bonusActions[ba]; if(b.heal) use.textContent = b.heal && /heal/i.test(b.name) ? 'Heal' : 'Use'; }
+    if(row.classList.contains('cmp49-trait')) return;
+    if(ba >= 0 || re >= 0){
+      const main = row.querySelector('.cmain');
+      if(main){ main.dataset.a = 'cmp48info'; main.dataset.kind = ba >= 0 ? 'ba' : 'reaction'; main.dataset.i = ba >= 0 ? ba : re; main.classList.add('cmp48-tap'); main.setAttribute('role', 'button'); main.setAttribute('tabindex', '0'); }
+      row.querySelectorAll('.cdesc').forEach(d => { d.removeAttribute('data-a'); });
+    }
+  });
+
+  // convert character info buttons to companion info sheets (companion math)
+  const conv = (el, kind, i, v) => {
+    if(!el) return;
+    el.dataset.a = 'cmp48info'; el.dataset.kind = kind; if(i != null) el.dataset.i = i; if(v != null) el.dataset.v = v; else if(kind !== 'skill' && kind !== 'save' && kind !== 'ab' && kind !== 'cond') delete el.dataset.v;
+    delete el.dataset.cmp49off;
+    el.classList.add('cmp48-i');
+  };
+  body.querySelectorAll('[data-a="pvx"], [data-cmp49off="pvx"]').forEach(el => {
+    const v = el.dataset.v || '';
+    let m;
+    if(v === 'hp' || v === 'hd') conv(el, 'hp');
+    else if(v === 'ac') conv(el, 'ac');
+    else if(v === 'init') conv(el, 'init');
+    else if(v === 'speed') conv(el, 'speed');
+    else if(v === 'pb') conv(el, 'pb');
+    else if(v === 'pp' || v === 'pi' || v === 'pinv') conv(el, 'pp');
+    else if((m = v.match(/^ab:(\w+)/))) conv(el, 'ab', null, m[1]);
+    else if((m = v.match(/^save:(\w+)/))) conv(el, 'save', null, m[1]);
+    else if((m = v.match(/^skill:(.+)/))) conv(el, 'skill', null, m[1]);
+    else if((m = v.match(/^cond:(.+)/))) conv(el, 'cond', null, m[1]);
+    else if(/^gloss:Condition/.test(v)) conv(el, 'conds');
+    else if(/^gloss:Saving Throw/.test(v)) conv(el, 'saves');
+    else if(/^gloss:Skill/.test(v)) conv(el, 'skills');
+    else if(el.dataset.kind === 'lang') conv(el, 'lang');
+    else { el.removeAttribute('data-a'); el.classList.remove('tapinfo'); }
+  });
+  // stat tiles: map by label as well (tile carries data-v)
+  body.querySelectorAll('.stat').forEach(st => {
+    const lab = ((st.querySelector('span') || {}).textContent || '').trim();
+    const k = { 'Armor Class': 'ac', 'Initiative': 'init', 'Speed': 'speed', 'Proficiency Bonus': 'pb', 'Passive Perception': 'pp', 'Passive Insight': 'pp', 'Passive Investigation': 'pp', 'Hit Point Dice': 'hp', 'Perception': 'pp', 'Insight': 'pp', 'Investigation': 'pp' }[lab];
+    if(k){ st.dataset.a = 'cmp48info'; st.dataset.kind = k; st.classList.add('tapinfo'); }
+  });
+  body.querySelectorAll('.crow.feat .cname').forEach(b => { b.classList.add('tapinfo'); });
+  if(tab === 'skills'){ body.querySelectorAll('section.card > p > span.mut').forEach(sp => { if(sp.textContent.trim() === 'No special senses') sp.replaceWith(document.createTextNode('No special senses')); }); }
+  // Play stat tiles: same sixth tile as the owner. When the owner is a spellcaster the character shows
+  // Spell Save DC there; the companion shows the owner's Spell Save DC (its saves use it) with the owner's spell attack modifier.
+  if(tab === 'play'){
+    const oci = casterInfo(ch);
+    const stats = body.querySelector('section.stats');
+    if(oci && oci.ab && stats){
+      const last = [...stats.querySelectorAll(':scope > .stat')].find(st => /^Hit Point Dice$/.test(((st.querySelector('span') || {}).textContent || '').trim()));
+      if(last){
+        const dc = spellDC(ch);
+        last.innerHTML = '<b>' + dc + '</b><span>Spell Save DC</span><button class="ibtn cmp48-i" data-a="cmp48info" data-kind="spelldc" aria-label="What is Spell Save DC?" tabindex="-1">i</button>';
+        last.dataset.a = 'cmp48info'; last.dataset.kind = 'spelldc'; last.classList.add('tapinfo', 'cmp48-i');
+        delete last.dataset.v; delete last.dataset.cmp49off;
+      }
+    }
+  }
+  // attack rows: tapping the row opens the companion attack sheet
+  body.querySelectorAll('.crow.atk').forEach(row => { row.dataset.a = 'cmp48info'; row.dataset.kind = 'atk'; row.classList.add('cmp48-tap'); row.setAttribute('role', 'button'); row.setAttribute('tabindex', '0'); });
+  // senses / languages paragraphs on Skills
+  if(tab === 'skills'){
+    const sc = cardByH3(body, /^Senses$/); if(sc){ const p = sc.querySelector('p'); if(p){ p.dataset.a = 'cmp48info'; p.dataset.kind = 'senses'; p.classList.add('cmp48-tap'); } }
+    const pc = cardByH3(body, /^Proficiencies/); if(pc){ const lp = [...pc.querySelectorAll('p')].find(x => /^Languages:/.test(x.textContent)); if(lp){ lp.innerHTML = '<b>Languages:</b> ' + esc(der.languages || '—'); lp.dataset.a = 'cmp48info'; lp.dataset.kind = 'lang'; lp.classList.add('cmp48-tap'); } }
+  }
+  // speed tile on Play shows the full speed text? Character shows walk ft; keep identical.
+  try{ artScan(sheet); }catch(e){}
+}
+
+/* ---- collapsible Combat sections, same markup as the character Combat tab ---- */
+function cmp49Fold(sheet, c){
+  if((CMP46_TAB || 'play') !== 'combat') return;
+  let body = sheet.querySelector('.cmp49-body'); if(!body) return;
+  if(body.querySelector(':scope > main.cmp49-main')) body = body.querySelector(':scope > main.cmp49-main');
+  const seg = CMP49_CSEG || 'actions';
+  c.cmbFold = c.cmbFold; // read-only; fold state kept in memory only
+  const folds = CMP49_FOLDS[c.id] || {};
+  [...body.children].filter(x => x.tagName === 'SECTION').forEach((sec, idx) => {
+    if(sec.dataset.cmbfold) return;
+    const det = sec.querySelector(':scope > details.sa-fold');
+    let head = sec.querySelector(':scope > h3') || sec.querySelector(':scope > .c-sec-h > h3') || sec.querySelector(':scope > .row > h3');
+    let label = '';
+    if(sec.classList.contains('tp-turn')) label = 'Turn';
+    else if(head) label = head.textContent.replace(/\s+/g, ' ').trim();
+    else if(det){ const sm = det.querySelector('summary span'); label = sm ? sm.textContent.trim() : 'Standard actions'; }
+    if(!label) label = 'Section';
+    const key = seg + ':' + label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + ':' + idx;
+    const folded = !!folds[key];
+    sec.dataset.cmbfold = key; sec.classList.add('cmb-sec'); sec.classList.toggle('cmb-folded', folded);
+    const btn = document.createElement('button'); btn.type = 'button';
+    btn.className = 'spfold-h cmbfold-h' + (folded ? ' folded' : '');
+    btn.dataset.a = 'cmp49fold'; btn.dataset.k = key; btn.dataset.id = c.id;
+    btn.setAttribute('aria-expanded', folded ? 'false' : 'true');
+    if(det){ det.open = true; const s = det.querySelector('summary'); det.insertBefore(btn, s); if(s) s.style.display = 'none'; }
+    else {
+      const wrap = document.createElement('div'); wrap.className = 'cmbfold-b';
+      if(sec.classList.contains('tp-turn')){
+        const hh = sec.querySelector(':scope > .tp-turn-h');
+        [...sec.children].forEach(x => { if(x !== hh) wrap.appendChild(x); });
+        if(hh){ hh.parentNode.insertBefore(btn, hh); hh.style.display = 'none'; } else sec.insertBefore(btn, sec.firstChild);
+      } else if(head && head.parentElement !== sec){
+        const row = head.parentElement; row.insertBefore(btn, head); head.style.display = 'none';
+        [...sec.children].forEach(x => { if(x !== row) wrap.appendChild(x); });
+      } else if(head){
+        sec.insertBefore(btn, head); head.style.display = 'none';
+        [...sec.children].forEach(x => { if(x !== btn) wrap.appendChild(x); });
+      } else { sec.insertBefore(btn, sec.firstChild); [...sec.children].forEach(x => { if(x !== btn) wrap.appendChild(x); }); }
+      sec.appendChild(wrap);
+    }
+    const scope = det || sec.querySelector(':scope > .cmbfold-b');
+    const count = scope ? scope.querySelectorAll('.crow, .sa, .line2').length : 0;
+    btn.innerHTML = '<span class="spfold-t"></span><span class="spfold-r">' + (count ? '<span class="spfold-cnt">' + count + '</span>' : '') + '<span class="spfold-chv" aria-hidden="true">' + (folded ? '▸' : '▾') + '</span></span>';
+    btn.querySelector('.spfold-t').textContent = label;
+  });
+}
+const CMP49_FOLDS = {};
+
+/* ---- hook after the v21.48 decorator ---- */
+{ const _co49 = cmpOpen;
+  cmpOpen = function(id){
+    const r = _co49.apply(this, arguments);
+    try{
+      const m = document.getElementById('modal');
+      const sheet = m && m.querySelector('.cmp49-sheet');
+      const ch = cur(); const c = sheet && cmpFind(sheet.dataset.cmpid || id, ch);
+      if(sheet && c && !sheet.dataset.cmp49){ sheet.dataset.cmp49 = '1'; cmp49Adapt(ch, c, sheet); cmp49Fold(sheet, c); }
+    }catch(e){ console.error('cmp49 adapt', e); }
+    return r;
+  };
+}
+// v21.48 decorator looks for .cmp46-sheet and old cards; harmless when absent. Its id lookup uses cmp46tab buttons, which the new header keeps.
+
+/* ---- companion actions ---- */
+function cmp49Target(el){ const id = (el && el.dataset && el.dataset.id) || CMP_OPEN; return cmpFind(id); }
+function cmp49Amt(){ const v = parseInt((document.getElementById('cmp49_hpamt') || {}).value, 10); return isFinite(v) && v > 0 ? v : 0; }
+function cmp49Damage(c, amt){ let dmg = amt; const t = Math.max(0, +c.tempHp || 0); if(t > 0){ const ab = Math.min(t, dmg); c.tempHp = t - ab; dmg -= ab; } c.hp = Math.max(0, (+c.hp || 0) - dmg); }
+ACT.cmp49hpdmg = el => { const c = cmp49Target(el); if(!c) return; const a = cmp49Amt(); if(!a) return toast('Enter an amount'); cmp49Damage(c, a); commit(); cmpOpen(c.id); };
+ACT.cmp49hpheal = el => { const ch = cur(), c = cmp49Target(el); if(!c) return; const a = cmp49Amt(); if(!a) return toast('Enter an amount'); c.hp = Math.min(cmp46Derived(ch, c).hpMax, (+c.hp || 0) + a); commit(); cmpOpen(c.id); };
+ACT.cmp49hptemp = el => { const c = cmp49Target(el); if(!c) return; const a = cmp49Amt(); if(!a) return toast('Enter an amount'); c.tempHp = Math.max(+c.tempHp || 0, a); c.tempMax = Math.max(+c.tempMax || 0, c.tempHp); commit(); cmpOpen(c.id); };
+ACT.cmp49hpq = el => { const ch = cur(), c = cmp49Target(el); if(!c) return; const v = +el.dataset.v; if(v < 0) cmp49Damage(c, -v); else c.hp = Math.min(cmp46Derived(ch, c).hpMax, (+c.hp || 0) + v); commit(); cmpOpen(c.id); };
+ACT.cmp49long = el => { const c = cmp49Target(el); if(!c) return; confirmBox('Long Rest', 'Restore all of ' + esc(c.name || 'this companion') + '\'s Hit Points and once-per-rest uses?', 'Take Long Rest', () => { ACT.cmp46rest({ dataset: { id: c.id } }); }); };
+ACT.cmp49roll = el => { const c = cmp49Target(el); if(!c) return; ACT.cmp46roll({ dataset: { id: c.id, k: el.dataset.t, v: el.dataset.k } }); };
+ACT.cmp49init = el => { const c = cmp49Target(el) || cmpFind(CMP_OPEN); if(!c) return; ACT.cmp46roll({ dataset: { id: c.id, k: 'init' } }); };
+ACT.cmp49atk = el => { const c = cmp49Target(el); if(!c) return; ACT.cmp46atk({ dataset: { id: c.id, i: el.dataset.i } }); };
+ACT.cmp49use = el => { const c = cmp49Target(el); if(!c) return; ACT.cmp46ba({ dataset: { id: c.id, i: el.dataset.i } }); };
+ACT.cmp49cseg = el => { CMP49_CSEG = el.dataset.v || 'actions'; cmpOpen(CMP_OPEN); };
+ACT.cmp49noop = () => {};
+function cmp49Turn(c){ if(!c.turn || typeof c.turn !== 'object') c.turn = { a: false, b: false, r: false, m: 0 }; if(!isFinite(+c.turn.m)) c.turn.m = 0; return c.turn; }
+ACT.cmp49tt = el => { const c = cmp49Target(el); if(!c) return; const t = cmp49Turn(c); t[el.dataset.k] = !t[el.dataset.k]; commit(); cmpOpen(c.id); };
+ACT.cmp49mv = el => { const c = cmp49Target(el); if(!c) return; const t = cmp49Turn(c); t.m = clamp(+t.m + +el.dataset.v, 0, 999); commit(); cmpOpen(c.id); };
+ACT.cmp49mvspend = el => { const ch = cur(), c = cmp49Target(el); if(!c) return; const t = cmp49Turn(c); const sp = cmp49SpeedParts(cmp46Derived(ch, c).speed).walk; t.m = (+t.m || 0) >= sp ? 0 : Math.min(sp, (+t.m || 0) + 5); commit(); cmpOpen(c.id); };
+ACT.cmp49next = el => { const c = cmp49Target(el) || cmpFind(CMP_OPEN); if(!c) return; c.turn = { a: false, b: false, r: false, m: 0 }; commit(); cmpOpen(c.id); toast('New turn — Action, Bonus Action, Reaction and movement reset'); };
+ACT.cmp49fold = el => { const id = el.dataset.id || CMP_OPEN; CMP49_FOLDS[id] = CMP49_FOLDS[id] || {}; CMP49_FOLDS[id][el.dataset.k] = !CMP49_FOLDS[id][el.dataset.k]; cmpOpen(id); };
+ACT.cmp49cxp = el => { const row = el.closest('.crow'); const main = row && row.querySelector('.cmain[data-a="cmp48info"]'); if(main) ACT.cmp48info(main); else if(row && row.dataset.a === 'cmp48info') ACT.cmp48info(row); };
 </script></body></html>
