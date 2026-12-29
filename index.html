@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.41"><meta name="build-id" content="8a6272969d">
+<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.42"><meta name="build-id" content="68ef48ce58">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -2774,6 +2774,11 @@ body[data-theme=classic] .ih .ih-mastery,body[data-theme=parchment] .ih .ih-mast
  linear-gradient(135deg,color-mix(in srgb,var(--ih) 18%,var(--bg2)),var(--bg2))}
 .ih .ih-name{text-wrap:balance}
 
+/* v21.42: menu version label, clickable item icons & power headers */
+.menu-ver{margin-top:14px;text-align:center;font-size:11px;color:var(--mut);opacity:.72;letter-spacing:.04em}
+.iic-tap{display:inline-flex;align-items:center;cursor:pointer}
+.wand-ch[data-a="itemedit"],.pearl41-head[data-a="itemedit"]{cursor:pointer}
+.wand-ch[data-a="itemedit"]:hover b,.pearl41-head[data-a="itemedit"]:hover b{text-decoration:underline}
 /* v21.41: visible Pearl of Power card */
 .pearl41-section{border:1px solid color-mix(in srgb,#a78bfa 55%,var(--line));background:linear-gradient(135deg,color-mix(in srgb,#a78bfa 15%,var(--bg2)),var(--bg2));padding:0;overflow:hidden}
 .pearl-bar.pearl41{padding:12px;margin:0;border:0;border-radius:14px;background:linear-gradient(135deg,color-mix(in srgb,#a78bfa 16%,var(--bg2)),var(--bg2));color:var(--tx)}
@@ -3590,7 +3595,7 @@ function weaponLine(w){ return w?w.d+' '+w.t+(w.p.length?' · '+w.p.join(', '):'
 APPLY.remove_item=(ev,ch,camp)=>{
   const name=String(ev.item||ev.name||''); const it=findInv(ch,name); if(!it) return {ok:false,msg:"You don't have "+name};
   const qty=Math.min(it.qty,Math.max(1,Math.floor(+ev.qty||1)));
-  it.qty-=qty; if(it.qty<=0) ch.inventory=ch.inventory.filter(i=>i.id!==it.id);
+  it.qty=(Number.isFinite(+it.qty)?+it.qty:1)-qty; if(it.qty<=0) ch.inventory=ch.inventory.filter(i=>i!==it);
   let extra=''; if(ev.price){ const unit=ev.unit||'gp'; const d={}; d[unit]=Math.round(+ev.price); const t=addCoins(ch,d); extra=' (+'+ev.price+' '+unit+')'; }
   const verb={sold:'Sold',used:'Used',dropped:'Dropped',lost:'Lost',given:'Gave away'}[ev.reason]||'Removed';
   return {ok:true,msg:verb+' '+(qty>1?qty+' × ':'')+it.name+extra};
@@ -4301,7 +4306,7 @@ function invRow(ch,i){ const wd=i.kind==='weapon'?weaponByName(i.ref||i.name):nu
   return `<div class="inv ${i.eq?'eq':''}"><div class="inm" data-a="itemedit" data-id="${i.id}"><b>${esc(i.name)}</b>${i.bonus?' <em>+'+i.bonus+'</em>':''}<div class="mut sm">${esc(info)} · ${fmtW(i.w)} ea · ${fmtW(i.w*i.qty)}</div></div>
    <div class="stp"><button data-a="iqty" data-id="${i.id}" data-v="-1" aria-label="Less">−</button><b>${i.qty}</b><button data-a="iqty" data-id="${i.id}" data-v="1" aria-label="More">+</button></div>
    <div class="tg">${eqable?`<button class="mini ${i.eq?'on':''}" data-a="ieq" data-id="${i.id}">Equip</button>`:''}<button class="mini ${i.att?'on':''}" data-a="iatt" data-id="${i.id}">Attune</button></div></div>`; }
-ACT.iqty=(el)=>{ const ch=cur(); const i=ch.inventory.find(x=>x.id===el.dataset.id); const v=+el.dataset.v; if(v>0){ fire({type:'add_item',item:i.name,qty:1,weight:i.w},{src:'manual'}); return; } i.qty+=v; if(i.qty<=0) ch.inventory=ch.inventory.filter(x=>x!==i); commit(); };
+ACT.iqty=(el)=>{ const ch=cur(); const i=typeof findItemByKey==='function'?findItemByKey(ch,el.dataset.id):ch.inventory.find(x=>x&&String(x.id)===String(el.dataset.id)); if(!i) return; const v=+el.dataset.v; if(v>0){ fire({type:'add_item',item:i.name,qty:1,weight:i.w},{src:'manual'}); return; } const curQ=Number.isFinite(+i.qty)&&+i.qty>0?+i.qty:1; i.qty=curQ+v; if(i.qty<=0){ const snap=clone(i); snap.qty=1; if(typeof trashPut==='function') trashPut(ch,snap,'removed'); ch.inventory=ch.inventory.filter(x=>x!==i); commit(); if(typeof trashToast==='function') trashToast(ch,'Removed '+i.name); return; } commit(); };
 ACT.ieq=(el)=>{ const ch=cur(); const i=ch.inventory.find(x=>x.id===el.dataset.id); i.eq=!i.eq; if(i.eq&&(i.kind==='armor'||i.kind==='shield')) ch.inventory.forEach(o=>{ if(o!==i&&o.eq&&o.kind===i.kind) o.eq=false; }); commit(); };
 ACT.itemedit=(el)=>{ const ch=cur(); const i=ch.inventory.find(x=>x.id===el.dataset.id); modal('Edit item',`<label>Name<input data-b="__tmp" id="ie_n" value="${esc(i.name)}"></label><div class="grid2"><label>Weight (lb, each)<input id="ie_w" type="number" step="0.1" value="${i.w}"></label><label>Magic bonus (+N)<input id="ie_b" type="number" value="${i.bonus||0}"></label></div><label>Kind<select id="ie_k">${['gear','weapon','armor','shield','magic','tool'].map(k=>`<option ${i.kind===k?'selected':''}>${k}</option>`).join('')}</select></label>${typeof isCustomItem==='function'&&isCustomItem(i)&&typeof rarityPickerHTML==='function'?rarityPickerHTML('ie',i.rarity||'',i.id)+`<label class="sw attchk"><input type="checkbox" id="ie_att" ${i.attReq?'checked':''}> Requires attunement</label>`:''}<label>Notes<textarea id="ie_t">${esc(i.notes||'')}</textarea></label><div class="row"><button class="btn bad" data-a="idel" data-id="${i.id}">Delete</button><button class="btn pri" data-a="isave" data-id="${i.id}">Save</button></div>`,{kind:'item'}); };
 ACT.isave=(el)=>{ const ch=cur(); const i=ch.inventory.find(x=>x.id===el.dataset.id); i.name=$('#ie_n').value||i.name; i.w=+$('#ie_w').value||0; i.bonus=+$('#ie_b').value||0; i.kind=$('#ie_k').value; i.notes=$('#ie_t').value; { const r=$('#ie_rar'), a=$('#ie_att'); if(r){ const v=r.value||''; if(v) i.rarity=v; else if(i.rarity) i.rarity='Mundane'; } if(a){ if(a.checked) i.attReq=true; else delete i.attReq; } } const d=findItemDef(i.name); if(d&&(d.kind==='weapon'||d.kind==='armor'||d.kind==='shield')) i.ref=d.n; closeModal(); commit(); };
@@ -4455,7 +4460,7 @@ ACT.dtray=(el)=>{ const d=+el.dataset.d; const ex='1d'+d; if(window.diceAnim&&S.
 ACT.dexp=()=>{ const v=$('#dexp').value||'1d20'; S.ui.dexp=v; rollDice(v); };
 /* ---- menu ---- */
 ACT.menu=()=>{ const ch=cur(); modal('Menu',`<h3>Characters</h3>${S.order.map(id=>{const c=S.chars[id];return `<div class="row"><button class="line ${id===S.cur?'cur':''}" data-a="switch" data-id="${id}"><span><b>${esc(c.name)}${c.sample?' (sample)':''}</b><small> ${c.classes.map(k=>(getClass(k.id)||{name:k.id}).name+' '+k.level).join('/')}</small></span><b>${id===S.cur?'●':''}</b></button><button class="mini x" data-a="delchar" data-id="${id}" aria-label="Delete character">🗑</button></div>`;}).join('')}${charTrashHTML()}
-   <div class="col"><button class="btn pri" data-a="newchar">+ New character (builder)</button><button class="btn" data-a="levelup">Level Up</button><button class="btn" data-a="edit">Edit character</button><button class="btn" data-a="ufopen">📄 Update from file</button><button class="btn" data-a="history">↶ History, undo & backups</button><button class="btn" data-a="customs">Custom content</button><button class="btn" data-a="duplicate">Duplicate character</button><button class="btn" data-a="settings">Settings (sound, display)</button><button class="btn" data-a="export">Export (JSON)</button><label class="btn filebtn">Import (JSON)<input type="file" accept="application/json,.json" data-a="importfile" hidden></label><button class="btn" data-a="about">About & licenses</button></div>`,{kind:'menu'}); };
+   <div class="col"><button class="btn pri" data-a="newchar">+ New character (builder)</button><button class="btn" data-a="levelup">Level Up</button><button class="btn" data-a="edit">Edit character</button><button class="btn" data-a="ufopen">📄 Update from file</button><button class="btn" data-a="history">↶ History, undo & backups</button><button class="btn" data-a="customs">Custom content</button><button class="btn" data-a="duplicate">Duplicate character</button><button class="btn" data-a="settings">Settings (sound, display)</button><button class="btn" data-a="export">Export (JSON)</button><label class="btn filebtn">Import (JSON)<input type="file" accept="application/json,.json" data-a="importfile" hidden></label><button class="btn" data-a="about">About & licenses</button></div><div class="menu-ver">${esc((document.querySelector('meta[name=app-version]')||{}).content||'v21.42')}</div>`,{kind:'menu'}); };
 ACT.switch=(el)=>{ S.cur=el.dataset.id; const c=cur(); if(c.campId&&S.camps[c.campId]) S.curCamp=c.campId; save(); closeModal(); render(); };
 ACT.delchar=(el)=>{ const id=el.dataset.id; const c=S.chars[id]; confirmBox('Delete character','Move “'+esc(c.name)+'” to Recently Deleted characters? You can restore it later from the Characters menu.','Move to Recently Deleted',()=>{ charTrashPut(id); S.order=S.order.filter(x=>x!==id); if(S.cur===id) S.cur=S.order[0]||''; save(); render(); }); };
 ACT.duplicate=()=>{ const c=clone(cur()); c.id=uid(); c.name+=' (copy)'; c.sample=false; c.campId=''; addChar(c); closeModal(); render(); };
@@ -4896,7 +4901,10 @@ function slotFits(it,slot){ const k=itemSlotKind(it); if(!k) return false; if(k=
 function slotOf(ch,slot){ return (ch.inventory||[]).find(i=>i.eq&&i.slot===slot)||null; }
 function mainTwoHanded(ch){ const m=slotOf(ch,'main'); return !!(m&&(isTwoH(m)||(isVers(m)&&m.two&&!slotOf(ch,'off')))); }
 /* non-destructive migration: give previously equipped items a slot */
-function migrateSlots(ch){ if(!ch||!Array.isArray(ch.inventory)) return; ch.inventory=ch.inventory.filter(i=>i&&typeof i==='object'); if(ch._slotsV===1) return; const taken={};
+function itemIdKey(ch,i){ if(!i) return ''; if(i.id!=null&&String(i.id)!=='') return String(i.id); const idx=ch&&Array.isArray(ch.inventory)?ch.inventory.indexOf(i):-1; return idx>=0?'__idx:'+idx:''; }
+function findItemByKey(ch,id){ if(!ch||!Array.isArray(ch.inventory)||id==null) return null; const sid=String(id); if(sid.startsWith('__idx:')){ const idx=+sid.slice(6); return Number.isInteger(idx)&&idx>=0&&idx<ch.inventory.length?ch.inventory[idx]:null; } return ch.inventory.find(x=>x&&x.id!=null&&String(x.id)===sid)||null; }
+function sanitizeInventory(ch){ if(!ch) return; if(!Array.isArray(ch.inventory)) ch.inventory=[]; ch.inventory=ch.inventory.map(i=>typeof i==='string'&&i.trim()?makeItem(i.trim(),1):i).filter(i=>i&&typeof i==='object'); }
+function migrateSlots(ch){ if(!ch||!Array.isArray(ch.inventory)) return; sanitizeInventory(ch); if(ch._slotsV===1) return; const taken={};
   ch.inventory.forEach(i=>{ if(i.eq&&i.slot) taken[i.slot]=1; });
   const order=ch.inventory.filter(i=>i.eq&&!i.slot).sort((a,b)=>({armor:0,shield:1,weapon:2}[a.kind]??3)-({armor:0,shield:1,weapon:2}[b.kind]??3));
   order.forEach(i=>{ const k=itemSlotKind(i); let s=null;
@@ -5021,7 +5029,7 @@ function dollWidget(ch){ migrateSlots(ch); const {A}=dollAnchors(ch); const two=
 ; }
 function slotGhost(s){ return {head:'helm',neck:'amulet',cloak:'cloak',body:'armorL',main:'sword',off:'shield',hands:'gloves',waist:'belt',feet:'boots',ring1:'ring',ring2:'ring',back:'pack'}[s]||'dot'; }
 ACT.slotpick=(el)=>{ const ch=cur(); migrateSlots(ch); const slot=el.dataset.v; const curI=slotOf(ch,slot)||(slot==='off'&&mainTwoHanded(ch)?slotOf(ch,'main'):null);
-  if(curI&&el.dataset.force!=='pick'){ ITEM_BACK={slot}; return openItemDetail(curI.id); }
+  if(curI&&el.dataset.force!=='pick'){ ITEM_BACK={slot}; return openItemDetail(itemIdKey(ch,curI)); }
   const opts=ch.inventory.filter(i=>slotFits(i,slot)&&i!==curI);
   modal(SLOTS[slot],`${curI?`<div class="slotcur">${itemIcon(curI,'lg')}<div><small class="mut">Equipped</small><b>${esc(curI.name)}</b>${slot==='off'&&isTwoH(curI)?'<div class="mut sm">Two-handed — uses both hands</div>':''}</div><button class="btn" data-a="slotoff" data-id="${curI.id}">Unequip</button></div>`:`<p class="mut">Nothing equipped here.</p>`}
    <h3>${opts.length?'Equip from your pack':'No matching items'}</h3><div class="slotlist">${opts.map(i=>`<button class="slotopt${rcl(i)}" data-a="sloteq" data-id="${i.id}" data-v="${slot}">${itemIcon(i)}<span><b>${esc(i.name)}</b>${i.qty>1?' ×'+i.qty:''}<small class="mut">${isTwoH(i)?'Two-handed · ':''}${i.eq?'equipped elsewhere · ':''}${fmtW(i.w)}</small></span>${ic('arrowr')}</button>`).join('')}</div>
@@ -5031,8 +5039,8 @@ ACT.slotoff=(el)=>{ closeModal(); fire({type:'equip',id:el.dataset.id,on:false},
 /* new items (DM loot, manual adds) fly into the pack */
 const _addItem=APPLY.add_item; APPLY.add_item=(ev,ch,camp,o)=>{ const before=new Set(ch.inventory.map(i=>i.id+':'+i.qty)); const r=_addItem(ev,ch,camp,o); if(r&&r.ok){ const it=ch.inventory.find(i=>!before.has(i.id+':'+i.qty)); if(it){ S.ui.newItem={id:it.id,ts:now()}; r.icon=itemIconInfo(it).icon; } } return r; };
 /* ---------- Gear tab ---------- */
-function safeGearRow(ch,i,mode){ if(!i||typeof i!=='object') return ''; try{ return gearRow(ch,i,mode); }catch(e){ console.error('gearRow render error',i,e); const nm=String(i.name||i.ref||'Unnamed item'); const qty=+(i.qty)||1; const act=mode==='equipped'?`<button class="btn gx un" data-a="itemuneq" data-id="${esc(i.id||'')}">Unequip</button>`:`<button class="btn gx" data-a="itemdrop" data-id="${esc(i.id||'')}">Drop</button>`; return `<div class="inv ${mode==='equipped'?'eq ':''}gq"><span class="iic c-gear">${ic('pack')}</span><div class="inm" data-a="itemedit" data-id="${esc(i.id||'')}"><b>${esc(nm)}</b>${qty>1?` <span class="mut sm">×${qty}</span>`:''}</div><div class="tg">${act}</div></div>`; } }
-function tabGear(ch){ if(!ch) return ''; if(!Array.isArray(ch.inventory)) ch.inventory=[]; ch.inventory=ch.inventory.filter(i=>i&&typeof i==='object'); if(!ch.coins||typeof ch.coins!=='object') ch.coins={cp:0,sp:0,ep:0,gp:0,pp:0}; migrateSlots(ch);
+function safeGearRow(ch,i,mode){ if(!i||typeof i!=='object') return ''; const ik=esc(itemIdKey(ch,i)); try{ return gearRow(ch,i,mode); }catch(e){ console.error('gearRow render error',i,e); const nm=String(i.name||i.ref||'Unnamed item'); const qty=+(i.qty)||1; const act=mode==='equipped'?`<button class="btn gx un" data-a="itemuneq" data-id="${ik}">Unequip</button>`:`<button class="btn gx" data-a="itemdrop" data-id="${ik}">Drop</button>`; return `<div class="inv ${mode==='equipped'?'eq ':''}gq"><span class="iic-tap" data-a="itemedit" data-id="${ik}"><span class="iic c-gear">${ic('pack')}</span></span><div class="inm" data-a="itemedit" data-id="${ik}"><b>${esc(nm)}</b>${qty>1?` <span class="mut sm">×${qty}</span>`:''}</div><div class="tg">${act}</div></div>`; } }
+function tabGear(ch){ if(!ch) return ''; sanitizeInventory(ch); if(!ch.coins||typeof ch.coins!=='object') ch.coins={cp:0,sp:0,ep:0,gp:0,pp:0}; migrateSlots(ch);
   const safe=(fn,fb)=>{ try{ return fn(); }catch(e){ console.error('tabGear section error',e); return fb; } };
   const w=safe(()=>totalWeight(ch),0),cap=Math.max(1,safe(()=>carryCap(ch),150)); const pct=Math.min(100,w/cap*100); const att=ch.inventory.filter(i=>i&&i.att).length; const ac=safe(()=>acInfo(ch),{total:10,warn:[]}); const spd=safe(()=>speedInfo(ch).total,30);
   const doll=safe(()=>dollWidget(ch),''); const warn=safe(()=>gearWarnBar(ch),'');
@@ -5045,6 +5053,7 @@ function tabGear(ch){ if(!ch) return ''; if(!Array.isArray(ch.inventory)) ch.inv
    <div class="row gsub"><span class="mut sm">Attuned to ${att} of 3 magic items ${infoBtn('Attunement')}</span></div>${hint('You can be attuned to at most 3 magic items at once. Items that require attunement do nothing until you attune to them.')}
    <div class="glist" role="tabpanel">${tab==='equipped'?(eqd.length?eqd.map(i=>safeGearRow(ch,i,'equipped')).join(''):`<p class="mut">Nothing equipped. Equip something from the Inventory tab or tap a slot on your character.</p>`):(inv.length?inv.map(i=>safeGearRow(ch,i,'inventory')).join(''):`<p class="mut">Your pack is empty — everything you carry is equipped.</p>`)}</div>
    <button class="btn" data-a="itemadd" style="width:100%;margin-top:8px">${ic('plus')} Add item…</button></section>`;
+  h+=safe(()=>typeof restoreMissingSection==='function'?restoreMissingSection(ch):'','');
   h+=safe(()=>trashSection(ch),'');
   return h; }
 const SLOT_ORDER=['head','neck','cloak','body','main','off','hands','waist','feet','ring1','ring2','back','worn','ready'];
@@ -5056,12 +5065,12 @@ function gearRow(ch,i,mode){ if(!i) return ''; const wd=i.kind==='weapon'?(typeo
   const mb=typeof itemMagicBonus==='function'?itemMagicBonus(i):(+i.bonus||0);
   const showPlus=mb&&!/\+\d/.test(i.name||'');
   const fresh=S.ui.newItem&&S.ui.newItem.id===i.id&&now()-S.ui.newItem.ts<6000;
-  const att=attBtn(i);
-  if(mode==='equipped') return `<div class="inv eq gq ${fresh?'fresh':''}${rcl(i)}${typeof srcTint==='function'&&typeof magicDef==='function'?srcTint(magicDef(i)):''}">${itemIcon(i)}<div class="inm" data-a="itemedit" data-id="${i.id}"><b>${esc(i.name)}</b>${showPlus?' <em>+'+mb+'</em>':''}<div class="slotline"><span class="slt">${esc(slotLabel(ch,i))}</span>${i.qty>1?`<span class="mut sm">×${i.qty}</span>`:''}</div>${itemStatChips(ch,i)}</div>
-    <div class="tg">${att}<button class="btn gx un" data-a="itemuneq" data-id="${i.id}">Unequip</button></div></div>`;
-  const act=isEqable(i)?`<button class="btn gx pri" data-a="itemeq" data-id="${i.id}">Equip</button>`:isConsumable(i)?`<button class="btn gx" data-a="itemuse" data-id="${i.id}">Use</button>`:`<button class="btn gx" data-a="itemdrop" data-id="${i.id}">Drop</button>`;
-  return `<div class="inv gq ${fresh?'fresh':''}${rcl(i)}${typeof srcTint==='function'&&typeof magicDef==='function'?srcTint(magicDef(i)):''}">${itemIcon(i)}<div class="inm" data-a="itemedit" data-id="${i.id}"><b>${esc(i.name)}</b>${showPlus?' <em>+'+mb+'</em>':''}${itemStatChips(ch,i)}</div>
-   <div class="stp"><button data-a="iqty" data-id="${i.id}" data-v="-1" aria-label="Less">−</button><b>${i.qty}</b><button data-a="iqty" data-id="${i.id}" data-v="1" aria-label="More">+</button></div>
+  const att=attBtn(i); const ik=esc(itemIdKey(ch,i));
+  if(mode==='equipped') return `<div class="inv eq gq ${fresh?'fresh':''}${rcl(i)}${typeof srcTint==='function'&&typeof magicDef==='function'?srcTint(magicDef(i)):''}"><span class="iic-tap" data-a="itemedit" data-id="${ik}">${itemIcon(i)}</span><div class="inm" data-a="itemedit" data-id="${ik}"><b>${esc(i.name)}</b>${showPlus?' <em>+'+mb+'</em>':''}<div class="slotline"><span class="slt">${esc(slotLabel(ch,i))}</span>${i.qty>1?`<span class="mut sm">×${i.qty}</span>`:''}</div>${itemStatChips(ch,i)}</div>
+    <div class="tg">${att}<button class="btn gx un" data-a="itemuneq" data-id="${ik}">Unequip</button></div></div>`;
+  const act=isEqable(i)?`<button class="btn gx pri" data-a="itemeq" data-id="${ik}">Equip</button>`:isConsumable(i)?`<button class="btn gx" data-a="itemuse" data-id="${ik}">Use</button>`:`<button class="btn gx" data-a="itemdrop" data-id="${ik}">Drop</button>`;
+  return `<div class="inv gq ${fresh?'fresh':''}${rcl(i)}${typeof srcTint==='function'&&typeof magicDef==='function'?srcTint(magicDef(i)):''}"><span class="iic-tap" data-a="itemedit" data-id="${ik}">${itemIcon(i)}</span><div class="inm" data-a="itemedit" data-id="${ik}"><b>${esc(i.name)}</b>${showPlus?' <em>+'+mb+'</em>':''}${itemStatChips(ch,i)}</div>
+   <div class="stp"><button data-a="iqty" data-id="${ik}" data-v="-1" aria-label="Less">−</button><b>${i.qty!=null?i.qty:1}</b><button data-a="iqty" data-id="${ik}" data-v="1" aria-label="More">+</button></div>
    <div class="tg">${att}${act}</div></div>`; }
 function invRow(ch,i){ return gearRow(ch,i,i.eq?'equipped':'inventory'); }
 ACT.geartab=(el)=>{ S.ui.gearTab=el.dataset.v; save(); render(); };
@@ -5265,14 +5274,15 @@ function itemDetailHTML(ch,i){ migrateSlots(ch); const pv=!!i._pv; const t=itemT
   if(ITEM_BACK&&ITEM_BACK.slot) acts.push(`<button class="btn" data-a="slotpick" data-v="${ITEM_BACK.slot}" data-force="pick">Change slot</button>`);
   h+=`<div class="dacts">${acts.join('')}</div>`;
   return h; }
-function openItemDetail(id){ const ch=cur(); const i=ch.inventory.find(x=>x.id===id); if(!i) return; modal(esc(i.name),itemDetailHTML(ch,i),{kind:'itemdetail'}); }
+function itemDetailFallbackHTML(ch,i){ const nm=String((i&&(i.name||i.ref||(i.data&&(i.data.n||i.data.name))))||'Item'); const ik=typeof itemIdKey==='function'?itemIdKey(ch,i):String((i&&i.id)||''); return `<div class="dhero"><div><h3 class="dname">${esc(nm)}</h3><div class="dmeta"><span class="pill">${esc((i&&i.kind)||'Item')}</span>${i&&i.eq?'<span class="pill on">Equipped</span>':'<span class="pill">In inventory</span>'}</div></div></div>${i&&i.notes?`<section class="dsec"><h4>Notes</h4><p class="dfx">${esc(i.notes)}</p></section>`:''}<div class="dacts">${i&&i.eq?`<button class="btn" data-a="duneq" data-id="${esc(ik)}">Unequip</button>`:''}<button class="btn" data-a="ddrop" data-id="${esc(ik)}">Drop</button></div>`; }
+function openItemDetail(id){ const ch=cur(); if(!ch) return; const i=typeof findItemByKey==='function'?findItemByKey(ch,id):(ch.inventory||[]).find(x=>x&&String(x.id)===String(id)); if(!i) return; const nm=String(i.name||i.ref||(i.data&&(i.data.n||i.data.name))||'Item'); let body=''; try{ body=itemDetailHTML(ch,i); }catch(e){ console.error('openItemDetail fallback',e); body=itemDetailFallbackHTML(ch,i); } modal(esc(nm),body||itemDetailFallbackHTML(ch,i),{kind:'itemdetail'}); }
 ACT.itemedit=(el)=>{ ITEM_BACK=null; openItemDetail(el.dataset.id); };
 ACT.ieimgpick=()=>{ const inp=$('#ie_img_file'); if(inp) inp.click(); };
-ACT.ieimgclear=(el)=>{ const ch=cur(); const it=ch&&ch.inventory.find(x=>x.id===el.dataset.id); if(!it) return; delete it.img; commit(); openItemDetail(it.id); if(typeof toast==='function') toast('Picture removed'); };
-ACT.duneq=(el)=>{ const it=cur().inventory.find(x=>x.id===el.dataset.id); if(!it) return; ITEM_BACK=null; closeModal(); fire({type:'equip',id:it.id,item:it.name,on:false},{src:'manual'}); };
-ACT.deq=(el)=>{ const it=cur().inventory.find(x=>x.id===el.dataset.id); if(!it) return; closeModal(); ACT.itemeq({dataset:{id:it.id}}); };
-ACT.duse=(el)=>{ const it=cur().inventory.find(x=>x.id===el.dataset.id); if(!it) return; ITEM_BACK=null; closeModal(); fire({type:'remove_item',item:it.name,qty:1,reason:'used'},{src:'manual'}); };
-ACT.ddrop=(el)=>{ const it=cur().inventory.find(x=>x.id===el.dataset.id); if(!it) return; ITEM_BACK=null; closeModal(); fire({type:'remove_item',item:it.name,qty:1,reason:'dropped'},{src:'manual'}); };
+ACT.ieimgclear=(el)=>{ const ch=cur(); const it=ch&&(typeof findItemByKey==='function'?findItemByKey(ch,el.dataset.id):ch.inventory.find(x=>x&&String(x.id)===String(el.dataset.id))); if(!it) return; delete it.img; commit(); openItemDetail(typeof itemIdKey==='function'?itemIdKey(ch,it):it.id); if(typeof toast==='function') toast('Picture removed'); };
+ACT.duneq=(el)=>{ const ch=cur(); const it=ch&&(typeof findItemByKey==='function'?findItemByKey(ch,el.dataset.id):ch.inventory.find(x=>x&&String(x.id)===String(el.dataset.id))); if(!it) return; ITEM_BACK=null; closeModal(); fire({type:'equip',id:it.id,item:it.name,on:false},{src:'manual'}); };
+ACT.deq=(el)=>{ const ch=cur(); const it=ch&&(typeof findItemByKey==='function'?findItemByKey(ch,el.dataset.id):ch.inventory.find(x=>x&&String(x.id)===String(el.dataset.id))); if(!it) return; closeModal(); ACT.itemeq({dataset:{id:typeof itemIdKey==='function'?itemIdKey(ch,it):it.id}}); };
+ACT.duse=(el)=>{ const ch=cur(); const it=ch&&(typeof findItemByKey==='function'?findItemByKey(ch,el.dataset.id):ch.inventory.find(x=>x&&String(x.id)===String(el.dataset.id))); if(!it) return; ITEM_BACK=null; closeModal(); fire({type:'remove_item',item:it.name,qty:1,reason:'used'},{src:'manual'}); };
+ACT.ddrop=(el)=>{ const ch=cur(); const it=ch&&(typeof findItemByKey==='function'?findItemByKey(ch,el.dataset.id):ch.inventory.find(x=>x&&String(x.id)===String(el.dataset.id))); if(!it) return; ITEM_BACK=null; closeModal(); fire({type:'remove_item',item:it.name,qty:1,reason:'dropped'},{src:'manual'}); };
 
 /* v16: custom items = added through "Add custom", or not recognised in any catalog (old custom items have no flag) */
 function isCustomItem(i){ if(!i) return false; if(i.custom) return true; if(i.mag) return false; const n=i.name||''; try{ if(typeof magicDef==='function'&&magicDef(i)) return false; }catch(e){} try{ if(findItemDef(n)) return false; }catch(e){} return true; }
@@ -5375,19 +5385,20 @@ function magicWarnings(ch,it){ const d=magicDef(it); if(!d) return []; const o=[
   if(d.a&&it.eq&&!it.att) o.push('Needs attunement — its magic does nothing until you attune'); if(d.a&&it.att){ const r=magicReq(ch,d); if(!r.ok) o.push('Attunement '+r.msg+' (GM may rule otherwise)'); }
   const c=chOf(it); if(c&&c.cur===0&&c.d!=='') o.push('No charges left'); return o; }
 /* ---------- charges ---------- */
-function chInit(d){ return d&&d.ch?{cur:d.ch.n,max:d.ch.n,d:d.ch.d||'',w:d.ch.w||'dawn',u:d.ch.u?1:0}:null; }
-function chOf(it){ const d=magicDef(it); if(!d||!d.ch) return null; if(!it.ch) it.ch=chInit(d); return it.ch; }
+function normCharges(raw,dCh){ if(raw&&typeof raw==='object'){ const mx=Number.isFinite(+raw.max)&&+raw.max>0?+raw.max:(dCh&&+dCh.n)||Math.max(1,+raw.cur||1); const cr=Number.isFinite(+raw.cur)?Math.max(0,+raw.cur):mx; return {cur:cr,max:mx,d:raw.d!=null?String(raw.d):String((dCh&&dCh.d)||''),w:String(raw.w||(dCh&&dCh.w)||'dawn'),u:(raw.u!=null?!!raw.u:!!(dCh&&dCh.u))?1:0,nd:raw.nd!=null?String(raw.nd):''}; } if(typeof raw==='number'&&Number.isFinite(raw)){ const mx=Math.max(raw,(dCh&&+dCh.n)||raw); return {cur:Math.max(0,raw),max:mx,d:String((dCh&&dCh.d)||''),w:String((dCh&&dCh.w)||'dawn'),u:dCh&&dCh.u?1:0}; } return dCh?{cur:+dCh.n||0,max:+dCh.n||0,d:String(dCh.d||''),w:String(dCh.w||'dawn'),u:dCh.u?1:0}:null; }
+function chInit(d){ return d&&d.ch?normCharges(null,d.ch):null; }
+function chOf(it){ const d=magicDef(it); if(!d||!d.ch) return null; if(!it.ch||typeof it.ch!=='object') return normCharges(it.ch,d.ch); return it.ch; }
 function chRecharge(it){ const c=it.ch; if(!c||c.w!=='dawn'||!c.d) return null; const was=c.cur; if(c.d==='all') c.cur=c.max; else { const r=rollExpr(c.d); c.cur=Math.min(c.max,c.cur+(r?r.total:0)); } return {name:it.name,gain:c.cur-was,cur:c.cur,max:c.max}; }
 function magicDawn(ch){ const out=[]; (ch.inventory||[]).forEach(it=>{ if(magicDef(it)&&magicDef(it).ch){ chOf(it); const r=chRecharge(it); if(r&&r.gain>0) out.push(r); } }); return out; }
 function chText(c){ return c.u?'Uses left':'Charges'; }
-function refreshDetail(id){ const ch=cur(); const it=ch.inventory.find(x=>x.id===id); if(!it||!isModal('itemdetail')) return render(); sheetRefresh(esc(it.name),itemDetailHTML(ch,it)); render(); }
-ACT.mchg=(el)=>{ const ch=cur(); const it=ch.inventory.find(x=>x.id===el.dataset.id); if(!it) return; const c=chOf(it); if(!c) return; c.cur=clamp(c.cur+(+el.dataset.v),0,c.max); save(); refreshDetail(it.id); };
-ACT.mdawn=(el)=>{ const ch=cur(); const it=ch.inventory.find(x=>x.id===el.dataset.id); if(!it) return; chOf(it); const r=chRecharge(it); save(); toast(r?(r.gain>0?it.name+' regains '+r.gain+' (now '+r.cur+'/'+r.max+')':it.name+' is already full'):'This item does not recharge at dawn'); refreshDetail(it.id); };
-ACT.mfull=(el)=>{ const ch=cur(); const it=ch.inventory.find(x=>x.id===el.dataset.id); if(!it) return; const c=chOf(it); if(c) c.cur=c.max; save(); refreshDetail(it.id); };
+function refreshDetail(id){ const ch=cur(); const it=typeof findItemByKey==='function'?findItemByKey(ch,id):ch.inventory.find(x=>x&&String(x.id)===String(id)); if(!it||!isModal('itemdetail')) return render(); sheetRefresh(esc(it.name),itemDetailHTML(ch,it)); render(); }
+ACT.mchg=(el)=>{ const ch=cur(); const it=typeof findItemByKey==='function'?findItemByKey(ch,el.dataset.id):ch.inventory.find(x=>x&&String(x.id)===String(el.dataset.id)); if(!it) return; const c=chOf(it); if(!c) return; if(!it.ch||typeof it.ch!=='object') it.ch=c; it.ch.cur=clamp((+it.ch.cur||0)+(+el.dataset.v),0,+it.ch.max||0); save(); refreshDetail(typeof itemIdKey==='function'?itemIdKey(ch,it):it.id); };
+ACT.mdawn=(el)=>{ const ch=cur(); const it=typeof findItemByKey==='function'?findItemByKey(ch,el.dataset.id):ch.inventory.find(x=>x&&String(x.id)===String(el.dataset.id)); if(!it) return; const c=chOf(it); if(c&&(!it.ch||typeof it.ch!=='object')) it.ch=c; const r=chRecharge(it); save(); toast(r?(r.gain>0?it.name+' regains '+r.gain+' (now '+r.cur+'/'+r.max+')':it.name+' is already full'):'This item does not recharge at dawn'); refreshDetail(typeof itemIdKey==='function'?itemIdKey(ch,it):it.id); };
+ACT.mfull=(el)=>{ const ch=cur(); const it=typeof findItemByKey==='function'?findItemByKey(ch,el.dataset.id):ch.inventory.find(x=>x&&String(x.id)===String(el.dataset.id)); if(!it) return; const c=chOf(it); if(c){ if(!it.ch||typeof it.ch!=='object') it.ch=c; it.ch.cur=+it.ch.max||0; } save(); refreshDetail(typeof itemIdKey==='function'?itemIdKey(ch,it):it.id); };
 /* ---------- attunement ---------- */
 function attunedCount(ch){ return (ch.inventory||[]).filter(x=>x&&x.att).length; }
 function maxAttuned(ch){ const al=typeof classLevel==='function'?classLevel(ch,'artificer'):0; return al>=18?6:al>=14?5:al>=10?4:3; }
-function magicAttune(id){ const ch=cur(); const i=ch.inventory.find(x=>x.id===id); if(!i) return;
+function magicAttune(id){ const ch=cur(); const i=typeof findItemByKey==='function'?findItemByKey(ch,id):ch.inventory.find(x=>x&&String(x.id)===String(id)); if(!i) return;
   const lim=maxAttuned(ch);
   if(!i.att){ if(attunedCount(ch)>=lim){ toast('Attunement limit reached: you can attune to '+lim+' items. Unattune one first.',3200); return; } const d=magicDef(i); i.att=true; const r=d&&magicReq(ch,d); if(r&&!r.ok) toast('Attuned, but '+r.msg+'.',3200); else toast('Attuned to '+i.name+' ('+attunedCount(ch)+'/'+lim+')'); }
   else { i.att=false; toast('Ended attunement with '+i.name+' ('+attunedCount(ch)+'/'+lim+')'); }
@@ -5400,7 +5411,7 @@ function magicSlotKind(it){ const d=magicDef(it); if(!d) return undefined; if(d.
 function magicConsumable(it){ const d=magicDef(it); return !!(d&&((d.fx&&d.fx.consume)||d.c==='Potion'||d.c==='Scroll')); }
 APPLY.magic_use=(ev,ch)=>{ const it=ch.inventory.find(i=>i.id===ev.id); if(!it) return {ok:false,msg:'Item not found'}; const d=magicDef(it); const fx=d&&d.fx||{}; let msg='Used '+it.name;
   if(fx.heal){ const r=rollExpr(fx.heal.replace(/\s/g,'')); const n=r?Math.max(0,r.total):0; const got=healChar(ch,n); msg='Drank '+it.name+': rolled '+fx.heal+' = '+n+', regained '+got+' HP'; }
-  it.qty-=1; if(it.qty<=0) ch.inventory=ch.inventory.filter(i=>i.id!==it.id); return {ok:true,msg,detail:''}; };
+  it.qty=(Number.isFinite(+it.qty)?+it.qty:1)-1; if(it.qty<=0) ch.inventory=ch.inventory.filter(i=>i!==it); return {ok:true,msg,detail:''}; };
 ACT.duse=(el)=>{ const it=cur().inventory.find(x=>x.id===el.dataset.id); if(!it) return; ITEM_BACK=null; closeModal(); if(magicDef(it)) fire({type:'magic_use',id:it.id},{src:'manual'}); else fire({type:'remove_item',item:it.name,qty:1,reason:'used'},{src:'manual'}); };
 ACT.itemuse=(el)=>ACT.duse(el);
 /* ---------- build an inventory item from a database entry ---------- */
@@ -5431,14 +5442,14 @@ function magicIconFallback(it){ const d=magicDef(it); if(!d) return null; const 
 /* ---------- text rendering ---------- */
 function magicTextHTML(t){ if(!t) return ''; const lines=t.split('\n'); let h='',tb=[]; const flush=()=>{ if(!tb.length) return; const hd=tb[0].length>1&&tb.length>1; h+=`<div class="mtblw"><table class="mtbl">${tb.map((r,i)=>`<tr>${r.map(c=>i===0&&hd?`<th>${esc(c)}</th>`:`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table></div>`; tb=[]; };
   lines.forEach(l=>{ if(l.startsWith('§ ')){ tb.push(l.slice(2).split(' | ')); return; } flush(); const m=/^([A-Z][A-Za-z’' -]{2,42})\.\s+(.*)$/.exec(l); h+=m&&!/^(If|When|While|Once|You|The|This|Each|A|An|On|In|At)\b/.test(m[1])?`<p><b>${esc(m[1])}.</b> ${esc(m[2])}</p>`:`<p>${esc(l)}</p>`; }); flush(); return h; }
-function magicDetailHTML(ch,i,d){ const pv=!!i._pv; const c=pv?chInit(d):chOf(i); const fxl=magicFxLines(d,i); const par=d.of&&MAGIC_BY_ID[d.of]; let h='';
+function magicDetailHTML(ch,i,d){ const pv=!!i._pv; const cRaw=pv?chInit(d):chOf(i); const c=cRaw?normCharges(cRaw,d&&d.ch):null; const fxl=magicFxLines(d,i); const par=d.of&&MAGIC_BY_ID[d.of]; let h='';
   const slotTxt={ring:'Ring (2 slots)',neck:'Neck',cloak:'Cloak',head:'Head',hands:'Hands',waist:'Waist',feet:'Feet',body:'Body',back:'Back'}[d.sl]||(d.c==='Weapon'||d.c==='Staff'||d.c==='Wand'||d.c==='Rod'?'Held (main/off hand)':'');
   const req=d.a?(i.att?'Attuned':'Required'):'Not required'; const rq=d.a&&d.q?magicReq(ch,d):null;
   h+=`<section class="dsec"><h4>Magic item</h4><div class="dsl2">${statRow('Rarity',rlab(d.r==='Varies'?'':d.r)||esc(d.r))}${statRow('Type',esc(d.c)+(d.ap&&!d.pl&&d.c!=='Wondrous Item'&&d.c!=='Potion'?` <small class="mut">(${esc(d.ap)})</small>`:''))}${statRow('Attunement',esc(req)+(d.a&&d.q?` <small class="mut">by ${esc(String(d.q).trim().replace(/^by\s+/i,''))}</small>`:'')+(rq&&!rq.ok?' <small class="bad">· you don’t meet this</small>':''))}${slotTxt?statRow('Slot',esc(slotTxt)):''}${i.bonus?statRow('Magic bonus','+'+i.bonus):''}${statRow('Weight',fmtW(i.w))}</div>`;
   if(d.a&&!pv) h+=`<div class="row attrow"><span class="mut sm">Attuned items: <b>${attunedCount(ch)}/${maxAttuned(ch)}</b></span><button class="btn ${i.att?'':'pri'}" data-a="datt" data-id="${i.id}">${i.att?'End attunement':'Attune (short rest)'}</button></div>`;
   h+=`</section>`;
-  if(c){ h+=`<section class="dsec chg"><h4>${chText(c)}</h4><div class="chgbar"><div class="pips">${Array.from({length:Math.min(c.max,50)},(_,k)=>`<i class="${k<c.cur?'on':''}"></i>`).join('')}</div><b class="chn">${c.cur} / ${c.max}</b></div>`;
-    h+=pv?`<p class="mut sm">${c.d?(c.d==='all'?'All charges return':'Regains '+esc(c.d.replace('+',' + '))+' charges')+' at dawn (a Long Rest).':'No automatic recharge.'}</p>`:`<div class="row"><button class="btn" data-a="mchg" data-id="${i.id}" data-v="-1">− Spend 1</button><button class="btn" data-a="mchg" data-id="${i.id}" data-v="1">+ 1</button>${c.w==='dawn'&&c.d?`<button class="btn pri" data-a="mdawn" data-id="${i.id}">It’s dawn</button>`:`<button class="btn" data-a="mfull" data-id="${i.id}">Refill</button>`}</div><p class="mut sm">${c.d?(c.d==='all'?'All '+(c.u?'uses':'charges')+' return':'Regains '+esc(c.d.replace('+',' + '))+' charges')+' at dawn — a long rest does this for you.':c.w==='7d'?'Recharges 7 days after use (use Refill).':'No automatic recharge.'}</p>${c.nd?`<p class="mut sm">Rules say ${esc(c.nd)} charges; the maximum is shown.</p>`:''}`;
+  if(c){ const cd=String(c.d||''); const ik=typeof itemIdKey==='function'?itemIdKey(ch,i):String(i.id||''); h+=`<section class="dsec chg"><h4>${chText(c)}</h4><div class="chgbar"><div class="pips">${Array.from({length:Math.max(0,Math.min(+c.max||0,50))},(_,k)=>`<i class="${k<(+c.cur||0)?'on':''}"></i>`).join('')}</div><b class="chn">${+c.cur||0} / ${+c.max||0}</b></div>`;
+    h+=pv?`<p class="mut sm">${cd?(cd==='all'?'All charges return':'Regains '+esc(cd.replace('+',' + '))+' charges')+' at dawn (a Long Rest).':'No automatic recharge.'}</p>`:`<div class="row"><button class="btn" data-a="mchg" data-id="${esc(ik)}" data-v="-1">− Spend 1</button><button class="btn" data-a="mchg" data-id="${esc(ik)}" data-v="1">+ 1</button>${c.w==='dawn'&&cd?`<button class="btn pri" data-a="mdawn" data-id="${esc(ik)}">It’s dawn</button>`:`<button class="btn" data-a="mfull" data-id="${esc(ik)}">Refill</button>`}</div><p class="mut sm">${cd?(cd==='all'?'All '+(c.u?'uses':'charges')+' return':'Regains '+esc(cd.replace('+',' + '))+' charges')+' at dawn — a long rest does this for you.':c.w==='7d'?'Recharges 7 days after use (use Refill).':'No automatic recharge.'}</p>${c.nd?`<p class="mut sm">Rules say ${esc(c.nd)} charges; the maximum is shown.</p>`:''}`;
     h+=`</section>`; }
   h+=`<section class="dsec"><h4>${fxl.length?'Applied to your sheet':'Sheet effects'}</h4>${fxl.length?`<ul class="fxl">${fxl.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${d.a&&!pv?`<p class="mut sm">${i.att?(i.eq||(d.fx&&d.fx.carry)?'Active.':'Attuned — equip it to apply.'):'Takes effect once equipped and attuned.'}</p>`:(d.fx&&d.fx.carry?'<p class="mut sm">Applies while on your person and attuned.</p>':'<p class="mut sm">Applies while equipped'+(d.a?' and attuned':'')+'.</p>')}`:`<p class="mut sm">Rules text only — apply this item’s effects at the table.</p>`}</section>`;
   const tx=d.t||''; const ptx=par&&par.t||''; const own=d.t&&par;
@@ -6295,7 +6306,7 @@ function trashWhen(ts){ const d=Date.now()-ts; if(d<60e3) return 'just now'; if(
 (function(){ const orig=APPLY.remove_item; APPLY.remove_item=(ev,ch,camp)=>{ const name=String(ev.item||ev.name||''); const it=findInv(ch,name); const before=it?clone(it):null; const r=orig(ev,ch,camp);
   if(r&&r.ok&&before&&ev.reason!=='used'&&!ev.noTrash){ const qty=Math.min(before.qty,Math.max(1,Math.floor(+ev.qty||1))); before.qty=qty; const t=trashPut(ch,before,ev.reason||'removed'); r.trashId=t.tid; r.msg+=' — restore it from Recently Deleted'; }
   return r; }; })();
-ACT.idel=(el)=>{ const ch=cur(); const it=ch.inventory.find(x=>x.id===el.dataset.id); if(it) trashPut(ch,it,'deleted'); ch.inventory=ch.inventory.filter(x=>x.id!==el.dataset.id); closeModal(); commit(); if(it) trashToast(ch,'Deleted '+it.name); };
+ACT.idel=(el)=>{ const ch=cur(); const it=typeof findItemByKey==='function'?findItemByKey(ch,el.dataset.id):ch.inventory.find(x=>x&&String(x.id)===String(el.dataset.id)); if(it) trashPut(ch,it,'deleted'); ch.inventory=ch.inventory.filter(x=>x!==it); closeModal(); commit(); if(it) trashToast(ch,'Deleted '+it.name); };
 ACT.ddrop=(el)=>{ const it=cur().inventory.find(x=>x.id===el.dataset.id); if(!it) return; ITEM_BACK=null; closeModal(); fire({type:'remove_item',item:it.name,qty:it.qty,reason:'dropped'},{src:'manual'}); };
 function trashToast(ch,msg){ const t=$('#toast'); if(!t) return; const last=(ch.itemTrash||[])[ch.itemTrash.length-1]; t.innerHTML=`<span>${esc(msg)}</span>${last?`<button class="tundo" data-a="trashrestore" data-t="${last.tid}" data-cid="${ch.id}">Undo</button>`:''}`; t.classList.add('show','act'); clearTimeout(TOASTT); TOASTT=setTimeout(()=>t.classList.remove('show','act'),6000); }
 ACT.trashrestore=(el)=>{ const ch=S.chars[el.dataset.cid]||cur(); const list=itemTrash(ch); const i=list.findIndex(t=>t.tid===el.dataset.t); if(i<0) return toast('That item is no longer in Recently Deleted');
@@ -6310,6 +6321,49 @@ function trashSection(ch){ const list=itemTrash(ch).slice().reverse();
   ${list.length?`<div class="tlist">${list.map(t=>{ const i=t.item; return `<div class="trow${rcl(i)}">${itemIcon(i,'sm')}<div class="tnm"><b>${esc(i.name)}</b>${rarityOf(i)?` ${rlab(rarityOf(i))}`:''}<small class="mut">${i.qty>1?i.qty+' × · ':''}${esc(trashWhen(t.ts))}${i.att?' · was attuned':''}${i.ch&&typeof i.ch==='object'&&i.ch.cur!=null&&i.ch.max!=null?' · '+i.ch.cur+'/'+i.ch.max+' charges':''}</small></div><div class="tacts"><button class="mini pri" data-a="trashrestore" data-t="${t.tid}">Restore</button><button class="mini" data-a="trashpurge" data-t="${t.tid}" data-n="${esc(i.name)}">Delete forever</button></div></div>`; }).join('')}</div><button class="btn" data-a="trashempty" style="width:100%;margin-top:8px">Empty Recently Deleted…</button>`:`<p class="mut sm">Nothing here. Deleted items will appear here so you can restore them.</p>`}</details>`; }
 document.addEventListener('toggle',e=>{ const d=e.target; if(d.classList&&d.classList.contains('trash')){ S.ui.trashOpen=d.open; save(); } },true);
 /* ---- deleted characters ---- */
+/* ---- v21.42: Restore missing items from Recently Deleted & Update-from-file backups ---- */
+function missingItemKey(it){ return lc(String((it&&it.name)||'').trim())+'|'+lc(String((it&&it.mag)||'')); }
+function missingItemsFor(ch){
+  if(!ch) return [];
+  const have=new Set((ch.inventory||[]).filter(Boolean).map(i=>lc(String(i.name||'').trim())));
+  const byKey=new Map();
+  const consider=(it,src,ts,meta)=>{
+    if(!it||typeof it!=='object'||!it.name) return;
+    const nm=lc(String(it.name).trim());
+    if(!nm||have.has(nm)) return;
+    const key=missingItemKey(it);
+    const prev=byKey.get(key);
+    if(!prev||ts>prev.ts) byKey.set(key,{key,item:clone(it),src,ts:ts||0,meta});
+  };
+  itemTrash(ch).forEach(t=>consider(t.item,'Recently Deleted'+(t.reason?' ('+t.reason+')':''),t.ts,{kind:'trash',tid:t.tid}));
+  if(typeof ufBackups==='function'){
+    ufBackups().filter(b=>b&&b.char&&(b.charId===ch.id||lc(b.name||'')===lc(ch.name||''))).forEach(b=>{
+      (b.char.inventory||[]).forEach(it=>consider(it,'Backup · '+(b.reason||'Update from file'),b.ts,{kind:'backup',bid:b.id}));
+    });
+  }
+  return [...byKey.values()].sort((a,b)=>(b.ts||0)-(a.ts||0));
+}
+function restoreMissingSection(ch){
+  const list=missingItemsFor(ch);
+  if(!list.length) return '';
+  return `<details class="card trash restore-missing" ${S.ui.rmOpen!==false?'open':''}><summary><span>${ic('pack')} Restore missing items</span><span class="cnt2">${list.length}</span></summary>
+  <p class="hint">Items found in your Recently Deleted list or automatic backups that aren’t in your current inventory. Restoring adds the item back with its attunement, equipped state, and charges without changing anything else.</p>
+  <div class="tlist">${list.map((m,idx)=>{ const i=m.item; const when=m.ts?(typeof stamp==='function'?stamp(m.ts):trashWhen(m.ts)):''; return `<div class="trow${rcl(i)}">${itemIcon(i,'sm')}<div class="tnm"><b>${esc(i.name)}</b>${rarityOf(i)?` ${rlab(rarityOf(i))}`:''}<small class="mut">${esc(m.src)}${when?' · '+esc(when):''}${i.att?' · Attuned':''}${i.eq?' · Equipped':''}${i.ch&&typeof i.ch==='object'&&i.ch.cur!=null&&i.ch.max!=null?' · '+i.ch.cur+'/'+i.ch.max+' charges':''}</small></div><div class="tacts"><button type="button" class="mini pri" data-a="restoremissing" data-i="${idx}">Restore</button></div></div>`; }).join('')}</div></details>`;
+}
+ACT.restoremissing=(el)=>{
+  const ch=cur(); if(!ch) return;
+  const list=missingItemsFor(ch);
+  const m=list[+el.dataset.i]; if(!m) return toast('Item is already in your inventory');
+  const it=clone(m.item);
+  if(!it.id||ch.inventory.some(x=>x&&String(x.id)===String(it.id))) it.id=uid();
+  if(it.eq&&it.slot&&typeof slotOf==='function'&&slotOf(ch,it.slot)) it.slot='worn';
+  ch.inventory.push(it);
+  if(m.meta&&m.meta.kind==='trash'&&m.meta.tid){
+    ch.itemTrash=(ch.itemTrash||[]).filter(t=>t.tid!==m.meta.tid);
+  }
+  commit();
+  toast('Restored '+it.name+(it.att?' (attuned)':''));
+};
 function charTrash(){ S.charTrash=trashPrune(S.charTrash); return S.charTrash; }
 function charTrashPut(id){ const c=S.chars[id]; if(!c) return; charTrash().push({tid:uid(),ts:Date.now(),char:clone(c),camps:Object.fromEntries(Object.entries(S.camps||{}).filter(([k,v])=>v.charId===id))}); delete S.chars[id]; S.order=S.order.filter(x=>x!==id); if(S.cur===id) S.cur=S.order[0]||null; }
 ACT.charrestore=(el)=>{ const list=charTrash(); const i=list.findIndex(t=>t.tid===el.dataset.t); if(i<0) return; const t=list.splice(i,1)[0]; const c=t.char; if(S.chars[c.id]) c.id=uid(); S.chars[c.id]=c; S.order.push(c.id); Object.entries(t.camps||{}).forEach(([k,v])=>{ if(!S.camps[k]) S.camps[k]=v; }); S.cur=c.id; closeModal(); commit(); toast('Restored '+c.name); };
@@ -7653,7 +7707,7 @@ function ufReview(){ const R=UF.rows,P=UF.P; const groups=[...new Set(R.map(r=>r
   modal('Review changes',h,{kind:'ufreview'}); }
 ACT.uftog=(el)=>{ const r=UF.rows.find(x=>x.id===el.dataset.id); if(r) r.on=el.checked; const c=$('#ufcount'); if(c) c.textContent=UF.rows.filter(r=>r.on&&r.op).length+' of '+UF.rows.length+' selected'; };
 ACT.ufnotes=(el)=>{ UF.notesOn=el.checked; };
-ACT.ufall=(el)=>{ UF.rows.forEach(r=>{ if(r.op) r.on=el.dataset.v==='1'; }); ufReview(); };
+ACT.ufall=(el)=>{ const on=el.dataset.v==='1'; UF.rows.forEach(r=>{ if(!r.op) return; if(on&&(r.op.op==='delitem'||r.op.op==='delspell'||r.op.op==='name')) return; r.on=on; }); ufReview(); };
 /* ---- backups ---- */
 function ufBackups(){ try{ return JSON.parse(localStorage.getItem(UF_BK)||'[]'); }catch(e){ return []; } }
 function ufBackup(ch,reason){ const L=ufBackups(); L.push({id:uid(),ts:now(),charId:ch.id,name:ch.name,reason,char:clone(ch)}); while(L.length>12) L.shift(); try{ localStorage.setItem(UF_BK,JSON.stringify(L)); return true; }catch(e){ while(L.length>2){ L.shift(); try{ localStorage.setItem(UF_BK,JSON.stringify(L)); return true; }catch(e2){} } return false; } }
@@ -7662,8 +7716,8 @@ APPLY.file_update=(ev,ch)=>{ let n=0; ev.ops.forEach(o=>{ n++;
   if(o.op==='name') ch.name=o.v; else if(o.op==='hp') ch.hp=Math.max(0,o.v); else if(o.op==='hpmax') ch.hpBonus=(ch.hpBonus||0)+o.delta; else if(o.op==='xp') ch.xp=o.v;
   else if(o.op==='ab') ch.base[o.k]=(+ch.base[o.k]||10)+o.delta; else if(o.op==='coin') ch.coins[o.k]=o.v;
   else if(o.op==='additem'){ if(o.obj){ const it=clone(o.obj); it.id=uid(); it.qty=o.qty; ch.inventory.push(it); } else { const def=findItemDef(o.name); ch.inventory.push(makeItem(def?def.n:o.name,o.qty,def?+def.w||0:0,def?{}:{notes:'Added from file — weight unknown'})); } }
-  else if(o.op==='itemqty'){ const L=ch.inventory.filter(i=>lc(i.name)===lc(o.name)); let rest=o.qty; L.forEach((i,k)=>{ if(k===L.length-1) i.qty=Math.max(0,rest); else rest-=i.qty||1; }); ch.inventory=ch.inventory.filter(i=>i.qty>0); }
-  else if(o.op==='delitem') ch.inventory=ch.inventory.filter(i=>lc(i.name)!==lc(o.name));
+  else if(o.op==='itemqty'){ const L=ch.inventory.filter(i=>i&&lc(i.name)===lc(o.name)); let rest=+o.qty||0; const drop=new Set(); L.forEach((i,k)=>{ if(k===L.length-1) i.qty=Math.max(0,rest); else rest-=(+i.qty||1); if((+i.qty||0)<=0){ drop.add(i); if(typeof trashPut==='function') trashPut(ch,i,'file update'); } }); if(drop.size) ch.inventory=ch.inventory.filter(i=>!drop.has(i)); }
+  else if(o.op==='delitem'){ const drop=new Set(ch.inventory.filter(i=>i&&lc(i.name)===lc(o.name))); drop.forEach(i=>{ if(typeof trashPut==='function') trashPut(ch,i,'file update'); }); ch.inventory=ch.inventory.filter(i=>!drop.has(i)); }
   else if(o.op==='addspell'){ const sp=spellByName(o.name); const isW=ch.classes.some(c=>c.id==='wizard'); ch.spells.push(o.obj?Object.assign(clone(o.obj),{name:sp?sp.n:o.name}):{name:sp?sp.n:o.name,prep:sp&&sp.l>0?!!o.prep:false,book:(isW&&sp&&sp.l>0)||o.book?true:undefined,src:'file'}); }
   else if(o.op==='prep'){ const s=ch.spells.find(x=>lc(x.name)===lc(o.name)); if(s) s.prep=o.v; }
   else if(o.op==='delspell') ch.spells=ch.spells.filter(x=>lc(x.name)!==lc(o.name));
@@ -7985,7 +8039,7 @@ window.__pager={SCROLL,ORDER};
  const mine=()=>{ const m=document.querySelector('meta[name=build-id]'); return m?m.content:''; };
  const born=Date.now(); let last=0, shown=false;
  function busy(){ const m=document.getElementById('modal'); return !!(m&&m.classList.contains('open'))||!!document.getElementById('pager'); }
- function go(id){ try{ if(typeof save==='function') save(); }catch(e){} try{ sessionStorage.setItem('ns_upd_'+id,'1'); }catch(e){} location.replace(location.pathname+'?v='+encodeURIComponent(id)); }
+ function go(id){ try{ if(typeof save==='function') save(); }catch(e){} try{ sessionStorage.setItem('ns_upd_'+id,'1'); }catch(e){} location.replace(location.pathname+'?v='+encodeURIComponent(id)+'&_t='+Date.now()); }
  function bar(id){ if(shown||document.getElementById('updbar')) return; shown=true; const d=document.createElement('div'); d.id='updbar'; d.setAttribute('role','status');
    d.innerHTML='<span>A new version is available.</span><button type="button" id="updgo">Update now</button><button type="button" id="updx" aria-label="Dismiss">Later</button>';
    document.body.appendChild(d); d.querySelector('#updgo').onclick=()=>go(id); d.querySelector('#updx').onclick=()=>d.remove(); }
@@ -9986,9 +10040,25 @@ function adaptExternalChar(raw){
       if(entry.total_weight_lb===0&&entry.unit_weight_lb>0&&/anchored|deployed|wagon/i.test(nm+' '+(entry.notes||''))){
         it.w=0;
       }
+      if(entry.attuned===true||/\(attuned\)/i.test(nm+' '+(entry.notes||''))) it.att=true;
       ch.inventory.push(it);
     });
   }
+  const extExtraLists=[raw.magic_items,raw.attuned_items,raw.equipment];
+  const attunedNames=new Set((Array.isArray(raw.attuned_items)?raw.attuned_items:(Array.isArray(raw.attunement)?raw.attunement:[])).map(x=>lc(typeof x==='string'?x:(x&&(x.name||x.item)||''))).filter(Boolean));
+  extExtraLists.forEach((arr,li)=>{
+    if(!Array.isArray(arr)) return;
+    arr.forEach(entry=>{
+      const nm=String(typeof entry==='string'?entry:(entry&&(entry.name||entry.item)||'')).trim();
+      if(!nm) return;
+      const existing=ch.inventory.find(x=>lc(x.name)===lc(nm));
+      if(existing){ if(li===1||(entry&&entry.attuned===true)) existing.att=true; return; }
+      const it=makeItem(nm,(entry&&+entry.quantity)||(entry&&+entry.qty)||1,entry&&entry.unit_weight_lb!=null?+entry.unit_weight_lb:null,entry&&entry.notes?{notes:String(entry.notes)}:{});
+      if(li===1||(entry&&entry.attuned===true)||/\(attuned\)/i.test(nm)) it.att=true;
+      ch.inventory.push(it);
+    });
+  });
+  if(attunedNames.size) ch.inventory.forEach(it=>{ if(attunedNames.has(lc(it.name))) it.att=true; });
 
   // Auto-equip armor, shield, and weapons from armor_configuration & attacks
   const acfg=lc(raw.armor_configuration||'');
@@ -14460,7 +14530,7 @@ function spellColorKeyHTML(){
   /* ---- 3. Data-driven Active / Charged / Spell-Casting / Slot-Recovery Item Registry ---- */
   const ITEM_POWERS = [
     {
-      id:'wand-of-magic-missiles', re:/^wand of magic missiles?\b/i, kind:'spell-charges', act:'A', att:false,
+      id:'wand-of-magic-missiles', re:/^wand of (?:magic )?missiles?\b/i, kind:'spell-charges', act:'A', att:false,
       ch:{n:7, d:'1d6+1', w:'dawn', u:0}, crumbleOnZero:true, spell:'Magic Missile', range:'120 ft', dmgType:'Force',
       options:[
         {cost:1, lvl:1, darts:3, label:'1 Charge', sub:'3 darts · Level 1 · 3×(1d4+1) force', dice:'3d4+3', dmgType:'Force'},
@@ -14550,19 +14620,24 @@ function spellColorKeyHTML(){
   const powerNorm=v=>String(v==null?'':v).normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
   function powerForItem(it){
     if(!it||typeof it!=='object') return null;
-    for(const raw of [it.mag,it.mid,it.magicId]){
+    const dObj=it.data&&typeof it.data==='object'?it.data:null;
+    for(const raw of [it.mag,it.mid,it.magicId,dObj&&dObj.id,dObj&&dObj.mag]){
       if(raw==null||typeof raw==='object') continue;
-      const id=powerNorm(String(raw).replace(/^(magic|item)[:/]/i,''));
+      const id=powerNorm(String(raw).replace(/^(magic|item|srd)[:/]/i,''));
       const hit=ITEM_POWERS.find(p=>powerNorm(p.id)===id);
       if(hit) return hit;
     }
-    for(const raw of [it.name,it.ref]){
+    const names=[it.name,it.ref,dObj&&dObj.n,dObj&&dObj.name];
+    for(const raw of names){
       if(typeof raw!=='string'||!raw.trim()) continue;
       const compact=powerNorm(raw);
       const cleaned=raw.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+      if(compact.includes('wandofmissiles')) return ITEM_POWERS.find(p=>p.id==='wand-of-magic-missiles')||null;
       const hit=ITEM_POWERS.find(p=>compact.includes(powerNorm(p.id)))
         || ITEM_POWERS.find(p=>p.re&&(p.re.test(raw.trim())||p.re.test(cleaned)));
       if(hit) return hit;
+      if(cleaned==='pearl'&&(it.kind==='magic'||it.kind==='wondrous'||it.att||it.attReq||/power|spell|slot|attun/i.test(String(it.notes||''))))
+        return ITEM_POWERS.find(p=>p.id==='pearl-of-power')||null;
     }
     return null;
   }
@@ -14584,7 +14659,8 @@ function spellColorKeyHTML(){
   function powerCharges(it, p){
     p = p || powerForItem(it);
     if(!it || !p || !p.ch) return typeof chOf==='function' ? chOf(it) : null;
-    if(!it.ch) it.ch = {cur:p.ch.n, max:p.ch.n, d:p.ch.d||'', w:p.ch.w||'dawn', u:p.ch.u?1:0};
+    if(!it.ch || typeof it.ch!=='object') it.ch = typeof normCharges==='function' ? normCharges(it.ch, p.ch) : {cur:p.ch.n, max:p.ch.n, d:String(p.ch.d||''), w:String(p.ch.w||'dawn'), u:p.ch.u?1:0};
+    else { it.ch.cur=+it.ch.cur||0; it.ch.max=+it.ch.max||p.ch.n; if(it.ch.d!=null) it.ch.d=String(it.ch.d); else it.ch.d=String(p.ch.d||''); }
     return it.ch;
   }
   window.powerCharges = powerCharges;
@@ -14618,9 +14694,7 @@ function spellColorKeyHTML(){
   }
 
   function displayCharges(it,p){
-    if(it.ch&&typeof it.ch==='object') return it.ch;
-    if(typeof it.ch==='number') return {cur:it.ch,max:p.ch?p.ch.n:it.ch,d:p.ch&&p.ch.d||'',w:p.ch&&p.ch.w||'dawn',u:p.ch&&p.ch.u?1:0};
-    return p.ch?{cur:p.ch.n,max:p.ch.n,d:p.ch.d||'',w:p.ch.w||'dawn',u:p.ch.u?1:0}:null;
+    return typeof normCharges==='function' ? normCharges(it&&it.ch, p&&p.ch) : (p&&p.ch?{cur:p.ch.n,max:p.ch.n,d:String(p.ch.d||''),w:String(p.ch.w||'dawn'),u:p.ch.u?1:0}:null);
   }
   function itemPowersOf(ch, filterFn){
     const out = [];
@@ -14652,30 +14726,34 @@ function spellColorKeyHTML(){
 
   /* ---- 4. Charge-cast & Action-charge UI + Handlers ---- */
   function chargePowerBoxHTML(it, p, c, inModal){
+    c = displayCharges(it, p) || {cur:0,max:0,d:'',w:'dawn',u:0};
+    const cd = String(c.d||'');
+    const ik = typeof itemIdKey==='function' ? itemIdKey(cur(), it) : String(it.id||'');
     const blocked = !!(p.att && !it.att);
-    const dawnBtn = (c && c.w==='dawn' && c.d && c.cur<c.max)
-      ? `<button class="mini" data-a="pwrdawn" data-id="${esc(it.id)}">Dawn recharge (${esc(c.d==='all'?'full':c.d)})</button>` : '';
+    const dawnBtn = (c.w==='dawn' && cd && c.cur<c.max)
+      ? `<button class="mini" data-a="pwrdawn" data-id="${esc(ik)}">Dawn recharge (${esc(cd==='all'?'full':cd)})</button>` : '';
     const statusTxt = c.u
       ? (c.cur>0 ? 'Ready (1/dawn)' : 'Used until dawn')
       : `${c.cur} / ${c.max} charges`;
     const btns = (p.options||[]).map((o, idx)=>{
       const dis = blocked || c.cur < o.cost;
-      return `<button type="button" class="wand-btn" data-a="pwrcast" data-id="${esc(it.id)}" data-idx="${idx}" ${dis?'disabled':''}><b>${esc(o.label)}</b><small>${esc(o.sub)}</small></button>`;
+      return `<button type="button" class="wand-btn" data-a="pwrcast" data-id="${esc(ik)}" data-idx="${idx}" ${dis?'disabled':''}><b>${esc(o.label)}</b><small>${esc(o.sub)}</small></button>`;
     }).join('');
+    const headAttrs = !inModal && ik ? ` data-a="itemedit" data-id="${esc(ik)}" role="button" tabindex="0"` : '';
     return `<div class="wand-box" data-pwr-id="${esc(p.id)}">
       <div class="wand-top">
-        <div class="wand-ch"><b>${esc(it.name)}</b><span class="mchip ${c.cur===0?'bad':''}">${esc(statusTxt)}</span>${chargePipsHTML(c)}</div>
+        <div class="wand-ch"${headAttrs}><b>${esc(it.name)}</b><span class="mchip ${c.cur===0?'bad':''}">${esc(statusTxt)}</span>${chargePipsHTML(c)}</div>
         <div class="row" style="gap:6px">${itemSlotStatusBadge(it, p)}${dawnBtn}</div>
       </div>
       ${blocked?'<p class="mut sm" style="margin:4px 0 6px">Requires attunement — attune to this item in Gear to use its charges.</p>':''}
       <div class="wand-btns">${btns}</div>
-      ${p.spell?`<p class="mut sm" style="margin:8px 0 0">Uses item charges — does not spend spell slots.${c.w==='dawn'&&c.d?' Regains '+esc(c.d==='all'?'all uses':c.d.replace('+',' + ')+' charges')+' at dawn (Long Rest).':''}</p>`:''}
+      ${p.spell?`<p class="mut sm" style="margin:8px 0 0">Uses item charges — does not spend spell slots.${c.w==='dawn'&&cd?' Regains '+esc(cd==='all'?'all uses':cd.replace('+',' + ')+' charges')+' at dawn (Long Rest).':''}</p>`:''}
     </div>`;
   }
 
   ACT.pwrcast = (el)=>{
     const ch = cur();
-    const it = (ch.inventory||[]).find(x=>x.id===el.dataset.id);
+    const it = typeof findItemByKey==='function' ? findItemByKey(ch, el.dataset.id) : (ch.inventory||[]).find(x=>x&&String(x.id)===String(el.dataset.id));
     if(!it) return;
     const p = powerForItem(it); if(!p) return;
     const opt = (p.options||[])[+el.dataset.idx]; if(!opt) return;
@@ -14706,7 +14784,7 @@ function spellColorKeyHTML(){
 
   ACT.pwrdawn = (el)=>{
     const ch = cur();
-    const it = (ch.inventory||[]).find(x=>x.id===el.dataset.id);
+    const it = typeof findItemByKey==='function' ? findItemByKey(ch, el.dataset.id) : (ch.inventory||[]).find(x=>x&&String(x.id)===String(el.dataset.id));
     if(!it) return;
     const p = powerForItem(it);
     powerCharges(it, p);
@@ -14741,12 +14819,13 @@ function spellColorKeyHTML(){
     else if(!exp.length) status='Ready · No expended spell slots of level 1–3';
     else status='Ready · '+exp.map(x=>'Level '+x.lvl).join(', ')+' expended';
     const lim=maxAttuned(ch),count=attunedCount(ch);
-    const dawnBtn=(!ready&&attOk)?' <button type="button" class="mini" data-a="pwrdawn" data-id="'+esc(it.id)+'">Dawn reset</button>':'';
+    const ik = typeof itemIdKey==='function' ? itemIdKey(ch, it) : String(it.id||'');
+    const dawnBtn=(!ready&&attOk)?' <button type="button" class="mini" data-a="pwrdawn" data-id="'+esc(ik)+'">Dawn reset</button>':'';
     const action=!attOk
-      ? '<button type="button" class="btn pri" data-a="pearlattune41" data-id="'+esc(it.id)+'" '+(count>=lim?'disabled':'')+'>Attune</button>'
-      : '<button type="button" class="btn '+(canUse?'pri':'')+'" data-a="pearlopen" data-id="'+esc(it.id)+'" '+(canUse?'':'disabled')+'>Recover a slot</button>';
-    return '<div class="pearl-bar pearl41 '+(!attOk?'unattuned':'')+' '+(compact?'compact':'')+'" data-pearl-id="'+esc(it.id)+'">'
-      +'<div class="pearl41-head"><span class="pearl41-icon">'+itemIcon(it,'')+'</span><div><b>'+esc(it.name||'Pearl of Power')+'</b>'
+      ? '<button type="button" class="btn pri" data-a="pearlattune41" data-id="'+esc(ik)+'" '+(count>=lim?'disabled':'')+'>Attune</button>'
+      : '<button type="button" class="btn '+(canUse?'pri':'')+'" data-a="pearlopen" data-id="'+esc(ik)+'" '+(canUse?'':'disabled')+'>Recover a slot</button>';
+    return '<div class="pearl-bar pearl41 '+(!attOk?'unattuned':'')+' '+(compact?'compact':'')+'" data-pearl-id="'+esc(ik)+'">'
+      +'<div class="pearl41-head" data-a="itemedit" data-id="'+esc(ik)+'" role="button" tabindex="0"><span class="pearl41-icon">'+itemIcon(it,'')+'</span><div><b>'+esc(it.name||'Pearl of Power')+'</b>'
       +'<small>Recover one expended spell slot of level 1–3, once per dawn.</small></div></div>'
       +'<div class="pearl41-actions"><span class="pearl41-status">'+esc(status)+dawnBtn+'</span>'+action+'</div>'
       +(!attOk&&count>=lim?'<p class="pearl41-limit">Attunement limit reached ('+count+' of '+lim+'). End attunement to another item first.</p>':'')
@@ -14754,14 +14833,14 @@ function spellColorKeyHTML(){
   }
 
   ACT.pearlattune41=el=>{
-    const ch=cur(),it=ch&&ch.inventory.find(x=>x&&String(x.id)===String(el.dataset.id));
+    const ch=cur(),it=typeof findItemByKey==='function'?findItemByKey(ch,el.dataset.id):(ch&&ch.inventory.find(x=>x&&String(x.id)===String(el.dataset.id)));
     if(!it||it.att) return;
-    magicAttune(it.id);
+    magicAttune(typeof itemIdKey==='function'?itemIdKey(ch,it):it.id);
   };
 
-    ACT.pearlopen = (el)=>{
+  ACT.pearlopen = (el)=>{
     const ch = cur();
-    const it = (ch.inventory||[]).find(x=>x.id===el.dataset.id);
+    const it = typeof findItemByKey==='function' ? findItemByKey(ch, el.dataset.id) : (ch.inventory||[]).find(x=>x&&String(x.id)===String(el.dataset.id));
     if(!it) return;
     const p = powerForItem(it); if(!p) return;
     const c = powerCharges(it, p);
@@ -14775,7 +14854,7 @@ function spellColorKeyHTML(){
 
   ACT.pearlpick = (el)=>{
     const ch = cur();
-    const it = (ch.inventory||[]).find(x=>x.id===el.dataset.id);
+    const it = typeof findItemByKey==='function' ? findItemByKey(ch, el.dataset.id) : (ch.inventory||[]).find(x=>x&&String(x.id)===String(el.dataset.id));
     if(!it) return;
     const p = powerForItem(it); if(!p) return;
     const c = powerCharges(it, p);
@@ -14900,7 +14979,7 @@ function spellColorKeyHTML(){
       try{
         const p = powerForItem(i);
         if(p && p.kind==='spell-charges' && p.spell && !i._pv && ch.inventory.includes(i)){
-          const c=i.ch||chInit(d)||{cur:p.ch.n,max:p.ch.n,d:p.ch.d||'',w:p.ch.w||'dawn',u:0};
+          const c=displayCharges(i,p);
           h='<section class="dsec ih-gear-cast"><h4>Cast '+esc(p.spell)+'</h4>'+chargePowerBoxHTML(i,p,c,true)+'</section>'+h;
         }
         if(p && p.kind==='slot-recover' && !i._pv){
@@ -15113,7 +15192,8 @@ function spellColorKeyHTML(){
 
  const oldItem=itemDetailHTML;
  itemDetailHTML=function(ch,i){
-  let h=oldItem.apply(this,arguments);
+  let h='';
+  try{ h=oldItem.apply(this,arguments); }catch(e){ console.error('itemDetailHTML fallback',e); h=typeof itemDetailFallbackHTML==='function'?itemDetailFallbackHTML(ch,i):''; }
   try{
    if(!i) return h;
    // The original header is always the first element and ends immediately before the picture controls or rarity line.
