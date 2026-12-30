@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.53"><meta name="build-id" content="60f757862e">
+<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.54"><meta name="build-id" content="f319d2fcc8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -3169,6 +3169,50 @@ body .seg.cseg.gt51sub[data-gt51="rarity"] > button:first-child{grid-column:span
 .cmp53-calc p{margin:6px 0;line-height:1.4}
 .cmp53-carry .wbar[data-a],.cmp53-carry .row[data-a]{cursor:pointer}
 .cmp49-sheet .tabs.cmp49-tabs button{min-width:0}
+
+/* ===== v21.54: Concentration checks ===== */
+body #cc54{position:fixed;inset:0;z-index:85;display:flex;align-items:flex-end;justify-content:center;background:rgba(4,6,10,.66);backdrop-filter:blur(7px) saturate(.8);-webkit-backdrop-filter:blur(7px) saturate(.8);box-sizing:border-box;padding-top:env(safe-area-inset-top)}
+body #cc54 .sheet{box-sizing:border-box;width:100%;max-width:760px;max-height:92dvh;background:var(--bg2);color:var(--tx);border:1px solid var(--line);border-top-color:rgba(255,255,255,.24);box-shadow:0 1px 0 rgba(255,255,255,.14) inset,0 20px 50px rgba(0,0,0,.6);transform:none;-webkit-transform:none;animation:none;outline:none}
+body #cc54 .sh-h{gap:10px;align-items:center}
+body #cc54 .sh-h h2{min-width:0;overflow-wrap:anywhere;font-size:19px;line-height:1.3}
+body #cc54 .sh-h .ib{flex:none;width:44px;height:44px}
+body #cc54 .sh-b{padding:10px 14px calc(14px + env(safe-area-inset-bottom));min-height:0;box-sizing:border-box}
+@media(min-width:700px){body #cc54{align-items:center}body #cc54 .sheet{border-radius:20px}}
+.cc54lead{margin:0 0 10px;line-height:1.4;font-size:15px}
+.cc54box{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:8px 12px;margin:0 0 10px}
+body #cc54 .cc54line{display:flex;width:100%;min-height:40px;align-items:center;justify-content:space-between;gap:8px;padding:0;border:0;background:none;color:var(--tx);font-size:16px;font-weight:700;text-align:left;cursor:pointer}
+.cc54bonus{display:inline-flex;align-items:center;gap:5px;font-size:20px;color:var(--gold2)}
+.cc54line .ibtn{margin-left:8px;margin-right:4px}
+.cc54parts{list-style:none;padding:0;margin:2px 0;font-size:14px}
+.cc54parts li{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:3px 0}
+.cc54parts li>span{color:var(--tx)}
+.cc54calc{border-top:1px solid var(--line);margin-top:6px;padding-top:8px;font-size:14px;line-height:1.4}
+.cc54calc p{margin:5px 0}.cc54eq{font-weight:700;color:var(--gold2)}
+.cc54opts{margin:0 0 12px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card)}
+.cc54opts summary{cursor:pointer;min-height:44px;align-content:center;padding:11px 0;box-sizing:border-box;font-size:14px;font-weight:600}
+.cc54opt{display:flex;align-items:center;gap:10px;min-height:48px;padding:5px 0;cursor:pointer}
+.cc54opt input{width:21px;height:21px;flex:none;accent-color:var(--pri1,#8b5cf6)}
+.cc54opt span{display:flex;flex-direction:column;gap:2px;font-size:14px}.cc54opt small{font-size:12.5px;color:var(--mut)}
+body #cc54 .seg.cseg.cc54tabs{display:flex;flex-flow:row nowrap;gap:3px;width:100%;box-sizing:border-box;margin:0 0 6px;padding:3px}
+body #cc54 .seg.cseg.cc54tabs>button{flex:1 1 0;min-width:0;min-height:44px;padding:4px 2px;margin:0;border:0;border-radius:11px;background:none;color:var(--mut);font-size:14px;font-weight:600;white-space:nowrap}
+body #cc54 .seg.cseg.cc54tabs>button.on{background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,0) 55%),linear-gradient(135deg,var(--pri1),var(--pri2));color:var(--onpri); }
+.cc54help{margin:0 0 12px;line-height:1.4}
+.cc54actions{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:12px}
+body #cc54 .cc54roll{min-height:56px;min-width:min(100%,270px);padding:12px 24px;font-size:17px;font-weight:700}
+.cc54skiprow{display:flex;justify-content:flex-end;margin-top:4px}
+body #cc54 .cc54skip{background:none;border:0;color:var(--gold2);text-decoration:underline;text-underline-offset:3px;min-height:40px;padding:4px 0;font-size:14px;cursor:pointer}
+.cc54skiphelp{text-align:right;font-size:12px;margin:0}
+.cc54queue{padding:8px 11px;border:1px solid var(--line);border-radius:10px;margin-bottom:10px;font-size:14px;background:var(--card)}
+.cc54result{text-align:center;align-items:center;padding:18px 12px;gap:8px;color:var(--tx)}
+.cc54result>b{font-size:20px;line-height:1.3}
+.cc54total{font:800 48px/1.1 var(--fd,serif);color:var(--tx)}
+.cc54result p{margin:4px 0 0;line-height:1.4}
+.cc54rolling{text-align:center;padding:24px 8px}
+.cc54bar{display:flex;align-items:center;margin:4px 0;max-width:100%}
+.who>.cc54bar{margin:3px 0 0}
+main>.cc54bar{margin:0 0 10px}
+.cc54chip{display:inline-flex;min-height:28px;padding:3px 10px;font-size:13px;line-height:1.3;white-space:normal;max-width:100%;box-sizing:border-box}
+body #toast.cc54toast{z-index:130;top:calc(10px + env(safe-area-inset-top));bottom:auto;width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box}
 </style></head>
 <body><div id="app"></div><div id="modal"></div><div id="rollcard"></div><div id="toast"></div>
 <script type="text/plain" id="pdfjs-main">/**
@@ -3938,6 +3982,7 @@ function runEvent1(ev,o,swapped){
   let res; try{ res=fn(ev,ch,camp,o)||{ok:true,msg:''}; }catch(e){ console.warn(e); Object.assign(ch,b.ch); res={ok:false,msg:'Event failed: '+e.message}; }
   if(res.pending){ Object.assign(ch,b.ch); return res; }
   if(!res.ok){ Object.assign(ch,b.ch); Object.keys(b.camp).forEach(k=>camp[k]=b.camp[k]); if(!o.silent) logAdd(camp,'system','⚠ '+res.msg,{evType:ev.type}); save(); return res; }
+  const conc54=res.conc54||null; if(conc54)delete res.conc54;
   const undo={ch:diffKeys(b.ch,ch),camp:diffKeys(b.camp,slimCamp(camp))};
   const rec={id:uid(),ts:now(),ev:clone(ev),msg:(swapped?ch.name+': ':'')+res.msg,undo,undone:false,src:o.src||'manual',detail:res.detail||'',charId:ch.id};
   camp.events.push(rec); if(camp.events.length>250) camp.events=camp.events.slice(-200).map(e=>e);
@@ -3946,7 +3991,9 @@ function runEvent1(ev,o,swapped){
   if(res.levelReady&&!ch.milestone) HOOKS.levelPrompt(ch);
   if(res.openLevelUp) HOOKS.levelPrompt(ch,true);
   if(ev.type==='cast'&&window.spellFX){ try{ spellFX(ev.spell,ev.level); }catch(e){} }
-  return Object.assign({ok:true},res,{rec});
+  const result=Object.assign({ok:true},res,{rec});
+  if(window.conc54){ try{ window.conc54.afterEvent(ev,ch,res,rec,conc54); }catch(e){ console.error(e); } }
+  return result;
 }
 function lastActiveEvent(camp){ for(let i=camp.events.length-1;i>=0;i--) if(!camp.events[i].undone) return camp.events[i]; return null; }
 function undoEvent(evId){
@@ -4008,8 +4055,14 @@ APPLY.damage=(ev,ch,camp)=>{
   if(r.notes.length) msg+=' ('+r.notes.join(', ')+')'; if(r.applied!==amt) msg+=' → '+r.applied;
   if(r.tempAbs) msg+=' — '+r.tempAbs+' absorbed by temp HP';
   msg+=' — HP '+ch.hp+'/'+maxHP(ch); if(r.dead) msg+=' — DEAD'; else if(ch.hp===0) msg+=' — unconscious, make death saves';
-  const detail=(r.rem>0&&ch.conc)?'Concentration check: CON save DC '+Math.min(30,Math.max(10,Math.floor(r.rem/2))):'';
-  return {ok:true,msg,detail};
+  let detail=''; let conc54=null;
+  if(r.applied>0&&ch.conc){
+    const spell=ch.conc,down=ch.hp<=0;
+    conc54={spell,dmg:r.applied,raw:amt,tempAbs:r.tempAbs,notes:r.notes.map(n=>({resistant:'Resistance',vulnerable:'Vulnerability',immune:'Immunity'}[n]||n)),down};
+    if(down){ ch.conc=''; msg+=' — Concentration on '+spell+' ends (Incapacitated at 0 Hit Points)'; }
+    else detail='Concentration check: Constitution saving throw DC '+Math.min(30,Math.max(10,Math.floor(r.applied/2)));
+  }
+  const out={ok:true,msg,detail}; if(conc54)out.conc54=conc54; return out;
 };
 APPLY.heal=(ev,ch)=>{ const amt=Math.floor(+ev.amount||0); const g=healChar(ch,amt); return {ok:true,msg:'Healed '+g+' HP — HP '+ch.hp+'/'+maxHP(ch)}; };
 APPLY.temp_hp=(ev,ch)=>{ const a=Math.floor(+ev.amount||0); const old=ch.temp||0; ch.temp=Math.max(old,a); if(ch.temp>0){ if(old===0||a>old) ch.tempMax=ch.temp; else ch.tempMax=Math.max(ch.tempMax||0,ch.temp); } else ch.tempMax=0; return {ok:true,msg:'Temporary HP: '+ch.temp+' / '+(ch.tempMax||ch.temp)+(old>a?' (kept higher '+old+')':'')}; };
@@ -9214,11 +9267,6 @@ spellRowHtml=function(d,e,hasBook){ const ch=cur(); e=e||{}; const always=!!e.al
 /* ---- 3. Concentration: prompt on damage, heads-up before a second Concentration spell ---- */
 let V21_CONC=null, V21_CONC_POP=false; /* {spell,dmg,dc} pending prompt */
 function v21ConcDC(dmg){ return Math.min(30,Math.max(10,Math.floor(dmg/2))); }
-{ const _d=APPLY.damage; APPLY.damage=function(ev,ch,camp,o){ const before=ch.conc; const hp0=ch.hp, tp0=ch.temp||0; const r=_d.apply(this,arguments);
-   if(r&&r.ok!==false&&before){ const amt=Math.max(0,(hp0+tp0)-(ch.hp+(ch.temp||0))); /* damage actually taken, after Resistance / Immunity and Temporary Hit Points */
-     if(ch.hp<=0){ ch.conc=''; r.msg+=' — Concentration on '+before+' ends (dropped to 0 Hit Points)'; V21_CONC=null; }
-     else if(amt>0&&ch.conc){ V21_CONC={id:ch.id,spell:before,dmg:amt,dc:v21ConcDC(amt),res:null}; V21_CONC_POP=true; } }
-   return r; }; }
 function v21ConcHTML(){ const c=V21_CONC; if(!c) return ''; const ch=cur(); if(!ch||ch.id!==c.id) return '';
   const b=saveBonus(ch,'con'); const wc=hasFeat(ch,'War Caster');
   let h='<section class="card concprompt" id="concprompt" role="alert"><h3>Concentration check</h3>';
@@ -21432,5 +21480,596 @@ window.a48Entries=a48Entries;
  };
 
  window.compGear53={migrate,capacity,catalog,active:()=>active()?{ownerId:G.ownerId,cid:G.cid}:null};
+})();
+
+/* ===== v21.54: queued Concentration saving throws (2024 rules) ===== */
+(function(){
+ let queue=[], seq=0, overlay=null, shown=null, previousFocus=null;
+ const undos=new Map();
+ const incapacitated=['Incapacitated','Paralyzed','Petrified','Stunned','Unconscious'];
+ const dcOf=d=>Math.min(30,Math.max(10,Math.floor(d/2)));
+ const same=(a,b)=>!!a&&!!b&&String(a.owner)===String(b.owner)&&String(a.cid||'')===String(b.cid||'');
+ function ownerOfCompanion(c){ return Object.values(S.chars||{}).find(o=>o&&Array.isArray(o.companions)&&o.companions.includes(c))||null; }
+ function owner(c){ return S&&S.chars&&S.chars[c.owner]||null; }
+ function target(c){
+   const o=owner(c); if(!o) return null;
+   if(c.cid==null) return o;
+   return (o.companions||[]).find(x=>x&&String(x.id)===String(c.cid))||null;
+ }
+ function die(n){
+   const a=new Uint32Array(1),lim=4294967296-(4294967296%n);
+   do{ crypto.getRandomValues(a); }while(a[0]>=lim);
+   return a[0]%n+1;
+ }
+ function featNames(t){
+   const out=[];
+   [t&&t.feats,t&&t.customFeatures,t&&t.invocations].forEach(list=>{
+     if(Array.isArray(list)) list.forEach(f=>{ const n=typeof f==='string'?f:(f&&f.name); if(n) out.push(String(n)); });
+   });
+   return out;
+ }
+ function has(t,name){
+   if(!t) return false;
+   if(featNames(t).some(n=>new RegExp('^'+name+'(?:\\b|$)','i').test(n.trim()))) return true;
+   if(Array.isArray(t.invocations)&&t.invocations.some(x=>lc(typeof x==='string'?x:(x&& (x.id||x.name)))===lc(name))) return true;
+   return false;
+ }
+ function resilient(t){
+   return (Array.isArray(t.feats)?t.feats:[]).some(f=>{
+     const n=typeof f==='string'?f:String(f&&f.name||'');
+     if(!/^resilient\b/i.test(n)||/^resilient sphere/i.test(n)) return false;
+     const details=[n];
+     if(f&&typeof f==='object') ['choice','choices','opt','option','ability','ab','pick','selected','notes'].forEach(k=>{
+       if(f[k]!=null) details.push(typeof f[k]==='string'?f[k]:JSON.stringify(f[k]));
+     });
+     return /\b(constitution|con)\b/i.test(details.join(' '));
+   });
+ }
+ function canceled(o){ return (o&&o.conditions||[]).some(x=>incapacitated.includes(x))||(+o.hp||0)<=0; }
+ function aura(o){
+   if(!o||!Array.isArray(o.classes)||classLevel(o,'paladin')<6||canceled(o)) return 0;
+   return Math.max(1,abMod(o,'cha'));
+ }
+ function effectNames(t){
+   const names=[];
+   if(!t) return names;
+   if(typeof t.conc==='string'&&t.conc) names.push(t.conc);
+   ['effects','activeEffects','buffs','conditions'].forEach(k=>{
+     if(Array.isArray(t[k])) t[k].forEach(e=>{
+       if(e&&typeof e==='object'&&(e.active===false||e.on===false)) return;
+       const n=typeof e==='string'?e:e&&(e.name||e.spell||e.n);
+       if(n) names.push(String(n));
+     });
+   });
+   return names.map(lc);
+ }
+ function options(c){
+   const t=target(c),o=owner(c); if(!t||!o) return [];
+   const names=effectNames(t),out=[];
+   const active=n=>names.includes(lc(n));
+   out.push({id:'bless',name:'Bless',die:4,sign:1,active:active('Bless'),help:'Add 1d4 to this saving throw if Blessed by yourself or an ally.'});
+   out.push({id:'bane',name:'Bane',die:4,sign:-1,active:active('Bane'),help:'Subtract 1d4 from this saving throw if affected by Bane.'});
+   if(active('Resistance')) out.push({id:'resistance',name:'Resistance',die:4,sign:1,active:false,help:'Add 1d4 only if Resistance was chosen for Constitution saving throws.'});
+   if(c.cid!=null&&aura(o)) out.push({id:'aura',name:'Aura of Protection',flat:aura(o),active:true,help:o.name+'’s aura: include this if the companion is within range.'});
+   ['effects','activeEffects','buffs'].forEach(k=>{
+     if(!Array.isArray(t[k])) return;
+     t[k].forEach((e,i)=>{
+       if(!e||typeof e!=='object'||e.active===false||e.on===false) return;
+       const n=String(e.name||e.spell||e.n||'');
+       if(!n||/^(bless|bane|resistance)$/i.test(n)) return;
+       if(!(e.save||e.saves===true||e.target==='save'||e.type==='save'||e.saveBonus!=null)) return;
+       const ex=String(e.saveBonus!=null?e.saveBonus:(e.dice||e.bonus||'')).replace(/\s/g,'');
+       const m=/^([+-]?)(?:(\d*)d(\d+)|(\d+))$/i.exec(ex);
+       if(!m) return;
+       const id='effect-'+k+'-'+i,sign=m[1]==='-'?-1:1;
+       if(m[3]){
+         const count=+(m[2]||1),sides=+m[3];
+         if(count<1||count>4||sides<2||sides>100) return;
+         out.push({id,name:n,die:sides,count,sign,active:true,help:(sign<0?'Subtract ':'Add ')+count+'d'+sides+' for this saving throw.'});
+       }else out.push({id,name:n,flat:sign*(+m[4]),active:true,help:'Apply this active effect to the saving throw.'});
+     });
+   });
+   return out;
+ }
+ function selected(c,opt){ return Object.prototype.hasOwnProperty.call(c.opts,opt.id)?!!c.opts[opt.id]:!!opt.active; }
+ function advantageSources(c){
+   const t=target(c); if(!t) return [];
+   const out=[];
+   if(has(t,'War Caster')) out.push('War Caster');
+   if(has(t,'Eldritch Mind')) out.push('Eldritch Mind');
+   return out;
+ }
+ function stats(c){
+   const t=target(c),o=owner(c),parts=[];
+   let total=0;
+   if(c.cid!=null){
+     const d=cmp46Derived(o,t),con=+d.ab.con||10;
+     total=+cmp49VM(o,t).__save('con')||0;
+     parts.push(['Constitution modifier ('+con+')',mod(con)]);
+     if(total!==mod(con)) parts.push(['Companion saving throw bonus',total-mod(con)]);
+   }else{
+     const base=+saveBonus(t,'con')||0;
+     const res=resilient(t),prof=hasProfSave(t,'con');
+     parts.push(['Constitution modifier ('+abilityScore(t,'con')+')',abMod(t,'con')]);
+     if(prof) parts.push([res?'Proficiency — Resilient (Constitution)':'Proficiency — Constitution saving throws',profBonus(t)]);
+     let extra=0;
+     if(res&&!prof){ extra=profBonus(t); parts.push(['Proficiency — Resilient (Constitution)',extra]); }
+     if(exhPen(t)) parts.push(['Exhaustion (level '+(t.exh||0)+')',-exhPen(t)]);
+     if(typeof magicSaveBreakdown==='function') magicSaveBreakdown(t).forEach(x=>parts.push([String(x[0]),+x[1]||0]));
+     const known=parts.reduce((s,x)=>s+x[1],0)-extra;
+     if(base!==known) parts.push(['Items and other bonuses',base-known]);
+     const au=aura(t);
+     if(au) parts.push(['Aura of Protection — Charisma ('+sgn(abMod(t,'cha'))+', minimum +1)',au]);
+     total=base+extra+au;
+   }
+   options(c).forEach(opt=>{ if(opt.id!=='aura'&&opt.flat!=null&&selected(c,opt)){ parts.push([opt.name,opt.flat]); total+=opt.flat; } });
+   const au=options(c).find(x=>x.id==='aura');
+   if(au&&selected(c,au)){ parts.push([au.name,au.flat]); total+=au.flat; }
+   return {total,parts};
+ }
+ function initialMode(c){
+   const adv=advantageSources(c).length>0;
+   const g=c.cid==null?rollMode():'n';
+   if(g==='d') return adv?'n':'d';
+   return adv||g==='a'?'a':'n';
+ }
+ function info(c,key,label){
+   return '<button type="button" class="ibtn cc54info'+(c.open[key]?' on':'')+'" data-a="cc54info" data-v="'+key+'" aria-label="Show '+esc(label)+'" aria-expanded="'+(!!c.open[key])+'" aria-controls="cc54-'+key+'">i</button>';
+ }
+ function down(c){
+   queue.forEach(x=>{ if(same(x,c)) x.cancelled=true; });
+   queue=queue.filter(x=>!same(x,c));
+   [...undos.values()].forEach(u=>{ if(same(u,c)) undos.delete(u.id); });
+   const t=target(c),o=owner(c),name=(t&&t.name)||(o&&o.name)||'The character';
+   sync();
+   setTimeout(()=>{ if(S) { render(); toast('Concentration on '+c.spell+' ends — '+name+' is Incapacitated at 0 Hit Points.',5000); } },0);
+ }
+ function add(c){
+   c.id=String(++seq); c.dc=dcOf(c.dmg); c.opts={}; c.open={}; c.res=null; c.rolling=false;
+   c.mode=initialMode(c);
+   /* A completed result does not need to block a newly received hit. */
+   if(queue.length&&queue[0].res&&!queue[0].rolling) queue.shift();
+   queue.push(c);
+   sync();
+   setTimeout(()=>{ try{ sync(); }catch(e){ console.error(e); } },0);
+ }
+ function prune(){
+   const before=queue[0];
+   queue=queue.filter(c=>{
+     const t=target(c);
+     if(!t){ c.cancelled=true; return false; }
+     if(!c.res&&!c.rolling&&t.conc!==c.spell){ c.cancelled=true; return false; }
+     return true;
+   });
+   return before!==queue[0];
+ }
+
+ function dcMath(c){
+   const half=Math.floor(c.dmg/2);
+   let h='<div class="cc54eq">Damage '+c.dmg+' → half is '+half+' → DC '+c.dc+'</div>';
+   if(c.raw!=null&&c.raw!==c.dmg) h+='<p>Original damage '+c.raw+' → '+c.dmg+' after '+(esc((c.notes||[]).join(', '))||'defenses')+'.</p>';
+   if(c.tempAbs) h+='<p>Temporary Hit Points absorbed '+c.tempAbs+' of this damage. Damage absorbed by Temporary Hit Points still requires a saving throw, using the full damage taken.</p>';
+   h+='<p>'+(half<10?'The minimum Difficulty Class is 10, so the Difficulty Class is 10.':half>30?'The maximum Difficulty Class is 30, so the Difficulty Class is 30.':'Half of '+c.dmg+', rounded down, is '+half+'.')+'</p>';
+   h+='<p>Under the 2024 rules, the Difficulty Class is 10 or half the damage taken (rounded down), whichever is higher, up to 30.</p>';
+   return h;
+ }
+ function sumText(parts){
+   return parts.map((p,i)=>i===0?String(p[1]):(p[1]<0?' − '+Math.abs(p[1]):' + '+p[1])).join('');
+ }
+ function body(c){
+   const t=target(c),o=owner(c),st=c.res?c.res.stats:stats(c);
+   let h='';
+   if(queue.length>1) h+='<div class="cc54queue" role="status">'+queue.length+' Concentration checks in sequence. This is for '+c.dmg+' damage; '+ (queue.length-1) +' more '+(queue.length===2?'check follows':'checks follow')+'.</div>';
+   h+='<p class="cc54lead"><b>'+esc(t.name||'Companion')+'</b> took <b>'+c.dmg+'</b> damage while concentrating on <b>'+esc(c.spell)+'</b>.</p>';
+   h+='<div class="cc54box"><button type="button" class="cc54line" data-a="cc54info" data-v="dc" aria-expanded="'+(!!c.open.dc)+'"><span>Constitution saving throw, DC '+c.dc+'</span><span class="ibtn" aria-hidden="true">i</span></button>';
+   if(c.open.dc) h+='<div class="cc54calc" id="cc54-dc">'+dcMath(c)+'</div>';
+   h+='</div>';
+
+   if(c.rolling){
+     h+='<p class="cc54rolling" role="status">Rolling Constitution saving throw…</p>';
+     return h;
+   }
+   if(c.res){
+     const r=c.res;
+     h+='<div class="concres cc54result '+(r.pass||r.undone?'ok':'bad')+'" role="status"><b>'+
+       (r.undone?'Concentration restored — '+esc(c.spell):r.pass?'Concentration kept':'Concentration lost — '+esc(c.spell)+' ends')+'</b>'+
+       '<div class="cc54total">'+r.total+'</div><div>'+esc(r.math)+'</div>'+
+       '<p>'+(r.undone?'Your Concentration was restored. The original roll remains in your roll history.':
+         r.stale?'Concentration had already changed, so this roll did not change the current spell.':
+         r.pass?r.total+' meets or beats DC '+c.dc+'. '+esc(t.name||'The character')+' continues concentrating on '+esc(c.spell)+'.':
+         r.total+' is below DC '+c.dc+'. '+esc(c.spell)+' has ended.')+'</p></div>';
+     h+='<div class="cc54actions"><button type="button" class="btn pri" data-a="cc54next">'+(queue.length>1?'Next Concentration check':'Done')+'</button></div>';
+     return h;
+   }
+
+   h+='<div class="cc54box"><button type="button" class="cc54line" data-a="cc54info" data-v="save" aria-expanded="'+(!!c.open.save)+'"><span>Constitution saving throw bonus</span><span class="cc54bonus"><b>'+sgn(st.total)+'</b><span class="ibtn" aria-hidden="true">i</span></span></button>';
+   h+='<ul class="cc54parts">'+st.parts.map(p=>'<li><span>'+esc(p[0])+'</span><b>'+sgn(p[1])+'</b></li>').join('')+'</ul>';
+   if(c.open.save){
+     h+='<div class="cc54calc" id="cc54-save"><div class="cc54eq">Constitution saving throw '+sgn(st.total)+' = '+sumText(st.parts)+'</div>';
+     if(c.cid==null&&!hasProfSave(t,'con')&&!resilient(t)) h+='<p>'+esc(o.name)+' is not proficient in Constitution saving throws, so no Proficiency Bonus is added.</p>';
+     if(advantageSources(c).length) h+='<p>'+esc(advantageSources(c).join(' and '))+' gives Advantage on saving throws to maintain Concentration.</p>';
+     if(c.cid==null&&classLevel(t,'paladin')>=6&&!aura(t)) h+='<p>Aura of Protection is inactive while Incapacitated.</p>';
+     h+='<p>Roll a twenty-sided die and add this bonus. A total equal to or higher than '+c.dc+' keeps the spell.</p></div>';
+   }
+   h+='</div>';
+
+   const opts=options(c);
+   h+='<details class="cc54opts"'+(c.openBonus||opts.some(x=>selected(c,x))?' open':'')+'><summary>Optional bonuses and penalties'+(opts.some(x=>selected(c,x))?' — '+opts.filter(x=>selected(c,x)).map(x=>esc(x.name)).join(', '):'')+'</summary>';
+   h+='<p class="sm mut">Select only the effects that currently apply to '+esc(t.name||'this creature')+'.</p>';
+   opts.forEach(x=>{
+     const label=x.flat!=null?sgn(x.flat):(x.sign<0?'−':'+')+(x.count||1)+'d'+x.die;
+     h+='<label class="cc54opt"><input type="checkbox" data-cc54opt="'+esc(x.id)+'" '+(selected(c,x)?'checked':'')+'><span><b>'+esc(x.name)+' '+label+'</b><small>'+esc(x.help)+'</small></span></label>';
+   });
+   h+='</details>';
+
+   const adv=advantageSources(c);
+   h+='<div class="seg cseg cc54tabs" role="tablist" aria-label="Saving throw roll mode">'+
+     [['a','Advantage'],['n','Normal'],['d','Disadvantage']].map(([v,l])=>'<button type="button" role="tab" aria-selected="'+(c.mode===v)+'" class="'+(c.mode===v?'on':'')+'" data-a="cc54mode" data-v="'+v+'">'+l+'</button>').join('')+'</div>';
+   h+='<p class="sm mut cc54help">'+(c.mode==='a'?'Advantage'+(adv.length?' ('+esc(adv.join(', '))+')':'')+': roll two twenty-sided dice and use the higher result.':c.mode==='d'?'Disadvantage: roll two twenty-sided dice and use the lower result.':'Normal: roll one twenty-sided die.')+
+     (adv.length&&c.mode!=='a'&&rollMode()==='d'&&c.mode==='n'?' Advantage and Disadvantage cancel each other.':'')+'</p>';
+   h+='<div class="cc54actions cc54rollactions"><button type="button" class="btn pri cc54roll" data-a="cc54roll" data-id="'+c.id+'">Roll Concentration Check</button></div>';
+   h+='<div class="cc54skiprow"><button type="button" class="cc54skip" data-a="cc54skip">Skip (handled at the table)</button></div>';
+   h+='<p class="sm cc54skiphelp mut">Skipping leaves Concentration unchanged.</p>';
+   return h;
+ }
+
+ function setAdded(parent,where,key,html){
+   if(!parent) return;
+   let el=null;
+   if(where==='append') el=[...parent.children].find(x=>x.dataset&&x.dataset.cc54===key);
+   else el=parent.nextElementSibling&&parent.nextElementSibling.dataset.cc54===key?parent.nextElementSibling:null;
+   if(!el){
+     el=document.createElement(where==='append'?'span':'div');
+     el.className='cc54bar'; el.dataset.cc54=key;
+     if(where==='append') parent.appendChild(el); else parent.insertAdjacentElement('afterend',el);
+   }
+   if(el.innerHTML!==html) el.innerHTML=html;
+ }
+ function clearChips(){
+   document.querySelectorAll('[data-cc54]').forEach(x=>x.remove());
+   document.querySelectorAll('.cc54suffix').forEach(x=>x.remove());
+ }
+ function chips(){
+   const c=queue[0];
+   if(!c){ clearChips(); return; }
+   const suffix=' · DC '+c.dc;
+   const failed=c.res&&!c.res.pass&&!c.res.undone&&!c.res.stale;
+   const label=(failed?'Concentration lost: ':'Concentrating: ')+c.spell+suffix;
+   const html='<span class="chip on cc54chip">'+esc(label)+'</span>';
+   const keep=new Set();
+   const place=(parent,where,key)=>{ if(!parent)return; setAdded(parent,where,key,html); };
+   const mark=root=>{
+     if(!root) return;
+     root.querySelectorAll('[data-a="conc"]').forEach(b=>{
+       let s=b.querySelector('.cc54suffix');
+       if(!s){ s=document.createElement('span'); s.className='cc54suffix'; b.appendChild(s); }
+       if(s.textContent!==suffix)s.textContent=suffix;
+       keep.add(b);
+     });
+   };
+   if(c.cid==null&&S.cur===c.owner){
+     const header=document.querySelector('#app header.top');
+     if(header) place(header.querySelector('.who'),'append','header');
+     mark(document.getElementById('app'));
+   }
+   /* Combat chip is inserted as the first item inside the Combat tab. */
+   ensureCombat(c,html);
+   const cs=document.querySelector('#modal.open .cmp49-sheet');
+   if(cs&&c.cid!=null&&String(cs.dataset.cmpid|| (typeof CMP_OPEN!=='undefined'?CMP_OPEN:''))===String(c.cid)){
+     place(cs.querySelector('.cmp49-head .who'),'append','companion');
+     const main=cs.querySelector('.cmp49-main');
+     if(main&&CMP46_TAB==='combat') ensureFirst(main,html,'companion-combat');
+   }
+   document.querySelectorAll('[data-a="conc"] .cc54suffix').forEach(s=>{ if(!keep.has(s.parentElement)) s.remove(); });
+   /* Remove stale generated chips when the current check changes. */
+   document.querySelectorAll('[data-cc54]').forEach(el=>{
+     const k=el.dataset.cc54;
+     let valid=false;
+     if(c.cid==null&&S.cur===c.owner) valid=k==='header'||(k==='combat'&&S.ui.tab==='combat');
+     if(c.cid!=null&&cs) valid=k==='companion'||(k==='companion-combat'&&CMP46_TAB==='combat');
+     if(!valid) el.remove();
+   });
+ }
+ function ensureFirst(parent,html,key){
+   let el=[...parent.children].find(x=>x.dataset&&x.dataset.cc54===key);
+   if(!el){
+     el=document.createElement('div');el.className='cc54bar';el.dataset.cc54=key;
+     const anchor=parent.querySelector(':scope > .tp-turn');
+     if(anchor)anchor.insertAdjacentElement('afterend',el);
+     else parent.insertBefore(el,parent.firstElementChild);
+   }
+   if(el.innerHTML!==html)el.innerHTML=html;
+ }
+ function ensureCombat(c,html){
+   if(c.cid==null&&S.cur===c.owner&&S.ui.tab==='combat'){
+     const m=document.getElementById('main'); if(m) ensureFirst(m,html,'combat');
+   }
+ }
+ /* Remove an old generated header entry if a different subject is shown. */
+ function chipsClean(){
+   const c=queue[0]; if(!c){clearChips();return;}
+   document.querySelectorAll('[data-cc54="header"]').forEach(e=>{if(c.cid!=null||S.cur!==c.owner)e.remove();});
+ }
+
+ const observer=new MutationObserver(()=>{ if(queue.length) chips(); });
+ let syncing=false, lastBody='';
+ function sync(force){
+   if(syncing||!S) return;
+   syncing=true;
+   try{
+     prune();
+     const c=queue[0];
+     if(!c){
+       if(overlay){
+         overlay.remove(); overlay=null; shown=null; lastBody='';
+         observer.disconnect();
+         clearChips();
+         if(previousFocus&&previousFocus.isConnected){ try{previousFocus.focus({preventScroll:true});}catch(e){} }
+         previousFocus=null;
+       }else clearChips();
+       return;
+     }
+     if(!overlay){
+       previousFocus=document.activeElement;
+       overlay=document.createElement('div'); overlay.id='cc54'; overlay.className='cc54open';
+       overlay.innerHTML='<div class="sheet cc54sheet" role="dialog" aria-modal="true" aria-labelledby="cc54-title"><div class="sh-h"><h2 id="cc54-title"></h2><button type="button" class="ib" data-a="cc54close" aria-label="Close Concentration check">✕</button></div><div class="sh-b"></div></div>';
+       document.body.appendChild(overlay);
+       observer.observe(document.getElementById('app'),{childList:true,subtree:true});
+       observer.observe(document.getElementById('modal'),{childList:true,subtree:true});
+     }
+     const title='Concentration Check — '+c.spell;
+     const h=overlay.querySelector('h2'); if(h.textContent!==title)h.textContent=title;
+     const b=overlay.querySelector('.sh-b'),html=body(c);
+     if(force||shown!==c.id||lastBody!==html){
+       const scroll=shown===c.id?b.scrollTop:0;
+       const focus=overlay.contains(document.activeElement)?document.activeElement:null;
+       const fa=focus&&focus.dataset.a,fv=focus&&focus.dataset.v;
+       b.innerHTML=html; b.scrollTop=scroll; lastBody=html;
+       if(shown!==c.id){ const sheet=overlay.querySelector('.sheet'); sheet.tabIndex=-1; sheet.focus({preventScroll:true}); }
+       else if(fa){
+         const next=[...overlay.querySelectorAll('[data-a]')].find(x=>x.dataset.a===fa&&x.dataset.v===fv);
+         if(next)next.focus({preventScroll:true});
+       }
+       shown=c.id;
+     }
+     chipsClean(); chips();
+   }finally{syncing=false;}
+ }
+ function refresh(){ sync(); }
+ function next(){
+   const c=queue[0]; if(!c||c.rolling)return;
+   queue.shift(); sync(true);
+ }
+ function hideRollCard(){
+   const rc=document.getElementById('rollcard');
+   if(rc){rc.classList.remove('show');clearTimeout(rc._t);}
+ }
+ function roll(el){
+   const c=queue[0]; if(!c||c.res||c.rolling)return;
+   if(el&&el.dataset&&el.dataset.id&&el.dataset.id!==c.id)return;
+   const t=target(c); if(!t||t.conc!==c.spell){sync(true);return;}
+   const st=stats(c),mode=c.mode;
+   const a=die(20),all=mode==='n'?[a]:[a,die(20)];
+   const v=mode==='a'?Math.max(...all):mode==='d'?Math.min(...all):a;
+   let bonus=st.total;
+   const extras=[];
+   options(c).filter(x=>x.die&&selected(c,x)).forEach(x=>{
+     const rolls=[]; for(let i=0;i<(x.count||1);i++)rolls.push(die(x.die));
+     const value=x.sign*rolls.reduce((s,n)=>s+n,0);
+     bonus+=value; extras.push({name:x.name,die:x.die,rolls,value});
+   });
+   const total=v+bonus,pass=total>=c.dc;
+   let math='d20 '+v;
+   if(mode!=='n')math='d20 '+all.join(' and ')+' → '+v+' ('+(mode==='a'?'Advantage':'Disadvantage')+')';
+   math+=' '+(st.total<0?'− '+Math.abs(st.total):'+ '+st.total);
+   extras.forEach(x=>math+=' '+(x.value<0?'− '+Math.abs(x.value):'+ '+x.value)+' ('+x.name+')');
+   math+=' = '+total+' against DC '+c.dc;
+
+   c.rolling=true;
+   c.res={pass,total,stats:st,math};
+   if(!pass){
+     t.conc='';
+     c.removed=queue.filter(x=>x!==c&&same(x,c)&&!x.res&&x.spell===c.spell);
+     queue=queue.filter(x=>!c.removed.includes(x));
+   }
+   const r={v,all,total,crit:false,fumble:false,mode,bonus};
+   const rec={kind:'d20',label:'Concentration save (DC '+c.dc+') — '+(pass?'kept ':'lost ')+c.spell,bonus,r,mode,charId:c.owner,conc:{spell:c.spell,dc:c.dc,pass}};
+   if(c.cid!=null)rec.label=(t.name||'Companion')+' — '+rec.label;
+   /* Save the outcome immediately so closing or reloading the app cannot lose it. */
+   pushRoll(rec);
+   save();
+   sync(true);
+
+   let finished=false;
+   const finish=()=>{
+     if(finished)return; finished=true;
+     c.rolling=false;
+     if(!c.cancelled){
+       try{lastRoll=rec; if(typeof window.__cc54sound==='function')window.__cc54sound(); else HOOKS.sfx('roll',rec);}catch(e){}
+     }
+     render();
+     hideRollCard();
+     if(!pass&&!c.cancelled) showUndo(c);
+     sync(true);
+   };
+   hideRollCard();
+   if(window.diceAnim&&S.ui.anim!==false){
+     const list=[{s:20,v:v,kept:true}];
+     if(all.length>1){
+       const other=all[0]===v?all[1]:all[0];
+       list.push({s:20,v:other,dropped:true});
+     }
+     extras.forEach(x=>x.rolls.forEach(n=>list.push({s:x.die,v:n,kept:true})));
+     try{window.diceAnim(list,finish);}catch(e){console.error(e);finish();}
+   }else finish();
+ }
+ function showUndo(c){
+   const t=document.getElementById('toast'); if(!t)return;
+   undos.set(c.id,c);
+   t.innerHTML='<span>Concentration lost — '+esc(c.spell)+' ends</span><button type="button" class="tundo" data-a="cc54undo" data-id="'+c.id+'">Undo</button>';
+   t.classList.add('show','act','cc54toast'); clearTimeout(TOASTT);
+   TOASTT=setTimeout(()=>t.classList.remove('show','act','cc54toast'),8000);
+ }
+ ACT.cc54undo=el=>{
+   const c=undos.get(String(el.dataset.id)); if(!c)return;
+   const t=target(c);
+   if(!t||t.conc||(+t.hp||0)<=0){
+     undos.delete(c.id); toast(!t?'This character or companion is no longer available.':'Concentration could not be restored because the current state has changed.',4000); return;
+   }
+   t.conc=c.spell; c.res.undone=true; undos.delete(c.id);
+   const restored=(c.removed||[]).filter(x=>!x.cancelled&&!queue.includes(x));
+   const at=queue.indexOf(c);
+   queue.splice(at>=0?at+1:queue.length,0,...restored);
+   c.removed=[];
+   commit();
+   if(c.cid!=null){ try{ if(isModal('cmpsheet'))cmpRefresh(); }catch(e){console.error(e);} }
+   sync(true);
+   toast('Concentration restored — '+c.spell,3000);
+ };
+ ACT.cc54roll=roll;
+ ACT.cc54next=()=>{const c=queue[0];if(c&&c.res&&!c.rolling)next();};
+ ACT.cc54skip=()=>{const c=queue[0];if(c&&!c.res&&!c.rolling){next();}};
+ ACT.cc54close=()=>{const c=queue[0];if(!c||c.rolling)return;next();};
+ ACT.cc54mode=el=>{const c=queue[0];if(!c||c.res)return;if(['a','n','d'].includes(el.dataset.v)){c.mode=el.dataset.v;sync();}};
+ ACT.cc54info=el=>{const c=queue[0];if(!c)return;const k=el.dataset.v;c.open[k]=!c.open[k];sync();};
+ document.addEventListener('change',e=>{
+   const el=e.target; if(!el||!overlay||!overlay.contains(el)||!el.dataset.cc54opt)return;
+   const c=queue[0];if(!c||c.res)return;
+   c.opts[el.dataset.cc54opt]=el.checked;c.openBonus=true;sync();
+ });
+ document.addEventListener('toggle',e=>{
+   if(e.target&&e.target.classList&&e.target.classList.contains('cc54opts')){
+     const c=queue[0];if(c)c.openBonus=e.target.open;
+   }
+ },true);
+ document.addEventListener('click',e=>{
+   if(overlay&&e.target===overlay){
+     const c=queue[0]; if(c&&c.res&&!c.rolling)next();
+   }
+ });
+ window.addEventListener('keydown',e=>{
+   if(!overlay)return;
+   if(document.getElementById('dice3d'))return;
+   if(e.key==='Escape'){
+     e.preventDefault();e.stopImmediatePropagation();
+     ACT.cc54close();return;
+   }
+   if(e.key==='Tab'){
+     const els=[...overlay.querySelectorAll('button:not([disabled]),input:not([disabled]),summary,a[href]')].filter(x=>x.getClientRects().length);
+     if(!els.length)return;
+     const first=els[0],last=els[els.length-1];
+     if(e.shiftKey&&(document.activeElement===first||!overlay.contains(document.activeElement))){e.preventDefault();last.focus();}
+     else if(!e.shiftKey&&(document.activeElement===last||!overlay.contains(document.activeElement))){e.preventDefault();first.focus();}
+   }else if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)&&e.target.closest&&e.target.closest('.cc54tabs')){
+     e.preventDefault();
+     const c=queue[0],vals=['a','n','d'];if(!c)return;
+     const i=vals.indexOf(c.mode);
+     c.mode=e.key==='Home'?'a':e.key==='End'?'d':vals[(i+(e.key==='ArrowRight'?1:2))%3];
+     sync();
+     const b=overlay.querySelector('.cc54tabs [aria-selected="true"]');if(b)b.focus();
+   }
+ },true);
+ /* Keep gestures on the Concentration sheet from changing the character page underneath. */
+ ['touchstart','touchmove','touchend'].forEach(type=>window.addEventListener(type,e=>{
+   if(overlay&&e.target&&overlay.contains(e.target))e.stopPropagation();
+ },{capture:true,passive:true}));
+
+ const _toast=toast;
+ toast=function(){
+   const t=document.getElementById('toast');if(t)t.classList.remove('cc54toast');
+   return _toast.apply(this,arguments);
+ };
+ const _render=render;
+ render=function(){
+   const r=_render.apply(this,arguments);
+   try{if(S)sync();}catch(e){console.error(e);}
+   return r;
+ };
+ /* Disable the earlier duplicate Concentration card. */
+ v21ConcHTML=function(){return '';};
+ v21MaybeConcPop=function(){V21_CONC=null;V21_CONC_POP=false;};
+ ACT.concroll=()=>roll();
+ ACT.concdismiss=()=>ACT.cc54close();
+
+ function companionAction(name,amount){
+   const old=ACT[name];if(typeof old!=='function')return;
+   ACT[name]=function(el){
+     let c=null,dmg=0,o=null;
+     try{
+       c=cmpFind((el&&el.dataset&&el.dataset.id)||CMP_OPEN);
+       if(c&&c.conc){dmg=+amount(el)||0;o=ownerOfCompanion(c);}
+     }catch(e){c=null;}
+     const spell=c&&c.conc;
+     const result=old.apply(this,arguments);
+     if(c&&o&&spell&&dmg>0){
+       const entry={owner:o.id,cid:c.id,spell,dmg,raw:dmg,tempAbs:0,notes:[]};
+       if((+c.hp||0)<=0){
+         const actual=(o.companions||[]).find(x=>x&&String(x.id)===String(c.id))||c;
+         actual.conc='';save();down(entry);
+       }else add(entry);
+     }
+     return result;
+   };
+ }
+ /* Current companion controls share one damage function. */
+ cmp49Damage=(function(old){
+   return function(c,amt){
+     const o=c&&c.conc?ownerOfCompanion(c):null,spell=c&&c.conc,temp=c?Math.max(0,+c.tempHp||0):0;
+     const r=old.apply(this,arguments);
+     if(o&&spell&&amt>0){
+       const entry={owner:o.id,cid:c.id,spell,dmg:+amt,raw:+amt,tempAbs:Math.min(temp,+amt),notes:[]};
+       if((+c.hp||0)<=0){c.conc='';down(entry);}else add(entry);
+     }
+     return r;
+   };
+ })(cmp49Damage);
+ companionAction('cmp46hp',el=>{const v=+el.dataset.v||0;return v<0?-v:0;});
+ companionAction('cmp46hpact',el=>el.dataset.op==='dmg'?Math.max(0,parseInt((document.getElementById('cmp46_hpamt')||{}).value,10)||0):0);
+ companionAction('cmphp',el=>{const v=+el.dataset.v||0;return v<0?-v:0;});
+ companionAction('cmphpamt',el=>{const n=Math.abs(parseInt((document.getElementById('cmp_hpamt')||{}).value,10)||0);return +el.dataset.v<0?n:0;});
+
+ const _undo=undoEvent;
+ undoEvent=function(evId){
+   let last=null,o=null;
+   try{
+     const current=S.chars[S.cur]; const camp=campOf(current);
+     last=camp&&lastActiveEvent(camp);
+     if(last)o=S.chars[last.charId]||current;
+   }catch(e){}
+   const r=_undo.apply(this,arguments);
+   if(r){
+     if(last&&last.ev&&last.ev.type==='damage'){
+       queue=queue.filter(c=>{if(c.event===last.id&&!c.res){c.cancelled=true;return false;}return true;});
+     }
+     if(o){
+       [...undos.values()].forEach(c=>{const t=target(c);if(!t||t.conc)undos.delete(c.id);});
+     }
+     sync();
+   }
+   return r;
+ };
+
+ window.conc54={
+   afterEvent(ev,ch,res,rec,meta){
+     if(meta){
+       const c={owner:ch.id,cid:null,spell:meta.spell,dmg:meta.dmg,raw:meta.raw,tempAbs:meta.tempAbs,notes:meta.notes,event:rec&&rec.id};
+       if(meta.down){
+         down(c);
+         return;
+       }
+       add(c);return;
+     }
+     if((ev.type==='cast'||ev.type==='p44free')&&ch.conc){
+       const sp=spellByName(ev.spell);
+       if(sp&&sp.cc){
+         const key={owner:ch.id,cid:null};
+         queue=queue.filter(c=>{if(same(c,key)&&!c.rolling){c.cancelled=true;return false;}return true;});
+         [...undos.values()].forEach(c=>{if(same(c,key))undos.delete(c.id);});
+         sync();
+       }
+     }
+   },
+   state(){return queue.map(c=>({id:c.id,owner:c.owner,cid:c.cid,spell:c.spell,dmg:c.dmg,dc:c.dc,mode:c.mode,rolling:c.rolling,result:c.res?{pass:c.res.pass,total:c.res.total,undone:!!c.res.undone}:null}));}
+ };
 })();
 </script></body></html>
