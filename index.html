@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.56"><meta name="build-id" content="e244817b61">
+<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.57"><meta name="build-id" content="0b147e263c">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -8492,7 +8492,7 @@ function buildPager(dir,toTab){
  const mk=(tab,cls)=>{ const pane=document.createElement('main'); pane.className='pgpane '+cls; pane.dataset.tab=tab||'';
    // copy main's classes so padding/rail spacing match
    main.classList.forEach(c=>{ if(!/^tabin|^cardsin/.test(c)) pane.classList.add(c); });
-   pane.innerHTML=tab?tabHTML(tab):main.innerHTML; if(tab){ try{ if(typeof isDecorate==='function') isDecorate(pane,tab); }catch(e){} } return pane; };
+   pane.innerHTML=tab?tabHTML(tab):main.innerHTML; if(tab){ try{ if(typeof isDecorate==='function') isDecorate(pane,tab); }catch(e){} try{ if(tab==='play'&&window.cmp55&&typeof cmp55.decorateList==='function') cmp55.decorateList(pane); }catch(e){} } return pane; };
  const cur=mk(null,'pgcur'); pg.appendChild(cur);
  let nb=null;
  if(ni>=0&&ni<ORDER.length){ nb=mk(ORDER[ni],'pgnb'); pg.appendChild(nb); }
@@ -9018,6 +9018,10 @@ function artPrecache(first){ if(!artCanCache()||ART_PRE) return ART_PRE; const c
       return cache.match(url).then(r=>r||fetch(url).then(f=>f.ok?cache.put(url,f):0)).catch(()=>{}).then(()=>{ st.done++; return new Promise(r=>artIdle(r)); }).then(worker); };
     return Promise.all([worker(),worker(),worker()]).then(()=>cache.keys()).then(ks=>Promise.all(ks.filter(k=>!want.has(k.url)).map(k=>cache.delete(k)))).then(()=>st); }).catch(()=>st);
   window.ART_PRE_STATE=st; return ART_PRE; }
+function artRecover(){ if(document.hidden) return; Object.keys(ART_BAD).forEach(k=>delete ART_BAD[k]); artScanSoon(); }
+window.addEventListener('online',artRecover);
+window.addEventListener('pageshow',artRecover);
+document.addEventListener('visibilitychange',artRecover);
 window.addEventListener('load',()=>{ setTimeout(()=>artIdle(()=>{ artRefreshManifest().finally(()=>{ let first=[]; try{ if(typeof artWanted==='function'&&cur()) first=artWanted(cur()); }catch(e){} artPrecache(first); }); }),1200); });
 
 /* ===== v18: painted portraits + figures (lazy art/), character picker with preview, character card, Destiny-style loadout ===== */
@@ -22215,10 +22219,14 @@ function cmp55Refresh(){
   const s = cmp55Sheet();
   if(s){ try{ cmpOpen(s.dataset.cmpid || CMP_OPEN); }catch(e){} }
   if(CMP55_FULL) cmp55FullRender();
+  try{ cmp55ListDecorate(); }catch(e){}
 }
 function cmp55ArtStyle(src){
   if(!src) return '';
-  if(src.art){ const u = typeof ART_URL !== 'undefined' && ART_URL[src.art]; return u ? "background-image:url('" + u + "')" : ''; }
+  if(src.art){
+    const u = (typeof ART_URL !== 'undefined' && ART_URL[src.art]) || (typeof artHas === 'function' && artHas(src.art) && typeof artSrc === 'function' ? artSrc(src.art) : '');
+    return u ? "background-image:url('" + u + "')" : '';
+  }
   return src.url ? "background-image:url('" + E(src.url) + "')" : '';
 }
 function cmp55ArtAttrs(src){
@@ -22583,11 +22591,13 @@ if(typeof CMP46_STEED_FORMS !== 'undefined' && !CMP46_STEED_FORMS.includes('Wint
 }
 
 /* ---------- owner's Companions list: themed row cards (same size) ---------- */
-function cmp55ListDecorate(){
+function cmp55ListDecorate(root){
   const ch = (typeof cur === 'function') ? cur() : null;
   if(!ch || ch.__cmp49 || ch.__cmp53) return;
+  const host = root || document.getElementById('main');
+  if(!host) return;
   const list = cmpList(ch);
-  document.querySelectorAll('#main .cmp46-card[data-id]').forEach(card => {
+  host.querySelectorAll('.cmp46-card[data-id]').forEach(card => {
     const c = list.find(x => String(x.id) === String(card.dataset.id));
     if(!c) return;
     const hasBanner = cmp55IsBanner(c.banner55);
@@ -22599,34 +22609,48 @@ function cmp55ListDecorate(){
       const src = cmp55BannerSrc(c.banner55);
       if(src){
         card.classList.add('cmp55-lcard-banner');
-        const bg = document.createElement('span');
-        bg.className = 'cmp55-lbg' + (src.art ? ' art' : '');
-        if(src.art) bg.dataset.art = src.art;
-        bg.setAttribute('aria-hidden', 'true');
-        bg.setAttribute('style', cmp55ArtStyle(src));
-        if(src.art && typeof ART_URL !== 'undefined' && ART_URL[src.art]) bg.classList.add('on');
+        let bg = card.querySelector(':scope > .cmp55-lbg');
+        if(!bg){
+          bg = document.createElement('span');
+          bg.className = 'cmp55-lbg' + (src.art ? ' art' : '');
+          bg.setAttribute('aria-hidden', 'true');
+          card.insertBefore(bg, card.firstChild);
+        }
+        if(src.art){
+          bg.dataset.art = src.art;
+          if(typeof ART_URL !== 'undefined' && ART_URL[src.art]) bg.classList.add('on');
+        }
+        const stBg = cmp55ArtStyle(src);
+        if(stBg) bg.setAttribute('style', stBg);
         if(c.banner55 === 'preset:winter-wolf'){
           bg.dataset.cmp56 = 'list';
           bg.dataset.cmp56id = String(c.id);
           bg.dataset.cmp56owner = String(ch.id);
         }
-        card.insertBefore(bg, card.firstChild);
       }
     }
-    const sp = document.createElement('span'); sp.className = 'cmp55-lspark'; sp.setAttribute('aria-hidden', 'true'); card.appendChild(sp);
+    if(!card.querySelector(':scope > .cmp55-lspark')){
+      const sp = document.createElement('span'); sp.className = 'cmp55-lspark'; sp.setAttribute('aria-hidden', 'true'); card.appendChild(sp);
+    }
     const st = card.querySelector('.cmp46-cstats');
     if(st && !st.querySelector('.cmp55-pill')){
       const parts = st.textContent.split(' · ').map(x => x.trim()).filter(Boolean);
       st.innerHTML = parts.map(x => '<span class="cmp55-pill">' + E(x) + '</span>').join('');
     }
   });
-  try{ artScan(document.getElementById('main')); }catch(e){}
+  try{ artScan(host); }catch(e){}
 }
 { const _rd = render;
   render = function(){ const r = _rd.apply(this, arguments); try{ cmp55ListDecorate(); }catch(e){ console.error('cmp55 list', e); } return r; };
 }
+{ const _ar55 = window.afterRender;
+  window.afterRender = function(){
+    if(typeof _ar55 === 'function') _ar55.apply(this, arguments);
+    try{ cmp55ListDecorate(); }catch(e){ console.error('cmp55 list', e); }
+  };
+}
 
-window.cmp55 = { suggests:cmp55Suggests, due:cmp55PromptDue, theme:cmp55Theme };
+window.cmp55 = { suggests:cmp55Suggests, due:cmp55PromptDue, theme:cmp55Theme, decorateList:cmp55ListDecorate };
 })();
 
 /* ===== v21.56: silent animated Winter Wolf banner, full screen picture and Companions list card =====
@@ -22639,7 +22663,7 @@ const HOWL='cmp/winter-wolf-howl.mp4';
 const FADE=450;
 const players=new Set();
 const hosts=new Map();
-const clips={};
+const clips={}, preferDirect={};
 const motion=window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
 let testDelay=0, queued=false, pageGone=false;
 
@@ -22663,8 +22687,28 @@ function randomDelay(){
 }
 function loadClip(path){
   if(!artHas(path)) return Promise.resolve(null);
+  if(preferDirect[path]) return Promise.resolve(artSrc(path));
   if(!clips[path]){
-    clips[path]=Promise.resolve().then(()=>artFetchUrl(path)).then(u=>{
+    clips[path]=Promise.resolve().then(async()=>{
+      const url=artSrc(path);
+      if(artCanCache()){
+        try{
+          const c=await caches.open(ART_CACHE);
+          let r=await c.match(url);
+          if(r) ART_STAT.cache++;
+          else{
+            const f=await fetch(url);
+            if(!f.ok) throw new Error('http '+f.status);
+            ART_STAT.net++;
+            try{ await c.put(url,f.clone()); }catch(e){}
+            r=f;
+          }
+          const b=await r.blob();
+          return URL.createObjectURL(b.type==='video/mp4'?b:new Blob([b],{type:'video/mp4'}));
+        }catch(e){ ART_STAT.fail++; return url; }
+      }
+      return url;
+    }).then(u=>{
       if(!u) delete clips[path];
       return u;
     },()=>{ delete clips[path]; return null; });
@@ -22693,6 +22737,19 @@ const io=typeof IntersectionObserver!=='undefined' ? new IntersectionObserver(en
     if(p){ p.intersecting=en.isIntersecting&&en.intersectionRatio>0; update(p); }
   });
 }, {threshold:[0,0.05]}) : null;
+
+function isOnScreen(el){
+  if(!el||!el.isConnected) return false;
+  const r=el.getBoundingClientRect();
+  if(r.width<=0||r.height<=0) return false;
+  if(r.bottom<=0||r.top>=window.innerHeight||r.right<=0||r.left>=window.innerWidth) return false;
+  const sc=el.closest('.cmp49-body, #main');
+  if(sc){
+    const sr=sc.getBoundingClientRect();
+    if(r.bottom<=sr.top||r.top>=sr.bottom) return false;
+  }
+  return true;
+}
 
 /* Pausable timers: countdown and crossfades stop whenever the picture is paused. */
 function timer(p,name,ms,fn){
@@ -22743,6 +22800,7 @@ function play(p,v){
   if(!v.paused) return Promise.resolve(true);
   v.muted=true;
   try{
+    if(v.readyState===0&&v.networkState===0) v.load();
     const r=v.play();
     if(r&&r.then) return r.then(()=>{
       if(p.dead||!p.active||(v===p.howl&&p.state==='idle')){ v.pause(); return false; }
@@ -22814,6 +22872,15 @@ function attach(p){
   });
   p.idle.addEventListener('error',()=>{
     if(p.dead||!p.idle.getAttribute('src')) return;
+    if(!p.idleDirect&&/^blob:/i.test(p.idle.getAttribute('src')||'')){
+      p.idleDirect=true;
+      preferDirect[IDLE]=true;
+      delete clips[IDLE];
+      p.idle.src=artSrc(IDLE);
+      p.idle.load();
+      if(p.active) play(p,p.idle);
+      return;
+    }
     p.failed=true;
     destroy(p);
     // Remember failure on this host so a broken file leaves the still image without retry loops.
@@ -22821,6 +22888,14 @@ function attach(p){
   });
   p.howl.addEventListener('error',()=>{
     if(p.dead||!p.howl.getAttribute('src')) return;
+    if(!p.howlDirect&&/^blob:/i.test(p.howl.getAttribute('src')||'')){
+      p.howlDirect=true;
+      preferDirect[HOWL]=true;
+      delete clips[HOWL];
+      p.howl.src=artSrc(HOWL);
+      p.howl.load();
+      return;
+    }
     p.howlFailed=true;
     returnIdleNow(p);
   });
@@ -23055,11 +23130,12 @@ function descriptor(el){
 }
 function create(el){
   const d=descriptor(el);
-  const p={host:el,kind:d.kind,id:d.id,owner:d.owner,key:d.key,intersecting:!io,active:false,dead:false,
+  const p={host:el,kind:d.kind,id:d.id,owner:d.owner,key:d.key,intersecting:isOnScreen(el)||!io,active:false,dead:false,
     loading:false,layer:null,idle:null,howl:null,idleReady:false,state:'idle',timers:{},
     frameTokens:{idle:0,howl:0},returnToken:0};
   players.add(p); hosts.set(el,p);
-  if(io) io.observe(el); else update(p);
+  if(io) io.observe(el);
+  update(p);
   return p;
 }
 
@@ -23067,6 +23143,7 @@ function sync(){
   queued=false;
   const wanted=[];
   document.querySelectorAll('[data-cmp56]').forEach(el=>{
+    if(el.closest('#pager')) return;
     const d=descriptor(el), c=findCompanion(d.owner,d.id);
     const m=el.closest('#modal');
     if(m&&!m.classList.contains('open')) return;
@@ -23087,9 +23164,11 @@ function sync(){
         hosts.set(replacement,p);
         if(p.layer) replacement.appendChild(p.layer);
         if(io) io.observe(replacement);
+        p.intersecting=isOnScreen(replacement)||p.intersecting;
         if(p.active&&p.layer){
           // Moving a media element can pause it in some browsers.
           restoreAfterMove(p);
+          requestAnimationFrame(()=>{ if(!p.dead&&p.active&&p.layer) restoreAfterMove(p); });
         }
       }else destroy(p);
     }
@@ -23108,6 +23187,7 @@ function restoreAfterMove(p){
 function syncSoon(){ if(queued) return; queued=true; Promise.resolve().then(()=>{ try{ sync(); }catch(e){ console.error('cmp56 animation',e); } }); }
 
 { const old=render; render=function(){ const r=old.apply(this,arguments); syncSoon(); return r; }; }
+{ const oldAr=window.afterRender; window.afterRender=function(){ if(typeof oldAr==='function') oldAr.apply(this,arguments); syncSoon(); }; }
 { const old=cmpOpen; cmpOpen=function(){ const r=old.apply(this,arguments); syncSoon(); return r; }; }
 { const old=closeModal; closeModal=function(){
     // Immediately stop companion videos when its sheet closes.
@@ -23144,9 +23224,14 @@ ACT.cmp56animate=el=>{
   sync();
 };
 
-document.addEventListener('visibilitychange',sync);
+function onResume(){
+  pageGone=false;
+  if(!document.hidden) players.forEach(p=>{ if(!p.dead&&p.host.isConnected) p.intersecting=isOnScreen(p.host); });
+  sync();
+}
+document.addEventListener('visibilitychange',onResume);
 window.addEventListener('pagehide',()=>{ pageGone=true; sync(); });
-window.addEventListener('pageshow',()=>{ pageGone=false; sync(); });
+window.addEventListener('pageshow',onResume);
 if(motion){
   if(motion.addEventListener) motion.addEventListener('change',sync);
   else if(motion.addListener) motion.addListener(sync);
