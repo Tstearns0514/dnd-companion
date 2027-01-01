@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.65"><meta name="build-id" content="b36554b05a">
+<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.66"><meta name="build-id" content="d81e51b682">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -3572,6 +3572,69 @@ body.rm .chb-art .chb-video { display: none; }
     rgba(4,17,29,.68) 48%,
     rgba(4,17,29,.50) 68%,
     rgba(4,17,29,0) 100%);
+}
+
+/* ===== v21.66: rounded-square header portrait and framed banner, based on Fathom's Play card ===== */
+#app > header.top > .hport,
+#app .chb-wrap > header.top > .hport {
+  box-sizing: border-box;
+  border: 1px solid rgba(186,230,253,.2);
+  border-radius: 12px;
+  box-shadow: 0 0 0 2px rgba(224,242,254,.85), 0 0 0 4px rgba(125,211,252,.35), 0 0 14px rgba(125,211,252,.7);
+  overflow: hidden;
+}
+#app > header.top > .hport > .avatar,
+#app > header.top > .hport > .pimg,
+#app > header.top > .hport > img,
+#app .chb-wrap > header.top > .hport > .avatar,
+#app .chb-wrap > header.top > .hport > .pimg,
+#app .chb-wrap > header.top > .hport > img {
+  width: 100%;
+  height: 100%;
+  border-radius: 11px;
+  box-shadow: none;
+  object-fit: cover;
+}
+#app header.top > .hport.pulse::after {
+  border-radius: 14px;
+  border-color: rgba(125,211,252,.7);
+}
+#app .chb-wrap.chb-a {
+  --chb-top: env(safe-area-inset-top, 0px);
+  height: calc(84px + var(--chb-top));
+  padding-top: var(--chb-top);
+  border: 0;
+  box-shadow: none;
+  overflow: visible;
+  background: transparent;
+}
+#app .chb-wrap.chb-a > .chb-art {
+  top: var(--chb-top);
+  right: 10px;
+  bottom: 0;
+  left: 10px;
+  box-sizing: border-box;
+  border: 1px solid rgba(186,230,253,.5);
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px rgba(224,242,254,.08) inset, 0 0 12px -2px rgba(125,211,252,.45);
+  overflow: hidden;
+}
+#app .chb-wrap.chb-a > header.top {
+  box-sizing: border-box;
+  width: calc(100% - 20px);
+  margin: auto 10px;
+  padding: 8px 12px;
+  box-shadow: none;
+}
+#app .chb-wrap.chb-a .chb-shade {
+  background: radial-gradient(ellipse 260px 80px at 132px 42px,
+    rgba(4,17,29,.72) 0%,
+    rgba(4,17,29,.68) 48%,
+    rgba(4,17,29,.50) 68%,
+    rgba(4,17,29,0) 100%);
+}
+@media (max-width: 380px) {
+  #app .chb-wrap.chb-a > header.top { padding-left: 8px; padding-right: 8px; }
 }
 </style></head>
 <body><div id="app"></div><div id="modal"></div><div id="rollcard"></div><div id="toast"></div>
@@ -26747,7 +26810,7 @@ function tidyProps(){
   // Combat card: collapse by default.
   document.querySelectorAll('section.card.i59cprops').forEach(sec=>{
     const fh=sec.querySelector(':scope > .cmbfold-h');
-    if(fh){ fh.hidden=true; if(sec.classList.contains('cmb-folded')) sec.classList.remove('cmb-folded'); }
+    if(fh && !fh.classList.contains('cmb66-h')){ fh.hidden=true; if(sec.classList.contains('cmb-folded')) sec.classList.remove('cmb-folded'); }
     if(sec.dataset.t62) return;
     sec.dataset.t62='1';
     const items=[...sec.querySelectorAll(':scope > .i59citem')];
@@ -27139,6 +27202,7 @@ function run(){
 }
 const mo=new MutationObserver(()=>{ if(queued) return; queued=true; queueMicrotask(()=>{ queued=false; run(); }); });
 mo.observe(document.body,{childList:true,subtree:true});
+window.V62prepareProps=function(){ tidyProps(); decorate64(); };
 const ar=window.afterRender;
 window.afterRender=function(){ const r=typeof ar==='function'?ar.apply(this,arguments):undefined; run(); return r; };
 run();
@@ -27526,5 +27590,767 @@ new MutationObserver(records=>{
  }
 }).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden']});
 safeSync();
+})();
+
+/* ===== v21.66: uniform, persistent Combat categories for every character and companion; stable scroll position for folds ===== */
+(function(){
+'use strict';
+const obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+const txt=e=>String(e?(e.textContent||''):'').replace(/\s+/g,' ').trim();
+const slug=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const contexts=new WeakMap();
+let busy=false,queued=false,uid=0,migrated=false;
+
+function cleanLabel(s){
+  return String(s||'').replace(/\s+/g,' ').trim()
+    .replace(/\s*\((?:\d+\s*(?:items?|actions?|abilities|weapons?)|[0-9]{1,3})\)\s*$/i,'')
+    .replace(/\s*·\s*\d+\s*(?:items?|actions?)\s*$/i,'')
+    .replace(/^Bonus Action$/i,'Bonus Actions')
+    .replace(/^Reaction$/i,'Reactions');
+}
+function canonical(label){
+  const k=slug(cleanLabel(label));
+  const aliases={
+    'bonus-action':'bonus-actions','bonus-actions-class':'bonus-actions','bonus-actions-magic-items':'bonus-actions',
+    'magic-items-bonus-actions':'bonus-actions','weapon-bonus-actions':'bonus-actions','class-bonus-actions':'bonus-actions',
+    'reaction':'reactions','magic-items-reactions':'reactions','class-reactions':'reactions',
+    'class-abilities-and-feats':'class-abilities-feats',
+    'standard-actions':'standard-actions-2024'
+  };
+  return aliases[k]||k||'section';
+}
+function child(el,sel){return el?[...el.children].find(x=>x.matches(sel))||null:null;}
+function ownHeaders(sec){return [...sec.querySelectorAll('.cmbfold-h')].filter(h=>h.closest('.cmb66')===sec||!h.closest('.cmb66')&&sectionOwner(h)===sec);}
+function sectionOwner(e){return e.closest('section,[data-combat-category],.card,details.cmb66');}
+
+function collect(root){
+  const out=[];
+  const visit=parent=>{
+    for(const x of [...parent.children]){
+      if(x.matches('.seg,.fold66-space,.cc54bar,script,style,nav,header,.crow,.i59citem,.i59sub'))continue;
+      if(x.matches('section,.card,[data-combat-category],[data-cat60]')||(x.tagName==='DETAILS'&&x.querySelector(':scope > summary'))){
+        out.push(x);continue;
+      }
+      if(x.querySelector('section,.card,[data-combat-category]'))visit(x);
+    }
+  };
+  visit(root);return out;
+}
+function labelOf(sec){
+  if(sec.classList.contains('i59cprops'))return 'Magic Item Properties';
+  if(sec.classList.contains('tp-turn'))return 'Turn';
+  const h=sec.querySelector(':scope > .cmb66-h .spfold-t')||sec.querySelector('.cmbfold-h .spfold-t');
+  if(h&&txt(h)&&txt(h)!=='Section')return cleanLabel(txt(h));
+  const head=sec.querySelector(':scope > h2,:scope > h3,:scope > h4,:scope > div > h3,:scope > div > h4,:scope > .tp-ds-h > b,:scope > summary');
+  if(head){
+    const c=head.cloneNode(true);c.querySelectorAll('button,.ibtn').forEach(x=>x.remove());
+    if(txt(c))return cleanLabel(txt(c));
+  }
+  const aria=sec.getAttribute('aria-label');if(aria)return cleanLabel(aria);
+  const b=sec.querySelector('h3,h4,b');
+  return cleanLabel(txt(b))||'Other Combat';
+}
+function ensureMap(parent,key){
+  if(!obj(parent[key])){
+    if(parent[key]!==undefined&&parent[key]!==null){
+      // Preserve unexpected legacy values rather than deleting saved data.
+      let n=key+'Legacy66',i=1;while(parent[n]!==undefined)n=key+'Legacy66_'+i++;
+      parent[n]=parent[key];
+    }
+    parent[key]={};
+  }
+  return parent[key];
+}
+function ownerChar(){return (S.chars&&S.chars[S.cur])||null;}
+function storeFor(ctx,create){
+  if(!S.ui){if(!create)return {};S.ui={};}
+  if(ctx.companion){
+    const a=S.ui.cmbCompanionFold;
+    if(!create)return obj(a)&&obj(a[ctx.owner.id])&&obj(a[ctx.owner.id][ctx.companion.id])?a[ctx.owner.id][ctx.companion.id]:{};
+    return ensureMap(ensureMap(ensureMap(S.ui,'cmbCompanionFold'),ctx.owner.id),ctx.companion.id);
+  }
+  if(!create)return obj(S.ui.cmbFold)&&obj(S.ui.cmbFold[ctx.owner.id])?S.ui.cmbFold[ctx.owner.id]:{};
+  return ensureMap(ensureMap(S.ui,'cmbFold'),ctx.owner.id);
+}
+function legacyMaps(ctx){
+  if(!ctx.companion)return [storeFor(ctx,false)];
+  const c=ctx.companion,out=[];
+  const ui=(S.ui&&obj(S.ui.cmbFold))?S.ui.cmbFold:{};
+  [ui['cmp49:'+c.id],c.cmbFold,CMP49_FOLDS&&CMP49_FOLDS[c.id]].forEach(x=>{if(obj(x))out.push(x);});
+  return out;
+}
+function stateOf(sec,ctx){
+  const key=sec.dataset.cmbfold,st=storeFor(ctx,false);
+  if(Object.prototype.hasOwnProperty.call(st,key)&&typeof st[key]==='boolean')return st[key];
+  const m=contexts.get(sec);
+  const legacy=m?m.legacy:[];
+  const segments=key.split(':')[0];
+  const names=new Set([key,...legacy.map(k=>k.replace(/:\d+$/,''))]);
+  let found;
+  for(const map of legacyMaps(ctx)){
+    for(const exact of legacy){
+      if(typeof map[exact]==='boolean')return migrate(sec,ctx,map[exact]);
+    }
+    for(const [k,v] of Object.entries(map)){
+      if(typeof v!=='boolean')continue;
+      const base=k.replace(/:\d+$/,'');
+      if(names.has(base)||base===segments+':'+canonical(base.slice(base.indexOf(':')+1))&&base===key){
+        found=found===undefined?v:(found||v);
+      }
+    }
+  }
+  if(found!==undefined)return migrate(sec,ctx,found);
+  return sec.classList.contains('i59cprops'); // Magic Item Properties starts collapsed.
+}
+function migrate(sec,ctx,value){
+  const st=storeFor(ctx,true);
+  st[sec.dataset.cmbfold]=!!value;
+  migrated=true;
+  return !!value;
+}
+function contentOf(sec){
+  return child(sec,'.cmbfold-b')||child(sec,'details.sa-fold')||child(sec,'details.t62props');
+}
+function dragContent(sec){
+  const b=contentOf(sec)||sec;
+  return b;
+}
+function hide(e){if(e&&e.style.display!=='none')e.style.display='none';}
+
+function setup(sec,ctx,label,key){
+  const oldKey=sec.dataset.cmbfold||'';
+  let btn=child(sec,'.cmb66-h');
+  if(btn)return btn;
+
+  let body=child(sec,'.cmbfold-b');
+  let det=child(sec,'details.sa-fold');
+  if(!body&&det)body=det;
+  if(!body)body=document.createElement('div');
+  if(!body.matches('details.sa-fold'))body.classList.add('cmbfold-b');
+
+  const oldButtons=[...sec.querySelectorAll('.cmbfold-h')].filter(h=>h.closest('section,.card')===sec||h.closest('.cmb-sec')===sec);
+  btn=document.createElement('button');
+  btn.type='button';
+  btn.className='spfold-h cmbfold-h cmb66-h';
+  btn.innerHTML='<span class="spfold-t"></span><span class="spfold-r"><span class="spfold-cnt"></span><span class="spfold-chv" aria-hidden="true"></span></span>';
+  btn.querySelector('.spfold-t').textContent=label;
+  if(!body.id)body.id='cmb66-body-'+(++uid);
+  btn.setAttribute('aria-controls',body.id);
+
+  oldButtons.forEach(b=>b.remove());
+  const extras=[];
+  const takeHeader=wrapper=>{
+    // Move auxiliary controls into the expandable body so a collapsed card is header-only.
+    const aux=[];
+    [...wrapper.childNodes].forEach(n=>{
+      if(n.nodeType===3&&!n.textContent.trim())return;
+      aux.push(n);
+    });
+    wrapper.remove();
+    return aux;
+  };
+
+  // Remove the old direct heading, retaining it hidden because other modules locate categories by heading.
+  for(const n of [...sec.childNodes]){
+    if(n===body)continue;
+    if(n.nodeType===3){if(n.textContent.trim())body.appendChild(n);else n.remove();continue;}
+    if(n.nodeType!==1)continue;
+    const e=n;
+    if(e.matches('h2,h3,h4')){hide(e);body.insertBefore(e,body.firstChild);continue;}
+    if(e.matches('.c-sec-h,.tp-ds-h,.tp-turn-h,.i60header')||e.matches('.row')&&e.querySelector('h3,h4')){
+      extras.push(...takeHeader(e));continue;
+    }
+    body.appendChild(e);
+  }
+
+  // Original headings that were already wrapped are retained but hidden.
+  [...body.children].filter(e=>e.matches('h2,h3,h4')).forEach(hide);
+  if(extras.length){
+    const box=document.createElement('div');box.className='cmb66-extra';
+    extras.forEach(n=>{
+      if(n.nodeType===1){
+        if(n.matches('h2,h3,h4')){n.style.display='none';body.insertBefore(n,body.firstChild);return;}
+        if(sec.classList.contains('uneq-sec')&&n.matches('.mut')){n.style.display='none';}
+        if(sec.classList.contains('tp-turn')){return;}
+      }
+      if(sec.classList.contains('tp-turn'))return;
+      box.appendChild(n);
+    });
+    if(sec.classList.contains('tp-turn')){
+      // Keep the previous Turn controls as they were.
+      const turn=document.createElement('div');turn.className='tp-turn-h';turn.style.display='none';
+      extras.forEach(n=>turn.appendChild(n));body.insertBefore(turn,body.firstChild);
+    }else{
+      const visible=[...box.children].filter(e=>e.style.display!=='none');
+      if(visible.length){
+        if(body.matches('details'))body.insertBefore(box,body.querySelector(':scope > summary')?body.querySelector(':scope > summary').nextSibling:body.firstChild);
+        else body.insertBefore(box,body.firstChild);
+      }else body.appendChild(box),box.style.display='none';
+    }
+  }
+  if(!sec.classList.contains('tp-turn')){
+    // The original header may already have been left inside the body by an earlier decorator.
+  }
+  sec.insertBefore(btn,sec.firstChild);
+  if(body.parentNode!==sec)sec.appendChild(body);
+  sec.classList.add('card','cmb-sec','cmb66');
+
+  if(sec.tagName==='DETAILS'){
+    sec.open=true;
+  }
+  const pd=sec.querySelector('details.t62props');
+  if(pd){
+    bindProps(sec,pd);
+  }
+  if(det){det.open=true;hide(child(det,'summary'));}
+
+  sec.dataset.cmbfold=key;
+  btn.dataset.a=ctx.companion?'cmp49fold':'cmbfold';
+  btn.dataset.k=key;
+  if(ctx.companion)btn.dataset.id=ctx.companion.id;
+  const legacy=[];
+  if(oldKey&&oldKey!==key)legacy.push(oldKey);
+  contexts.set(sec,{ctx,legacy});
+  return btn;
+}
+function bindProps(sec,pd){
+  hide(child(pd,'summary'));
+  if(pd.dataset.cmb66)return;
+  pd.dataset.cmb66='1';
+  pd.addEventListener('toggle',()=>{
+    if(!sec.isConnected)return;
+    const m=contexts.get(sec);if(!m)return;
+    const folded=sec.classList.contains('cmb-folded');
+    if(pd.open===folded){
+      // Compatibility with code that opens the details element directly.
+      storeFor(m.ctx,true)[sec.dataset.cmbfold]=!pd.open;
+      apply(sec,!pd.open);
+      save();
+    }
+  });
+}
+function apply(sec,folded){
+  const btn=child(sec,'.cmb66-h');if(!btn)return;
+  if(sec.classList.contains('cmb-folded')!==folded)sec.classList.toggle('cmb-folded',folded);
+  if(btn.classList.contains('folded')!==folded)btn.classList.toggle('folded',folded);
+  if(btn.hidden)btn.hidden=false;
+  const exp=folded?'false':'true';
+  if(btn.getAttribute('aria-expanded')!==exp)btn.setAttribute('aria-expanded',exp);
+  const ch=btn.querySelector('.spfold-chv'),glyph=folded?'▸':'▾';
+  if(ch.textContent!==glyph)ch.textContent=glyph;
+  const body=contentOf(sec);
+  if(body){
+    if(folded){if(!body.hasAttribute('data-cmb66-hidden'))body.setAttribute('data-cmb66-hidden','1');}
+    else if(body.hasAttribute('data-cmb66-hidden'))body.removeAttribute('data-cmb66-hidden');
+  }
+  sec.querySelectorAll(':scope > .cmbfold-b > details.t62props, :scope > details.t62props').forEach(pd=>{
+    bindProps(sec,pd);
+    if(pd.open===folded)pd.open=!folded;
+  });
+}
+function uniqueTop(list){
+  return list.filter(e=>!list.some(o=>o!==e&&o.contains(e)));
+}
+function countOf(sec){
+  const b=contentOf(sec)||sec,label=txt(sec.querySelector(':scope > .cmb66-h .spfold-t'));
+  const k=canonical(label);
+  const q=s=>uniqueTop([...b.querySelectorAll(s)].filter(e=>!e.closest('.cmb66-extra')));
+  const out=(n,one,many)=>n+' '+(n===1?one:(many||one+'s'));
+  if(sec.classList.contains('tp-turn'))return out(q('.tp-pill,.tp-move').length,'tracker');
+  if(k==='needs-a-choice')return out(q('.ch-list > *').length,'choice');
+  if(k==='class-abilities-feats'){
+    const a=sec.querySelector('.a48lrow');const m=a&&txt(a).match(/(\d+)\s+abilit/i);
+    if(m)return out(+m[1],'ability','abilities');
+  }
+  if(sec.classList.contains('i59cprops')){
+    const n=q('.i59citem').length;
+    if(n)return out(n,'item');
+    const p=b.querySelector('.t62passive');
+    return out(p?txt(p).replace(/^Passive:\s*/,'').split(' · ').filter(Boolean).length:0,'item');
+  }
+  if(k==='armor-class')return out(q('.line2').length||(b.querySelector('.acbig')?1:0),'component');
+  if(/damage-resistances|damage-immunities|^vulnerabilities$|condition-immunities/.test(k))return out(q('.pills .pill').length,'entry','entries');
+  if(k==='other-defensive-traits')return out(q('p,li,.crow').length,'trait');
+  if(k==='speed'){
+    const p=[...b.querySelectorAll(':scope > p')].find(x=>/Walking only|fly|swim|climb|burrow/i.test(txt(x))&&txt(x).length<160);
+    const t=txt(p);
+    const extra=t&&!/Walking only/i.test(t)?t.split('·').filter(x=>x.trim()).length:0;
+    return out(1+extra,'speed');
+  }
+  if(k==='senses'){
+    const p=[...b.querySelectorAll(':scope > p')].find(x=>!x.matches('.hint'));
+    const t=txt(p);
+    return out(!t||/^No special senses/i.test(t)?0:t.split('·').filter(x=>x.trim()).length,'sense');
+  }
+  if(k==='death-saving-throws')return out(1,'tracker');
+  let rows=q('.crow,.sa,.i59prop,.wand-box,.pearl-bar,.pearl-box,.wand-item,[data-combat-attack],.atkrow,.cmpatk,.cmp46-row,.i59citem');
+  if(/weapon/.test(k))return out(rows.length,'weapon');
+  if(k==='attacks'||k==='ranged-attacks')return out(rows.length,'attack');
+  if(k==='reactions')return out(rows.length,'reaction');
+  if(k==='traits'||k==='special-traits')return out(rows.length,'trait');
+  if(/bonus-actions|standard-actions|class.*actions|magic-items-actions/.test(k))return out(rows.length,'action');
+  if(rows.length)return out(rows.length,'item');
+  rows=[...b.children].filter(e=>!e.matches('h2,h3,h4,summary,.cmb66-extra,.cmb66-sub')&&e.style.display!=='none'&&txt(e)&&!/^No\s/i.test(txt(e)));
+  return out(rows.length,'item');
+}
+
+function abilityName(e){
+  return txt(e).replace(/[ⓘ]/g,'').toLowerCase().replace(/[’']/g,"'").replace(/\s+/g,' ').trim();
+}
+function isEmptyMessage(e){
+  return e.matches&&e.matches('p')&&/^No\s+(Bonus Actions?|Reactions?|Bonus Action spells|Reaction spells|melee weapons|attacks)/i.test(txt(e));
+}
+function subLabel(s){
+  const d=document.createElement('div');d.className='cmb66-sub';d.textContent=s;return d;
+}
+function mergeSections(sections){
+  const seen=new Map(),result=[];
+  for(const sec of sections){
+    const key=canonical(labelOf(sec));
+    const first=seen.get(key);
+    if(!first){seen.set(key,sec);result.push(sec);continue;}
+    const a=contentOf(first),b=contentOf(sec);
+    if(!a){result.push(sec);continue;}
+    const dest=a.matches('details')?a:(child(a,'details.t62props')||a);
+    const src=b&&((child(b,'details.t62props'))||b)||sec;
+    const nodes=[...src.childNodes].filter(n=>{
+      if(n.nodeType===1&&n.matches('.cmb66-h,.cmbfold-h,h2,h3,h4,summary'))return false;
+      if(n.nodeType===3&&!n.textContent.trim())return false;
+      return true;
+    });
+    const meaningful=nodes.filter(n=>n.nodeType===1&&!isEmptyMessage(n)&&txt(n));
+    if(meaningful.length){
+      const existing=[...dest.children].filter(n=>!n.matches('h2,h3,h4,summary,.cmb66-extra')&&!isEmptyMessage(n)&&txt(n));
+      [...dest.children].filter(isEmptyMessage).forEach(n=>n.remove());
+      if(key==='bonus-actions'||key==='reactions'){
+        if(existing.length&&!child(dest,'.cmb66-sub'))dest.insertBefore(subLabel('Character'),existing[0]);
+        const itemOnly=meaningful.every(n=>n.matches('.i59sub,.wand-box,.i59prop,.pearl-bar'));
+        dest.appendChild(subLabel(itemOnly?'Weapons and Magic Items':'Additional '+(key==='reactions'?'Reactions':'Bonus Actions')));
+      }
+      nodes.forEach(n=>{if(!(n.nodeType===1&&isEmptyMessage(n)))dest.appendChild(n);});
+    }
+    const fm=contexts.get(first),sm=contexts.get(sec);
+    if(fm&&sm)fm.legacy.push(...sm.legacy);
+    sec.remove();
+  }
+  return result;
+}
+
+/* Remove repeated representations of the same ability or item power, keeping the richest controls. */
+function dedupe(sections){
+  const props=sections.find(s=>s.classList.contains('i59cprops'));
+  if(props){
+    const originals=[...props.querySelectorAll('.i59prop')].map(p=>{
+      const item=p.closest('.i59citem');
+      return {p,item:item?abilityName(item.querySelector('.i59cname')):'',title:abilityName(p.querySelector('.i59pmain b'))};
+    });
+    sections.forEach(sec=>{
+      if(sec===props)return;
+      sec.querySelectorAll('.i59sub .i59prop').forEach(copy=>{
+        const title=abilityName(copy.querySelector('.i59pmain b'));
+        const match=originals.find(o=>o.item&&o.title&&title===o.item+': '+o.title);
+        if(!match)return;
+        const k=canonical(labelOf(sec));
+        if(k!=='bonus-actions'&&k!=='reactions')return;
+        // Bonus Actions and Reactions hold the usable item powers once, with their full controls and picture.
+        const moved=match.p;
+        const sub=copy.parentElement;
+        const original=match.p.closest('.i59citem');
+        let card=[...sub.children].find(c=>c.matches('.i59citem.cmb66-item')&&c.querySelector('.i59cname')&&original.querySelector('.i59cname')&&c.querySelector('.i59cname').dataset.id===original.querySelector('.i59cname').dataset.id);
+        if(!card){
+          card=original.cloneNode(false);
+          card.classList.add('cmb66-item');
+          [...original.children].filter(e=>!e.matches('.i59prop')).forEach(e=>card.appendChild(e.cloneNode(true)));
+          card.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+          copy.before(card);
+        }
+        moved.dataset.cmb66moved='1';
+        card.appendChild(moved);
+        copy.remove();
+        if(sub&&!child(sub,'.cmb66-sub')){
+          const others=[... (contentOf(sec)||sec).querySelectorAll('.crow,.wand-box,.pearl-bar')];
+          if(others.length)sub.insertBefore(subLabel('Weapons and Magic Items'),sub.firstChild);
+        }
+      });
+    });
+    // Pearl of Power's usable action is already shown under Magic Items · Actions.
+    const actions=sections.find(s=>s.classList.contains('wand-sec'));
+    if(actions){
+      actions.querySelectorAll('[data-pearl-id]').forEach(pearl=>{
+        const id=pearl.getAttribute('data-pearl-id');
+        const item=[...props.querySelectorAll('.i59citem')].find(i=>{
+          const n=i.querySelector('.i59cname');return n&&String(n.dataset.id)===String(id);
+        });
+        if(item)item.querySelectorAll('.i59prop').forEach(p=>{
+          if(/^magic action: regain a spell slot/i.test(txt(p.querySelector('.i59pmain b'))))p.remove();
+        });
+      });
+    }
+    props.querySelectorAll('.i59citem').forEach(item=>{
+      if(!item.querySelector('.i59prop'))item.remove();
+    });
+    if(!props.querySelector('.i59citem')&&!props.querySelector('.t62passive')){
+      props.remove();
+    }
+  }
+  const live=sections.filter(s=>s.isConnected);
+  const abilities=new Map();
+  live.forEach(sec=>{
+    sec.querySelectorAll('.crow.feat,.cmp49-trait').forEach(row=>{
+      const n=row.querySelector('.cname');if(!n)return;
+      const key=abilityName(n);if(!key)return;
+      const prev=abilities.get(key);
+      if(!prev){abilities.set(key,row);return;}
+      if(prev===row)return;
+      const score=r=>r.querySelectorAll('button,[data-a],input,select').length*1000+r.textContent.length;
+      if(score(row)>score(prev)){
+        // Keep the richer representation in the first category where the ability appeared.
+        prev.replaceWith(row);abilities.set(key,row);
+      }else row.remove();
+    });
+  });
+  // The same individual attack row may be emitted twice; distinct inventory items remain separate.
+  const attacks=new Map();
+  live.forEach(sec=>{
+    sec.querySelectorAll('.crow.atk[data-i]').forEach(row=>{
+      const key=row.dataset.i+'|'+sec.dataset.cat60+'|'+abilityName(row.querySelector('.cname'));
+      if(attacks.has(key))row.remove();else attacks.set(key,row);
+    });
+  });
+  return live;
+}
+
+function processRoot(root,ctx){
+  if(window.V62prepareProps&&[...root.querySelectorAll('section.card.i59cprops')].some(s=>!s.dataset.t62)&&!window.__combatDragging61){
+    window.V62prepareProps();
+  }
+  let sections=collect(root);
+  if(ctx.companion){
+    const inner=root.querySelector(':scope > main.cmp49-main');
+    if(inner)sections.forEach(sec=>{if(sec.parentElement===root)inner.appendChild(sec);});
+  }
+  // Normalize each category independently so one unusual legacy card cannot stop the others.
+  const ready=[];
+  for(const sec of sections){
+    try{
+      const label=labelOf(sec),key=ctx.seg+':'+canonical(label);
+      if(!sec.classList.contains('cmb66'))setup(sec,ctx,label,key);
+      ready.push(sec);
+    }catch(e){console.error('combat66 section',e);}
+  }
+  ready.splice(0,ready.length,...mergeSections(ready));
+  const live=dedupe(ready);
+  live.forEach(sec=>{
+    try{
+      const body=contentOf(sec),btn=child(sec,'.cmb66-h');
+      if(!body||!btn)return;
+      // Later decorators may append content directly to a category.
+      for(const n of [...sec.children]){
+        if(n===body||n===btn)continue;
+        if(n.matches('.cmbfold-h')){n.remove();continue;}
+        if(n.matches('details.t62props')&&body.matches('.cmbfold-b')){body.appendChild(n);continue;}
+        body.appendChild(n);
+      }
+      if(body.matches('details.sa-fold')&&!body.open)body.open=true;
+      const k=canonical(labelOf(sec));
+      if(k==='bonus-actions'||k==='reactions'){
+        const count=body.querySelectorAll('.crow,.i59prop,.wand-box,.pearl-bar,.cmp46-row').length;
+        if(count)[...body.children].filter(isEmptyMessage).forEach(e=>e.remove());
+        else{
+          const meaningful=[...body.children].some(e=>!e.matches('h2,h3,h4,.cmb66-extra,summary')&&txt(e));
+          if(!meaningful){
+            const p=document.createElement('p');p.className='mut';
+            p.textContent=k==='reactions'?'No Reactions in Combat.':'No Bonus Actions in Combat.';
+            body.appendChild(p);
+          }
+        }
+      }
+      const c=btn.querySelector('.spfold-cnt'),value=countOf(sec);
+      if(c.textContent!==value)c.textContent=value;
+      apply(sec,stateOf(sec,ctx));
+    }catch(e){console.error('combat66 update',e);}
+  });
+}
+
+function run(){
+  if(busy||typeof S==='undefined'||!S||!S.ui)return;
+  if(window.__combatDragging61)return;
+  busy=true;
+  try{
+    const owner=ownerChar();if(!owner)return;
+    const main=document.getElementById('main');
+    if(main&&(S.ui.tab||'play')==='combat'){
+      processRoot(main,{owner,companion:null,seg:S.ui.cseg||'actions'});
+    }
+    const sheet=document.querySelector('.cmp49-sheet');
+    if(sheet&&typeof CMP46_TAB!=='undefined'&&CMP46_TAB==='combat'){
+      const c=cmpFind(sheet.dataset.cmpid,owner);
+      const root=sheet.querySelector('.cmp49-body')||sheet;
+      if(c)processRoot(root,{owner,companion:c,seg:CMP49_CSEG||'actions'});
+    }
+    if(migrated){migrated=false;save();}
+  }finally{busy=false;}
+}
+function schedule(){
+  if(queued)return;queued=true;
+  queueMicrotask(()=>{queued=false;try{run();}catch(e){console.error('combat66',e);}});
+}
+
+/* ---------- scroll anchoring for every fold in the app ---------- */
+const FOLD='details > summary,.spfold-h,[data-a="spfold"],[data-a="cmbfold"],[data-a="cmp49fold"],[data-a="ctfold52"],[data-a="a48fold"],[data-a="cxbio"],[data-a="cxexpand"],[data-a="r62toggle"],[data-a="r62riders"],[aria-expanded]:not(.seg *):not(header *)';
+let anchor=null,anchorTimer=null,pointer=null;
+
+function scrollers(el){
+  const out=[];
+  for(let e=el&&el.parentElement;e;e=e.parentElement){
+    const s=getComputedStyle(e);
+    if(/auto|scroll|overlay/.test(s.overflowY)&& (e.scrollHeight>e.clientHeight+1||e.id==='main'||e.matches('.sh-b,.cmp49-body,.cmp49-main')||e.querySelector(':scope > .fold66-space')))out.push(e);
+  }
+  const d=document.scrollingElement;
+  if(!out.length&&d)out.push(d);
+  return out;
+}
+function selectorFor(el){
+  const root=el.closest('.cmp49-sheet')?'#modal .cmp49-sheet ':el.closest('#modal')?'#modal ':'#main ';
+  const a=el.dataset&&el.dataset.a;
+  if(a){
+    let s=el.tagName.toLowerCase()+'[data-a="'+CSS.escape(a)+'"]';
+    for(const k of ['k','id','v'])if(el.dataset[k]!=null)s+='[data-'+k+'="'+CSS.escape(el.dataset[k])+'"]';
+    return root+s;
+  }
+  return '';
+}
+function foldTarget(e){
+  const t=e.target&&e.target.closest?e.target.closest(FOLD):null;
+  if(!t)return null;
+  if(t.closest('#rollcard,#dicetray,.seg,.tabs'))return null;
+  if(t.tagName==='SUMMARY'){
+    const inner=e.target.closest('button,a,input,select,textarea,[data-a]');
+    if(inner&&inner!==t&&t.contains(inner))return null;
+  }
+  return t;
+}
+function capture(el){
+  const sc=scrollers(el);
+  const marker=selectorFor(el);
+  const all=marker?[...document.querySelectorAll(marker)]:[];
+  return {el,top:el.getBoundingClientRect().top,sc:sc.map(e=>({e,top:e.scrollTop})),marker,index:Math.max(0,all.indexOf(el)),
+    tab:S.ui.tab,char:S.cur,cmpTab:typeof CMP46_TAB!=='undefined'?CMP46_TAB:'',time:performance.now(),
+    title:txt(el.querySelector('.spfold-t')||el),container:el.closest('#modal')?'modal':'main'};
+}
+function resolve(a){
+  if(a.el.isConnected)return a.el;
+  if(a.marker){
+    const all=[...document.querySelectorAll(a.marker)];
+    if(all[a.index])return a.el=all[a.index];
+    if(all.length===1)return a.el=all[0];
+  }
+  const root=document.querySelector(a.container==='modal'?'#modal':'#main');
+  if(root){
+    const found=[...root.querySelectorAll(FOLD)].find(e=>txt(e.querySelector('.spfold-t')||e)===a.title);
+    if(found)return a.el=found;
+  }
+  return null;
+}
+function spacerFor(sc){
+  let host=sc;
+  if(sc===document.scrollingElement)host=document.getElementById('main')||document.body;
+  let sp=child(host,'.fold66-space');
+  if(!sp){sp=document.createElement('div');sp.className='fold66-space';sp.setAttribute('aria-hidden','true');host.appendChild(sp);}
+  return sp;
+}
+function restore(a){
+  if(!a||anchor!==a)return;
+  if(S.ui.tab!==a.tab||S.cur!==a.char)return;
+  const el=resolve(a);if(!el)return;
+  for(const old of a.sc){
+    let sc=old.e;
+    if(!sc.isConnected){
+      const list=scrollers(el);
+      sc=list.find(e=>e.tagName===old.e.tagName&&(e.id===old.e.id))||list[0];
+      if(!sc)return;
+    }
+    const delta=el.getBoundingClientRect().top-a.top;
+    if(Math.abs(delta)>0.1){
+      const want=sc.scrollTop+delta;
+      const max=sc.scrollHeight-sc.clientHeight;
+      if(want>max+0.1){
+        const sp=spacerFor(sc),current=parseFloat(sp.style.height)||0;
+        sp.style.height=Math.ceil(current+want-max+1)+'px';
+      }
+      const prev=sc.style.scrollBehavior;
+      sc.style.scrollBehavior='auto';
+      sc.scrollTop=Math.max(0,want);
+      sc.style.scrollBehavior=prev;
+    }
+  }
+}
+function begin(a){
+  anchor=a;
+  clearTimeout(anchorTimer);
+  restore(a);
+  queueMicrotask(()=>restore(a));
+  requestAnimationFrame(()=>{restore(a);requestAnimationFrame(()=>restore(a));});
+  [0,40,120,250,450].forEach(ms=>setTimeout(()=>restore(a),ms));
+  anchorTimer=setTimeout(()=>{restore(a);if(anchor===a)anchor=null;},600);
+}
+function withAnchor(el,fn){
+  const a=el&&el.getBoundingClientRect?capture(el):null;
+  if(a)anchor=a;
+  let r;
+  try{r=fn();}finally{if(a)begin(a);}
+  return r;
+}
+
+/* During a fold, keep focus calls and programmatic scrolling from moving the page. */
+function activeAnchor(){
+  return anchor&&performance.now()-anchor.time<1200&&S.ui.tab===anchor.tab&&S.cur===anchor.char&&!window.__combatDragging61?anchor:null;
+}
+const nativeFocus=HTMLElement.prototype.focus;
+HTMLElement.prototype.focus=function(options){
+  if(activeAnchor())return nativeFocus.call(this,Object.assign({},options||{},{preventScroll:true}));
+  return arguments.length?nativeFocus.call(this,options):nativeFocus.call(this);
+};
+const nativeIntoView=Element.prototype.scrollIntoView;
+Element.prototype.scrollIntoView=function(){
+  if(activeAnchor())return;
+  return nativeIntoView.apply(this,arguments);
+};
+
+window.addEventListener('pointerdown',e=>{
+  const f=foldTarget(e);
+  // A new user gesture ends any previous correction cycle.
+  if(anchor)anchor=null;
+  pointer=f?{a:capture(f),x:e.clientX,y:e.clientY}:null;
+},true);
+window.addEventListener('pointermove',e=>{
+  if(pointer&&Math.abs(e.clientY-pointer.y)>10)pointer=null;
+},true);
+window.addEventListener('click',e=>{
+  const f=foldTarget(e);
+  if(!f){
+    if(e.target.closest&&e.target.closest('.tabs,[data-a="tab"],[data-a="cseg"],[data-a="cmp49cseg"],[data-a="cmp46tab"]')){
+      anchor=null;
+      document.querySelectorAll('.fold66-space').forEach(x=>x.remove());
+    }
+    return;
+  }
+  let a;
+  if(pointer&&pointer.a.el===f&&performance.now()-pointer.a.time<1000)a=pointer.a;
+  else a=capture(f);
+  pointer=null;
+  begin(a);
+},true);
+window.addEventListener('keydown',e=>{
+  if(e.key==='Tab'||e.key==='PageUp'||e.key==='PageDown'||e.key==='ArrowUp'||e.key==='ArrowDown'||e.key==='Home'||e.key==='End')anchor=null;
+},true);
+
+function trimSpacers(sc){
+  if(!sc||!sc.querySelector)return;
+  const sp=child(sc,'.fold66-space');if(!sp)return;
+  const h=parseFloat(sp.style.height)||0;
+  const spare=(sc.scrollHeight-sc.clientHeight)-sc.scrollTop;
+  if(spare>2){
+    const next=Math.max(0,Math.floor(h-spare));
+    if(next<=1)sp.remove();else sp.style.height=next+'px';
+  }
+}
+['wheel','touchstart'].forEach(type=>window.addEventListener(type,e=>{
+  if(type==='wheel'||(e.touches&&e.touches.length&&!foldTarget(e)))anchor=null;
+}, {passive:true,capture:true}));
+document.addEventListener('scroll',e=>{
+  const sc=e.target===document?document.scrollingElement:e.target;
+  if(activeAnchor())restore(anchor);
+  else trimSpacers(sc);
+},true);
+document.addEventListener('toggle',e=>{
+  const a=activeAnchor();
+  if(a&&e.target.tagName==='DETAILS'&&e.target.contains(a.el))restore(a);
+},true);
+
+function animate(sec,open){
+  if(!open||!sec)return;
+  const body=contentOf(sec)||sec;
+  const reduce=!!(S.ui&&S.ui.reduceMotion)||document.body.classList.contains('rm')||
+    (window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches&&!document.body.classList.contains('motion'));
+  if(reduce||!body.animate)return;
+  try{body.animate([{opacity:.65},{opacity:1}],{duration:140,easing:'ease-out'});}catch(e){}
+}
+
+function toggleCombat(el){
+  const sec=el&&el.closest?el.closest('.cmb66'):null;
+  const m=sec&&contexts.get(sec);
+  if(!sec||!m)return false;
+  withAnchor(el,()=>{
+    const folded=!sec.classList.contains('cmb-folded');
+    storeFor(m.ctx,true)[sec.dataset.cmbfold]=folded;
+    apply(sec,folded);
+    animate(sec,!folded);
+    save();
+  });
+  return true;
+}
+const oldCombat=ACT.cmbfold,oldCompanion=ACT.cmp49fold,oldSpell=ACT.spfold;
+ACT.cmbfold=function(el){if(!toggleCombat(el))return oldCombat.apply(this,arguments);};
+ACT.cmp49fold=function(el){if(!toggleCombat(el))return oldCompanion.apply(this,arguments);};
+ACT.spfold=function(el){
+  const sec=el&&el.closest?el.closest('section.spcard,section,.card'):null;
+  const k=el&&el.dataset?el.dataset.k:null;
+  const ch=cur();
+  if(!sec||k==null||!ch)return oldSpell.apply(this,arguments);
+  return withAnchor(el,()=>{
+    if(!S.ui)S.ui={};
+    const st=ensureMap(ensureMap(S.ui,'spFold'),ch.id);
+    const folded=!st[k];
+    st[k]=folded;
+    sec.classList.toggle('spcard-folded',folded);
+    el.classList.toggle('folded',folded);
+    el.setAttribute('aria-expanded',folded?'false':'true');
+    const chev=el.querySelector('.spfold-chv');if(chev)chev.textContent=folded?'▸':'▾';
+    save();
+  });
+};
+
+/* Preserve the tapped header for other folds that must refresh their contents. */
+Object.keys(ACT).forEach(name=>{
+  if(['cmbfold','cmp49fold','spfold'].includes(name))return;
+  if(!/fold|Fold|collaps|Collaps/.test(name)&&!['cxexpand','r62toggle','r62riders'].includes(name))return;
+  const old=ACT[name];if(typeof old!=='function')return;
+  ACT[name]=function(el){
+    const self=this,args=arguments;
+    if(!el||!el.getBoundingClientRect)return old.apply(self,args);
+    // Reuse the capture taken before the browser's default click behavior.
+    const a=anchor&&anchor.el===el?anchor:capture(el);
+    anchor=a;
+    try{return old.apply(self,args);}
+    finally{begin(a);}
+  };
+});
+
+const css="\n#main,.cmp49-body,.cmp49-main,#modal .sh-b{overflow-anchor:auto}\n.cmb66 > :not(.cmb66-h),.spcard > .spr2,.ct52body{overflow-anchor:none}\n.fold66-space{display:block!important;width:100%;margin:0!important;padding:0!important;border:0!important;flex:none!important;pointer-events:none!important;background:transparent!important}\n\nhtml body #main .cmb66,html body .cmp49-sheet .cmb66{\n display:block!important;box-sizing:border-box!important;width:100%!important;max-width:100%!important;\n padding:14px!important;margin:0 0 10px!important;min-height:0!important;height:auto!important;\n font:16px/1.4 var(--fu,Inter,-apple-system,system-ui,sans-serif)!important;color:var(--ink,var(--tx))!important;text-align:left;\n}\nhtml body #main .cmb66.cmb-folded,html body .cmp49-sheet .cmb66.cmb-folded{padding:14px 14px 10px!important}\nhtml body #main .cmb66.cmb-folded > :not(.cmb66-h),html body .cmp49-sheet .cmb66.cmb-folded > :not(.cmb66-h){display:none!important}\n\nhtml body #main .cmb66 > button.cmb66-h,html body .cmp49-sheet .cmb66 > button.cmb66-h{\n display:flex!important;visibility:visible!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;\n align-items:center!important;justify-content:space-between!important;gap:8px!important;\n height:38.4px!important;min-height:38.4px!important;max-height:38.4px!important;\n padding:6px 4px 10px!important;margin:-4px 0 4px!important;border:0!important;border-bottom:1px solid var(--line2)!important;\n border-radius:0!important;background:transparent!important;box-shadow:none!important;color:var(--ink)!important;\n text-align:left!important;cursor:pointer!important;font-family:var(--head,var(--font))!important;font-size:16px!important;font-weight:400!important;line-height:22.4px!important;\n letter-spacing:normal!important;transform:none!important;position:static!important;flex:none!important;\n}\nhtml body #main .cmb66 > button.cmb66-h.folded,html body .cmp49-sheet .cmb66 > button.cmb66-h.folded{\n border-bottom-color:transparent!important;padding-bottom:4px!important;margin-bottom:0!important;\n height:32.4px!important;min-height:32.4px!important;max-height:32.4px!important;\n}\nhtml body .cmb66 > .cmb66-h > .spfold-t{\n display:block!important;flex:1 1 auto!important;min-width:0!important;margin:0!important;padding:0!important;\n font-family:inherit!important;font-size:15px!important;font-weight:800!important;line-height:21px!important;letter-spacing:.02em!important;\n color:var(--gold,var(--ink))!important;text-align:left!important;text-transform:none!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;\n}\nhtml body .cmb66 > .cmb66-h > .spfold-r{display:inline-flex!important;align-items:center!important;gap:7px!important;flex:0 0 auto!important;margin:0!important;padding:0!important}\nhtml body .cmb66 > .cmb66-h .spfold-cnt{\n display:block!important;box-sizing:border-box!important;margin:0!important;padding:2px 8px!important;border-radius:999px!important;\n font-size:11px!important;font-weight:700!important;line-height:15.4px!important;font-family:var(--font)!important;\n background:var(--bg2)!important;color:var(--mut)!important;border:1px solid var(--line)!important;white-space:nowrap!important;letter-spacing:normal!important;text-align:left!important;\n}\nhtml body .cmb66 > .cmb66-h .spfold-chv{\n display:block!important;font-size:14px!important;font-weight:800!important;line-height:19.6px!important;color:var(--mut)!important;\n width:14px!important;min-width:14px!important;text-align:center!important;margin:0!important;padding:0!important;transform:none!important;\n}\nhtml body .cmb66 > details.sa-fold,html body .cmb66 details.t62props{margin:0!important}\nhtml body .cmb66 > details.sa-fold > summary,html body .cmb66 details.t62props > summary{display:none!important}\nhtml body .cmb66 > details.sa-fold > .list{padding:0!important;margin:0!important;border-top:0!important}\n.cmb66 .cmb66-extra{display:flex;align-items:center;justify-content:flex-start;gap:8px;flex-wrap:wrap;margin:8px 0}\n.cmb66 .cmb66-sub{font-size:12px;font-weight:700;color:var(--mut);text-align:left;margin:12px 0 4px}\nhtml body #main .cmb66.tp-turn,html body .cmp49-sheet .cmb66.tp-turn{\n border:1px solid transparent!important;border-radius:var(--r)!important;\n background:linear-gradient(180deg,color-mix(in srgb,var(--bg2) 92%,#fff 3%),var(--bg2)) padding-box,linear-gradient(150deg,color-mix(in srgb,var(--acc,#a78bfa) 55%,transparent),color-mix(in srgb,var(--line) 80%,transparent) 40%,color-mix(in srgb,var(--line) 60%,transparent) 70%,color-mix(in srgb,var(--gold,#fbbf24) 35%,transparent)) border-box!important;\n box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 1px 2px rgba(0,0,0,.35),0 10px 26px -14px rgba(0,0,0,.75)!important;\n}\n@media(prefers-reduced-motion:reduce){html body:not(.motion) .cmb66,html body:not(.motion) .cmb66 *{animation:none!important;transition:none!important}}\nbody.rm .cmb66,body.rm .cmb66 *{animation:none!important;transition:none!important}\n";
+const style=document.createElement('style');style.id='css66';style.textContent=css;document.head.appendChild(style);
+
+const oldRender=render;
+render=function(){const r=oldRender.apply(this,arguments);try{run();}catch(e){console.error('combat66',e);}return r;};
+const oldAfter=window.afterRender;
+window.afterRender=function(){const r=typeof oldAfter==='function'?oldAfter.apply(this,arguments):undefined;schedule();return r;};
+if(typeof cmpOpen==='function'){
+ const oldOpen=cmpOpen;
+ cmpOpen=function(){const r=oldOpen.apply(this,arguments);try{run();}catch(e){console.error('combat66 companion',e);}return r;};
+}
+const mo=new MutationObserver(muts=>{
+ if(busy)return;
+ const relevant=muts.some(m=>{
+   const t=m.target.nodeType===1?m.target:m.target.parentElement;
+   if(!t)return false;
+   if([...m.addedNodes,...m.removedNodes].length&&[...m.addedNodes,...m.removedNodes].every(n=>n.nodeType===1&&n.classList.contains('fold66-space')))return false;
+   return !!(t.closest&&t.closest('#main,#modal'));
+ });
+ if(relevant)schedule();
+});
+mo.observe(document.body,{childList:true,subtree:true});
+window.addEventListener('pointerup',()=>{if(window.__combatDragging61)setTimeout(schedule,0);},true);
+window.V66={run,collect};
+run();
 })();
 </script></body></html>
