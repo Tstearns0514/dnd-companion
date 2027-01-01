@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.70"><meta name="build-id" content="3d8bcd02dd">
+<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.71"><meta name="build-id" content="65ac521598">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -14843,6 +14843,7 @@ if(typeof spellRowHtml==='function'){ const _srf=spellRowHtml; spellRowHtml=func
     const folds = S.ui.cmbFold[ch.id] || {};
     const secs = [...main.children].filter(x => x.tagName === 'SECTION');
     secs.forEach((sec, idx) => {
+      if(sec.classList.contains('tp-turn')) return; // The turn tracker always stays visible.
       if(sec.dataset.cmbfold) return;
       const det = sec.querySelector(':scope > details.sa-fold');
       let head = sec.querySelector(':scope > h3') || sec.querySelector(':scope > .c-sec-h > h3') || sec.querySelector(':scope > .row > h3') || sec.querySelector(':scope > .tp-ds-h > b');
@@ -21141,6 +21142,7 @@ function cmp49Fold(sheet, c){
   c.cmbFold = c.cmbFold; // read-only; fold state kept in memory only
   const folds = CMP49_FOLDS[c.id] || {};
   [...body.children].filter(x => x.tagName === 'SECTION').forEach((sec, idx) => {
+    if(sec.classList.contains('tp-turn')) return; // The turn tracker always stays visible.
     if(sec.dataset.cmbfold) return;
     const det = sec.querySelector(':scope > details.sa-fold');
     let head = sec.querySelector(':scope > h3') || sec.querySelector(':scope > .c-sec-h > h3') || sec.querySelector(':scope > .row > h3');
@@ -27850,7 +27852,7 @@ function collect(root){
   const out=[];
   const visit=parent=>{
     for(const x of [...parent.children]){
-      if(x.matches('.seg,.fold66-space,.cc54bar,script,style,nav,header,.crow,.i59citem,.i59sub'))continue;
+      if(x.matches('.tp-turn,.seg,.fold66-space,.cc54bar,script,style,nav,header,.crow,.i59citem,.i59sub'))continue;
       if(x.matches('section,.card,[data-combat-category],[data-cat60]')||(x.tagName==='DETAILS'&&x.querySelector(':scope > summary'))){
         out.push(x);continue;
       }
@@ -28243,7 +28245,40 @@ function dedupe(sections){
   return live;
 }
 
+// Restore the original, always-visible turn tracker, including nodes decorated before this update.
+function restoreTurnTracker(root,ctx){
+  const container=ctx.companion?(root.querySelector(':scope > main.cmp49-main')||root):root;
+  for(const sec of [...root.querySelectorAll('section.tp-turn')]){
+    if(sec.matches('.cmb66,.cmb-sec,.cmb-folded')||sec.dataset.cmbfold||sec.querySelector('.cmbfold-h,.cmbfold-b')){
+      sec.querySelectorAll('.cmbfold-h').forEach(h=>h.remove());
+      sec.querySelectorAll('.cmbfold-b').forEach(body=>{body.replaceWith(...body.childNodes);});
+      sec.classList.remove('cmb66','cmb-sec','cmb-folded','card');
+      ['cmbfold','r68','r68idx','r68def'].forEach(k=>delete sec.dataset[k]);
+      sec.removeAttribute('draggable');
+      contexts.delete(sec);
+    }
+    const header=[...sec.children].find(e=>e.classList.contains('tp-turn-h'));
+    if(header){
+      if(header.style.display)header.style.removeProperty('display');
+      if(!header.getAttribute('style'))header.removeAttribute('style');
+      if(header.hidden)header.hidden=false;
+    }
+    if(sec.hidden)sec.hidden=false;
+    // Keep the tracker outside every collapsible category and at the top of Combat.
+    if(sec.parentElement!==container){
+      container.insertBefore(sec,container.firstElementChild);
+    }
+    if(container.firstElementChild!==sec){
+      const ds=sec.nextElementSibling&&sec.nextElementSibling.matches('.tp-ds')?sec.nextElementSibling:null;
+      container.insertBefore(sec,container.firstElementChild);
+      if(ds)sec.insertAdjacentElement('afterend',ds);
+    }
+    const next=sec.nextElementSibling;
+    if(next&&next.classList.contains('r68moves'))next.remove();
+  }
+}
 function processRoot(root,ctx){
+  restoreTurnTracker(root,ctx);
   if(window.V62prepareProps&&[...root.querySelectorAll('section.card.i59cprops')].some(s=>!s.dataset.t62)&&!window.__combatDragging61){
     window.V62prepareProps();
   }
@@ -28550,7 +28585,7 @@ Object.keys(ACT).forEach(name=>{
   };
 });
 
-const css="\n#main,.cmp49-body,.cmp49-main,#modal .sh-b{overflow-anchor:auto}\n.cmb66 > :not(.cmb66-h),.spcard > .spr2,.ct52body{overflow-anchor:none}\n.fold66-space{display:block!important;width:100%;margin:0!important;padding:0!important;border:0!important;flex:none!important;pointer-events:none!important;background:transparent!important}\n\nhtml body #main .cmb66,html body .cmp49-sheet .cmb66{\n display:block!important;box-sizing:border-box!important;width:100%!important;max-width:100%!important;\n padding:14px!important;margin:0 0 10px!important;min-height:0!important;height:auto!important;\n font:16px/1.4 var(--fu,Inter,-apple-system,system-ui,sans-serif)!important;color:var(--ink,var(--tx))!important;text-align:left;\n}\nhtml body #main .cmb66.cmb-folded,html body .cmp49-sheet .cmb66.cmb-folded{padding:14px 14px 10px!important}\nhtml body #main .cmb66.cmb-folded > :not(.cmb66-h),html body .cmp49-sheet .cmb66.cmb-folded > :not(.cmb66-h){display:none!important}\n\nhtml body #main .cmb66 > button.cmb66-h,html body .cmp49-sheet .cmb66 > button.cmb66-h{\n display:flex!important;visibility:visible!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;\n align-items:center!important;justify-content:space-between!important;gap:8px!important;\n height:38.4px!important;min-height:38.4px!important;max-height:38.4px!important;\n padding:6px 4px 10px!important;margin:-4px 0 4px!important;border:0!important;border-bottom:1px solid var(--line2)!important;\n border-radius:0!important;background:transparent!important;box-shadow:none!important;color:var(--ink)!important;\n text-align:left!important;cursor:pointer!important;font-family:var(--head,var(--font))!important;font-size:16px!important;font-weight:400!important;line-height:22.4px!important;\n letter-spacing:normal!important;transform:none!important;position:static!important;flex:none!important;\n}\nhtml body #main .cmb66 > button.cmb66-h.folded,html body .cmp49-sheet .cmb66 > button.cmb66-h.folded{\n border-bottom-color:transparent!important;padding-bottom:4px!important;margin-bottom:0!important;\n height:32.4px!important;min-height:32.4px!important;max-height:32.4px!important;\n}\nhtml body .cmb66 > .cmb66-h > .spfold-t{\n display:block!important;flex:1 1 auto!important;min-width:0!important;margin:0!important;padding:0!important;\n font-family:inherit!important;font-size:15px!important;font-weight:800!important;line-height:21px!important;letter-spacing:.02em!important;\n color:var(--gold,var(--ink))!important;text-align:left!important;text-transform:none!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;\n}\nhtml body .cmb66 > .cmb66-h > .spfold-r{display:inline-flex!important;align-items:center!important;gap:7px!important;flex:0 0 auto!important;margin:0!important;padding:0!important}\nhtml body .cmb66 > .cmb66-h .spfold-cnt{\n display:block!important;box-sizing:border-box!important;margin:0!important;padding:2px 8px!important;border-radius:999px!important;\n font-size:11px!important;font-weight:700!important;line-height:15.4px!important;font-family:var(--font)!important;\n background:var(--bg2)!important;color:var(--mut)!important;border:1px solid var(--line)!important;white-space:nowrap!important;letter-spacing:normal!important;text-align:left!important;\n}\nhtml body .cmb66 > .cmb66-h .spfold-chv{\n display:block!important;font-size:14px!important;font-weight:800!important;line-height:19.6px!important;color:var(--mut)!important;\n width:14px!important;min-width:14px!important;text-align:center!important;margin:0!important;padding:0!important;transform:none!important;\n}\nhtml body .cmb66 > details.sa-fold,html body .cmb66 details.t62props{margin:0!important}\nhtml body .cmb66 > details.sa-fold > summary,html body .cmb66 details.t62props > summary{display:none!important}\nhtml body .cmb66 > details.sa-fold > .list{padding:0!important;margin:0!important;border-top:0!important}\n.cmb66 .cmb66-extra{display:flex;align-items:center;justify-content:flex-start;gap:8px;flex-wrap:wrap;margin:8px 0}\n.cmb66 .cmb66-sub{font-size:12px;font-weight:700;color:var(--mut);text-align:left;margin:12px 0 4px}\nhtml body #main .cmb66.tp-turn,html body .cmp49-sheet .cmb66.tp-turn{\n border:1px solid transparent!important;border-radius:var(--r)!important;\n background:linear-gradient(180deg,color-mix(in srgb,var(--bg2) 92%,#fff 3%),var(--bg2)) padding-box,linear-gradient(150deg,color-mix(in srgb,var(--acc,#a78bfa) 55%,transparent),color-mix(in srgb,var(--line) 80%,transparent) 40%,color-mix(in srgb,var(--line) 60%,transparent) 70%,color-mix(in srgb,var(--gold,#fbbf24) 35%,transparent)) border-box!important;\n box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 1px 2px rgba(0,0,0,.35),0 10px 26px -14px rgba(0,0,0,.75)!important;\n}\n@media(prefers-reduced-motion:reduce){html body:not(.motion) .cmb66,html body:not(.motion) .cmb66 *{animation:none!important;transition:none!important}}\nbody.rm .cmb66,body.rm .cmb66 *{animation:none!important;transition:none!important}\n";
+const css="\n#main,.cmp49-body,.cmp49-main,#modal .sh-b{overflow-anchor:auto}\n.cmb66 > :not(.cmb66-h),.spcard > .spr2,.ct52body{overflow-anchor:none}\n.fold66-space{display:block!important;width:100%;margin:0!important;padding:0!important;border:0!important;flex:none!important;pointer-events:none!important;background:transparent!important}\n\nhtml body #main .cmb66,html body .cmp49-sheet .cmb66{\n display:block!important;box-sizing:border-box!important;width:100%!important;max-width:100%!important;\n padding:14px!important;margin:0 0 10px!important;min-height:0!important;height:auto!important;\n font:16px/1.4 var(--fu,Inter,-apple-system,system-ui,sans-serif)!important;color:var(--ink,var(--tx))!important;text-align:left;\n}\nhtml body #main .cmb66.cmb-folded,html body .cmp49-sheet .cmb66.cmb-folded{padding:14px 14px 10px!important}\nhtml body #main .cmb66.cmb-folded > :not(.cmb66-h),html body .cmp49-sheet .cmb66.cmb-folded > :not(.cmb66-h){display:none!important}\n\nhtml body #main .cmb66 > button.cmb66-h,html body .cmp49-sheet .cmb66 > button.cmb66-h{\n display:flex!important;visibility:visible!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;\n align-items:center!important;justify-content:space-between!important;gap:8px!important;\n height:38.4px!important;min-height:38.4px!important;max-height:38.4px!important;\n padding:6px 4px 10px!important;margin:-4px 0 4px!important;border:0!important;border-bottom:1px solid var(--line2)!important;\n border-radius:0!important;background:transparent!important;box-shadow:none!important;color:var(--ink)!important;\n text-align:left!important;cursor:pointer!important;font-family:var(--head,var(--font))!important;font-size:16px!important;font-weight:400!important;line-height:22.4px!important;\n letter-spacing:normal!important;transform:none!important;position:static!important;flex:none!important;\n}\nhtml body #main .cmb66 > button.cmb66-h.folded,html body .cmp49-sheet .cmb66 > button.cmb66-h.folded{\n border-bottom-color:transparent!important;padding-bottom:4px!important;margin-bottom:0!important;\n height:32.4px!important;min-height:32.4px!important;max-height:32.4px!important;\n}\nhtml body .cmb66 > .cmb66-h > .spfold-t{\n display:block!important;flex:1 1 auto!important;min-width:0!important;margin:0!important;padding:0!important;\n font-family:inherit!important;font-size:15px!important;font-weight:800!important;line-height:21px!important;letter-spacing:.02em!important;\n color:var(--gold,var(--ink))!important;text-align:left!important;text-transform:none!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;\n}\nhtml body .cmb66 > .cmb66-h > .spfold-r{display:inline-flex!important;align-items:center!important;gap:7px!important;flex:0 0 auto!important;margin:0!important;padding:0!important}\nhtml body .cmb66 > .cmb66-h .spfold-cnt{\n display:block!important;box-sizing:border-box!important;margin:0!important;padding:2px 8px!important;border-radius:999px!important;\n font-size:11px!important;font-weight:700!important;line-height:15.4px!important;font-family:var(--font)!important;\n background:var(--bg2)!important;color:var(--mut)!important;border:1px solid var(--line)!important;white-space:nowrap!important;letter-spacing:normal!important;text-align:left!important;\n}\nhtml body .cmb66 > .cmb66-h .spfold-chv{\n display:block!important;font-size:14px!important;font-weight:800!important;line-height:19.6px!important;color:var(--mut)!important;\n width:14px!important;min-width:14px!important;text-align:center!important;margin:0!important;padding:0!important;transform:none!important;\n}\nhtml body .cmb66 > details.sa-fold,html body .cmb66 details.t62props{margin:0!important}\nhtml body .cmb66 > details.sa-fold > summary,html body .cmb66 details.t62props > summary{display:none!important}\nhtml body .cmb66 > details.sa-fold > .list{padding:0!important;margin:0!important;border-top:0!important}\n.cmb66 .cmb66-extra{display:flex;align-items:center;justify-content:flex-start;gap:8px;flex-wrap:wrap;margin:8px 0}\n.cmb66 .cmb66-sub{font-size:12px;font-weight:700;color:var(--mut);text-align:left;margin:12px 0 4px}\nhtml body #main section.tp-turn,html body .cmp49-sheet section.tp-turn{\n border:1px solid transparent!important;border-radius:var(--r)!important;\n background:linear-gradient(180deg,color-mix(in srgb,var(--bg2) 92%,#fff 3%),var(--bg2)) padding-box,linear-gradient(150deg,color-mix(in srgb,var(--acc,#a78bfa) 55%,transparent),color-mix(in srgb,var(--line) 80%,transparent) 40%,color-mix(in srgb,var(--line) 60%,transparent) 70%,color-mix(in srgb,var(--gold,#fbbf24) 35%,transparent)) border-box!important;\n box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 1px 2px rgba(0,0,0,.35),0 10px 26px -14px rgba(0,0,0,.75)!important;\n}\nhtml body #main section.tp-turn > .tp-turn-h,html body .cmp49-sheet section.tp-turn > .tp-turn-h{display:flex!important;visibility:visible!important}\n@media(max-width:359px){\nhtml body #main section.tp-turn > .tp-turn-h > .mut,html body .cmp49-sheet section.tp-turn > .tp-turn-h > .mut{display:none}\nhtml body #main section.tp-turn > .tp-turn-h > b,html body .cmp49-sheet section.tp-turn > .tp-turn-h > b{flex:1}\nhtml body #main section.tp-turn > .tp-move,html body .cmp49-sheet section.tp-turn > .tp-move{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}\nhtml body #main section.tp-turn .tp-move > .tp-move-l,html body .cmp49-sheet section.tp-turn .tp-move > .tp-move-l{grid-column:1 / -1}\nhtml body #main section.tp-turn .tp-move > button,html body .cmp49-sheet section.tp-turn .tp-move > button{grid-column:auto;min-width:0;padding-left:4px;padding-right:4px}\nhtml body #main section.tp-turn .tp-move > .tp-mvval,html body .cmp49-sheet section.tp-turn .tp-move > .tp-mvval{grid-column:2;grid-row:2}\nhtml body #main section.tp-turn .tp-move > button[data-v='5'],html body .cmp49-sheet section.tp-turn .tp-move > button[data-v='5']{grid-column:1;grid-row:2}\nhtml body #main section.tp-turn .tp-move > button[data-v='-5'],html body .cmp49-sheet section.tp-turn .tp-move > button[data-v='-5']{grid-column:3;grid-row:2}\n}\n@media(prefers-reduced-motion:reduce){html body:not(.motion) .cmb66,html body:not(.motion) .cmb66 *{animation:none!important;transition:none!important}}\nbody.rm .cmb66,body.rm .cmb66 *{animation:none!important;transition:none!important}\n";
 const style=document.createElement('style');style.id='css66';style.textContent=css;document.head.appendChild(style);
 
 const oldRender=render;
@@ -28628,7 +28663,7 @@ function savedOrder(v){
 }
 
 function isCat(v,e){
-  if(v.kind==='combat')return e.classList.contains('cmb66')&&!!e.dataset.cmbfold&&!!e.querySelector(':scope > .cmb66-h');
+  if(v.kind==='combat')return !e.classList.contains('tp-turn')&&e.classList.contains('cmb66')&&!!e.dataset.cmbfold&&!!e.querySelector(':scope > .cmb66-h');
   return e.matches('section.spcard')&&!!e.querySelector(':scope > .spfold-h[data-a="spfold"]');
 }
 function keyOf(v,e){
