@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.66"><meta name="build-id" content="d81e51b682">
+<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.67"><meta name="build-id" content="d2e36a92ac">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -3754,7 +3754,7 @@ const CUSTOM_DEFAULT=()=>({subclasses:{},backgrounds:{},species:{},feats:{},spel
 let S=null; // global state
 function allSpells(){ return DATA.spells.concat((S&&S.custom.spells)||[]); }
 function spellByName(n){ n=lc(n); return allSpells().find(s=>lc(s.n)===n); }
-function getClass(id){ return DATA.classes[id]; }
+function getClass(id){ return DATA.classes[id]||DATA.classes[lc(id)]; }
 function getSub(id){ if(!id) return null;
   if(typeof id==='object') id=id.id||id.name||'';
   if(!id) return null;
@@ -3941,6 +3941,7 @@ function allDefenses(ch){
 /* v21.18: magic bonus & custom weapon/armor/shield resolution (never double-counts bonus + name) */
 function parsePlusBonus(name){
   const s=String(name||'').trim(); if(!s) return 0;
+  if(/^\s*\+\d\s*(?:ac\b|armor\s+class\b)/i.test(s)) return 0;
   let m=/^\s*\+(\d)(?:\b|\s)/.exec(s)||/(?:,|\s)\+(\d)\s*(?:\([^)]*\))?\s*$/.exec(s);
   if(!m) return 0;
   const v=+m[1]; return v>=1&&v<=5?v:0;
@@ -3951,7 +3952,7 @@ function itemMagicBonus(it){
   const nb=parsePlusBonus(it.name); if(nb) return nb;
   /* v21.38: items whose magic definition carries a flat +N (e.g. Dragon’s Wrath Weapon tiers, Dragonlance)
      pick it up from their database id even if they were saved before the bonus was wired (bonus stored as 0). */
-  try{ if(typeof magicDef==='function'){ const d=magicDef(it); if(d&&d.fx&&+d.fx.bonus>0&&(it.kind==='weapon'||it.kind==='armor'||it.kind==='shield')) return +d.fx.bonus; } }catch(e){}
+  try{ if(typeof magicDef==='function'){ const d=magicDef(it); if(d&&d.fx&&+d.fx.bonus>0&&(it.kind==='weapon'||it.kind==='armor'||it.kind==='shield'||isShieldItem(it))) return +d.fx.bonus; } }catch(e){}
   return 0;
 }
 function stripBonusName(n){
@@ -3980,11 +3981,50 @@ function weaponDefFor(it){
   if(w&&it.customStats&&it.customStats.extraDmg) return Object.assign({},w,{extraDmg:it.customStats.extraDmg});
   return w||null;
 }
+function isShieldItem(it){
+  if(!it||typeof it!=='object'||it.kind==='weapon') return false;
+  if(it.kind==='shield'||it.category==='shield') return true;
+  try{
+    if(typeof magicDef==='function'){
+      const d=magicDef(it);
+      if(d){
+        if(/^(Ring|Wondrous Item|Potion|Scroll|Wand|Rod|Staff)$/i.test(String(d.c||''))) return false;
+        if(d.c==='Shield'||(d.b&&d.b.k==='shield')||/^shield$/i.test(String(d.ap||'').trim())) return true;
+      }
+    }
+  }catch(e){}
+  const ref=String(it.ref||'').trim();
+  if(ref){
+    const rd=armorByName(ref);
+    if(rd&&rd.ty==='S') return true;
+    if(/\b(shield|buckler|targe)\b/i.test(ref)&&!/\b(scroll|potion|elixir|brooch|ring|amulet|cloak|bracers?|guardian|bash|wand|rod|staff)\b/i.test(ref)) return true;
+  }
+  const nm=String(it.name||'').trim();
+  if(nm&&!/\b(scroll|potion|elixir|brooch|ring|amulet|cloak|bracers?|guardian|bash|wand|rod|staff|tome|book|charm|oil|dust|gem|stone|orb|crystal|lantern|lamp|torch|cape|mantle|belt|boots|gloves|gauntlets|helm|helmet|hat|cap|circlet|crown)\b/i.test(nm)){
+    if(/\b(shield|buckler|targe)\b/i.test(nm)) return true;
+  }
+  return false;
+}
+function customNotesAcBonus(it){
+  if(!it||typeof it!=='object'||!it.custom||isShieldItem(it)) return 0;
+  if(it.statMods&&+it.statMods.ac) return 0;
+  const notes=String(it.notes||'');
+  const m=/(?:^|[\s,(;])\+([1-5])\s*(?:bonus\s+to\s+)?(?:ac\b|armor\s+class\b)/i.exec(notes);
+  return m?+m[1]:0;
+}
 function armorDefFor(it){
   if(!it||it.kind==='weapon') return null;
-  if(it.kind==='shield'&&it.customStats){
+  if(isShieldItem(it)){
     const cs=it.customStats;
-    return {n:it.name,ty:'S',b:cs.baseAC!=null&&cs.baseAC!==''?+cs.baseAC:2,dex:false,mx:null,s:0,st:false,custom:true};
+    if(cs&&cs.baseAC!=null&&cs.baseAC!==''){
+      const rawB=+cs.baseAC;
+      const b=it.kind==='shield'?(rawB>0?rawB:2):(rawB>=1&&rawB<=5?rawB:2);
+      return {n:it.name||'Shield',ty:'S',b,dex:false,mx:null,s:0,st:false,custom:true};
+    }
+    const d=armorByName(it.ref||it.name)||armorByName(stripBonusName(it.name));
+    if(d&&d.ty==='S') return typeof magicArmorDef==='function'?magicArmorDef(it,d):d;
+    const fb={n:it.name||'Shield',ty:'S',b:2,dex:false,mx:null,s:0,st:false};
+    return typeof magicArmorDef==='function'?magicArmorDef(it,fb):fb;
   }
   if(it.kind==='armor'&&it.customStats&&it.customStats.baseAC!=null&&it.customStats.baseAC!==''){
     const cs=it.customStats; const ty=cs.armorType||'L';
@@ -4004,8 +4044,8 @@ function customItemStatBonus(ch,key,excludeItem){
   return sum;
 }
 /* equipped gear -> AC */
-function equippedArmor(ch){ const e=(ch.inventory||[]).filter(i=>i&&i.eq&&i.kind==='armor'); return e.length?{item:e[0],def:armorDefFor(e[0])}:null; }
-function equippedShield(ch){ const e=(ch.inventory||[]).find(i=>i&&i.eq&&i.kind==='shield'); return e||null; }
+function equippedArmor(ch){ const e=(ch.inventory||[]).filter(i=>i&&i.eq&&!isShieldItem(i)&&(i.kind==='armor'||(!i.kind&&armorDefFor(i)&&armorDefFor(i).ty!=='S'))); return e.length?{item:e[0],def:armorDefFor(e[0])}:null; }
+function equippedShield(ch){ const e=(ch.inventory||[]).find(i=>i&&i.eq&&isShieldItem(i)); return e||null; }
 function acInfo(ch){
   const lines=[];const dex=abMod(ch,'dex');
   const A=equippedArmor(ch),SH=equippedShield(ch); let total;
@@ -4021,7 +4061,7 @@ function acInfo(ch){
       if(typeof magicBaseAC==='function'){ const mb=magicBaseAC(ch); if(mb) opts.push([mb.n+' (base '+mb.base+' + DEX)',mb.base+dex,[[mb.n+' base',mb.base],['DEX modifier',dex]]]); }
       opts.sort((a,b)=>b[1]-a[1]); lines.push(...opts[0][2]); total=opts[0][1];
     }
-    if(SH){ const sd=armorDefFor(SH)||{b:2}; const sb=itemMagicBonus(SH); if(profArmor(ch).has('shield')){ lines.push([SH.name+(sb?' (+'+sd.b+' base, +'+sb+' magic)':''),sd.b+sb]); total+=sd.b+sb; } else lines.push([SH.name+' (no shield training — no bonus)',0]); }
+    if(SH){ const sd=armorDefFor(SH)||{b:2}; const baseB=+sd.b||2; const sb=itemMagicBonus(SH); const shNm=String(SH.customName||SH.name||'Shield').trim(); const shLabel=(!sb&&/\bshield\b/i.test(shNm))?shNm:'Shield'; if(profArmor(ch).has('shield')){ lines.push([shLabel,baseB]); total+=baseB; if(sb){ lines.push([shNm+' magic bonus',sb]); total+=sb; } } else lines.push([shNm+' (no shield training — no bonus)',0]); }
     if(A&&hasFeat(ch,'Defense')){ lines.push(['Defense style',1]); total+=1; }
     if(ch.ac&&+ch.ac.bonus){ lines.push(['Custom bonus',+ch.ac.bonus]); total+=+ch.ac.bonus; }
     if(typeof magicAcBonus==='function') magicAcBonus(ch,A,SH).forEach(l=>{ lines.push(l); total+=l[1]; });
@@ -4356,8 +4396,8 @@ function makeItem(name,qty,w,opts){
   return Object.assign(it,o);
 }
 function autoEquip(ch){ // equip best armor, shield, first weapons
-  const arm=ch.inventory.filter(i=>i.kind==='armor'); if(arm.length&&!ch.inventory.some(i=>i.eq&&i.kind==='armor')){ const prof=profArmor(ch); const ok=arm.filter(a=>{const d=armorByName(a.ref);return d&&prof.has({L:'light',M:'medium',H:'heavy'}[d.ty]);}); if(ok.length){ ok.sort((a,b)=>armorByName(b.ref).b-armorByName(a.ref).b); ok[0].eq=true; } }
-  const sh=ch.inventory.find(i=>i.kind==='shield'); if(sh&&profArmor(ch).has('shield')&&!ch.inventory.some(i=>i.eq&&i.kind==='shield')) sh.eq=true;
+  const arm=ch.inventory.filter(i=>i.kind==='armor'&&!(typeof isShieldItem==='function'&&isShieldItem(i))); if(arm.length&&!ch.inventory.some(i=>i.eq&&i.kind==='armor'&&!(typeof isShieldItem==='function'&&isShieldItem(i)))){ const prof=profArmor(ch); const ok=arm.filter(a=>{const d=armorByName(a.ref);return d&&prof.has({L:'light',M:'medium',H:'heavy'}[d.ty]);}); if(ok.length){ ok.sort((a,b)=>armorByName(b.ref).b-armorByName(a.ref).b); ok[0].eq=true; } }
+  const sh=ch.inventory.find(i=>i.kind==='shield'||(typeof isShieldItem==='function'&&isShieldItem(i))); if(sh&&profArmor(ch).has('shield')&&!ch.inventory.some(i=>i.eq&&(i.kind==='shield'||(typeof isShieldItem==='function'&&isShieldItem(i))))) sh.eq=true;
   const wp=ch.inventory.filter(i=>i.kind==='weapon'&&!/Arrow|Bolt/.test(i.name)); const eqW=ch.inventory.filter(i=>i.eq&&i.kind==='weapon').length;
   if(eqW===0){ const sorted=wp.slice().sort((a,b)=>{const A=weaponByName(a.ref)||{d:'1d1'},B=weaponByName(b.ref)||{d:'1d1'};return (+B.d.split('d')[1]*+B.d.split('d')[0])-(+A.d.split('d')[1]*+A.d.split('d')[0]);}); sorted.slice(0,2).forEach(w=>w.eq=true); }
 }
@@ -5798,7 +5838,7 @@ const NAME_SLOT=[[/\b(helm|helmet|hat|cap|circlet|crown|headband|hood|coif|goggl
 function wdef(it){ return it&&it.kind==='weapon'?(typeof weaponDefFor==='function'?weaponDefFor(it):weaponByName(it.ref||it.name)):null; }
 function isTwoH(it){ const w=wdef(it); return !!(w&&Array.isArray(w.p)&&w.p.includes('Two-Handed')); }
 function isVers(it){ const w=wdef(it); return !!(w&&Array.isArray(w.p)&&w.p.includes('Versatile')); }
-function itemSlotKind(it){ if(!it) return null; if(it.kind==='armor') return 'body'; if(it.kind==='shield') return 'off'; if(it.kind==='weapon') return 'hand'; if(typeof magicSlotKind==='function'){ const mk=magicSlotKind(it); if(mk!==undefined) return mk; } const n=lc(it.name||''); for(const [re,s] of NAME_SLOT) if(re.test(n)) return s; return null; }
+function itemSlotKind(it){ if(!it) return null; if(typeof isShieldItem==='function'&&isShieldItem(it)) return 'off'; if(it.kind==='armor') return 'body'; if(it.kind==='shield') return 'off'; if(it.kind==='weapon') return 'hand'; if(typeof magicSlotKind==='function'){ const mk=magicSlotKind(it); if(mk!==undefined) return mk; } const n=lc(it.name||''); for(const [re,s] of NAME_SLOT) if(re.test(n)) return s; return null; }
 function slotFits(it,slot){ const k=itemSlotKind(it); if(!k) return false; if(k==='hand'||k==='held') return slot==='main'||slot==='off'; if(k==='ring') return slot==='ring1'||slot==='ring2'; if(k==='off') return slot==='off'; return k===slot; }
 function slotOf(ch,slot){ return (ch.inventory||[]).find(i=>i.eq&&i.slot===slot)||null; }
 function mainTwoHanded(ch){ const m=slotOf(ch,'main'); return !!(m&&(isTwoH(m)||(isVers(m)&&m.two&&!slotOf(ch,'off')))); }
@@ -5808,7 +5848,7 @@ function findItemByKey(ch,id){ if(!ch||!Array.isArray(ch.inventory)||id==null) r
 function sanitizeInventory(ch){ if(!ch) return; if(!Array.isArray(ch.inventory)) ch.inventory=[]; ch.inventory=ch.inventory.map(i=>typeof i==='string'&&i.trim()?makeItem(i.trim(),1):i).filter(i=>i&&typeof i==='object'); }
 function migrateSlots(ch){ if(!ch||!Array.isArray(ch.inventory)) return; sanitizeInventory(ch); if(ch._slotsV===1) return; const taken={};
   ch.inventory.forEach(i=>{ if(i.eq&&i.slot) taken[i.slot]=1; });
-  const order=ch.inventory.filter(i=>i.eq&&!i.slot).sort((a,b)=>({armor:0,shield:1,weapon:2}[a.kind]??3)-({armor:0,shield:1,weapon:2}[b.kind]??3));
+  const ordK=x=>(typeof isShieldItem==='function'&&isShieldItem(x))?1:({armor:0,shield:1,weapon:2}[x.kind]??3); const order=ch.inventory.filter(i=>i.eq&&!i.slot).sort((a,b)=>ordK(a)-ordK(b));
   order.forEach(i=>{ const k=itemSlotKind(i); let s=null;
     if(k==='body'||k==='off'||['head','neck','cloak','hands','waist','feet','back'].includes(k)) s=taken[k]?null:k;
     else if(k==='ring') s=!taken.ring1?'ring1':!taken.ring2?'ring2':null;
@@ -5819,7 +5859,7 @@ function defaultSlot(ch,it){ const k=itemSlotKind(it); if(!k) return it.kind==='
   if(k==='hand'||k==='held'){ if(isTwoH(it)) return 'main'; if(!slotOf(ch,'main')) return 'main'; if(!slotOf(ch,'off')&&!mainTwoHanded(ch)) return 'off'; return it.kind==='weapon'?'ready':'main'; }
   if(k==='ring') return !slotOf(ch,'ring1')?'ring1':!slotOf(ch,'ring2')?'ring2':'ring1'; return k; }
 /* equip event: slot-aware, two-handed weapons fill both hands, undoable through the event system */
-APPLY.equip=(ev,ch)=>{ migrateSlots(ch); const it=(ev.id&&ch.inventory.find(i=>i.id===ev.id))||findInv(ch,ev.item); if(!it) return {ok:false,msg:"You don't have "+(ev.item||'that')};
+APPLY.equip=(ev,ch)=>{ migrateSlots(ch); const it=(ev.id!=null&&ev.id!==''&&findItemByKey(ch,ev.id))||findInv(ch,ev.item); if(!it) return {ok:false,msg:"You don't have "+(ev.item||'that')};
   if(ev.on===false){ it.eq=false; delete it.slot; return {ok:true,msg:'Unequipped '+it.name}; }
   let slot=ev.slot||defaultSlot(ch,it); if(slot&&!['ready','worn'].includes(slot)&&!slotFits(it,slot)) return {ok:false,msg:it.name+" can't go in the "+(SLOTS[slot]||slot)+' slot'};
   if(it.qty>1&&slot&&slot!=='ready'){ /* equip one from a stack */ const one=Object.assign({},clone(it),{id:uid(),qty:1}); it.qty-=1; ch.inventory.push(one); return APPLY.equip(Object.assign({},ev,{id:one.id,item:null}),ch); }
@@ -5827,11 +5867,12 @@ APPLY.equip=(ev,ch)=>{ migrateSlots(ch); const it=(ev.id&&ch.inventory.find(i=>i
   if(slot==='main'){ free('main'); if(isTwoH(it)) free('off'); }
   else if(slot==='off'){ free('off'); const m=slotOf(ch,'main'); if(m&&m!==it&&isTwoH(m)){ m.eq=false; delete m.slot; off.push(m.name); } if(m&&isVers(m)) m.two=false; }
   else if(slot&&slot!=='ready'&&slot!=='worn') free(slot);
-  if(it.kind==='armor') ch.inventory.forEach(o=>{ if(o!==it&&o.eq&&o.kind==='armor'){ o.eq=false; delete o.slot; off.push(o.name); } });
-  if(it.kind==='shield') ch.inventory.forEach(o=>{ if(o!==it&&o.eq&&o.kind==='shield'){ o.eq=false; delete o.slot; off.push(o.name); } });
+  const itIsSh=typeof isShieldItem==='function'&&isShieldItem(it);
+  if(it.kind==='armor'&&!itIsSh) ch.inventory.forEach(o=>{ if(o!==it&&o.eq&&o.kind==='armor'&&!(typeof isShieldItem==='function'&&isShieldItem(o))){ o.eq=false; delete o.slot; off.push(o.name); } });
+  if(itIsSh||it.kind==='shield') ch.inventory.forEach(o=>{ if(o!==it&&o.eq&&(o.kind==='shield'||(typeof isShieldItem==='function'&&isShieldItem(o)))){ o.eq=false; delete o.slot; off.push(o.name); } });
   it.eq=true; it.slot=slot||'worn'; if(isTwoH(it)) it.two=true;
   return {ok:true,msg:'Equipped '+it.name+(slot&&SLOTS[slot]?' ('+SLOTS[slot]+')':'')+(off.length?' — took off '+off.join(', '):'')}; };
-ACT.ieq=(el)=>{ const ch=cur(); const i=ch.inventory.find(x=>x.id===el.dataset.id); if(!i) return; fire({type:'equip',id:i.id,item:i.name,on:!i.eq},{src:'manual'}); };
+ACT.ieq=(el)=>{ const ch=cur(); const i=findItemByKey(ch,el.dataset.id); if(!i) return; fire({type:'equip',id:itemIdKey(ch,i),item:i.name,on:!i.eq},{src:'manual'}); };
 /* ---------- paper-doll figure ---------- */
 const SKIN={tiefling:'#c25b6e',dragonborn:'#5f87c9',orc:'#8ea676',goliath:'#a9a6a1',aasimar:'#f3d7bb',elf:'#efc9a4',dwarf:'#d9a57f',gnome:'#f0c29b',halfling:'#e7b48c',human:'#d9a982'};
 function dollAnchors(ch){ const sp=ch.species&&ch.species.id; const small=ch.size==='Small'; const T=small?(x,y)=>[16+x*.8,64+y*.8]:sp==='dwarf'?(x,y)=>[-9.6+x*1.12,38.4+y*.88]:sp==='goliath'?(x,y)=>[-6.4+x*1.08,y]:(x,y)=>[x,y];
@@ -5961,7 +6002,7 @@ function tabGear(ch){ if(!ch) return ''; sanitizeInventory(ch); if(!ch.coins||ty
 const SLOT_ORDER=['head','neck','cloak','body','main','off','hands','waist','feet','ring1','ring2','back','worn','ready'];
 function slotLabel(ch,i){ const sl=i&&i.slot!=null?String(i.slot):''; if(sl==='ready') return 'Stowed'; if(sl==='worn'||!sl) return 'Worn'; if(sl==='main'&&isTwoH(i)) return 'Both hands'; return SLOTS[sl]||cap(sl); }
 function equippedList(ch){ migrateSlots(ch); return (ch.inventory||[]).filter(i=>i.eq).sort((a,b)=>SLOT_ORDER.indexOf(a.slot||'worn')-SLOT_ORDER.indexOf(b.slot||'worn')); }
-function isEqable(i){ if(typeof magicConsumable==='function'&&magicConsumable(i)) return false; return !!itemSlotKind(i)||['weapon','armor','shield','magic'].includes(i.kind); }
+function isEqable(i){ if(typeof magicConsumable==='function'&&magicConsumable(i)) return false; return !!itemSlotKind(i)||(typeof isShieldItem==='function'&&isShieldItem(i))||(typeof customNotesAcBonus==='function'&&customNotesAcBonus(i)>0)||['weapon','armor','shield','magic'].includes(i.kind); }
 function isConsumable(i){ if(typeof magicConsumable==='function'&&magicConsumable(i)) return true; return /potion|elixir|philter|ration|antitoxin|potion|holy water|flask of|vial of|acid|alchemist|oil\b|poison|food|scroll/i.test(i.name||''); }
 function gearRow(ch,i,mode){ if(!i) return ''; const wd=i.kind==='weapon'?(typeof weaponDefFor==='function'?weaponDefFor(i):weaponByName(i.ref||i.name)):null; const ad=(i.kind==='armor'||i.kind==='shield')?(typeof armorDefFor==='function'?armorDefFor(i):armorByName(i.ref||i.name)):null;
   const mb=typeof itemMagicBonus==='function'?itemMagicBonus(i):(+i.bonus||0);
@@ -5981,20 +6022,20 @@ function slotChoices(ch,it){ const k=itemSlotKind(it); if(!k) return it.kind==='
   if(k==='hand'||k==='held'){ if(isTwoH(it)) return ['main']; return ['main','off']; }
   if(k==='ring') return ['ring1','ring2']; if(k==='off') return ['off']; return [k]; }
 function slotTaken(ch,slot,it){ const o=slotOf(ch,slot); if(o&&o!==it) return o; if(slot==='off'&&mainTwoHanded(ch)&&slotOf(ch,'main')!==it) return slotOf(ch,'main'); return null; }
-function equipToast(id){ const ch=cur(); let it=ch.inventory.find(x=>x.id===id); if(it&&!it.eq){ const alt=ch.inventory.find(x=>x.eq&&x.name===it.name&&S.ui.newItem&&S.ui.newItem.id===x.id)||ch.inventory.filter(x=>x.eq&&x.name===it.name).pop(); if(alt) it=alt; } if(!it||!it.eq) return; const sl=slotLabel(ch,it); toast(`Equipped ${it.name} → ${/^(Stowed|Worn|Both hands)$/.test(sl)?sl:sl+' slot'}`,2200); }
-function equipTo(it,slot){ const r=fire({type:'equip',id:it.id,item:it.name,on:true,slot:slot||undefined},{src:'manual'}); if(r&&r.ok){ S.ui.newItem={id:it.id,ts:now()}; save(); if(!isModal()) render(); equipToast(it.id); } return r; }
-ACT.itemeq=(el)=>{ const ch=cur(); migrateSlots(ch); const it=ch.inventory.find(x=>x.id===el.dataset.id); if(!it) return; const ch_=slotChoices(ch,it);
+function equipToast(id){ const ch=cur(); let it=findItemByKey(ch,id); if(it&&!it.eq){ const alt=ch.inventory.find(x=>x.eq&&x.name===it.name&&S.ui.newItem&&S.ui.newItem.id===x.id)||ch.inventory.filter(x=>x.eq&&x.name===it.name).pop(); if(alt) it=alt; } if(!it||!it.eq) return; const sl=slotLabel(ch,it); toast(`Equipped ${it.name} → ${/^(Stowed|Worn|Both hands)$/.test(sl)?sl:sl+' slot'}`,2200); }
+function equipTo(it,slot){ const ch=cur(); const ik=itemIdKey(ch,it); const r=fire({type:'equip',id:ik,item:it.name,on:true,slot:slot||undefined},{src:'manual'}); if(r&&r.ok){ S.ui.newItem={id:it.id||ik,ts:now()}; save(); if(!isModal()) render(); equipToast(ik); } return r; }
+ACT.itemeq=(el)=>{ const ch=cur(); migrateSlots(ch); const it=findItemByKey(ch,el.dataset.id); if(!it) return; const ik=esc(itemIdKey(ch,it)); const ch_=slotChoices(ch,it);
   if(!ch_.length||ch_[0]==='worn') return equipTo(it,ch_.length?'worn':null);
   if(it.qty>1&&ch_.some(s=>slotTaken(ch,s,it))){ // stack: ask which of the qty to equip / whether to replace
-   modal('Equip '+esc(it.name),`<p class="mut sm">You have ${it.qty}. Equip one — if the slot is taken, the item already there goes back to Inventory.</p><div class="slotlist">${ch_.map(s=>{ const o=slotTaken(ch,s,it); return `<button class="slotopt" data-a="itemeqto" data-id="${it.id}" data-v="${s}">${itemIcon({name:slotGhost(s)})}<span><b>${SLOTS[s]}${s==='ring1'?' 1':s==='ring2'?' 2':''}</b><small class="mut">${o?'Replaces '+esc(o.name)+(s==='off'&&isTwoH(o)?' (two-handed, both hands)':''):'Empty'}</small></span>${ic('arrowr')}</button>`; }).join('')}</div>`,{kind:'eqpick'}); return; }
+   modal('Equip '+esc(it.name),`<p class="mut sm">You have ${it.qty}. Equip one — if the slot is taken, the item already there goes back to Inventory.</p><div class="slotlist">${ch_.map(s=>{ const o=slotTaken(ch,s,it); return `<button class="slotopt" data-a="itemeqto" data-id="${ik}" data-v="${s}">${itemIcon({name:slotGhost(s)})}<span><b>${SLOTS[s]}${s==='ring1'?' 1':s==='ring2'?' 2':''}</b><small class="mut">${o?'Replaces '+esc(o.name)+(s==='off'&&isTwoH(o)?' (two-handed, both hands)':''):'Empty'}</small></span>${ic('arrowr')}</button>`; }).join('')}</div>`,{kind:'eqpick'}); return; }
   const free=ch_.filter(s=>!slotTaken(ch,s,it));
   if(ch_.length===1||free.length) return equipTo(it,free.length?free[0]:ch_[0]);
   // every possible slot is taken -> ask which one to replace
-  modal('Equip '+esc(it.name),`<p class="mut sm">Choose where to put it. The item already there goes back to Inventory.</p><div class="slotlist">${ch_.map(s=>{ const o=slotTaken(ch,s,it); return `<button class="slotopt" data-a="itemeqto" data-id="${it.id}" data-v="${s}">${itemIcon({name:slotGhost(s).replace(/^doll/,'')})}<span><b>${SLOTS[s]}${s==='ring1'?' 1':s==='ring2'?' 2':''}</b><small class="mut">${o?'Replaces '+esc(o.name)+(s==='off'&&isTwoH(o)?' (two-handed, both hands)':''):'Empty'}</small></span>${ic('arrowr')}</button>`; }).join('')}</div>`,{kind:'eqpick'}); };
-ACT.itemeqto=(el)=>{ closeModal(); const it=cur().inventory.find(x=>x.id===el.dataset.id); if(it) equipTo(it,el.dataset.v); };
-ACT.itemuneq=(el)=>{ const it=cur().inventory.find(x=>x.id===el.dataset.id); if(it) fire({type:'equip',id:it.id,item:it.name,on:false},{src:'manual'}); };
-ACT.itemuse=(el)=>{ const it=cur().inventory.find(x=>x.id===el.dataset.id); if(it) fire({type:'remove_item',item:it.name,qty:1,reason:'used'},{src:'manual'}); };
-ACT.itemdrop=(el)=>{ const it=cur().inventory.find(x=>x.id===el.dataset.id); if(it) fire({type:'remove_item',item:it.name,qty:1,reason:'dropped'},{src:'manual'}); };
+  modal('Equip '+esc(it.name),`<p class="mut sm">Choose where to put it. The item already there goes back to Inventory.</p><div class="slotlist">${ch_.map(s=>{ const o=slotTaken(ch,s,it); return `<button class="slotopt" data-a="itemeqto" data-id="${ik}" data-v="${s}">${itemIcon({name:slotGhost(s).replace(/^doll/,'')})}<span><b>${SLOTS[s]}${s==='ring1'?' 1':s==='ring2'?' 2':''}</b><small class="mut">${o?'Replaces '+esc(o.name)+(s==='off'&&isTwoH(o)?' (two-handed, both hands)':''):'Empty'}</small></span>${ic('arrowr')}</button>`; }).join('')}</div>`,{kind:'eqpick'}); };
+ACT.itemeqto=(el)=>{ closeModal(); const ch=cur(); const it=findItemByKey(ch,el.dataset.id); if(it) equipTo(it,el.dataset.v); };
+ACT.itemuneq=(el)=>{ const ch=cur(); const it=findItemByKey(ch,el.dataset.id); if(it) fire({type:'equip',id:itemIdKey(ch,it),item:it.name,on:false},{src:'manual'}); };
+ACT.itemuse=(el)=>{ const ch=cur(); const it=findItemByKey(ch,el.dataset.id); if(it) fire({type:'remove_item',item:it.name,qty:1,reason:'used'},{src:'manual'}); };
+ACT.itemdrop=(el)=>{ const ch=cur(); const it=findItemByKey(ch,el.dataset.id); if(it) fire({type:'remove_item',item:it.name,qty:1,reason:'dropped'},{src:'manual'}); };
 
 /* ---------- SRD 5.2 item stats: rows, figure callouts, item detail screen ---------- */
 const WPROP_INFO={
@@ -6060,7 +6101,7 @@ function magicInfo(it){ const d=typeof magicDef==='function'?magicDef(it):null; 
 function baseName(n){ return typeof stripBonusName==='function'?stripBonusName(n):String(n||'').replace(/\s*,?\s*\+\d\s*$/,'').replace(/^\s*\+\d\s+/,'').replace(/^(an?|the)\s+/i,'').trim(); }
 function wpnDefOf(it){ if(!it||it.kind==='armor'||it.kind==='shield') return null; if(typeof weaponDefFor==='function') return weaponDefFor(it); const w=weaponByName(it.ref||it.name); if(w) return w; if(it.kind==='weapon'||it.kind==='magic'||/\+\d/.test(it.name||'')) return weaponByName(baseName(it.name))||null; return null; }
 function armDefOf(it){ if(!it||it.kind==='weapon') return null; if(typeof armorDefFor==='function') return armorDefFor(it); const d=armorByName(it.ref||it.name)||armorByName(baseName(it.name))||null; return d&&typeof magicArmorDef==='function'?magicArmorDef(it,d):d; }
-function itemType(it){ if(wpnDefOf(it)) return 'weapon'; const a=armDefOf(it); if(a) return a.ty==='S'?'shield':'armor';
+function itemType(it){ if(typeof isShieldItem==='function'&&isShieldItem(it)) return 'shield'; if(wpnDefOf(it)) return 'weapon'; const a=armDefOf(it); if(a) return a.ty==='S'?'shield':'armor';
   const g=GEAR_INFO[it.ref]||GEAR_INFO[it.name]||GEAR_INFO[baseName(it.name)]; if(magicInfo(it)||it.kind==='magic'||(g&&g.magic)) return 'magic'; return 'gear'; }
 function dmgAbbr(t){ return {Slashing:'S',Piercing:'P',Bludgeoning:'B'}[t]||t; }
 function fmtCost(c){ if(c==null||c==='') return '—'; c=+c; if(c>=1) return (Math.round(c*100)/100)+' GP'; if(c>=0.1) return Math.round(c*10)+' SP'; return Math.round(c*100)+' CP'; }
@@ -6105,6 +6146,8 @@ function itemStatChips(ch,it){ if(!it) return ''; const t=itemType(it); const ch
     else if(g) chips.push(`<span class="sc">${esc(g.short)}</span>`);
     else if(it.notes) chips.push(`<span class="sc">${esc(it.notes)}</span>`);
   }
+  const _cnAc=typeof customNotesAcBonus==='function'?customNotesAcBonus(it):0;
+  if(_cnAc) chips.push(`<span class="sc key">${sgn(_cnAc)} Armor Class</span>`);
   if(it.statMods){
     if(+it.statMods.ac) chips.push(`<span class="sc key">${sgn(+it.statMods.ac)} Armor Class</span>`);
     if(+it.statMods.atk) chips.push(`<span class="sc">${sgn(+it.statMods.atk)} Attack</span>`);
@@ -6245,7 +6288,13 @@ function magicAcBonus(ch,A,SH){ const out=[];
       if(i.attReq&&!i.att) out.push([i.name+' (needs attunement)',0]);
       else out.push([i.name,+i.statMods.ac]);
     }
-    const d=magicDef(i); if(!d||!d.fx||(!d.fx.ac&&!d.fx.acNoArmor)) return; if(d.a&&!i.att){ out.push([i.name+' (needs attunement)',0]); return; }
+    const d=magicDef(i);
+    if(!d||!d.fx||(!d.fx.ac&&!d.fx.acNoArmor)){
+      const cnAc=typeof customNotesAcBonus==='function'?customNotesAcBonus(i):0;
+      if(cnAc){ if(i.attReq&&!i.att) out.push([i.name+' (needs attunement)',0]); else out.push([i.name,cnAc]); }
+      return;
+    }
+    if(d.a&&!i.att){ out.push([i.name+' (needs attunement)',0]); return; }
     if(d.fx.ac) out.push([i.name,d.fx.ac]);
     if(d.fx.acNoArmor){ if(A||SH) out.push([i.name+' (no effect with armor/shield)',0]); else out.push([i.name,d.fx.acNoArmor]); } });
   return out; }
@@ -6309,7 +6358,7 @@ ACT.iatt=(el)=>magicAttune(el.dataset.id);
 ACT.datt=(el)=>magicAttune(el.dataset.id);
 function attBtn(i){ return ''; }
 /* ---------- slot kind / equip / consume ---------- */
-function magicSlotKind(it){ const d=magicDef(it); if(!d) return undefined; if(d.c==='Weapon') return 'hand'; if(d.c==='Armor') return d.b&&d.b.k==='shield'?'off':'body'; if(d.c==='Staff'||d.c==='Wand'||d.c==='Rod') return 'held'; if(d.fx&&d.fx.consume||d.c==='Potion'||d.c==='Scroll') return null; return d.sl||null; }
+function magicSlotKind(it){ const d=magicDef(it); if(!d) return undefined; if(d.c==='Weapon') return 'hand'; if(d.c==='Armor') return (d.b&&d.b.k==='shield')||/^shield$/i.test(String(d.ap||'').trim())?'off':'body'; if(d.c==='Staff'||d.c==='Wand'||d.c==='Rod') return 'held'; if(d.fx&&d.fx.consume||d.c==='Potion'||d.c==='Scroll') return null; return d.sl||null; }
 function magicConsumable(it){ const d=magicDef(it); return !!(d&&((d.fx&&d.fx.consume)||d.c==='Potion'||d.c==='Scroll')); }
 APPLY.magic_use=(ev,ch)=>{ const it=ch.inventory.find(i=>i.id===ev.id); if(!it) return {ok:false,msg:'Item not found'}; const d=magicDef(it); const fx=d&&d.fx||{}; let msg='Used '+it.name;
   if(fx.heal){ const r=rollExpr(fx.heal.replace(/\s/g,'')); const n=r?Math.max(0,r.total):0; const got=healChar(ch,n); msg='Drank '+it.name+': rolled '+fx.heal+' = '+n+', regained '+got+' HP'; }
@@ -6323,9 +6372,9 @@ function magicName(d,o,base){ o=o||{}; let n=d.n;
   if(d.pl&&base&&d.c!=='Wand') n='+'+d.pl+' '+(d.b&&d.b.k==='shield'?'Shield':base);
   else if(d.b&&d.b.n.length>1&&base) n=d.n+' ('+base+')';
   const fx=d.fx||{}; if(fx.pick==='dmg'&&o.opt) n+=' ('+o.opt+')'; if(fx.pick==='dragon'&&o.opt) n+=' ('+o.opt+')'; if(fx.pick==='spell'&&o.opt) n+=' — '+o.opt; return n; }
-function magicBuild(d,o){ o=o||{}; const base=magicBase(d,o); const k=d.b&&d.b.k; const kind=d.c==='Weapon'&&k==='weapon'?'weapon':d.c==='Armor'?(k==='shield'?'shield':'armor'):'magic';
-  const bd=base&&(k==='weapon'?weaponByName(base):(k==='armor'||k==='shield')?armorByName(base):null); let w=d.w!=null?d.w:0; if(bd) w=bd.w; if(k==='ammo'){ const g=DATA.gear.find(x=>x.n===base); w=g?Math.round(g.w/20*100)/100:0.05; }
-  const it={id:uid(),name:magicName(d,o,base),qty:1,w,eq:false,att:false,kind,ref:bd?bd.n:'',bonus:(d.fx&&d.fx.bonus)||0,notes:'',mag:d.id}; if(o.opt) it.opt=o.opt; const c=chInit(d); if(c) it.ch=c; return it; }
+function magicBuild(d,o){ o=o||{}; const base=magicBase(d,o); const k=d.b&&d.b.k; const isSh=k==='shield'||d.c==='Shield'||(d.c==='Armor'&&/^shield$/i.test(String(d.ap||'').trim())); const kind=d.c==='Weapon'&&k==='weapon'?'weapon':d.c==='Armor'?(isSh?'shield':'armor'):(d.c==='Shield'?'shield':'magic');
+  const bd=base&&(k==='weapon'?weaponByName(base):(k==='armor'||k==='shield')?armorByName(base):null); let w=d.w!=null?d.w:(isSh?6:0); if(bd) w=bd.w; if(k==='ammo'){ const g=DATA.gear.find(x=>x.n===base); w=g?Math.round(g.w/20*100)/100:0.05; }
+  const it={id:uid(),name:magicName(d,o,base),qty:1,w,eq:false,att:false,kind,ref:bd?bd.n:(isSh?'Shield':''),bonus:(d.fx&&d.fx.bonus)||0,notes:'',mag:d.id}; if(o.opt) it.opt=o.opt; const c=chInit(d); if(c) it.ch=c; return it; }
 function magicStackable(d){ return !!(d.fx&&d.fx.consume)||(d.b&&d.b.k==='ammo'); }
 function magicAddItem(ev,ch,camp){ const d=MAGIC_BY_ID[ev.mag]; if(!d) return null; const qty=Math.max(1,Math.floor(+ev.qty||1)); const proto=magicBuild(d,{base:ev.base,opt:ev.opt}); const w=ev.weight!=null?+ev.weight:proto.w;
   const addW=w*qty; const curW=totalWeight(ch),max=carryCap(ch);
@@ -10977,11 +11026,11 @@ function adaptExternalChar(raw){
   // Auto-equip armor, shield, and weapons from armor_configuration & attacks
   const acfg=lc(raw.armor_configuration||'');
   if(acfg&&!/^no armor\b/.test(acfg)){
-    const armors=ch.inventory.filter(i=>i.kind==='armor');
+    const armors=ch.inventory.filter(i=>i.kind==='armor'&&!(typeof isShieldItem==='function'&&isShieldItem(i)));
     const matchedArmor=armors.find(a=>acfg.includes(lc(a.ref||a.name))||acfg.includes(lc(a.name).replace(/\s+armor$/,'')));
     if(matchedArmor) matchedArmor.eq=true;
     if(/\bshield\b/.test(acfg)){
-      const sh=ch.inventory.find(i=>i.kind==='shield');
+      const sh=ch.inventory.find(i=>i.kind==='shield'||(typeof isShieldItem==='function'&&isShieldItem(i)));
       if(sh) sh.eq=true;
     }
   }
@@ -27049,7 +27098,7 @@ function decorate64(){
       head.appendChild(icon); head.appendChild(heading);
       heading.appendChild(name); heading.appendChild(meta);
       const rarity=safe64(()=>typeof rarityOf==='function'?rarityOf(it):'','');
-      const kind=({weapon:'Weapon',armor:'Armor',shield:'Shield',tool:'Tool',magic:'Magic item',gear:'Gear'})[it.kind]||'Magic item';
+      const kind=(typeof isShieldItem==='function'&&isShieldItem(it))?'Shield':(({weapon:'Weapon',armor:'Armor',shield:'Shield',tool:'Tool',magic:'Magic item',gear:'Gear'})[it.kind]||'Magic item');
       const bits=[];
       if(rarity){
         const r=document.createElement('span');
