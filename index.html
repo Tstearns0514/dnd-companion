@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.68"><meta name="build-id" content="3a56822cec">
+<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.69"><meta name="build-id" content="832539e51d">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -3636,6 +3636,37 @@ body.rm .chb-art .chb-video { display: none; }
 @media (max-width: 380px) {
   #app .chb-wrap.chb-a > header.top { padding-left: 8px; padding-right: 8px; }
 }
+
+/* ===== Proficiencies & Languages chips ===== */
+#app .card.prof-card > .prof-row,#modal .card.prof-card > .prof-row{display:grid;grid-template-columns:76px minmax(0,1fr);align-items:start;column-gap:10px;margin:0;padding:10px 0;border:0;line-height:1.35;text-align:left}
+#app .card.prof-card > .prof-row + .prof-row,#modal .card.prof-card > .prof-row + .prof-row{border-top:1px solid var(--line2,var(--line))}
+#app .card.prof-card > h3 + .prof-row,#modal .card.prof-card > h3 + .prof-row{padding-top:2px}
+#app .card.prof-card > .prof-row:last-child,#modal .card.prof-card > .prof-row:last-child{padding-bottom:0}
+#app .card.prof-card > .prof-row[hidden],#modal .card.prof-card > .prof-row[hidden]{display:none}
+#app .card.prof-card .prof-label,#modal .card.prof-card .prof-label{display:flex;align-items:center;min-height:36px;font-size:12px;font-weight:600;line-height:1.3;letter-spacing:.02em;color:var(--mut)}
+#app .card.prof-card .prof-colon,#modal .card.prof-card .prof-colon{display:none}
+#app .card.prof-card .prof-items,#modal .card.prof-card .prof-items{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
+#app .card.prof-card .prof-chip,#modal .card.prof-card .prof-chip{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:0 1 auto;width:auto;max-width:100%;min-width:0;min-height:36px;height:auto;margin:0;padding:6px 11px;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--cardc,var(--bg2,#081c2e)) 88%,var(--tx,#eef9ff));color:var(--tx);font-family:inherit;font-size:13px;font-weight:500;line-height:1.3;letter-spacing:0;text-align:center;text-decoration:none;white-space:normal;box-shadow:inset 0 1px 0 rgba(255,255,255,.06);cursor:default;-webkit-appearance:none;appearance:none}
+#app .card.prof-card .prof-chip > span,#modal .card.prof-card .prof-chip > span{min-width:0;max-width:100%;overflow-wrap:anywhere}
+#app .card.prof-card .prof-chip.prof-tap,#modal .card.prof-card .prof-chip.prof-tap{border-color:color-mix(in srgb,var(--gold2) 38%,var(--line));color:var(--tx);cursor:pointer}
+#app .card.prof-card .prof-chip.prof-tap::after,#modal .card.prof-card .prof-chip.prof-tap::after{content:"i";display:inline-flex;align-items:center;justify-content:center;flex:none;width:14px;height:14px;border:1px solid currentColor;border-radius:50%;color:var(--gold2);font:600 9px/1 Georgia,serif;opacity:.8}
+#app .card.prof-card .prof-chip.prof-tap:active,#modal .card.prof-card .prof-chip.prof-tap:active{background:var(--sel,var(--card2));border-color:var(--gold2)}
+#app .card.prof-card .prof-chip:focus-visible,#modal .card.prof-card .prof-chip:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+#app .card.prof-card .prof-none,#modal .card.prof-card .prof-none{display:inline-flex;align-items:center;min-height:36px;font-size:13px;color:var(--mut)}
+@media(hover:hover){
+#app .card.prof-card .prof-chip.prof-tap:hover,#modal .card.prof-card .prof-chip.prof-tap:hover{border-color:var(--gold2)}
+}
+@media(max-width:359px){
+#app .card.prof-card > .prof-row,#modal .card.prof-card > .prof-row{grid-template-columns:minmax(0,1fr);row-gap:6px}
+#app .card.prof-card .prof-label,#modal .card.prof-card .prof-label{min-height:0}
+}
+
+#app .card.prof-card > .prof-row,#modal .card.prof-card > .prof-row{grid-template-columns:minmax(0,1fr);row-gap:6px;padding:10px 0}
+#app .card.prof-card > h3 + .prof-row,#modal .card.prof-card > h3 + .prof-row{padding-top:2px}
+#app .card.prof-card > .prof-row:last-child,#modal .card.prof-card > .prof-row:last-child{padding-bottom:0}
+#app .card.prof-card .prof-label,#modal .card.prof-card .prof-label{min-height:0;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+#app .card.prof-card .prof-none,#modal .card.prof-card .prof-none{min-height:20px}
+#app .card.prof-card > h3:first-child,#modal .card.prof-card > h3:first-child{letter-spacing:.005em}
 </style></head>
 <body><div id="app"></div><div id="modal"></div><div id="rollcard"></div><div id="toast"></div>
 <script type="text/plain" id="pdfjs-main">/**
@@ -4856,10 +4887,42 @@ function tabSkills(ch){
   h+=`<section class="card"><h3>Saving throws</h3><div class="grid2">${AB.map(k=>`<button class="line" data-a="rollcheck" data-t="save" data-k="${k}"><span class="pmark" data-m="${pmk(hasProfSave(ch,k)?1:0)}"></span><span>${ABN[k]}</span><b>${sgn(saveBonus(ch,k))}</b></button>`).join('')}</div></section>`;
   h+=`<section class="card"><h3>Skills</h3><div class="list">${SKILLS.map(s=>`<button class="line" data-a="rollcheck" data-t="skill" data-k="${s[0]}"><span class="pmark" data-m="${pmk(skillMult(ch,s[0]))}"></span><span>${s[0]} <small>${s[1].toUpperCase()}</small>${s[0]==='Stealth'&&typeof stealthDisadv==='function'&&stealthDisadv(ch)?' <em class="sdis">Disadv. (armor)</em>':''}</span><b>${sgn(skillBonus(ch,s))}</b></button>`).join('')}</div><p class="mut sm">● proficient · ◆ expertise · ◐ half (Jack of All Trades). Tap to roll.</p></section>`;
   h+=`<section class="card"><h3>Senses</h3><div class="stats three"><div class="stat"><b>${se.pp}</b><span>Passive Perception</span></div><div class="stat"><b>${se.pi}</b><span>Passive Insight</span></div><div class="stat"><b>${se.pinv}</b><span>Passive Investigation</span></div></div><p>${se.list.length?se.list.map(esc).join(' · '):'<span class="mut">No special senses</span>'}</p></section>`;
-  h+=`<section class="card"><h3>Proficiencies & languages</h3><p><b>Armor:</b> ${[...profArmor(ch)].map(cap).join(', ')||'None'}</p><p><b>Weapons:</b> ${esc(weaponProfText(ch))}</p><p><b>Tools:</b> ${esc(ch.tools.join(', ')||'None')}</p><p><b>Languages:</b> ${esc(ch.languages.join(', ')||'None')}</p></section>`;
+  h+=`<section class="card prof-card"><h3>Proficiencies & languages</h3>${profCardHTML(ch)}</section>`;
   h+=`<button class="btn" data-a="rollinit">Roll initiative (${sgn(initBonus(ch))}${ch.initAdv?' · Adv':''})</button>`;
   return h;
 }
+/* Proficiencies & Languages: uniform chips; armor and languages retain their existing info sheets. */
+function profList(items){
+ return (Array.isArray(items)?items:items?[items]:[]).filter(x=>x!=null&&String(x).trim()!=='');
+}
+function profRowHTML(label,items,kind){
+ const list=profList(items);
+ const chips=list.map(x=>{
+   if(kind==='armor') return `<button type="button" class="prof-chip prof-tap" data-a="pvx" data-kind="info" data-v="armor:${esc(x)}"><span>${esc(cap(String(x)))}</span></button>`;
+   if(kind==='lang') return `<button type="button" class="prof-chip prof-tap" data-a="pvx" data-kind="lang" data-v="${esc(x)}"><span>${esc(x)}</span></button>`;
+   if(kind==='companion') return `<span class="prof-chip prof-tap"><span>${esc(x)}</span></span>`;
+   return `<span class="prof-chip"><span>${esc(x)}</span></span>`;
+ }).join('');
+ return `<b class="prof-label">${esc(label)}<span class="prof-colon">:</span></b><span class="prof-items">${chips||'<span class="prof-none mut">None</span>'}</span>`;
+}
+function profWeaponItems(ch){
+ const text=String(weaponProfText(ch)||'');
+ if(!text||text==='None')return [];
+ const out=[];let part='',depth=0;
+ for(let i=0;i<text.length;i++){
+   const c=text[i];
+   if(c==='(')depth++;else if(c===')'&&depth>0)depth--;
+   if(c===','&&depth===0){out.push(part.trim());part='';}
+   else part+=c;
+ }
+ out.push(part.trim());
+ return out.filter(Boolean);
+}
+function profCardHTML(ch){
+ const rows=[['armor','Armor',[...profArmor(ch)],'armor'],['weapons','Weapons',profWeaponItems(ch),''],['tools','Tools',ch.tools,''],['languages','Languages',ch.languages,'lang']];
+ return rows.map(([key,label,items,kind])=>`<p class="prof-row" data-prof="${key}" data-is="1">${profRowHTML(label,items,kind)}</p>`).join('');
+}
+
 function weaponProfText(ch){ const s=new Set(); ch.classes.forEach((c,i)=>{ const d=getClass(c.id); if(d&&i===0) d.wpn.forEach(w=>s.add(w)); else if(d&&/martial/i.test(d.mcprof)) { s.add('Martial Weapons'); } }); (ch.weaponProf||[]).forEach(w=>s.add(w)); return [...s].join(', ')||'None'; }
 ACT.rollinit=()=>rollD20('Initiative',initBonus(cur()),cur().initAdv?'adv':undefined);
 /* ---- Combat tab ---- */
@@ -8778,7 +8841,7 @@ function isDecorate(root,tabArg){ const ch=cur(); const m=root||document.querySe
  if(tab==='skills'){ m.querySelectorAll('.ab').forEach(d=>{ const b=d.querySelector('[data-k]'); if(b&&!d.querySelector('.ibtn')) d.insertAdjacentHTML('beforeend',isI('ab:'+b.dataset.k,ABN[b.dataset.k])); });
    m.querySelectorAll('button.line[data-a=rollcheck]').forEach(b=>{ if(b.parentElement.classList.contains('lrow')) return; const key=(b.dataset.t==='save'?'save:':'skill:')+b.dataset.k; const w=document.createElement('div'); w.className='lrow'; b.replaceWith(w); w.appendChild(b); w.insertAdjacentHTML('beforeend',isI(key,b.dataset.k)); if(w.parentElement.classList.contains('grid2')) w.parentElement.classList.add('g1'); });
    const hs=[...m.querySelectorAll('section.card h3')]; const sv=hs.find(h=>h.textContent.trim()==='Saving throws'); if(sv&&!sv.querySelector('.ibtn')) sv.insertAdjacentHTML('beforeend',' '+isI('gloss:Saving Throw','saving throws')); const sk=hs.find(h=>h.textContent.trim()==='Skills'); if(sk&&!sk.querySelector('.ibtn')) sk.insertAdjacentHTML('beforeend',' '+isI('gloss:Skill','skills'));
-   const pr=hs.find(h=>/Proficiencies/.test(h.textContent)); if(pr){ const p=pr.parentElement.querySelector('p'); if(p&&!p.dataset.is){ p.dataset.is=1; const arr=[...profArmor(ch)]; p.innerHTML='<b>Armor:</b> '+(arr.length?arr.map(a=>`<button class="tlink" data-a="pvx" data-kind="info" data-v="armor:${a}">${esc(cap(a))}</button>`).join(', '):'None'); }
+   const pr=hs.find(h=>/Proficiencies/.test(h.textContent)); if(pr&&!pr.parentElement.classList.contains('prof-card')){ const p=pr.parentElement.querySelector('p'); if(p&&!p.dataset.is){ p.dataset.is=1; const arr=[...profArmor(ch)]; p.innerHTML='<b>Armor:</b> '+(arr.length?arr.map(a=>`<button class="tlink" data-a="pvx" data-kind="info" data-v="armor:${a}">${esc(cap(a))}</button>`).join(', '):'None'); }
      const lp=[...pr.parentElement.querySelectorAll('p')].find(x=>/^Languages:/.test(x.textContent)); if(lp&&!lp.dataset.is){ lp.dataset.is=1; lp.innerHTML='<b>Languages:</b> '+ch.languages.map(l=>`<button class="tlink" data-a="pvx" data-kind="lang" data-v="${esc(l)}">${esc(l)}</button>`).join(', '); } } }
  if(tab==='combat'){ m.querySelectorAll('.act:not(.atk) b, .crow.feat .cname').forEach(b=>{ const n=b.textContent.trim(); if(isFeature(ch,n)) isTap(b,'feature:'+n,n); });
    m.querySelectorAll('.crow.atk').forEach(row=>{ return; /* v16: property / mastery / damage chips are tappable themselves */ const i=+row.querySelector('[data-a=atkroll]').dataset.i; const a=allAttacks(ch)[i]; if(!a) return; const chips=(a.props||[]).map(p=>`<button class="tlink" data-a="pvx" data-kind="prop" data-v="${esc(p.replace(/\s*\(.*$/,''))}">${esc(p)}</button>`); if(a.mastery) chips.push(`<button class="tlink" data-a="pvx" data-kind="prop" data-v="${esc(a.mastery)}">Mastery: ${esc(a.mastery)}</button>`); if(a.type) chips.push(`<button class="tlink" data-a="pvx" data-kind="info" data-v="dmg:${esc(cap(lc(a.type)))}">${esc(cap(lc(a.type)))}</button>`); if(chips.length) row.querySelector('.cmain').insertAdjacentHTML('beforeend',`<div class="atkinfo"><span class="mut sm">What do these mean?</span> ${chips.join(' ')}</div>`); });
@@ -20830,7 +20893,7 @@ function cmp49Adapt(ch, c, sheet){
   }
   if(tab === 'skills'){
     const prof = cardByH3(body, /^Proficiencies/);
-    if(prof){ const ps = prof.querySelectorAll('p'); if(ps[0]) ps[0].innerHTML = '<b>Armor:</b> None'; }
+    if(prof){ const ps = prof.querySelectorAll('p'); if(ps[0]) ps[0].innerHTML = prof.classList.contains('prof-card')?profRowHTML('Armor',[]):'<b>Armor:</b> None'; }
   }
   if(tab === 'notes'){
     // only Features & Bio applies; keep the character sub-tab bar look with the one relevant tab
@@ -20952,7 +21015,7 @@ function cmp49Adapt(ch, c, sheet){
   // senses / languages paragraphs on Skills
   if(tab === 'skills'){
     const sc = cardByH3(body, /^Senses$/); if(sc){ const p = sc.querySelector('p'); if(p){ p.dataset.a = 'cmp48info'; p.dataset.kind = 'senses'; p.classList.add('cmp48-tap'); } }
-    const pc = cardByH3(body, /^Proficiencies/); if(pc){ const lp = [...pc.querySelectorAll('p')].find(x => /^Languages:/.test(x.textContent)); if(lp){ lp.innerHTML = '<b>Languages:</b> ' + esc(der.languages || '—'); lp.dataset.a = 'cmp48info'; lp.dataset.kind = 'lang'; lp.classList.add('cmp48-tap'); } }
+    const pc = cardByH3(body, /^Proficiencies/); if(pc){ const lp = [...pc.querySelectorAll('p')].find(x => /^Languages:/.test(x.textContent)); if(lp){ if(pc.classList.contains('prof-card')){ const langs=String(der.languages||'').trim(); const items=!langs||langs==='—'?[]:langs.split(/\s*[,;]\s*/).filter(Boolean); lp.innerHTML=profRowHTML('Languages',items,'companion'); } else lp.innerHTML = '<b>Languages:</b> ' + esc(der.languages || '—'); lp.dataset.a = 'cmp48info'; lp.dataset.kind = 'lang'; lp.classList.add('cmp48-tap'); } }
   }
   // speed tile on Play shows the full speed text? Character shows walk ft; keep identical.
   try{ artScan(sheet); }catch(e){}
