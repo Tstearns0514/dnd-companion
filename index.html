@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.63"><meta name="build-id" content="0fc6d8d354">
+<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.64"><meta name="build-id" content="f7cde50291">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -24740,7 +24740,7 @@ function combatItemProps59(){
     ps.forEach(p=>{ if(p.act==='Bonus Action') bonus.push({it,p}); if(p.act==='Reaction') react.push({it,p}); });
   });
   if(!rows.length) return;
-  const one=(it,p,prefix)=>{
+  const one=(it,p,prefix,index)=>{
     let ctl='';
     const k=esc(key59(ch,it));
     if(p.ctl==='light'){ ctl=U.lightCtl59(ch,it); }
@@ -24749,9 +24749,9 @@ function combatItemProps59(){
     else if(p.ctl==='bag') ctl='<button type="button" class="mini" data-a="i59bag" data-id="'+k+'">Open</button>';
     else if(p.ctl==='charges'){ const c=chargesOf59(it); ctl='<span class="i59chg"><button type="button" class="mini" data-a="mchg" data-id="'+k+'" data-v="-1" aria-label="Spend 1">−</button><b>'+(c?c.cur:0)+'/'+(c?c.max:0)+'</b><button type="button" class="mini" data-a="mchg" data-id="'+k+'" data-v="1" aria-label="Add 1">+</button></span>'; }
     else if(p.ctl==='rider'&&p.r&&p.r.when!=='always'&&p.r.when!=='toggle') ctl=U.riderButton61(ch,it,p.r);
-    return '<div class="i59prop"><div class="i59pmain"><span class="mchip atype">'+esc(p.act)+'</span> <b>'+(prefix?esc(label59(it))+': ':'')+esc(p.title)+'</b> '+info59(p.title,p.info||'')+(p.k==='light'&&lightOn59(it)?' <span class="i59lit">✦ Light on</span>':'')+'</div><div class="i59pside">'+ctl+'</div></div>';
+    return '<div class="i59prop"'+(index!=null?' data-p64="'+index+'"':'')+'><div class="i59pmain"><span class="mchip atype">'+esc(p.act)+'</span> <b>'+(prefix?esc(label59(it))+': ':'')+esc(p.title)+'</b> '+info59(p.title,p.info||'')+(p.k==='light'&&lightOn59(it)?' <span class="i59lit">✦ Light on</span>':'')+'</div><div class="i59pside">'+ctl+'</div></div>';
   };
-  const html='<section class="card i59cprops"><h3>Magic Item Properties</h3>'+rows.map(({it,ps})=>'<div class="i59citem"><b class="i59cname" data-a="itemedit" data-id="'+esc(key59(ch,it))+'">'+esc(label59(it))+'</b>'+(it.att?' <span class="i59badge att">Attuned</span>':'')+ps.map(p=>one(it,p,false)).join('')+'</div>').join('')+'</section>';
+  const html='<section class="card i59cprops"><h3>Magic Item Properties</h3>'+rows.map(({it,ps})=>'<div class="i59citem"><b class="i59cname" data-a="itemedit" data-id="'+esc(key59(ch,it))+'">'+esc(label59(it))+'</b>'+(it.att?' <span class="i59badge att">Attuned</span>':'')+ps.map((p,index)=>one(it,p,false,index)).join('')+'</div>').join('')+'</section>';
   const cards=[...host.querySelectorAll('section.card')];
   const bonusCard=cards.find(c=>{ const h=c.querySelector('h3'); return h && h.textContent.trim()==='Bonus Actions'; });
   const reactCard=cards.find(c=>{ const h=c.querySelector('h3'); return h && h.textContent.trim()==='Reactions'; });
@@ -25737,7 +25737,7 @@ function addPropertyRename(){
    row.querySelectorAll(':scope > .i60property').forEach(x=>x.remove());
    const b=row.querySelector('.i59cname');if(!b)return;
    const ch=contextFor(row),it=ch&&(find59(ch,b.dataset.id)||byName59(ch,b.textContent));
-   if(it&&A.canRename59(it))b.insertAdjacentHTML('afterend','<button type="button" class="btn sm i60rename i60property" data-a="i59rename" data-id="'+esc(key59(ch,it))+'" aria-label="'+esc('Rename '+label59(it))+'">'+(typeof ic==='function'?ic('edit'):'✎')+' Rename</button>');
+   // Rename is available in the item detail sheet, opened by tapping the item name.
  });
 }
 const _after=window.afterRender;
@@ -26814,6 +26814,230 @@ function tidyProps(){
   document.querySelectorAll('.i59chg').forEach(g=>{ if(!g.classList.contains('t62step')) g.classList.add('t62step'); });
 }
 
+
+/* ---------- v21.64: item pictures and consistent property details ---------- */
+const iconState64=new WeakMap();
+const detailSource64=new WeakMap();
+const safe64=(fn,fallback)=>{ try{ const v=fn(); return v==null?fallback:v; }catch(e){ return fallback; } };
+function words64(s){
+  return String(s==null?'':s)
+    .replace(/(\d+)\s*-\s*ft\.?\b/gi,'$1-foot')
+    .replace(/(\d+)\s*ft\.?\b/gi,'$1 feet')
+    .replace(/(\d+)\s*hp\b/gi,'$1 Hit Points')
+    .replace(/(\+|\b)(\d+)\s+AC\b/g,'$1$2 to Armor Class')
+    .replace(/\bTemporary HP\b/g,'Temporary Hit Points')
+    .replace(/\bHP\b/g,'Hit Points')
+    .replace(/\bvs\.?\s+/g,'against ')
+    .replace(/(\d+)\s*min\.?\b/gi,(_,n)=>n+(n==='1'?' minute':' minutes'))
+    .replace(/(\d+)\s*lb\.?\b/gi,'$1 pounds')
+    .replace(/\s+/g,' ').trim();
+}
+function setText64(el,t){ if(el.textContent!==t) el.textContent=t; }
+function icon64(it){
+  const ci=safe64(()=>typeof itemCustomImg==='function'?itemCustomImg(it):null,null);
+  const rc=safe64(()=>typeof rcl==='function'?rcl(it):'','');
+  if(ci) return '<span class="art v211ic on'+rc+'" style="background-image:url(\''+ci+'\')" aria-hidden="true"></span>';
+  const p=safe64(()=>typeof artItemPath==='function'?artItemPath(it):null,null);
+  if(p&&typeof v211IconHtml==='function') return v211IconHtml(p,rc);
+  if(typeof itemIcon==='function') return itemIcon(it);
+  return '';
+}
+function chargesText64(c){
+  const n=+c.cur||0, max=+c.max||0;
+  return n+' of '+max+' '+(c.u?(max===1?'use':'uses'):(max===1?'charge':'charges'))+' left';
+}
+function detail64(it,p){
+  const parts=[];
+  const c=safe64(()=>A.chargesOf59(it),null);
+  const gated=()=>{ if(!it.att) parts.push('Requires attunement'); };
+  if(p.k==='light'){
+    const L=A.lightDef59(it);
+    if(L){
+      const on=A.lightOn59(it);
+      let rad=L.radius||'';
+      if(L.modes&&L.modes.length){
+        const m=L.modes.find(x=>x.k===A.lightMode61(it,L))||L.modes[0];
+        rad=m.radius||rad;
+      }
+      if(rad) parts.push(String(rad).replace(/(\d+)\s*ft more/g,'$1 feet farther'));
+      let dur=L.dur||L.duration||'';
+      if(!dur){
+        const info=String(L.info||'');
+        const m=info.match(/\b(?:for|lasts?|burns for|duration(?: of)?:?)\s+((?:\d+d\d+|\d+|one|two|ten|an?)\s+(?:rounds?|minutes?|hours?|days?))\b/i);
+        if(m) dur=m[1];
+        else if(/until dispelled/i.test(info)) dur='Until dispelled';
+      }
+      if(dur) parts.push(/^until /i.test(dur)?dur:'Duration: '+dur);
+      if(L.att) gated();
+      parts.push(on?'Light on':'Light off');
+    }
+  }else if(p.k==='rider'&&p.r){
+    const r=p.r;
+    if(r.when==='cond') parts.push('On a hit, '+String(r.cond||'when the condition applies'));
+    else if(r.when==='toggle') parts.push('On a hit, '+(r.toggleLabel||'while switched on'));
+    else parts.push('Added to damage on a hit');
+    if(r.when==='cond') parts.push(it.riderState61&&it.riderState61[r.id]?'Active':'Not active');
+    if(r.cost) parts.push('Costs '+r.cost+' '+(+r.cost===1?'charge':'charges'));
+    if(r.att) gated();
+  }else if(p.k==='heal'){
+    const H=A.healDef59(it);
+    if(H){
+      if(H.equalsRider) parts.push('Regain Hit Points equal to the extra damage');
+      else if(H.dice||H.flat) parts.push((H.temp?'Gain ':'Regain ')+(H.dice||H.flat)+(H.addMod?' plus spellcasting modifier':'')+(H.temp?' Temporary Hit Points':' Hit Points'));
+      if(H.cost) parts.push('Costs '+H.cost+' '+(+H.cost===1?'charge':'charges'));
+      if(H.cost&&c) parts.push(chargesText64(c));
+      if(H.once) parts.push('Once, until the next dawn');
+      if(H.att) gated();
+      if(!parts.length) parts.push(p.info||'Tap for more information');
+    }
+  }else if(p.k==='charges'){
+    if(c){
+      parts.push(chargesText64(c));
+      if(c.d){
+        const when=c.w&&c.w!=='dawn'?String(c.w):'dawn';
+        parts.push(c.d==='all'?'All return at '+when:'Regains '+c.d+' at '+when);
+      }else parts.push('Does not recharge on its own');
+    }
+  }else if(p.k==='passive'){
+    const d=A.mdef59(it);
+    parts.push(d&&d.a?'Applies automatically while attuned and equipped':'Applies automatically while equipped');
+    if(d&&d.fx&&d.fx.carry) parts[0]='Applies automatically while carried';
+  }else if(p.k==='bag'){
+    parts.push('Holds up to 500 pounds and 64 cubic feet · Weighs 5 pounds');
+  }else if(p.k==='wand'){
+    parts.push('Costs 1 to 3 charges');
+    if(c) parts.push(chargesText64(c));
+  }else if(p.k==='pearl'){
+    parts.push('Regain one expended spell slot of level 3 or lower');
+  }else{
+    parts.push(p.info&&p.info!==p.title?p.info:'Open the item details to see more');
+  }
+  return words64(parts.filter(Boolean).join(' · '));
+}
+
+function rows64(container,it){
+  const ps=safe64(()=>A.propsFor59(it),[]);
+  const rows=[...container.querySelectorAll(':scope > .i59prop')];
+  rows.forEach((row,index)=>{
+    const main=row.querySelector(':scope > .i59pmain');
+    if(!main) return;
+    let saved=detailSource64.get(row);
+    if(!saved){
+      const titleEl=main.querySelector(':scope > b');
+      const title=titleEl?titleEl.textContent.trim():'';
+      let idx=-1;
+      if(row.dataset.p64!=null) idx=+row.dataset.p64;
+      else{
+        // Match by original title; repeated rider keys share the same property key.
+        const used=new Set(rows.map(r=>detailSource64.get(r)).filter(Boolean).map(x=>x.idx));
+        idx=ps.findIndex((p,i)=>!used.has(i)&&String(p.title).trim()===title&&(!row.dataset.k||row.dataset.k===String(p.k)));
+        if(idx<0&&rows.length===ps.length) idx=index;
+      }
+      saved={idx}; detailSource64.set(row,saved);
+    }
+    const p=ps[saved.idx];
+    if(!p) return;
+    row.classList.add('t64prop');
+    const pill=main.querySelector(':scope > .t62pill');
+    if(pill){
+      const full=String(p.act||pill.title||pill.textContent||'');
+      setText64(pill,/^free \(/i.test(full)?'Free action':full);
+    }
+    const titleEl=main.querySelector(':scope > b');
+    if(titleEl) setText64(titleEl,words64(titleEl.textContent));
+
+    let detail=main.querySelector(':scope > .t64detail');
+    if(!detail){
+      detail=document.createElement('div');
+      detail.className='mut sm t64detail';
+      const firstWarning=main.querySelector(':scope > .i59warn');
+      if(firstWarning) main.insertBefore(detail,firstWarning); else main.appendChild(detail);
+      [...main.children].forEach(ch=>{
+        if(ch!==detail&&ch.matches('.mut,.i59lit')) ch.remove();
+      });
+    }
+    setText64(detail,detail64(it,p));
+  });
+}
+
+function decorate64(){
+  if(typeof S==='undefined'||!S) return;
+  document.querySelectorAll('.i59citem').forEach(card=>{
+    const name=card.querySelector('.i59cname');
+    if(!name) return;
+    const ch=window.V60?window.V60.contextFor(card):cur();
+    const it=ch&&(A.find59(ch,name.dataset.id)||A.byName59(ch,name.textContent));
+    if(!it) return;
+    // Renaming belongs in the item detail sheet, reached by tapping the item name.
+    card.querySelectorAll('.i60property').forEach(x=>x.remove());
+    let icon=card.querySelector(':scope > .t64head .t64icon');
+    let heading;
+    if(!icon){
+      const head=document.createElement('div');
+      head.className='t64head';
+      icon=document.createElement('span');
+      icon.className='t64icon';
+      icon.setAttribute('data-a','itemedit');
+      icon.dataset.id=name.dataset.id||'';
+      icon.setAttribute('aria-hidden','true');
+      heading=document.createElement('div');
+      heading.className='t64heading';
+      const meta=document.createElement('div');
+      meta.className='t64meta';
+      card.insertBefore(head,name);
+      head.appendChild(icon); head.appendChild(heading);
+      heading.appendChild(name); heading.appendChild(meta);
+      const rarity=safe64(()=>typeof rarityOf==='function'?rarityOf(it):'','');
+      const kind=({weapon:'Weapon',armor:'Armor',shield:'Shield',tool:'Tool',magic:'Magic item',gear:'Gear'})[it.kind]||'Magic item';
+      const bits=[];
+      if(rarity){
+        const r=document.createElement('span');
+        r.className='t64rarity'+safe64(()=>rcl(it),'');
+        r.textContent=rarity;
+        bits.push(r);
+      }
+      const k=document.createElement('span'); k.textContent=kind; bits.push(k);
+      if(it.att){
+        let badge=card.querySelector(':scope > .i59badge.att');
+        if(!badge){ badge=document.createElement('span'); badge.textContent='Attuned'; }
+        badge.className='t64att';
+        bits.push(badge);
+      }else{
+        const d=safe64(()=>A.mdef59(it),null);
+        if(d&&d.a){ const a=document.createElement('span'); a.textContent='Not attuned'; bits.push(a); }
+      }
+      bits.forEach((bit,i)=>{
+        if(i){ const sep=document.createElement('span'); sep.className='t64sep'; sep.textContent='·'; sep.setAttribute('aria-hidden','true'); meta.appendChild(sep); }
+        meta.appendChild(bit);
+      });
+    }
+    const ci=safe64(()=>typeof itemCustomImg==='function'?itemCustomImg(it):null,null);
+    const sig=[it.pic62||'',ci?ci.length+':'+ci.slice(-80):'',safe64(()=>artItemPath(it),''),safe64(()=>rcl(it),''),it.name].join('|');
+    if(iconState64.get(icon)!==sig){
+      icon.innerHTML=icon64(it);
+      iconState64.set(icon,sig);
+    }
+    rows64(card,it);
+  });
+
+  document.querySelectorAll('.i59props').forEach(sec=>{
+    let f=null;
+    const control=sec.querySelector('[data-id]');
+    if(control&&window.V61) f=safe64(()=>window.V61.context(control),null);
+    if(!f||!f.it){
+      const holder=sec.closest('[data-item60]');
+      const root=sec.closest('#modal,#pvx');
+      const marker=holder||(root&&root.querySelector('[data-item60]'));
+      if(marker&&window.V60){
+        const ch=window.V60.contextFor(marker);
+        const it=ch&&A.find59(ch,marker.dataset.item60);
+        if(it) f={ch,it};
+      }
+    }
+    if(f&&f.it) rows64(sec,f.it);
+  });
+}
+
 /* ---------- purchase custom name collapsed ---------- */
 function collapsePurchase(){
   document.querySelectorAll('.i60purchase').forEach(sec=>{
@@ -26911,6 +27135,7 @@ function run(){
   try{ declutter(); }catch(e){ console.error('declutter',e); }
   try{ removeCombatSpells(); }catch(e){ console.error('combat spells',e); }
   try{ tidyProps(); }catch(e){ console.error('props tidy',e); }
+  try{ decorate64(); }catch(e){ console.error('props details',e); }
   try{ collapsePurchase(); }catch(e){ console.error('purchase',e); }
   try{ applyLit(); }catch(e){ console.error('lit',e); }
 }
@@ -26971,7 +27196,7 @@ const css=
 'html.lit62 body{transition:background-color .4s ease,filter .4s ease}'+
 'html.lit62[data-lit62=bright] #app,html.lit62[data-lit62=dim] #app{filter:brightness(var(--lit62mix,1))}'+
 '@media (prefers-reduced-motion:reduce){body:not(.motion) #lit62,body:not(.motion).lit62,html.lit62 body{transition:none!important}}';
-const st=document.createElement('style'); st.id='css62b'; st.textContent=css; document.head.appendChild(st);
+const st=document.createElement('style'); st.id='css62b'; st.textContent=css+"\n/* v21.64 property cards */\n.i59citem .t64head{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center;padding:2px 0 10px;text-align:left}\n.i59citem .t64icon{display:block;width:48px;height:48px;cursor:pointer}\n.i59citem .t64icon>.v211ic,.i59citem .t64icon>.iic{grid-area:auto;display:block;width:48px;height:48px;box-sizing:border-box;border-radius:12px;background-size:cover;background-position:center;background-repeat:no-repeat;margin:0}\n.i59citem .t64heading{display:block;min-width:0;text-align:left}\nhtml body .i59citem .t64heading>.i59cname{display:block;font-size:16px;line-height:1.3;font-weight:800;text-align:left!important;overflow-wrap:break-word;cursor:pointer;margin:0}\n.i59citem .t64meta{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:3px;font-size:12.5px;line-height:1.35;color:var(--mut);text-align:left}\n.i59citem .t64rarity{color:var(--rc,var(--tx));font-weight:700}\n.i59citem .t64rarity.rc-legendary,.i59citem .t64rarity.rc-artifact{text-shadow:0 0 8px var(--rcg)}\nhtml body .i59cprops .t62passive,html body .i59props,html body .i59citem,html body .i59props>h4{text-align:left!important}\nhtml body .i59prop{display:grid!important;grid-template-columns:78px minmax(0,1fr) 24px;column-gap:8px;row-gap:3px;align-items:start;padding:12px 0!important;text-align:left!important}\nhtml body .i59prop:last-child{padding-bottom:2px!important}\nhtml body .i59prop>.i59pmain>.t62pill{grid-column:1;grid-row:1 / span 2;align-self:start;justify-self:stretch;display:flex;align-items:center;justify-content:center;width:100%!important;min-height:28px;box-sizing:border-box;text-align:center!important;white-space:normal!important;overflow-wrap:normal;font-size:12px;line-height:1.2;padding:4px 3px;border-radius:10px;margin:0}\nhtml body .i59prop>.i59pmain>b{grid-column:2;grid-row:1;display:block;justify-self:stretch;width:100%;min-width:0;margin:0;padding:0;text-align:left!important;font-size:15px;line-height:1.35;overflow-wrap:break-word;hyphens:manual}\nhtml body .i59prop>.i59pmain>.ibtn{grid-column:3;grid-row:1;position:relative!important;top:auto!important;right:auto!important;left:auto!important;bottom:auto!important;justify-self:end;align-self:start;margin:0;flex:none;width:24px;height:24px;box-sizing:border-box}html body .i59prop>.i59pmain>.ibtn::before,html body .i59prop>.i59pmain>.ibtn::after{inset:-8px 0 -8px -10px}\nhtml body .i59prop>.i59pmain>.mut{grid-column:2 / span 2;grid-row:2;display:block;justify-self:stretch;align-self:start;width:100%;min-width:0;margin:0;padding:0;text-align:left!important;color:var(--mut);font-size:13px;font-weight:400;line-height:1.4;overflow-wrap:break-word}\nhtml body .i59prop>.i59pmain>.i59warn{grid-column:2 / span 2;grid-row:3;display:block;justify-self:stretch;text-align:left!important;margin:2px 0 0;width:100%;min-width:0}\nhtml body .i59prop>.i59pside{grid-column:1 / -1;grid-row:4;display:flex;flex-wrap:nowrap;justify-content:stretch;justify-self:stretch;align-items:stretch;width:100%!important;max-width:100%!important;gap:8px;margin:7px 0 0!important;min-width:0;box-sizing:border-box}\nhtml body .i59prop>.i59pside:empty{display:none!important}\nhtml body .i59prop>.i59pside>button{flex:1 1 0!important;width:100%;min-width:0!important;min-height:40px;height:auto;margin:0!important;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;white-space:normal;line-height:1.25;padding:6px 8px!important;border-radius:10px}\nhtml body .i59prop .t62seg{display:flex!important;flex:1 1 0!important;flex-wrap:nowrap!important;gap:0!important;width:100%!important;max-width:100%!important;min-width:0;margin:0!important;padding:0!important;box-sizing:border-box}\nhtml body .i59prop .t62seg>button{flex:1 1 0!important;width:0!important;min-width:0!important;min-height:40px;height:auto;margin:0!important;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px 4px!important;border-radius:0!important;font-size:13px;white-space:normal;line-height:1.2}\nhtml body .i59prop .t62step{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));flex:1 1 0;width:100%!important;max-width:100%;gap:0;margin:0!important;padding:0!important;box-sizing:border-box;overflow:hidden;align-items:stretch}\nhtml body .i59prop .t62step>button{width:100%;min-width:0!important;min-height:40px;margin:0!important;padding:0!important;border-radius:0!important;display:flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box;font-size:18px}\nhtml body .i59prop .t62step>b{display:flex;align-items:center;justify-content:center;text-align:center;min-width:0;font-size:14px;border-left:1px solid var(--line);border-right:1px solid var(--line)}\nhtml body .i59props .i61addlight{width:100%}\nhtml body .i59props .i61addlight>button{display:flex;width:100%;align-items:center;justify-content:center;min-height:40px;box-sizing:border-box;margin:0}\n"; document.head.appendChild(st);
 })();
 
 /* ===== v21.63: character landscape header banners, layout A =====
