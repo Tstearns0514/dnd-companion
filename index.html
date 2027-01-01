@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.61"><meta name="build-id" content="647a4ec6ab">
+<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.62"><meta name="build-id" content="a3102dea35">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -4485,7 +4485,7 @@ function bindInput(e,live){
 /* ---- roll ---- */
 function rollMode(){ return S.ui.rm||'n'; }
 ACT.rm=(el)=>{ S.ui.rm=el.dataset.v; save(); render(); };
-function rmBar(){ const m=rollMode(); return `<div class="seg rm" role="group" aria-label="Roll mode">${[['d','Disadv'],['n','Normal'],['a','Adv']].map(([k,l])=>`<button class="${m===k?'on':''}" data-a="rm" data-v="${k}">${l}</button>`).join('')}</div>`; }
+function rmBar(){ const m=rollMode(); return `<div class="seg rm" role="group" aria-label="Roll mode">${[['d','Disadvantage'],['n','Normal'],['a','Advantage']].map(([k,l])=>`<button class="${m===k?'on':''}" data-a="rm" data-v="${k}">${l}</button>`).join('')}</div>`; }
 let lastRoll=null;
 function recordRoll(r){ pushRoll(r); lastRoll=r; save(); showRollCard(r); try{ HOOKS.sfx('roll',r);}catch(e){} }
 function rollD20(label,bonus,o){ o=o||{}; const mode=o.mode||rollMode(); const r=d20(mode,bonus); const rec={kind:'d20',label,bonus,r,mode};
@@ -26073,5 +26073,760 @@ observer.observe(document.body,{childList:true,subtree:true});
 const ar=window.afterRender;
 window.afterRender=function(){const r=typeof ar==='function'?ar.apply(this,arguments):undefined;safeSync();return r;};
 safeSync();
+})();
+
+/* ===== v21.62: slim roll bar + custom item pictures ===== */
+(function(){
+'use strict';
+
+/* ---------------- slim roll bar ---------------- */
+let expanded=false, ridersOpen=false, lastRecId=null, decorating=false;
+
+function card(){ return document.getElementById('rollcard'); }
+function navH(){
+  const n=document.querySelector('nav.tabs');
+  if(!n) return 0;
+  const r=n.getBoundingClientRect();
+  if(!r.height || r.top>=innerHeight) return 0;
+  return Math.max(0, Math.round(innerHeight-r.top));
+}
+function txt(el){ return el?String(el.textContent||'').replace(/\s+/g,' ').trim():''; }
+function recOf(c){ return c.__rec || (typeof lastRoll!=='undefined'?lastRoll:null) || (S.rolls&&S.rolls[0]) || null; }
+
+function describe(c,rec){
+  const rc=c.querySelector(':scope > .rc')||c.querySelector('.rc');
+  const total=txt(rc&&rc.querySelector('.rn'))||(rec&&rec.r?String(rec.r.total):'');
+  const label=txt(rc&&rc.querySelector('.rl'));
+  let brk=txt(rc&&rc.querySelector('.rd'));
+  const dmg=rc&&rc.querySelector('.dmg');
+  if(dmg) brk=(brk?brk+' · ':'')+txt(dmg);
+  let kind='', name=label;
+  const m=label.match(/^(.*?)\s+—\s+to hit$/);
+  if(rec&&rec.kind==='attack'&&!rec.dmg){ kind='to hit'; name=m?m[1]:label; }
+  else if(m){ kind='to hit'; name=m[1]; }
+  else if(/\bdamage\b/i.test(label)){ kind='damage'; name=label.replace(/\s+damage\b.*$/i,''); }
+  else if(/\bhealing\b/i.test(label)){ kind='healing'; name=label.replace(/\s+healing\b.*$/i,''); }
+  else if(rec&&rec.kind==='cast'){ kind='cast'; name=label.replace(/^Cast\s+/,''); }
+  else { kind=rec&&rec.kind==='d20'?'check':'roll'; }
+  if(rec&&rec.kind==='d20'){
+    if(/\bsave\b/i.test(label)) kind='save';
+    else if(/initiative/i.test(label)) kind='initiative';
+    else kind='check';
+  }
+  const cls=rc?(rc.classList.contains('crit')?'crit':rc.classList.contains('fumble')?'fumble':''):'';
+  return {total,label,brk,kind,name,cls};
+}
+
+function nextAction(c,rec){
+  const heal=c.querySelector('.i59healprompt [data-a="i59heal"]');
+  if(heal) return {html:'<button type="button" class="btn pri sm r62next" data-a="i59heal" data-id="'+esc(heal.dataset.id)+'"'+(heal.disabled?' disabled':'')+'>Heal</button>'};
+  const dmg=c.querySelector('.rcatkdmgbtn');
+  if(dmg && rec && rec.kind==='attack' && !rec.dmgDone) return {html:'<button type="button" class="btn pri sm r62next" data-a="atkdmgrec" data-id="'+esc(dmg.dataset.id)+'">Roll Damage</button>'};
+  return null;
+}
+
+function riderCount(c){
+  return c.querySelectorAll('.i59riders .i59rchip, .rcatkdmg .i59rchip').length;
+}
+
+function decorate(){
+  const c=card(); if(!c||decorating) return;
+  decorating=true;
+  try{
+    const shown=c.classList.contains('show');
+    const rec=shown?recOf(c):null;
+    const rid=rec?(rec.id||rec.ts||rec.label):null;
+    if(rid!==lastRecId){ expanded=false; ridersOpen=false; lastRecId=rid; }
+    c.querySelectorAll(':scope > .r62bar').forEach(x=>x.remove());
+    if(!shown){
+      c.classList.remove('r62slim','r62open','r62crit','r62fumble');
+      document.documentElement.classList.remove('r62roll');
+      document.documentElement.style.removeProperty('--r62pad');
+      return;
+    }
+    const d=describe(c,rec);
+    const act=nextAction(c,rec);
+    const n=riderCount(c);
+    const bar=document.createElement('div');
+    bar.className='r62bar'+(d.cls?' '+d.cls:'');
+    bar.setAttribute('role','group');
+    bar.setAttribute('aria-label','Roll result');
+    let pic='';
+    try{
+      const clean=x=>String(x||'').replace(/\s+/g,' ').trim().toLowerCase();
+      const dn=clean(d.name);
+      const it=allItems().find(it=>{
+        const k=picKeyOf(it); if(!k||!PIC[k]) return false;
+        const names=[it.name,it.customName,it.custom,typeof labelName62==='function'?'':''].map(clean).filter(Boolean);
+        try{ if(window.V59API&&window.V59API.label59) names.push(clean(window.V59API.label59(it))); }catch(e){}
+        return names.includes(dn);
+      });
+      if(it) pic='<span class="r62pic" role="img" aria-label="Custom picture" style="background-image:url(\''+esc(PIC[picKeyOf(it)])+'\')"></span>';
+    }catch(e){}
+    let h='<button type="button" class="r62main" data-a="r62toggle" aria-expanded="'+expanded+'" aria-label="'+(expanded?'Collapse roll details':'Show roll details')+'">';
+    h+=pic+'<span class="r62left"><b class="r62total">'+esc(d.total)+'</b><span class="r62lab"><span class="r62name">'+esc(d.name)+'</span><span class="r62sub"><span class="r62kind">'+esc(d.kind)+'</span><span class="r62mid">'+esc(d.brk)+'</span></span></span></span>';
+    h+='</button>';
+    if(n) h+='<button type="button" class="r62riders" data-a="r62riders" aria-expanded="'+(expanded&&ridersOpen)+'">+'+n+' extra</button>';
+    h+='<span class="r62right">'+(act?act.html:'')+'<button type="button" class="r62chev" data-a="r62toggle" aria-expanded="'+expanded+'" aria-label="'+(expanded?'Collapse roll details':'Expand roll details')+'">'+(expanded?'⌄':'⌃')+'</button><button type="button" class="r62x" data-a="hideroll" aria-label="Dismiss roll">✕</button></span>';
+    bar.classList.toggle('hasnext',!!act);
+    bar.classList.toggle('hasriders',!!n);
+    bar.innerHTML=h;
+    c.insertBefore(bar,c.firstChild);
+    c.classList.add('r62slim');
+    c.classList.toggle('r62open',expanded);
+    c.classList.toggle('r62ridersopen',expanded&&ridersOpen);
+    c.classList.toggle('r62crit',d.cls==='crit');
+    c.classList.toggle('r62fumble',d.cls==='fumble');
+    const nh=navH();
+    c.style.setProperty('--r62nav',nh+'px');
+    document.documentElement.classList.add('r62roll');
+    const bh=expanded?Math.min(c.offsetHeight,Math.round(innerHeight*0.7)):c.offsetHeight;
+    document.documentElement.style.setProperty('--r62pad',(bh+nh+14)+'px');
+    document.documentElement.style.setProperty('--r62navh',nh+'px');
+  }catch(e){ console.error('roll bar',e); }
+  finally{ decorating=false; const c=card(); lastCls=c?c.className:null; }
+}
+
+{ const _sr=showRollCard; showRollCard=function(rec){ const r=_sr.apply(this,arguments); const c=card(); if(c) c.__rec=rec; decorate(); return r; }; }
+{ const _hr=ACT.hideroll; ACT.hideroll=function(){ const r=_hr?_hr.apply(this,arguments):undefined; expanded=false; decorate(); return r; }; }
+ACT.r62toggle=()=>{ expanded=!expanded; if(!expanded) ridersOpen=false; decorate(); };
+ACT.r62riders=()=>{ if(!(expanded&&ridersOpen)){ expanded=true; ridersOpen=true; } else { ridersOpen=false; } decorate();
+  if(ridersOpen){ const c=card(); const r=c&&c.querySelector('.i59riders'); if(r) r.scrollIntoView({block:'nearest'}); } };
+
+
+// Swipe down on the bar to dismiss the roll result.
+let swipe=null;
+document.addEventListener('touchstart',e=>{
+  const c=card(); const t=e.target;
+  if(c && c.classList.contains('r62slim') && t && t.closest && t.closest('#rollcard .r62bar') && e.touches.length===1)
+    swipe={x:e.touches[0].clientX,y:e.touches[0].clientY};
+  else swipe=null;
+},{passive:true});
+document.addEventListener('touchend',e=>{
+  if(!swipe) return;
+  const t=e.changedTouches[0], start=swipe; swipe=null;
+  if(t && t.clientY-start.y>45 && t.clientY-start.y>Math.abs(t.clientX-start.x)) ACT.hideroll();
+},{passive:true});
+// Re-decorate if other code hides the card or changes its classes.
+let lastCls=null;
+const obs=new MutationObserver(ms=>{
+  if(decorating) return;
+  const c=card(); if(!c) return;
+  // Only react when the card's class actually differs from what decorate() last produced.
+  if(ms.some(m=>m.target===c&&m.attributeName==='class') && c.className!==lastCls) decorate();
+});
+/*obs off*/
+window.addEventListener('resize',()=>decorate());
+
+const css=
+'#rollcard.r62slim{top:auto!important;bottom:calc(var(--r62nav,60px) + 6px)!important;left:8px!important;right:8px!important;max-width:560px;margin:0 auto;border-radius:16px!important;padding:6px 8px!important;max-height:96px;overflow:hidden;display:flex;flex-direction:column;box-sizing:border-box}'+
+'#rollcard.r62slim:not(.show){transform:translateY(160%)!important}'+
+'#rollcard.r62slim.show{transform:none!important}'+
+'#rollcard.r62slim:not(.r62open){height:84px}'+
+'#rollcard.r62slim:not(.r62open) > :not(.r62bar){display:none!important}'+
+'#rollcard.r62slim.r62open{max-height:min(70dvh,640px);overflow:auto;padding:6px 8px 12px!important}'+
+'#rollcard.r62slim.r62open > .x{display:none!important}'+
+'#rollcard.r62slim.r62open > .rc{margin-top:8px;padding-right:4px}'+
+'.r62bar{display:flex;align-items:center;gap:6px;min-height:68px;flex:0 0 auto}'+
+'.r62main{flex:1 1 auto;min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;background:none;border:0;color:inherit;text-align:left;padding:2px 4px;min-height:64px;cursor:pointer}'+
+'.r62left{display:flex;align-items:center;gap:7px;min-width:0;max-width:170px}'+
+'.r62total{font-size:34px;line-height:1;font-weight:800;min-width:34px;text-align:center;color:var(--gold2,var(--gold))}'+
+'.r62lab{display:flex;flex-direction:column;min-width:0;line-height:1.15;overflow:hidden}'+
+'.r62kind{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}'+
+'.r62name{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}'+
+'.r62mid{min-width:0;font-size:12px;color:var(--mut);line-height:1.25;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}'+
+'.r62right{display:flex;align-items:center;gap:4px;flex:0 0 auto;margin-left:auto}'+
+'.r62next{min-height:44px;padding:6px 10px;font-size:13px;white-space:nowrap}'+
+'.r62chev,.r62x{width:36px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--txt,var(--tx));font-size:18px;display:inline-flex;align-items:center;justify-content:center;padding:0}'+
+'.r62riders{flex:0 0 auto;min-height:32px;padding:3px 8px;border-radius:999px;border:1px solid var(--line);background:var(--bg2);color:var(--txt,var(--tx));font-size:12px;font-weight:700;white-space:nowrap}'+
+'#rollcard.r62crit{border-color:var(--crit,#fbbf24)!important;box-shadow:0 0 0 2px var(--crit,#fbbf24),0 0 22px var(--crit2,var(--glow))!important}'+
+'#rollcard.r62crit .r62total{color:var(--crit,#fbbf24);text-shadow:0 0 14px var(--crit2,var(--crit))}'+
+'#rollcard.r62fumble{border-color:var(--red,#ef4444)!important;box-shadow:0 0 0 2px var(--red,#ef4444),0 0 18px var(--red2,var(--red))!important}'+
+'#rollcard.r62fumble .r62total{color:var(--red2,#f87171)}'+
+'#rollcard.r62slim.r62open:not(.r62ridersopen) .i59riders .i59rchip.cond{display:none}'+
+'html.r62roll main{padding-bottom:var(--r62pad,120px)!important}'+
+'html.r62roll #modal .sh-b,html.r62roll #modal .cmp46-body{padding-bottom:var(--r62pad,120px)!important}'+
+'@media (prefers-reduced-motion:reduce){body:not(.motion) #rollcard.r62slim{transition:none!important}}'+
+'html.r62roll #toast{bottom:calc(var(--r62navh,60px) + 100px + var(--safe,0px))}'+
+'@media (max-width:360px){.r62name{max-width:84px}.r62total{font-size:30px}.r62next{padding:6px 8px}}'+
+'#rollcard.r62slim .r62bar{position:relative;display:block;height:70px;min-height:70px;touch-action:pan-x}'+
+'#rollcard.r62slim .r62left{display:flex;flex:1;width:100%;max-width:none;align-items:center;gap:8px}'+
+'#rollcard.r62slim .r62lab{flex:1;width:100%;gap:12px;justify-content:center}'+
+'#rollcard.r62slim .r62name{display:block;max-width:none;width:100%;box-sizing:border-box;padding-right:76px;text-align:left;line-height:20px}'+
+'#rollcard.r62slim .r62sub{display:flex;align-items:center;gap:8px;min-width:0;box-sizing:border-box;height:24px}'+
+'#rollcard.r62slim .r62kind{flex:0 0 auto;letter-spacing:.02em;white-space:nowrap}'+
+'#rollcard.r62slim .r62mid{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;min-width:0;text-align:left}'+
+'#rollcard.r62slim .r62riders{position:absolute;right:78px;top:0;height:32px;min-height:32px;padding:2px 8px}'+
+'#rollcard.r62slim .hasriders .r62name{padding-right:142px}'+
+'#rollcard.r62slim .r62right{position:absolute;display:flex;top:0;right:0;height:70px;pointer-events:none;gap:0}'+
+'#rollcard.r62slim .r62right>*{pointer-events:auto}'+
+'#rollcard.r62slim .r62chev,#rollcard.r62slim .r62x{position:absolute;top:0;width:34px;height:32px;font-size:16px}'+
+'#rollcard.r62slim .r62chev{right:39px}'+
+'#rollcard.r62slim .r62x{right:0}'+
+'#rollcard.r62slim .r62next{position:absolute;right:0;bottom:0;min-height:34px;height:34px;padding:3px 12px;font-size:13px}'+
+'#rollcard.r62slim .hasnext .r62sub{padding-right:116px}'+
+'.r62pic{display:inline-block;flex:0 0 36px;width:36px;height:36px;border-radius:8px;background-size:cover;background-position:center;border:1px solid var(--line)}'+
+'#rollcard.r62slim.r62open > .rc{min-width:0;width:100%;box-sizing:border-box}'+'#rollcard.r62slim.r62open > .rc{display:grid!important;grid-template-columns:56px minmax(0,1fr)!important;width:100%;align-self:stretch;text-align:left} #rollcard.r62slim.r62open > .rc .rl,#rollcard.r62slim.r62open > .rc .rd{min-width:0;text-align:left;overflow-wrap:normal}';
+const st=document.createElement('style'); st.id='css62'; st.textContent=css+'#rollcard.r62slim.r62open .rc .inspre{grid-column:1/-1;width:100%;box-sizing:border-box;margin:8px 0 4px;border-radius:12px;white-space:normal}'; document.head.appendChild(st);
+
+/* ---------------- custom item pictures ---------------- */
+const PIC={};      // key -> data URL
+const LOADING=new Set();
+const PREFIX='idb:itempic:';
+function isKey(v){ return typeof v==='string' && v.startsWith(PREFIX); }
+function picKeyOf(it){
+  if(!it||typeof it!=='object') return null;
+  if(isKey(it.pic62)) return it.pic62;
+  if(isKey(it.img)) return it.img;
+  return null;
+}
+function loadPic(key){
+  if(PIC[key]||LOADING.has(key)||typeof IDB==='undefined') return;
+  LOADING.add(key);
+  IDB.get('img',key).then(v=>{
+    LOADING.delete(key);
+    if(typeof v==='string'&&v.startsWith('data:image/')){ PIC[key]=v; refreshPics(); }
+    else if(v instanceof Blob){ const rd=new FileReader(); rd.onload=()=>{ PIC[key]=rd.result; refreshPics(); }; rd.readAsDataURL(v); }
+  }).catch(()=>LOADING.delete(key));
+}
+let refreshT=0;
+function refreshPics(){
+  clearTimeout(refreshT);
+  refreshT=setTimeout(()=>{ try{ render(); }catch(e){} try{ if(isModal('itemdetail')){ /* sheet is re-rendered by render? */ } }catch(e){} },30);
+}
+if(typeof itemCustomImg==='function'){
+  const _ici=itemCustomImg;
+  itemCustomImg=function(it){
+    const k=picKeyOf(it);
+    if(k){ if(PIC[k]) return PIC[k]; loadPic(k); return null; }
+    return _ici(it);
+  };
+}
+
+function allItems(){
+  const out=[];
+  const walk=(list)=>{ (list||[]).forEach(it=>{ if(it&&typeof it==='object'){ out.push(it); if(Array.isArray(it.contents)) walk(it.contents); } }); };
+  Object.values(S.chars||{}).forEach(ch=>{
+    if(!ch) return;
+    walk(ch.inventory);
+    (ch.companions||[]).forEach(c=>{ if(c){ walk(c.gear53); walk(c.inventory); } });
+  });
+  return out;
+}
+async function putVerified(key,url){
+  if(typeof IDB==='undefined') return false;
+  try{ await IDB.put('img',key,url); const chk=await IDB.get('img',key); return chk===url; }catch(e){ return false; }
+}
+// Move legacy inline item pictures (data URLs stored in localStorage) into IndexedDB.
+async function migrateInline(){
+  for(const it of allItems()){
+    if(typeof it.img==='string'&&it.img.startsWith('data:image/')&&!it.pic62){
+      const key=PREFIX+uid();
+      if(await putVerified(key,it.img)){ PIC[key]=it.img; it.pic62=key; delete it.img; }
+    }
+  }
+  try{ save(); }catch(e){}
+}
+setTimeout(()=>{ migrateInline().catch(()=>{}); },800);
+
+if(typeof exportPortraits==='function'){
+  const _ex=exportPortraits;
+  exportPortraits=async function(){
+    const out=await _ex();
+    try{
+      const keys=await IDB.keys('img');
+      for(const k of (keys||[])){
+        if(!String(k).startsWith(PREFIX)) continue;
+        const v=await IDB.get('img',k);
+        if(typeof v==='string') out[k]=v;
+        else if(v instanceof Blob) out[k]=await new Promise(res=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.readAsDataURL(v); });
+      }
+    }catch(e){}
+    return out;
+  };
+}
+if(typeof importPortraits==='function'){
+  const _im=importPortraits;
+  importPortraits=async function(d){
+    const r=await _im(d);
+    try{
+      if(d&&d.portraits) for(const [k,v] of Object.entries(d.portraits)){
+        if(!String(k).startsWith(PREFIX)||typeof v!=='string') continue;
+        PIC[k]=v; await IDB.put('img',k,v);
+      }
+      refreshPics();
+    }catch(e){}
+    return r;
+  };
+}
+
+function eligible(it){
+  try{ return !!(it&&window.V59API&&window.V59API.canRename59(it)); }catch(e){ return false; }
+}
+function currentContext(el){
+  let ch=cur();
+  if(el&&window.V60&&el.closest){ const c=window.V60.contextFor(el); if(c) ch=c; }
+  return ch;
+}
+function findItem(ch,id){
+  if(!ch) return null;
+  if(window.V59API) { const it=window.V59API.find59(ch,id); if(it) return it; }
+  return typeof findItemByKey==='function'?findItemByKey(ch,id):null;
+}
+function previewHTML(it){
+  const k=picKeyOf(it);
+  const url=k?PIC[k]:(typeof it.img==='string'&&it.img.startsWith('data:image/')?it.img:null);
+  if(url) return '<span class="p62img" style="background-image:url(\''+esc(url)+'\')" role="img" aria-label="Custom picture"></span>';
+  return '<span class="p62def">'+itemIcon(it,'lg')+'</span>';
+}
+function sectionHTML(ch,it){
+  const has=!!picKeyOf(it)||(typeof it.img==='string'&&it.img.startsWith('data:image/'));
+  const id=esc(window.V59API?window.V59API.key59(ch,it):it.id);
+  return '<section class="dsec p62sec" data-p62="'+id+'"><h4>Picture</h4><div class="p62row">'+previewHTML(it)+
+    '<div class="p62acts"><input type="file" class="p62file" accept="image/*" data-p62id="'+id+'" hidden>'+
+    '<button type="button" class="btn sm" data-a="p62pick" data-id="'+id+'">Upload your own photo</button>'+
+    (has?'<button type="button" class="btn sm" data-a="p62default" data-id="'+id+'">Use default picture</button>':'')+
+    '</div></div><div class="p62prev" hidden></div></section>';
+}
+function addSection(){
+  addSectionNow();
+  try{
+    if(typeof pending!=='undefined'&&pending&&pending.url){
+      const sec=document.querySelector('#modal.open .p62sec');
+      const box=sec&&sec.querySelector('.p62prev');
+      if(box&&box.hidden&&sec.dataset.p62===String(pending.id)) showPreview(sec);
+    }
+  }catch(_){}
+}
+function addSectionNow(){
+  const m=document.getElementById('modal');
+  if(!m||!m.classList.contains('open')||!(isModal('itemdetail')||isModal('atkdetail'))) return;
+  const host=m.querySelector('.sh-b')||m;
+  const ch0=cur();
+  // Determine the item shown: the detail sheet's quick controls carry its id.
+  const idEl=m.querySelector('.i60quick [data-id], [data-a="i59rename"][data-id], .i59tools [data-id]');
+  let ch=ch0, it=null;
+  if(idEl){ const c=window.V60?window.V60.contextFor(idEl):ch0; if(c) ch=c; it=findItem(ch,idEl.dataset.id); }
+  const old=host.querySelector('.p62sec');
+  if(!it||!eligible(it)||it._pv){ if(old) old.remove(); return; }
+  const html=sectionHTML(ch,it);
+  if(old){ if(old.dataset.html!==html){ const t=document.createElement('template'); t.innerHTML=html; const n=t.content.firstElementChild; n.dataset.html=html; old.replaceWith(n);} return; }
+  const t=document.createElement('template'); t.innerHTML=html; const n=t.content.firstElementChild; n.dataset.html=html;
+  const anchor=host.querySelector('.i59lore')||host.querySelector('.i59props');
+  if(anchor) anchor.insertAdjacentElement('beforebegin',n); else host.appendChild(n);
+}
+let q=false;
+const mo=new MutationObserver(()=>{ if(q) return; q=true; queueMicrotask(()=>{ q=false; try{ addSection(); }catch(e){ console.error('picture section',e);} }); });
+mo.observe(document.body,{childList:true,subtree:true});
+const ar=window.afterRender;
+window.afterRender=function(){ const r=typeof ar==='function'?ar.apply(this,arguments):undefined; try{ addSection(); decorate(); }catch(e){} return r; };
+
+let pending=null; // {ch, it, id, url}
+ACT.p62pick=(el)=>{
+  const sec=el.closest('.p62sec'); const inp=sec&&sec.querySelector('.p62file'); if(inp) inp.click();
+};
+function decodeFile(file){
+  return new Promise((res,rej)=>{
+    if(!file) return rej(new Error('No file'));
+    if(file.type && !/^image\//.test(file.type)) return rej(new Error('That file is not an image'));
+    const rd=new FileReader();
+    rd.onerror=()=>rej(new Error('Could not read that file'));
+    rd.onload=()=>{
+      const im=new Image();
+      im.onerror=()=>rej(new Error('That image could not be read'));
+      im.onload=()=>{ if(!(im.naturalWidth>0&&im.naturalHeight>0)) rej(new Error('That image could not be read')); else res(im); };
+      im.src=rd.result;
+    };
+    rd.readAsDataURL(file);
+  });
+}
+function cropSquare(im,zoom,ox,oy){
+  const iw=im.naturalWidth, ih=im.naturalHeight;
+  const side=Math.min(iw,ih)/Math.max(1,zoom||1);
+  const maxX=iw-side, maxY=ih-side;
+  const sx=Math.max(0,Math.min(maxX, maxX/2 + (ox||0)*maxX/2));
+  const sy=Math.max(0,Math.min(maxY, maxY/2 + (oy||0)*maxY/2));
+  const out=Math.max(1,Math.min(512,Math.round(side)));
+  const cv=document.createElement('canvas'); cv.width=out; cv.height=out;
+  const ctx=cv.getContext('2d');
+  ctx.fillStyle='#fff'; ctx.fillRect(0,0,out,out);
+  ctx.drawImage(im,sx,sy,side,side,0,0,out,out);
+  return cv.toDataURL('image/jpeg',0.85);
+}
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(!t||!t.classList||!t.classList.contains('p62file')) return;
+  e.stopImmediatePropagation();
+  const file=t.files&&t.files[0]; t.value='';
+  if(!file) return;
+  const id=t.dataset.p62id;
+  const sec=t.closest('.p62sec');
+  const ch=currentContext(t);
+  const it=findItem(ch,id);
+  if(!it){ toast('Could not find this item'); return; }
+  decodeFile(file).then(im=>{
+    pending={ch,it,id,im,zoom:1,ox:0,oy:0};
+    addSection();
+    showPreview(sec&&sec.isConnected?sec:null);
+  }).catch(err=>{ pending=null; toast(err.message||'That image could not be read'); });
+},true);
+
+function showPreview(sec){
+  if(!pending) return;
+  if(!sec||!sec.isConnected){
+    sec=[...document.querySelectorAll('#modal .p62sec')].find(x=>x.dataset.p62===String(pending.id));
+  }
+  if(!sec) return;
+  const box=sec.querySelector('.p62prev'); if(!box) return;
+  const url=cropSquare(pending.im,pending.zoom,pending.ox,pending.oy);
+  pending.url=url;
+  box.hidden=false;
+  box.innerHTML='<div class="p62crop"><span class="p62img big" style="background-image:url(\''+url+'\')" role="img" aria-label="Square crop preview"></span></div>'+
+    '<label class="p62zoom">Zoom <input type="range" min="1" max="3" step="0.05" value="'+pending.zoom+'" data-p62zoom aria-label="Crop zoom"></label>'+
+    '<div class="p62acts"><button type="button" class="btn pri sm" data-a="p62save">Save picture</button><button type="button" class="btn sm" data-a="p62cancel">Cancel</button></div>';
+}
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(!t||!t.matches||!t.matches('[data-p62zoom]')||!pending) return;
+  pending.zoom=+t.value||1;
+  const url=cropSquare(pending.im,pending.zoom,pending.ox,pending.oy); pending.url=url;
+  const img=t.closest('.p62prev').querySelector('.p62img'); if(img) img.style.backgroundImage="url('"+url+"')";
+});
+// Drag the preview to reposition the square crop.
+let drag=null;
+document.addEventListener('pointerdown',e=>{
+  const c=e.target&&e.target.closest&&e.target.closest('.p62crop'); if(!c||!pending) return;
+  drag={x:e.clientX,y:e.clientY,ox:pending.ox,oy:pending.oy}; try{ c.setPointerCapture(e.pointerId); }catch(_){}
+});
+document.addEventListener('pointermove',e=>{
+  if(!drag||!pending) return;
+  pending.ox=Math.max(-1,Math.min(1,drag.ox-(e.clientX-drag.x)/80));
+  pending.oy=Math.max(-1,Math.min(1,drag.oy-(e.clientY-drag.y)/80));
+  const url=cropSquare(pending.im,pending.zoom,pending.ox,pending.oy); pending.url=url;
+  const img=document.querySelector('.p62crop .p62img'); if(img) img.style.backgroundImage="url('"+url+"')";
+});
+document.addEventListener('pointerup',()=>{ drag=null; });
+document.addEventListener('pointercancel',()=>{ drag=null; });
+
+function reopen(ch,it){
+  try{
+    if(ch&&ch.__cmp49){ render(); if(typeof cmpOpen==='function') cmpOpen(ch.__cid); }
+    render();
+    openItemDetail(window.V59API?window.V59API.key59(ch,it):it.id);
+  }catch(e){ try{ render(); }catch(_){} }
+  addSection();
+}
+ACT.p62save=async()=>{
+  if(!pending) return;
+  const {ch,it}=pending; const url=pending.url;
+  if(!/^data:image\/jpeg/.test(url||'')){ toast('Could not prepare that picture'); return; }
+  const key=PREFIX+uid();
+  const ok=await putVerified(key,url);
+  if(!ok){ toast('Could not save the picture to storage. Nothing was changed.'); return; }
+  PIC[key]=url;
+  const oldKey=picKeyOf(it);
+  it.pic62=key;
+  if(typeof it.img==='string'&&(it.img.startsWith('data:image/')||isKey(it.img))) delete it.img;
+  save();
+  pending=null;
+  reopen(ch,it);
+  toast('Picture saved');
+};
+ACT.p62cancel=()=>{ pending=null; document.querySelectorAll('.p62prev').forEach(b=>{ b.hidden=true; b.innerHTML=''; }); };
+ACT.p62default=(el)=>{
+  const ch=currentContext(el); const it=findItem(ch,el.dataset.id); if(!it) return;
+  delete it.pic62;
+  if(typeof it.img==='string'&&(it.img.startsWith('data:image/')||isKey(it.img))) delete it.img;
+  save();
+  reopen(ch,it);
+  toast('Default picture restored');
+};
+
+const css2=
+'.p62sec .p62row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}'+
+'.p62img{display:inline-block;width:72px;height:72px;border-radius:12px;background-size:cover;background-position:center;border:1px solid var(--line);flex:0 0 auto}'+
+'.p62img.big{width:180px;height:180px;border-radius:14px;touch-action:none;cursor:move}'+
+'.p62def{display:inline-flex;width:72px;height:72px;align-items:center;justify-content:center;flex:0 0 auto}'+
+'.p62def .iic{width:64px;height:64px}'+
+'.p62acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}'+
+'.p62acts .btn{min-height:40px}'+
+'.p62prev{margin-top:10px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}'+
+'.p62prev[hidden]{display:none}'+
+'.p62zoom{display:flex;align-items:center;gap:8px;font-size:13px}'+
+'.p62crop{width:180px;height:180px;overflow:hidden;border-radius:14px}';
+const st2=document.createElement('style'); st2.id='css62pic'; st2.textContent=css2; document.head.appendChild(st2);
+})();
+
+/* ===== v21.62 part 2: declutter rows, Combat spells removal, Magic Item Properties layout, lit screen, segmented controls ===== */
+(function(){
+'use strict';
+const A=window.V59API||{};
+
+/* ---------- declutter Gear and Combat rows ---------- */
+const ROW_ABILITY='[data-a="i59rename"],[data-a="i59heal"],[data-a="i59use"],[data-a="i59light"],[data-a="mchg"],[data-a="i59rider"],[data-a="i61addlight"],[data-a="pwrcast"],[data-a="i59att"],[data-a="iatt"],[data-a="datt"]';
+function declutter(){
+  document.querySelectorAll('.inv, .crow, .ctrow, .cmpgear-row, .gear-row').forEach(row=>{
+    if(row.closest('#modal .sh-b .i59props, #modal .i60top, .i59cprops')) return;
+    if(row.closest('#modal') && !row.closest('.cmp49-sheet') && !row.classList.contains('inv')) return;
+    row.querySelectorAll(ROW_ABILITY).forEach(b=>{
+      // Conditional rider chips become passive text chips.
+      if(b.dataset.a==='i59rider' && b.closest('.crow')){
+        const s=document.createElement('span');
+        s.className=b.className.replace(/\bi61ability\b|\bi61active\b|\bcond\b/g,'').trim();
+        s.textContent=b.textContent;
+        b.replaceWith(s);
+        return;
+      }
+      b.remove();
+    });
+    row.querySelectorAll('.i60controls, .i60gearacts, .i60combatcontrols').forEach(x=>{ if(!x.querySelector('button')) x.remove(); });
+  });
+}
+
+/* ---------- remove spells from Combat ---------- */
+function combatRoots(){
+  const out=[];
+  const main=document.getElementById('main');
+  if(main && S.ui && S.ui.tab==='combat') out.push(main);
+  const cmp=document.querySelector('.cmp49-sheet');
+  if(cmp && (typeof CMP46_TAB==='undefined' || CMP46_TAB==='combat')) out.push(cmp);
+  return out;
+}
+function removeCombatSpells(){
+  combatRoots().forEach(root=>{
+    root.querySelectorAll('.i59spelllights, .sp-link-card, .crow.sp:not(.sp44sp)').forEach(x=>x.remove());
+    root.querySelectorAll('.i59sub').forEach(x=>{ if(x.querySelector('.crow.sp') && !x.querySelector('.crow:not(.sp)')) x.remove(); });
+  });
+}
+
+/* ---------- Magic Item Properties ---------- */
+let propsOpen=false;
+function tidyProps(){
+  // Combat card: collapse by default.
+  document.querySelectorAll('section.card.i59cprops').forEach(sec=>{
+    const fh=sec.querySelector(':scope > .cmbfold-h');
+    if(fh){ fh.hidden=true; if(sec.classList.contains('cmb-folded')) sec.classList.remove('cmb-folded'); }
+    if(sec.dataset.t62) return;
+    sec.dataset.t62='1';
+    const items=[...sec.querySelectorAll(':scope > .i59citem')];
+    const passive=[];
+    let active=0;
+    items.forEach(item=>{
+      const rows=[...item.querySelectorAll(':scope > .i59prop')];
+      const hasAction=rows.some(r=>r.querySelector('.i59pside button, .i59pside input'));
+      if(!hasAction){
+        const name=(item.querySelector('.i59cname')||{}).textContent||'';
+        rows.forEach(r=>{
+          const t=(r.querySelector('.i59pmain b')||{}).textContent||'';
+          passive.push(t.trim()+(name?' ('+name.trim()+')':''));
+        });
+        item.remove();
+      } else active++;
+    });
+    const remaining=[...sec.querySelectorAll(':scope > .i59citem')];
+    if(!remaining.length && !passive.length){ sec.remove(); return; }
+    const det=document.createElement('details');
+    det.className='t62props';
+    det.open=propsOpen;
+    const sum=document.createElement('summary');
+    sum.className='t62propssum';
+    sum.innerHTML='<span>Magic Item Properties ('+active+' item'+(active===1?'':'s')+')</span><span class="t62caret" aria-hidden="true">▾</span>';
+    det.appendChild(sum);
+    const h=sec.querySelector(':scope > h3'); if(h) h.remove();
+    remaining.forEach(it=>det.appendChild(it));
+    if(passive.length){
+      const p=document.createElement('p');
+      p.className='t62passive mut sm';
+      p.textContent='Passive: '+passive.join(' · ');
+      det.appendChild(p);
+    }
+    if(!remaining.length){ sum.querySelector('span').textContent='Magic Item Properties'; }
+    det.addEventListener('toggle',()=>{ propsOpen=det.open; });
+    sec.appendChild(det);
+  });
+  // Layout tidy for both Combat card and detail sheet.
+  document.querySelectorAll('.i59prop').forEach(row=>{
+    if(row.dataset.t62) return;
+    row.dataset.t62='1';
+    const main=row.querySelector(':scope > .i59pmain');
+    if(!main) return;
+    const pill=main.querySelector(':scope > .mchip.atype');
+    if(pill){
+      const t=pill.textContent.trim();
+      const k=/bonus/i.test(t)?'bonus':/reaction/i.test(t)?'reaction':/free/i.test(t)?'free':/passive/i.test(t)?'passive':'action';
+      pill.classList.add('t62pill','t62-'+k);
+      if(/^bonus action$/i.test(t)) pill.textContent='Bonus';
+      if(/^free \(/i.test(t)) pill.textContent='Free';
+      pill.title=t;
+    }
+    // Move detail lines under the name.
+    const b=main.querySelector(':scope > b');
+    if(b){
+      const info=main.querySelector(':scope > .ibtn');
+      if(info && info.previousElementSibling!==b) b.insertAdjacentElement('afterend',info);
+    }
+  });
+  document.querySelectorAll('.i59lightctl').forEach(g=>{ if(!g.classList.contains('t62seg')) g.classList.add('t62seg'); });
+  document.querySelectorAll('.i59chg').forEach(g=>{ if(!g.classList.contains('t62step')) g.classList.add('t62step'); });
+}
+
+/* ---------- purchase custom name collapsed ---------- */
+function collapsePurchase(){
+  document.querySelectorAll('.i60purchase').forEach(sec=>{
+    if(sec.closest('details.t62purchase') || sec.hidden) return;
+    const d=document.createElement('details');
+    d.className='t62purchase';
+    const s=document.createElement('summary');
+    s.textContent='Custom name (optional)';
+    const inp=sec.querySelector('input');
+    if(inp && inp.value) d.open=true;
+    sec.parentNode.insertBefore(d,sec);
+    d.appendChild(s); d.appendChild(sec);
+    const lab=sec.querySelector('label.i59lab');
+    if(lab){ const first=lab.childNodes[0]; if(first && first.nodeType===3) first.textContent=''; }
+  });
+}
+
+/* ---------- lit screen ---------- */
+let litEl=null;
+function ensureLit(){
+  if(litEl && litEl.isConnected) return litEl;
+  litEl=document.createElement('div');
+  litEl.id='lit62';
+  litEl.setAttribute('aria-hidden','true');
+  document.body.appendChild(litEl);
+  return litEl;
+}
+function itemLevel(it){
+  try{
+    const L=A.lightDef59(it);
+    if(!L || !A.lightOn59(it)) return null;
+    if(L.modes){ const m=A.lightMode61(it,L); return m==='dim'?'dim':'bright'; }
+    return 'bright';
+  }catch(e){ return null; }
+}
+function spellLevel(o){
+  let lvl=null;
+  const st=(o&&o.spellLight59)||{};
+  Object.keys(st).forEach(n=>{
+    if(!A.truth61(st[n])) return;
+    const dim=/^Dancing Lights$/i.test(n);
+    if(!dim) lvl='bright'; else if(!lvl) lvl='dim';
+  });
+  return lvl;
+}
+function ownerLevel(items,o){
+  let lvl=spellLevel(o);
+  (items||[]).forEach(it=>{
+    if(!it||typeof it!=='object') return;
+    const l=itemLevel(it);
+    if(l==='bright') lvl='bright'; else if(l==='dim' && lvl!=='bright') lvl='dim';
+    if(Array.isArray(it.contents)) it.contents.forEach(c=>{ const x=itemLevel(c); if(x==='bright') lvl='bright'; else if(x==='dim'&&lvl!=='bright') lvl='dim'; });
+  });
+  return lvl;
+}
+function currentLit(){
+  if(typeof S==='undefined' || !S || !S.chars) return null;
+  const cmp=document.querySelector('#modal.open .cmp49-sheet, #modal .cmp49-sheet');
+  const modalOpen=document.getElementById('modal') && document.getElementById('modal').classList.contains('open');
+  if(cmp && modalOpen){
+    const vm=cur();
+    let c=null, owner=null;
+    if(vm && vm.__cmp49){ owner=S.chars[vm.__owner]; c=(owner&&owner.companions||[]).find(x=>String(x.id)===String(vm.__cid)); }
+    if(!c){
+      // fall back to the companion whose sheet is open
+      const id=cmp.dataset && (cmp.dataset.cid||cmp.dataset.id);
+      owner=cur();
+      c=owner && (owner.companions||[]).find(x=>String(x.id)===String(id));
+    }
+    if(c) return ownerLevel(c.gear53||c.inventory, c);
+  }
+  const ch=cur();
+  if(!ch) return null;
+  if(ch.__cmp49){
+    const owner=S.chars[ch.__owner];
+    const c=ch.__c||(owner&&(owner.companions||[]).find(x=>String(x.id)===String(ch.__cid)));
+    if(c) return ownerLevel(c.gear53||c.inventory, c);
+  }
+  return ownerLevel(ch.inventory, ch);
+}
+function applyLit(){
+  const el=ensureLit();
+  const lvl=currentLit();
+  const want=lvl||'';
+  if(el.dataset.level!==want){
+    el.dataset.level=want;
+    document.documentElement.classList.toggle('lit62',!!lvl);
+    document.documentElement.dataset.lit62=want;
+  }
+}
+
+/* ---------- run ---------- */
+let queued=false;
+function run(){
+  try{ declutter(); }catch(e){ console.error('declutter',e); }
+  try{ removeCombatSpells(); }catch(e){ console.error('combat spells',e); }
+  try{ tidyProps(); }catch(e){ console.error('props tidy',e); }
+  try{ collapsePurchase(); }catch(e){ console.error('purchase',e); }
+  try{ applyLit(); }catch(e){ console.error('lit',e); }
+}
+const mo=new MutationObserver(()=>{ if(queued) return; queued=true; queueMicrotask(()=>{ queued=false; run(); }); });
+mo.observe(document.body,{childList:true,subtree:true});
+const ar=window.afterRender;
+window.afterRender=function(){ const r=typeof ar==='function'?ar.apply(this,arguments):undefined; run(); return r; };
+run();
+
+const css=
+/* segments */
+'body main .seg.cseg,body .cmp49-sheet .seg.cseg,body .seg.rm{width:100%!important;max-width:none!important;margin-right:0!important;margin-left:0!important;box-sizing:border-box;display:flex!important;flex-flow:row nowrap!important}'+
+'body main .seg.cseg>button,body .cmp49-sheet .seg.cseg>button,body .seg.rm>button{flex:1 1 0!important;min-width:0!important;width:auto;text-align:center;justify-content:center;white-space:normal;line-height:1.15;padding-left:4px!important;padding-right:4px!important}'+
+'body .seg.rm>button{font-size:14px}'+
+/* magic item properties */
+'.t62props{margin:0}.t62propssum{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;cursor:pointer;font-weight:700;color:var(--gold2,var(--gold));list-style:none}'+
+'.t62propssum::-webkit-details-marker{display:none}.t62props[open] .t62caret{transform:rotate(180deg)}.t62caret{transition:transform .2s}'+
+'.t62passive{margin:6px 0 2px}'+
+'.i59prop{display:grid!important;grid-template-columns:72px minmax(0,1fr) auto;column-gap:8px;row-gap:8px;align-items:center;padding:12px 0!important;border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent)}'+
+'.i59citem>.i59prop:first-of-type,.i59props>.i59prop:first-of-type{border-top:0}'+
+'.i59prop>.i59pmain{display:contents!important}'+
+'.i59prop>.i59pmain>.t62pill{grid-column:1;grid-row:1 / span 3;justify-self:stretch;width:72px;box-sizing:border-box;text-align:center;align-self:center;white-space:nowrap;font-size:11px;padding:3px 2px;border-radius:999px;margin:0}'+
+'.i59prop>.i59pmain>b{grid-column:2;grid-row:1;min-width:0;overflow-wrap:break-word;hyphens:manual}'+
+'.i59prop>.i59pmain>.ibtn{grid-column:3;grid-row:1;justify-self:start}'+
+'.i59prop>.i59pmain>.mut,.i59prop>.i59pmain>.i59warn,.i59prop>.i59pmain>div{grid-column:2 / span 2;grid-row:2;align-self:start;min-width:0}'+
+'.i59prop>.i59pmain>b:has(+ .ibtn + .mut),.i59prop>.i59pmain>b:has(+ .mut){}'+
+'.t62-action{background:color-mix(in srgb,#7c3aed 28%,transparent)!important;color:var(--tx)!important}'+
+'.t62-bonus{background:color-mix(in srgb,#0ea5e9 28%,transparent)!important;color:var(--tx)!important}'+
+'.t62-reaction{background:color-mix(in srgb,#f59e0b 30%,transparent)!important;color:var(--tx)!important}'+
+'.t62-free{background:color-mix(in srgb,#10b981 28%,transparent)!important;color:var(--tx)!important}'+
+'.t62-passive{background:color-mix(in srgb,var(--mut) 22%,transparent)!important;color:var(--tx)!important}'+
+'.i59prop>.i59pside{grid-column:2 / span 2;grid-row:3;width:auto;max-width:100%;justify-self:end;display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:6px;min-width:0}'+
+'.i59prop>.i59pside:empty{display:none}'+
+'.i59prop>.i59pside .btn,.i59prop>.i59pside .mini{min-height:36px}'+
+'.i59prop>.i59pside>.btn{min-width:84px}'+
+'.t62seg{display:inline-flex!important;flex-wrap:nowrap!important;gap:0!important;border:1px solid var(--line);border-radius:10px;overflow:hidden;width:min(100%,210px);box-sizing:border-box}'+
+'.t62seg>button{flex:1 1 0;min-width:0;min-height:36px;border:0!important;border-radius:0!important;padding:2px 6px!important;font-size:12px;white-space:nowrap}'+
+'.t62seg>button+button{border-left:1px solid var(--line)!important}'+
+'.t62step{display:inline-flex!important;align-items:center;justify-content:space-between;width:132px;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:0 2px}'+
+'.t62step>button{min-width:36px;min-height:36px;padding:0!important}'+
+'.t62step>b{font-size:13px;white-space:nowrap}'+
+'.i59citem{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0;background:color-mix(in srgb,var(--cardc,var(--bg2)) 80%,transparent)}'+
+'.i59citem>.i59cname{font-weight:800;font-size:16px}'+
+'.t62purchase{margin:8px 0}.t62purchase>summary{cursor:pointer;min-height:36px;display:flex;align-items:center;color:var(--gold2,var(--gold));font-weight:600}'+
+'.i59cprops > .cmbfold-h[hidden]{display:none!important}'+
+/* v21.62 layout: equal-size items filling the row */
+'.ch-list{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px!important}.ch-list>.chip{width:100%;min-width:0;justify-content:center;text-align:center}'+
+'.gn-filters{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px!important}.gn-filters>button{width:100%;min-width:0;justify-content:center;text-align:center}'+
+'.tp-quick{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px!important;width:100%}.tp-quick>button{width:100%;min-width:0;justify-content:center}'+
+'.a48add{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px!important}.a48add>button{width:100%;min-width:0}'+
+'.cmp55-prompt-btns{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px!important}.cmp55-prompt-btns>button{width:100%;min-width:0}'+
+/* lit screen */
+'#lit62{position:fixed;inset:0;pointer-events:none;z-index:76;opacity:0;transition:opacity .4s ease;background:radial-gradient(120% 70% at 50% -10%,rgba(255,236,179,.55),rgba(255,214,120,.18) 45%,rgba(255,214,120,0) 75%)}'+
+'#lit62[data-level=bright]{opacity:1}'+
+'#lit62[data-level=dim]{opacity:.5}'+
+
+'html.lit62[data-lit62=bright] body{--lit62mix:1.15}html.lit62[data-lit62=dim] body{--lit62mix:1.07}'+
+'html.lit62 body{transition:background-color .4s ease,filter .4s ease}'+
+'html.lit62[data-lit62=bright] #app,html.lit62[data-lit62=dim] #app{filter:brightness(var(--lit62mix,1))}'+
+'@media (prefers-reduced-motion:reduce){body:not(.motion) #lit62,body:not(.motion).lit62,html.lit62 body{transition:none!important}}';
+const st=document.createElement('style'); st.id='css62b'; st.textContent=css; document.head.appendChild(st);
 })();
 </script></body></html>
