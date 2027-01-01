@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.60"><meta name="build-id" content="29c70014dd">
+<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.61"><meta name="build-id" content="647a4ec6ab">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -4965,7 +4965,7 @@ function invRow(ch,i){ const wd=i.kind==='weapon'?weaponByName(i.ref||i.name):nu
   const eqable=['weapon','armor','shield','magic'].includes(i.kind);
   return `<div class="inv ${i.eq?'eq':''}"><div class="inm" data-a="itemedit" data-id="${i.id}"><b>${esc(i.name)}</b>${i.bonus?' <em>+'+i.bonus+'</em>':''}<div class="mut sm">${esc(info)} · ${fmtW(i.w)} ea · ${fmtW(i.w*i.qty)}</div></div>
    <div class="stp"><button data-a="iqty" data-id="${i.id}" data-v="-1" aria-label="Less">−</button><b>${i.qty}</b><button data-a="iqty" data-id="${i.id}" data-v="1" aria-label="More">+</button></div>
-   <div class="tg">${eqable?`<button class="mini ${i.eq?'on':''}" data-a="ieq" data-id="${i.id}">Equip</button>`:''}<button class="mini ${i.att?'on':''}" data-a="iatt" data-id="${i.id}">Attune</button></div></div>`; }
+   <div class="tg">${eqable?`<button class="mini ${i.eq?'on':''}" data-a="ieq" data-id="${i.id}">Equip</button>`:''}</div></div>`; }
 ACT.iqty=(el)=>{ const ch=cur(); const i=typeof findItemByKey==='function'?findItemByKey(ch,el.dataset.id):ch.inventory.find(x=>x&&String(x.id)===String(el.dataset.id)); if(!i) return; const v=+el.dataset.v; if(v>0){ fire({type:'add_item',item:i.name,qty:1,weight:i.w},{src:'manual'}); return; } const curQ=Number.isFinite(+i.qty)&&+i.qty>0?+i.qty:1; i.qty=curQ+v; if(i.qty<=0){ const snap=clone(i); snap.qty=1; if(typeof trashPut==='function') trashPut(ch,snap,'removed'); ch.inventory=ch.inventory.filter(x=>x!==i); commit(); if(typeof trashToast==='function') trashToast(ch,'Removed '+i.name); return; } commit(); };
 ACT.ieq=(el)=>{ const ch=cur(); const i=ch.inventory.find(x=>x.id===el.dataset.id); i.eq=!i.eq; if(i.eq&&(i.kind==='armor'||i.kind==='shield')) ch.inventory.forEach(o=>{ if(o!==i&&o.eq&&o.kind===i.kind) o.eq=false; }); commit(); };
 ACT.itemedit=(el)=>{ const ch=cur(); const i=ch.inventory.find(x=>x.id===el.dataset.id); modal('Edit item',`<label>Name<input data-b="__tmp" id="ie_n" value="${esc(i.name)}"></label><div class="grid2"><label>Weight (lb, each)<input id="ie_w" type="number" step="0.1" value="${i.w}"></label><label>Magic bonus (+N)<input id="ie_b" type="number" value="${i.bonus||0}"></label></div><label>Kind<select id="ie_k">${['gear','weapon','armor','shield','magic','tool'].map(k=>`<option ${i.kind===k?'selected':''}>${k}</option>`).join('')}</select></label>${typeof isCustomItem==='function'&&isCustomItem(i)&&typeof rarityPickerHTML==='function'?rarityPickerHTML('ie',i.rarity||'',i.id)+`<label class="sw attchk"><input type="checkbox" id="ie_att" ${i.attReq?'checked':''}> Requires attunement</label>`:''}<label>Notes<textarea id="ie_t">${esc(i.notes||'')}</textarea></label><div class="row"><button class="btn bad" data-a="idel" data-id="${i.id}">Delete</button><button class="btn pri" data-a="isave" data-id="${i.id}">Save</button></div>`,{kind:'item'}); };
@@ -6065,7 +6065,7 @@ function magicAttune(id){ const ch=cur(); const i=typeof findItemByKey==='functi
   save(); if(isModal('itemdetail')) refreshDetail(id); else render(); }
 ACT.iatt=(el)=>magicAttune(el.dataset.id);
 ACT.datt=(el)=>magicAttune(el.dataset.id);
-function attBtn(i){ if(!(magicNeedsAtt(i)||i.att)) return ''; return `<button class="mini ${i.att?'on':''}" data-a="iatt" data-id="${i.id}">${i.att?'Attuned':'Attune'}</button>`; }
+function attBtn(i){ return ''; }
 /* ---------- slot kind / equip / consume ---------- */
 function magicSlotKind(it){ const d=magicDef(it); if(!d) return undefined; if(d.c==='Weapon') return 'hand'; if(d.c==='Armor') return d.b&&d.b.k==='shield'?'off':'body'; if(d.c==='Staff'||d.c==='Wand'||d.c==='Rod') return 'held'; if(d.fx&&d.fx.consume||d.c==='Potion'||d.c==='Scroll') return null; return d.sl||null; }
 function magicConsumable(it){ const d=magicDef(it); return !!(d&&((d.fx&&d.fx.consume)||d.c==='Potion'||d.c==='Scroll')); }
@@ -8656,7 +8656,7 @@ window.__tapTab=tapTab;
 /* ---------- touch handling ---------- */
 document.addEventListener('touchstart',e=>{ if(busy) { g=null; return; } g=null; if(e.touches.length!==1||!cur()) return; const t=e.touches[0];
  if(blocked(e.target)) return; g={x:t.clientX,y:t.clientY,t:Date.now(),lock:null,hist:[{x:t.clientX,t:Date.now()}],P0:null,dx:0}; },{passive:true});
-document.addEventListener('touchmove',e=>{ if(!g) return; if(e.touches.length!==1){ cancel(); return; } const t=e.touches[0]; const dx=t.clientX-g.x, dy=t.clientY-g.y;
+document.addEventListener('touchmove',e=>{ if(window.__combatDragging61){cancel();return;} if(!g) return; if(e.touches.length!==1){ cancel(); return; } const t=e.touches[0]; const dx=t.clientX-g.x, dy=t.clientY-g.y;
  if(!g.lock&&(Math.abs(dx)>LOCK_PX||Math.abs(dy)>LOCK_PX)) g.lock=Math.abs(dx)>Math.abs(dy)*RATIO?'h':'v';
  if(g.lock!=='h') return;
  if(e.cancelable) e.preventDefault(); // stop the browser's back/forward swipe
@@ -8671,7 +8671,7 @@ function velocity(){ if(!g||g.hist.length<2) return 0; const b=g.hist[g.hist.len
  // recent speed: only samples from the last ~100 ms before release (a pause before lifting cancels the flick)
  let a=g.hist[0]; for(let k=g.hist.length-2;k>=0;k--){ a=g.hist[k]; if(b.t-a.t>=90) break; } const dt=b.t-a.t; return dt>0?(b.x-a.x)/dt:0; }
 function cancel(){ if(g&&g.P0) destroyPager(g.P0); g=null; }
-document.addEventListener('touchend',e=>{ if(!g) return; const t=e.changedTouches[0]; const dx=t.clientX-g.x, dy=t.clientY-g.y;
+document.addEventListener('touchend',e=>{ if(window.__combatDragging61){cancel();return;} if(!g) return; const t=e.changedTouches[0]; const dx=t.clientX-g.x, dy=t.clientY-g.y;
  if(g.lock!=='h'||modalOpen()){ cancel(); return; }
  const i=ORDER.indexOf(S.ui.tab);
  if(rm()){ // reduced motion: switch directly on a decisive swipe
@@ -8688,6 +8688,7 @@ document.addEventListener('touchend',e=>{ if(!g) return; const t=e.changedTouche
  },{passive:true});
 document.addEventListener('touchcancel',cancel,{passive:true});
 window.__pager={SCROLL,ORDER};
+window.addEventListener('combatdrag61',()=>{cancel();});
 })();
 
 /* ===== v16.2: "load the latest version" — a home-screen web app can keep serving an old cached copy of this page.
@@ -23436,8 +23437,9 @@ function mdef59(it){ try{ return typeof magicDef==='function' ? magicDef(it) : n
 function label59(it){ if(!it) return ''; const c=String(it.customName||'').trim(); return c || String(it.name||it.ref||it.n||''); }
 function byName59(ch,name){ const n=String(name||'').trim().toLowerCase(); if(!n||!ch) return null; const list=inv59(ch).filter(x=>x&&typeof x==='object'); return list.find(x=>String(x.customName||'').trim().toLowerCase()===n)||list.find(x=>String(x.name||x.n||'').trim().toLowerCase()===n)||null; }
 function attackItem59(ch,a){ if(!a||!ch) return null; const list=inv59(ch); for(const k of ['src','itemId','weaponId','srcItem']){ const v=a[k]; if(v!=null&&v!==''){ const it=find59(ch,v); if(it) return it; } } if(a.manual||/^unarmed( strike)?$/i.test(String(a.name||''))) return null; return byName59(ch,a.baseName)||byName59(ch,a.name)||null; }
-function owner59(ch){ if(ch && ch.__cmp49 && ch.__c) return ch.__c; return ch; }
+function owner59(ch){ if(ch && ch.__cmp49){ if(ch.__c)return ch.__c; const o=S.chars&&S.chars[ch.__owner]; const c=o&&(o.companions||[]).find(x=>x&&String(x.id)===String(ch.__cid)); if(c)return c; } return ch; }
 function refreshSheet59(ch,it){
+  if(window.V61&&window.V61.active&&it){window.V61.refresh(ch,it);return;}
   try{ if(typeof isModal==='function' && isModal('itemdetail') && it){ sheetRefresh(esc(label59(it)), itemDetailHTML(ch,it)); }
     else if(typeof isModal==='function'&&it&&window.V60&&window.V60.refreshAlternate(ch,it)){}
   }catch(e){ console.error(e); }
@@ -23510,6 +23512,7 @@ function ridersFor59(it, a){
     const m=/(\d+d\d+(?:\s*[+-]\s*\d+)?|\d+)\s*([A-Za-z]+)?/.exec(it.customStats.extraDmg);
     if(m) out.push({id:'custom', dice:/d/.test(m[1])?m[1].replace(/\s/g,''):'', flat:/d/.test(m[1])?0:+m[1], type:m[2]||'weapon', when:'always', custom:true});
   }
+  extraRiders61(it).forEach(r=>out.push(r));
   out.forEach(r=>{
     if(r.type==='weapon') r.typeLabel = weaponType59(it,a) || 'weapon';
     else if(r.type==='breath') r.typeLabel = breathType59(it);
@@ -23551,8 +23554,212 @@ const SPELL_LIGHTS59 = {
   'Produce Flame': {act:'Bonus Action', radius:'Bright light 20 ft, dim light 20 ft more', dur:'10 minutes', info:'A Bonus Action lights a flame in your hand that sheds bright light in a 20-foot radius and dim light 20 feet beyond for 10 minutes. You can hurl it as a ranged spell attack.'},
   'Faerie Fire': {act:'Action', radius:'Objects outlined in light', dur:'1 minute (Concentration)', info:'Objects and creatures in a 20-foot cube that fail a Dexterity save are outlined in light for 1 minute while you concentrate. Attacks against them have Advantage, and they cannot benefit from being Invisible.'}
 };
-function lightDef59(it){ const d=mdef59(it); return d ? LIGHTS59[d.id]||null : null; }
-function lightOn59(it){ const L=lightDef59(it); if(!L) return false; if(L.passive) return it.light59!==false; return !!it.light59; }
+
+/* ===== v21.61: derive missing ability controls from item descriptions ===== */
+function text61(it,d){
+ if(!it)return '';
+ const parts=[];
+ if(d)parts.push(d.t||d.s||'');
+ for(const k of ['notes','description','desc','fx','effects','effect','abilities','rules','text']){
+   if(typeof it[k]==='string')parts.push(it[k]);
+   else if(Array.isArray(it[k]))it[k].forEach(x=>{if(typeof x==='string')parts.push(x);});
+ }
+ if(it.customStats&&typeof it.customStats.notes==='string')parts.push(it.customStats.notes);
+ return parts.filter(Boolean).join('\n');
+}
+function sentences61(t){return String(t||'').split(/(?<=[.!?])\s+|\n+/).map(s=>s.trim()).filter(Boolean);}
+function isDawnseeker61(it){return [it&&it.name,it&&it.customName,it&&it.n,it&&it.ref].some(n=>/^d(?:awn|w?n)[ _-]*seeker(?:\s*\(.*\))?$/i.test(String(n||'').trim()));}
+function truth61(v){
+ if(v===false||v===0)return false;
+ if(typeof v==='string'){const s=v.toLowerCase().trim();return !['','false','off','0','no','none'].includes(s);}
+ if(v&&typeof v==='object')return truth61(v.on!=null?v.on:v.active!=null?v.active:false);
+ return !!v;
+}
+function itemTextDef61(it){
+ const d=mdef59(it); if(d)return d;
+ for(const k of ['magicId','magic','item','ref','n','originalName','baseName']){
+   const v=it&&it[k];if(typeof v!=='string'||!v)continue;
+   if(typeof MAGIC_BY_ID!=='undefined'&&MAGIC_BY_ID[v])return MAGIC_BY_ID[v];
+   if(typeof magicDefByName==='function'){const x=magicDefByName(v);if(x&&(x.id!=='legacy')&&!/^\+\d /.test(x.n)){
+      // A mundane base weapon name must not turn a custom weapon into a magic item.
+      if(typeof weaponByName==='function'&&weaponByName(v)&&!MAGIC_BY_NAME[v.toLowerCase()])continue;
+      return x;
+   }}
+ }
+ return null;
+}
+function parseLight61(t,att){
+ const ss=sentences61(t);
+ const emit=/(?:shed(?:s|ding)?|emit(?:s|ting)?|cast(?:s|ing)?|gives? off|produces?|creates?|radiates?|provides?|shines?|glow(?:s|ing)?)[^.!?]{0,100}(?:light|sunlight|moonlight|radiance|flame)|(?:bright|dim)[ -]light[ :]+(?:in|out to)?\s*\d+/i;
+ const ls=ss.filter(s=>emit.test(s)&&/light|sunlight|moonlight|radiance/i.test(s)&&!/(?:sudden flash|beams? of light|look like)/i.test(s)&&
+   (/(?:shed(?:s|ding)?|emits?|gives? off)[^.!?]{0,100}(?:light|sunlight|moonlight)/i.test(s)||
+    /(?:bright|dim)\s+(?:[a-z-]+\s+){0,2}?light[^.;]{0,35}\d+\s*[- ]?\s*(?:foot|feet|ft)/i.test(s)));
+ if(!ls.length)return null;
+ const joined=ls.join(' ');
+ const matches=[];
+ const re=/(bright|dim)\s+(?:[a-z-]+\s+){0,2}?light[^.;]{0,28}?(?:in|out to|within|of)?\s*(?:a\s*)?(\d+)(?:[ -]?(?:foot|feet|ft)|')/ig;
+ // Also accept colored descriptions such as "bluish-white bright light".
+ let m;
+ while((m=re.exec(joined))){
+   const k=m[1].toLowerCase();
+   if(matches.some(x=>x.k===k&&x.n===+m[2]))continue;
+   matches.push({k,n:+m[2],index:m.index,end:re.lastIndex});
+ }
+ const modes=[];
+ for(let i=0;i<matches.length;i++){
+   const a=matches[i],next=matches[i+1];
+   if(a.k==='bright'){
+     let radius='Bright light '+a.n+' ft';
+     if(next&&next.k==='dim'&&joined.slice(a.end,next.index).length<35){
+       radius+=', dim light '+next.n+' ft more'; i++;
+     }
+     if(!modes.some(x=>x.k==='bright'))modes.push({k:'bright',label:'Bright',radius});
+   }else if(!modes.some(x=>x.k==='dim')){
+     modes.push({k:'dim',label:'Dim only',radius:'Dim light '+a.n+' ft'});
+   }
+ }
+ modes.sort((a,b)=>a.k==='bright'?-1:b.k==='bright'?1:0);
+ const L={act:'Bonus Action',verb:'Light',info:joined,att:!!att,derived:true};
+ if(modes.length>1)L.modes=modes;
+ else L.radius=modes.length?modes[0].radius:'Light';
+ return L;
+}
+function genericLight61(it){
+ if(!it||typeof it!=='object')return null;
+ const d=itemTextDef61(it);
+ if(d&&LIGHTS59[d.id])return LIGHTS59[d.id];
+ if(d&&d.of&&LIGHTS59[d.of])return LIGHTS59[d.of];
+ const explicit=it.lightDef59||(it.light&&typeof it.light==='object'?it.light:null);
+ if(explicit){
+   const modes=[{k:'bright',label:'Bright',radius:explicit.bright?'Bright light '+explicit.bright+' ft':'Bright light'},{k:'dim',label:'Dim only',radius:explicit.dim?'Dim light '+explicit.dim+' ft':'Dim light'}];
+   return Object.assign({act:'Bonus Action',verb:'Light',modes,info:'Turn this item’s light on or off.'},explicit,{modes:Array.isArray(explicit.modes)?explicit.modes:modes});
+ }
+ // Match a known light item by its stored names when an old save has a stale magic id.
+ const names=[it.mag,it.name,it.customName,it.n].filter(x=>typeof x==='string'&&x);
+ for(const n of names){
+   const clean=n.toLowerCase().replace(/\s*\([^)]*\)\s*$/,'').trim();
+   for(const id of Object.keys(LIGHTS59)){
+     const def=typeof MAGIC_BY_ID!=='undefined'?MAGIC_BY_ID[id]:null;
+     if(clean===id||(def&&clean===def.n.toLowerCase()))return LIGHTS59[id];
+   }
+ }
+ const t=text61(it,d);
+ const key=t+'|'+(d&&d.a?'1':'0');
+ let cached=LIGHT_CACHE61.get(it);
+ if(!cached||cached.key!==key){
+   cached={key,L:parseLight61(t,!!(d&&d.a))};
+   LIGHT_CACHE61.set(it,cached);
+ }
+ if(cached.L)return cached.L;
+ const base=String(it.ref||it.name||it.n||'').toLowerCase().trim();
+ if(base==='torch')return {act:'Action',verb:'Light',radius:'Bright light 20 ft, dim light 20 ft more',info:'A Torch burns for 1 hour, shedding Bright Light in a 20-foot radius and Dim Light for an additional 20 feet.'};
+ if(base==='hooded lantern')return {act:'Action',verb:'Light',modes:[{k:'bright',label:'Bright',radius:'Bright light 30 ft, dim light 30 ft more'},{k:'dim',label:'Dim only',radius:'Dim light 5 ft'}],info:'A lit Hooded Lantern sheds Bright Light in a 30-foot radius and Dim Light for an additional 30 feet. Lowering the Hood reduces the light to Dim Light in a 5-foot radius.'};
+ if(base==='bullseye lantern')return {act:'Action',verb:'Light',radius:'Bright light 60 ft cone, dim light 60 ft more',info:'A lit Bullseye Lantern sheds Bright Light in a 60-foot Cone and Dim Light for an additional 60 feet.'};
+ if(base==='candle'||base==='lamp')return {act:'Action',verb:'Light',radius:base==='candle'?'Bright light 5 ft, dim light 5 ft more':'Bright light 15 ft, dim light 30 ft more',info:'Light or extinguish this item.'};
+ if(it.lightEnabled61||isDawnseeker61(it)||it.light===true||typeof it.light59==='string'||it.lightMode59){
+   return {act:'Bonus Action',verb:'Light',modes:[{k:'bright',label:'Bright',radius:'Bright light'},{k:'dim',label:'Dim only',radius:'Dim light'}],info:'Choose Bright, Dim only, or Off. Add the item’s light ranges to its notes or description to record them here.'};
+ }
+ return null;
+}
+const LIGHT_CACHE61=new WeakMap();
+LIGHTS59['vom-dawn-shard']={act:'Bonus Action',verb:'Shed light',att:true,modes:[{k:'bright',label:'Bright',radius:'Bright light 20 ft, dim light 20 ft more'},{k:'dim',label:'Dim only',radius:'Dim light 5 ft'}],info:'As a bonus action, you can command the weapon to shed dim light out to 5 feet, to shed bright light out to 20 feet and dim light for an additional 20 feet, or to douse the light.'};
+RIDERS59['vom-dawn-shard']=[{id:'ds61',dice:'1d6',type:'Radiant',when:'always',att:true},{id:'ds61shadow',dice:'1d6',type:'Radiant',when:'cond',cond:'vs Undead or creature of shadow (adds to the 1d6)',att:true}];
+
+function lightState61(it,L){
+ if(it.light59!==undefined)return truth61(it.light59);
+ for(const k of ['lightOn','lit','isLit','light']){
+   if(it[k]!==undefined&&(typeof it[k]!=='object'||it[k]===null))return truth61(it[k]);
+ }
+ return !!(L&&L.passive);
+}
+function lightMode61(it,L){
+ if(!L||!L.modes)return '';
+ const v=it.lightMode59||(['bright','dim'].includes(it.light59)?it.light59:null)||it.lightMode;
+ if(L.modes.some(m=>m.k===v))return v;
+ return L.modes[0].k;
+}
+
+function extraRiders61(it){
+ const out=[]; if(!it||typeof it!=='object')return out;
+ const d=itemTextDef61(it);
+ if(d&&RIDERS59[d.id]){
+   if(d!==mdef59(it))RIDERS59[d.id].forEach(r=>out.push(Object.assign({},r)));
+ }
+ if(Array.isArray(it.riders59))it.riders59.forEach((r,i)=>{if(r&&(r.dice||r.flat))out.push(Object.assign({id:'extra61_'+i,type:'weapon',when:r.cond?'cond':'always',cond:r.cond||'Condition'},r));});
+ const custom=!d||it.custom||isDawnseeker61(it);
+ const texts=[];
+ if(custom){
+   for(const k of ['notes','description','desc','fx','effects','effect','abilities','rules','text'])if(typeof it[k]==='string')texts.push(it[k]);
+   if(d&&it.custom) { /* stored definition already has its own description */ }
+ }
+  // Known items retain their explicitly encoded damage; custom descriptions add their own riders.
+ const already=it.rider59||(it.customStats&&it.customStats.extraDmg);
+ const re=/(?:extra|additional)\s+(\d+d\d+|\d+)\s+(Acid|Bludgeoning|Cold|Fire|Force|Lightning|Necrotic|Piercing|Poison|Psychic|Radiant|Slashing|Thunder)\s+damage|(\d+d\d+)\s+(?:extra|additional)\s+(Acid|Bludgeoning|Cold|Fire|Force|Lightning|Necrotic|Piercing|Poison|Psychic|Radiant|Slashing|Thunder)\s+damage/i;
+ let sentences=[];texts.forEach(t=>sentences.push(...sentences61(t)));
+ let idx=0;
+ for(const s of sentences){
+   if(!/hit|attack|creature|target|this increases/i.test(s))continue;
+   const m=re.exec(s)||(/this increases to/i.test(s)?s.match(/this increases to\s+(\d+d\d+|\d+)\s+(Acid|Bludgeoning|Cold|Fire|Force|Lightning|Necrotic|Piercing|Poison|Psychic|Radiant|Slashing|Thunder)/i):null);if(!m)continue;
+   const val=m[1]||m[3],type=m[2]||m[4];
+   if(already&&custom&&texts.length&&!d)continue;
+   let dice=/d/i.test(val)?val.toLowerCase():'',flat=dice?0:+val;
+   const prev=out[out.length-1];
+   if(/this increases to/i.test(s)&&prev){
+     const a=/^(\d+)d(\d+)$/.exec(prev.dice||''),b=/^(\d+)d(\d+)$/.exec(dice);
+     if(a&&b&&a[2]===b[2]&&+b[1]>+a[1])dice=(+b[1]-+a[1])+'d'+a[2];
+   }
+   const conditional=/this increases/i.test(s)||/\b(?:if|against|undead|fiend|critical|expend|spend|can choose|you can)\b/i.test(s);
+   const cost=/(?:expend|spend)\s+(?:1|a|one)\s+charge/i.test(s)?1:0;
+   const r={id:'auto61_'+(idx++),dice,flat,type:type[0].toUpperCase()+type.slice(1).toLowerCase(),when:conditional?'cond':'always',cond:conditional?(s.length>90?s.slice(0,87)+'…':s):'',att:!!((d&&d.a)||it.attReq),auto61:true};
+   if(cost)r.cost=cost;
+   // Known items may describe weapon damage that requires choices; only include straightforward hit riders.
+   const sig=x=>x.dice+'|'+x.flat+'|'+x.type+'|'+x.when;
+   if(!out.some(x=>sig(x)===sig(r)))out.push(r);
+ }
+ return out;
+}
+function customHeal61(it){
+ if(!it||typeof it!=='object')return null;
+ const d=itemTextDef61(it);
+ if(d&&HEALS59[d.id])return HEALS59[d.id];
+ const t=d&&!(it.custom||isDawnseeker61(it))?'':text61(it,d);
+ if(!t)return null;
+ for(const s of sentences61(t)){
+   const m=s.match(/(?:regain(?:s)?|restore(?:s)?|heal(?:s)?(?:\s+for)?)\s+(\d+d\d+(?:\s*[+-]\s*\d+)?|\d+)\s+(?:hit points|hp)/i);
+   if(!m)continue;
+   const v=m[1].replace(/\s/g,'');
+   const H={label:'Heal ('+label59(it)+')',act:actionOf59(s)==='Passive'?'Action':actionOf59(s),info:s,custom:true,att:!!((d&&d.a)||it.attReq)};
+   if(/d/i.test(v))H.dice=v;else H.flat=+v;
+   if(/(?:expend|spend)\s+(?:1|a|one)\s+charge/i.test(s))H.cost=1;
+   if(!H.cost&&/once/i.test(s)&&/dawn|long rest/i.test(s))H.once=true;
+   return H;
+ }
+ return null;
+}
+function customCharges61(it){
+ if(!it||typeof it!=='object')return null;
+ const raw=it.ch!=null?it.ch:it.charges;
+ if(raw&&typeof raw==='object'&&!Array.isArray(raw)){
+   if(Number.isFinite(+raw.max)&&+raw.max>0){
+     if(raw.cur==null)raw.cur=raw.current!=null?+raw.current:+raw.max;
+     return raw;
+   }
+   return null;
+ }
+ const d=itemTextDef61(it);
+ const t=text61(it,d);
+ const m=t.match(/(?:has|holds|contains|with)\s+(\d+)\s+charges?/i);
+ const n=typeof raw==='number'?raw:(m?+m[1]:0);
+ if(!(n>0))return null;
+ const re=t.match(/regains?\s+(\d+d\d+(?:\s*\+\s*\d+)?|\d+|all(?:\s+of)?(?:\s+its)?)\s*(?:expended\s+)?charges?/i);
+ let recover='';
+ if(re)recover=/all/i.test(re[1])?'all':re[1].replace(/\s/g,'');
+ else if(/all.*charges.*(?:return|regain).*dawn/i.test(t))recover='all';
+ return {cur:n,max:n,d:recover,w:'dawn',u:0};
+}
+
+function lightDef59(it){ return genericLight61(it); }
+function lightOn59(it){ const L=lightDef59(it); if(!L) return false; return lightState61(it,L); }
 
 const HEALS59 = {
   'crystal-blade': {label:'Heal (Crystal Blade)', act:'Free (on a hit)', trigger:'hit', cost:1, equalsRider:'cb', att:true,
@@ -23578,9 +23785,9 @@ const HEALS59 = {
   'vom-sanguine-lance': {label:'Heal (Sanguine Lance)', act:'Free (on a hit)', dice:'1d6', half:true, att:true,
     info:'When you hit a creature that has blood with this lance, it takes an extra 1d6 Necrotic damage and you regain Hit Points equal to half that Necrotic damage.'}
 };
-function healDef59(it){ const d=mdef59(it); if(d && HEALS59[d.id]) return HEALS59[d.id]; if(it && it.heal59 && (it.heal59.dice||it.heal59.flat)) return Object.assign({label:'Heal ('+label59(it)+')', act:'Action', custom:true}, it.heal59); return null; }
+function healDef59(it){ const d=mdef59(it); if(d && HEALS59[d.id]) return HEALS59[d.id]; if(it && it.heal59 && (it.heal59.dice||it.heal59.flat)) return Object.assign({label:'Heal ('+label59(it)+')', act:'Action', custom:true}, it.heal59); return customHeal61(it); }
 
-function chargesOf59(it){ try{ return typeof chOf==='function'?chOf(it):null; }catch(e){ return null; } }
+function chargesOf59(it){ try{ const c=typeof chOf==='function'?chOf(it):null; return c||customCharges61(it); }catch(e){ return null; } }
 function actionOf59(s){
   if(/\breaction\b/i.test(s)) return 'Reaction';
   if(/\bbonus action\b/i.test(s)) return 'Bonus Action';
@@ -23630,9 +23837,19 @@ function propsFor59(it){
       out.push({k:'text'+idx, act, title:s.length>110?s.slice(0,108).replace(/\s+\S*$/,'')+'…':s, info:s.replace(/\s+/g,' '), ctl: act==='Passive'?'none':'use'});
     });
   }
+  if(!d || it.custom || isDawnseeker61(it)){
+    const customText=text61(it,null);
+    sentences59(customText).forEach((s,idx)=>{
+      const act=actionOf59(s);
+      if(act==='Passive')return;
+      if(L && /light|flame|ablaze|radiance/i.test(s))return;
+      if(H && /hit points|hp/i.test(s) && /regain|restore|heal/i.test(s))return;
+      out.push({k:'custom61_'+idx,act,title:s.length>110?s.slice(0,108).replace(/\s+\S*$/,'')+'…':s,info:s,ctl:'use'});
+    });
+  }
   return out.slice(0,14);
 }
-window.V59API = { byName59, attackItem59, label59, canRename59, ridersFor59, propsFor59, RIDERS59, LIGHTS59, HEALS59, SPELL_LIGHTS59, find59, key59, mdef59, owner59, refreshSheet59, info59, chargesOf59, lightDef59, lightOn59, healDef59, riderText59, riderAmount59, RIDER_MEM, ch59, inv59 };
+window.V59API = { lightMode61, truth61, itemTextDef61, customCharges61, byName59, attackItem59, label59, canRename59, ridersFor59, propsFor59, RIDERS59, LIGHTS59, HEALS59, SPELL_LIGHTS59, find59, key59, mdef59, owner59, refreshSheet59, info59, chargesOf59, lightDef59, lightOn59, healDef59, riderText59, riderAmount59, RIDER_MEM, ch59, inv59 };
 })();
 
 /* ===== v21.59 part 2: UI for rename, attunement, lore, riders, healing, light, properties ===== */
@@ -23752,6 +23969,10 @@ function detailExtras59(ch, it){
   }
   return h;
 }
+function riderButton61(ch,it,r){
+ const on=!!(it.riderState61&&Object.prototype.hasOwnProperty.call(it.riderState61,r.id)?it.riderState61[r.id]:false);
+ return '<button type="button" class="i59rchip cond i61ability '+(on?'on i61active':'')+'" data-a="i59rider" data-id="'+esc(key59(ch,it))+'" data-r="'+esc(r.id)+'" aria-pressed="'+on+'">'+(on?'Active':'Activate')+'</button>';
+}
 function ctlFor59(ch,it,p){
   const k=esc(key59(ch,it));
   if(p.ctl==='light') return lightCtl59(ch,it);
@@ -23759,40 +23980,46 @@ function ctlFor59(ch,it,p){
   if(p.ctl==='charges'){ const c=chargesOf59(it); return '<span class="i59chg"><button type="button" class="mini" data-a="mchg" data-id="'+k+'" data-v="-1" aria-label="Spend 1">−</button><b>'+(c?c.cur:0)+'/'+(c?c.max:0)+'</b><button type="button" class="mini" data-a="mchg" data-id="'+k+'" data-v="1" aria-label="Add 1">+</button></span>'; }
   if(p.ctl==='bag') return '<button type="button" class="btn sm" data-a="i59bag" data-id="'+k+'">Open bag</button>';
   if(p.ctl==='use') return '<button type="button" class="btn sm" data-a="i59use" data-id="'+k+'" data-k="'+esc(p.k)+'">Use</button>';
+  if(p.ctl==='power'&&typeof powerForItem==='function'){
+    const pw=powerForItem(it);
+    if(pw&&p.k==='wand')return (pw.options||[]).map((o,idx)=>'<button type="button" class="btn sm i61ability" data-a="pwrcast" data-id="'+k+'" data-idx="'+idx+'" aria-pressed="'+(String(it.lastPower61)===String(idx)&&it.lastPower61!=null)+'">'+esc(o.label)+'</button>').join('');
+    if(p.k==='pearl')return '<button type="button" class="btn sm" data-a="pearlopen" data-id="'+k+'">Use</button>';
+  }
+  if(p.ctl==='rider'&&p.r&&p.r.when!=='always'&&p.r.when!=='toggle') return riderButton61(ch,it,p.r);
   if(p.ctl==='rider') return '';
   return '';
 }
 function lightCtl59(ch,it){
   const L=lightDef59(it); if(!L) return '';
   const k=esc(key59(ch,it)); const on=lightOn59(it);
-  let h='<span class="i59lightctl">';
-  if(L.modes){
-    L.modes.forEach(m=>{ const act=on && (it.lightMode59||'bright')===m.k; h+='<button type="button" class="mini '+(act?'on':'')+'" data-a="i59light" data-id="'+k+'" data-m="'+m.k+'">'+(act?'On: ':'')+esc(m.label)+'</button>'; });
-    h+='<button type="button" class="mini '+(!on?'on':'')+'" data-a="i59light" data-id="'+k+'" data-m="off">Off</button>';
-  } else {
-    h+='<button type="button" class="btn sm '+(on?'on':'pri')+'" data-a="i59light" data-id="'+k+'" data-m="'+(on?'off':'on')+'" aria-pressed="'+on+'">'+(on?'On — tap to turn off':'Off — tap to turn on')+'</button>';
-  }
+  let h='<span class="i59lightctl" role="group" aria-label="'+esc(label59(it))+' light">';
+  const modes=L.modes||[{k:'on',label:'On'}];
+  modes.concat([{k:'off',label:'Off'}]).forEach(m=>{
+    const act=m.k==='off'?!on:on&&(!L.modes||A.lightMode61(it,L)===m.k);
+    h+='<button type="button" class="mini i61ability '+(act?'on i61active':'')+'" data-a="i59light" data-id="'+k+'" data-m="'+m.k+'" aria-pressed="'+act+'">'+esc(m.label)+'</button>';
+  });
   return h+'</span>';
 }
 function lightBadge59(it){
   const L=lightDef59(it); if(!L||!lightOn59(it)) return '';
   let rad=L.radius||'';
-  if(L.modes){ const m=L.modes.find(x=>x.k===(it.lightMode59||'bright')); if(m) rad=m.radius; }
+  if(L.modes){ const m=L.modes.find(x=>x.k===A.lightMode61(it,L)); if(m) rad=m.radius; }
   return '<span class="i59lit" title="'+esc(rad)+'">✦ Light on</span>';
 }
 function propsHTML59(ch,it,where){
   const ps=propsFor59(it);
   const L=lightDef59(it);
-  if(!ps.length && !L) return '';
+  if(!ps.length && !L && where!=='sheet') return '';
   let h='<section class="dsec i59props" data-where="'+where+'"><h4>Properties &amp; actions</h4>';
   if(!ps.length) h+='<p class="mut sm">No special properties listed.</p>';
   ps.forEach(p=>{
     h+='<div class="i59prop" data-k="'+esc(p.k)+'"><div class="i59pmain"><span class="mchip atype">'+esc(p.act)+'</span> <b>'+esc(p.title)+'</b> '+info59(p.title, p.info||p.title);
-    if(p.k==='light'&&L){ let rad=L.radius||''; if(L.modes){ const m=L.modes.find(x=>x.k===(it.lightMode59||'bright')); if(m) rad=m.radius; } h+='<div class="mut sm i59rad">'+esc(rad)+' '+lightBadge59(it)+'</div>'; }
+    if(p.k==='light'&&L){ let rad=L.radius||''; if(L.modes){ const m=L.modes.find(x=>x.k===A.lightMode61(it,L)); if(m) rad=m.radius; } h+='<div class="mut sm i59rad">'+esc(rad)+' '+lightBadge59(it)+'</div>'; }
     if(p.k==='rider'&&p.r&&p.r.att&&!it.att) h+='<div class="i59warn sm">Not attuned: this extra damage is not added to rolls.</div>';
     if(p.k==='heal'){ const H=healDef59(it); if(H&&H.att&&!it.att) h+='<div class="i59warn sm">Not attuned: attune to use this healing.</div>'; if(H&&H.cost){ const c=chargesOf59(it); if(c) h+='<div class="mut sm">Costs '+H.cost+' charge · '+c.cur+'/'+c.max+' left</div>'; } }
     h+='</div><div class="i59pside">'+ctlFor59(ch,it,p)+'</div></div>';
   });
+  if(where==='sheet'&&!L&&!it._pv) h+='<div class="i61addlight"><button type="button" class="mini" data-a="i61addlight" data-id="'+esc(key59(ch,it))+'">Add light controls</button></div>';
   h+='</section>';
   return h;
 }
@@ -23939,27 +24166,58 @@ ACT.i60lore=()=>{ const d=document.querySelector('#modal .i59lore,#pvx .i59lore'
 
 
 /* ---------- light ---------- */
-ACT.i59light=(el)=>{ const ch=ch59(); const it=find59(ch,el.dataset.id); const L=it&&lightDef59(it); if(!L) return;
+ACT.i59light=(el)=>{ const ch=ch59(); const it=find59(ch,el.dataset.id); const L=it&&lightDef59(it); if(!L){toast('Could not find this item’s light controls. Reopen the item and try again.');return;}
   const m=el.dataset.m;
   if(L.att && !it.att && m!=='off'){ toast('Attune to '+label59(it)+' first to use this.'); return; }
-  if(m==='off') it.light59=false; else { it.light59=true; if(L.modes) it.lightMode59=m; }
-  save(); if(isModal('itemdetail')) refreshSheet59(ch,it); else render();
-  toast(label59(it)+': '+(it.light59?'light on':'light off'));
+  if(m==='off') it.light59=false; else {
+    it.light59=true;
+    if(L.modes){
+      if(L.modes.some(x=>x.k===m))it.lightMode59=m;
+      else if(m==='on')it.lightMode59=A.lightMode61(it,L);
+    }
+  }
+  save(); refreshSheet59(ch,it);
+  toast(label59(it)+': '+(A.lightOn59(it)?'light on':'light off'));
 };
-ACT.i59spelllight=(el)=>{ const ch=ch59(); const o=owner59(ch); o.spellLight59=o.spellLight59||{}; const n=el.dataset.n; o.spellLight59[n]=!o.spellLight59[n]; save(); render(); };
+ACT.i61addlight=(el)=>{const ch=ch59(),it=find59(ch,el.dataset.id);if(!it)return;it.lightEnabled61=true;it.light59=false;save();refreshSheet59(ch,it);};
+ACT.i59spelllight=(el)=>{
+ const ch=ch59(),o=A.owner59(ch); if(!o.spellLight59||typeof o.spellLight59!=='object')o.spellLight59={};
+ const n=el.dataset.n;
+ const old=A.truth61(o.spellLight59[n]);
+ o.spellLight59[n]=el.dataset.m?(el.dataset.m==='on'):!old;
+ save();render();
+};
 
 /* ---------- bag ---------- */
 ACT.i59bag=(el)=>{ const ch=ch59(); const it=find59(ch,el.dataset.id); if(!it) return; closeModal(); S.ui.tab='gear'; S.ui.gearTab='container:'+it.id; save(); render(); };
 
-/* generic use: spend a charge if the sentence says so */
+/* generic use: spend the charges specified by the item description */
 ACT.i59use=(el)=>{ const ch=ch59(); const it=find59(ch,el.dataset.id); if(!it) return; const p=propsFor59(it).find(x=>x.k===el.dataset.k);
   const c=chargesOf59(it); let spent=0;
-  if(p && c && /expend|spend/i.test(p.info||'')){ if((+c.cur||0)<=0){ toast('No charges left'); return; } if(!it.ch||typeof it.ch!=='object') it.ch=c; it.ch.cur=(+it.ch.cur||0)-1; spent=1; }
-  it.used59=it.used59||{}; it.used59[el.dataset.k]=Date.now();
-  save(); toast('Used: '+(p?p.title:label59(it))+(spent?' (1 charge spent, '+it.ch.cur+'/'+it.ch.max+' left)':''), 3000); if(isModal('itemdetail')) refreshSheet59(ch,it); else render();
+  const once=p&&/\bonce\b/i.test(p.info||'')&&/(?:until|per|each|every)[^.]*\b(?:dawn|long rest)\b|once (?:per|a) day/i.test(p.info||'')&&!/expend|spend/i.test(p.info||'');
+  if(once&&it.used59&&it.used59[el.dataset.k]&&String(el.dataset.k).startsWith('custom61_')){toast('Already used. It recharges at dawn.');return;}
+  if(p && c && /expend|spend/i.test(p.info||'')&&/charge/i.test(p.info||'')){
+    const words={a:1,an:1,one:1,two:2,three:3,four:4,five:5,six:6};
+    const m=/(?:expend|spend)\s+(\d+|an?|one|two|three|four|five|six)\s+(?:of\s+(?:its|the)\s+)?charges?/i.exec(p.info||'');
+    const cost=m?(Number(m[1])||words[m[1].toLowerCase()]||1):1;
+    if((+c.cur||0)<=0){toast('No charges left');return;}
+    if((+c.cur||0)<cost){toast('Needs '+cost+' charges');return;}
+    if(!it.ch||typeof it.ch!=='object')it.ch=c;
+    it.ch.cur=(+it.ch.cur||0)-cost;spent=cost;
+  }else if(p&&c&&/expend|spend/i.test(p.info||'')){
+    // Preserve legacy handling for item descriptions that omit the word charges.
+    if(/expend|spend/i.test(p.info||'')&&!/spell slot|hit point|inspiration/i.test(p.info||'')){
+      if((+c.cur||0)<=0){toast('No charges left');return;}
+      if(!it.ch||typeof it.ch!=='object')it.ch=c;
+      it.ch.cur=(+it.ch.cur||0)-1;spent=1;
+    }
+  }
+  if(!it.used59||typeof it.used59!=='object')it.used59={};
+  it.used59[el.dataset.k]=Date.now();
+  save(); toast('Used: '+(p?p.title:label59(it))+(spent?' ('+spent+(spent===1?' charge spent, ':' charges spent, ')+it.ch.cur+'/'+it.ch.max+' left)':''), 3000); refreshSheet59(ch,it);
 };
 
-window.V59UI = { applyNames59, propsHTML59, lightBadge59, detailExtras59, loreClass59, attEligible59 };
+window.V59UI = { lightCtl59, riderButton61, applyNames59, propsHTML59, lightBadge59, detailExtras59, loreClass59, attEligible59 };
 })();
 
 /* ===== v21.59 part 3: damage riders on rolls, healing into HP, Combat properties, reordering ===== */
@@ -23972,7 +24230,7 @@ function itemOfAttack59(ch,a){ return A.attackItem59(ch,a); }
 function attackByName59(ch,label){
   try{ const all=allAttacks(ch); return all.find(a=>a.name===label)||null; }catch(e){ return null; }
 }
-function riderOn59(it,r){ return !!RIDER_MEM[String(it.id||it.name)+'|'+r.id]; }
+function riderOn59(it,r){ return !!(it.riderState61&&it.riderState61[r.id]); }
 
 /* chips shown beside Roll Damage */
 function riderChips59(ch, a, crit){
@@ -23983,15 +24241,22 @@ function riderChips59(ch, a, crit){
     const gated=r.att && !it.att;
     if(r.when==='always') h+='<span class="i59rchip auto '+(gated?'off':'')+'">'+esc(riderText59(r))+' ('+esc(label59(it))+')'+(gated?' · not attuned':'')+'</span>';
     else if(r.when==='toggle'){ const on=lightOn59(it); h+='<span class="i59rchip auto '+(gated||!on?'off':'')+'">'+esc(riderText59(r))+' '+esc(r.toggleLabel||'')+(on?'':' · flames off')+(gated?' · not attuned':'')+'</span>'; }
-    else { const on=riderOn59(it,r); h+='<button type="button" class="i59rchip cond '+(on?'on':'')+'" data-a="i59rider" data-id="'+esc(it.id)+'" data-r="'+esc(r.id)+'" aria-pressed="'+on+'">'+esc(r.cond)+' '+esc(riderText59(r))+'</button>'; }
+    else { const on=riderOn59(it,r); h+='<button type="button" class="i59rchip cond '+(on?'on':'')+'" data-a="i59rider" data-id="'+esc(key59(ch,it))+'" data-r="'+esc(r.id)+'" aria-pressed="'+on+'">'+esc(r.cond)+' '+esc(riderText59(r))+'</button>'; }
   });
   if(crit) h+='<span class="mut sm">Critical: rider dice are doubled.</span>';
   h+='</div>';
   return h;
 }
-ACT.i59rider=(el)=>{ const ch=ch59(); const it=find59(ch,el.dataset.id); if(!it) return; const k=String(it.id||it.name)+'|'+el.dataset.r; RIDER_MEM[k]=!RIDER_MEM[k];
-  const c=document.getElementById('rollcard'); if(c) c.querySelectorAll('.i59rchip.cond[data-r="'+el.dataset.r+'"]').forEach(b=>{ b.classList.toggle('on',!!RIDER_MEM[k]); b.setAttribute('aria-pressed', String(!!RIDER_MEM[k])); });
-  document.querySelectorAll('.atkd .i59rchip.cond[data-r="'+el.dataset.r+'"]').forEach(b=>{ b.classList.toggle('on',!!RIDER_MEM[k]); });
+ACT.i59rider=(el)=>{
+ const ch=ch59();const it=find59(ch,el.dataset.id);if(!it)return;
+ const r=ridersFor59(it).find(x=>String(x.id)===String(el.dataset.r));if(!r)return;
+ if(!it.riderState61||typeof it.riderState61!=='object')it.riderState61={};
+ const on=!riderOn59(it,r);it.riderState61[r.id]=on;
+ RIDER_MEM[String(it.id!=null&&it.id!==''?it.id:it.name)+'|'+r.id]=on;
+ save();
+ // The attack result card is separate from the item sheet and remains open.
+ refreshSheet59(ch,it);
+ if(window.V61)V61.sync();
 };
 
 const LAST_RIDER={}; /* item id -> {amount, crit} of extra radiant etc. for healing */
@@ -24015,7 +24280,7 @@ function rollDamageWithRiders59(ch, expr, label, dtype, crit, a){
       if(r.cost){ const c=chargesOf59(it); if(c){ if((+c.cur||0)<r.cost){ hints.push(riderText59(r)+' not added: no charges left'); return; } if(!it.ch||typeof it.ch!=='object') it.ch=c; it.ch.cur=(+it.ch.cur||0)-r.cost; hints.push(r.cost+' charge spent ('+it.ch.cur+'/'+it.ch.max+')'); } }
       extra+=amt;
       lines.push({label:'+'+riderAmount59(r)+' '+r.typeLabel+' ('+label59(it)+')'+(crit&&r.dice?' crit':''), amt, detail, id:r.id});
-      LAST_RIDER[String(it.id)]={amount:amt, crit:!!crit, id:r.id};
+      LAST_RIDER[String(it.id)]={amount:amt, crit:!!crit, id:r.id}; it.lastRider61=LAST_RIDER[String(it.id)];
     });
     save();
   }
@@ -24078,7 +24343,7 @@ function spellMod59(ch){ try{ const ci=casterInfo(ch); if(ci&&ci.ab) return abMo
 function healPreview59(ch,it,H){
   let amount=null, math='';
   if(H.equalsRider){
-    const last=LAST_RIDER[String(it.id)];
+    const last=LAST_RIDER[String(it.id)]||it.lastRider61;
     if(last){ amount=last.amount; math='Extra Radiant damage dealt: '+amount+(last.crit?' (critical hit)':''); }
     else { math='Roll the sword’s damage first, or roll 1d8 now for the extra Radiant damage.'; }
   } else if(H.dice){
@@ -24130,6 +24395,7 @@ ACT.i59healapply=(el)=>{ const ch=ch59(); const it=find59(ch,el.dataset.id); con
   else got=healChar(ch, n);
   if(H.cost){ const c=chargesOf59(it); if(c){ if(!it.ch||typeof it.ch!=='object') it.ch=c; it.ch.cur=Math.max(0,(+it.ch.cur||0)-H.cost); } }
   if(H.once) it.healUsed59=true;
+  if(window.V61)window.V61.healed(ch,it,n);
   HEAL_UNDO={chId: ch.__cmp49? ch.__owner : ch.id, cmp: ch.__cmp49? ch.__cid : null, itemId: it.id, before};
   save(); closeModal(); render();
   showUndo59(H.temp ? label59(it)+': Temporary Hit Points '+ch.temp : label59(it)+': healed '+got+' HP'+(got<n?' (capped at maximum)':'')+'. Now '+ch.hp+' / '+maxHP(ch));
@@ -24147,7 +24413,7 @@ ACT.i59healundo=()=>{
   const b=HEAL_UNDO.before;
   ch.hp=b.hp; ch.temp=b.temp; ch.tempMax=b.tempMax; if(b.death) ch.death=b.death; if(b.cond) ch.conditions=b.cond;
   const it=(list||[]).find(x=>x&&x.id===HEAL_UNDO.itemId);
-  if(it){ if(b.ch) it.ch=b.ch; else delete it.ch; if(b.used) it.healUsed59=true; else delete it.healUsed59; }
+  if(it){ if(b.ch) it.ch=b.ch; else delete it.ch; delete it.lastHeal61; if(b.used) it.healUsed59=true; else delete it.healUsed59; }
   HEAL_UNDO=null; save(); render();
   const t=document.getElementById('i59undo'); if(t) t.classList.remove('show');
   toast('Healing undone');
@@ -24178,8 +24444,23 @@ const {label59, ridersFor59, propsFor59, find59, key59, mdef59, info59, lightDef
 
 function contextFor60(el){ return window.V60?window.V60.contextFor(el):ch59(); }
 function requires60(it){ if(!it) return false; const d=mdef59(it); return !!((d&&d.a)||it.attReq); }
-function toggle60(ch,it){
-  return '<button type="button" class="btn sm i59toggle i60row '+(it.att?'on':'')+'" data-a="i59att" data-row60="1" data-id="'+esc(key59(ch,it))+'" aria-pressed="'+(!!it.att)+'" aria-label="'+esc((it.att?'End attunement with ':'Attune to ')+label59(it))+'">'+(it.att?'Attuned ✓':'Attune')+'</button>';
+function attunedBadge61(row,it,host,before){
+  const found=[...row.querySelectorAll('span:not([data-a])')].filter(e=>e.matches('.i61attbadge')||(!e.children.length&&e.textContent.trim()==='Attuned'&&e.matches('.sc,.mchip,.i59badge')));
+  let keep=null;
+  found.forEach(e=>{
+    if(it&&it.att&&!keep){ keep=e; e.classList.add('i61attbadge'); return; }
+    if(e.dataset.att61original==='1'){ e.textContent='Attunement'; e.classList.remove('on','i61attbadge'); delete e.dataset.att61original; }
+    else e.remove();
+  });
+  if(keep&&keep.matches('.sc')) keep.dataset.att61original='1';
+  if(it&&it.att&&!keep){
+    const badge=document.createElement('span'); badge.className='i61attbadge i61newbadge'; badge.textContent='Attuned';
+    if(before&&before.parentNode===host) before.insertAdjacentElement('afterend',badge);
+    else host.appendChild(badge);
+  }
+}
+function removeRowAttune61(){
+  document.querySelectorAll('[data-row60], .inv [data-a="iatt"], .crow [data-a="iatt"], .inv [data-a="i59att"], .crow [data-a="i59att"], .inv [data-a="datt"], .crow [data-a="datt"]').forEach(e=>e.remove());
 }
 function rename60(ch,it){
   if(!A.canRename59(it)) return '';
@@ -24193,6 +24474,7 @@ function insertControls60(side,html){
 }
 
 function decorateGear59(){
+  removeRowAttune61();
   document.querySelectorAll('#main .inv, .cmp49-sheet .inv, #modal .inv, .cmp49-sheet [data-a="itemedit"], #main .dslot, #main [data-gear-item]').forEach(node=>{
    try{
     let row=node;
@@ -24216,21 +24498,19 @@ function decorateGear59(){
     let side=row.querySelector(':scope > .tg')||row.querySelector('.tg');
     if(!side){ side=document.createElement('div'); side.className='tg i60side'; row.appendChild(side); }
     row.querySelectorAll('[data-a="iatt"], .i60legacyatt').forEach(x=>x.remove());
-    const att=requires60(it)?toggle60(ch,it):'';
+    attunedBadge61(row,it,host,b);
     // Existing attuned legacy items still need a way to end attunement from the detail sheet.
     const existing=row.querySelector(':scope > .i60gearacts'); if(existing) existing.remove();
     const ren=rename60(ch,it);
     side.querySelectorAll(':scope > .i60controls').forEach(x=>x.remove());
-    if(att||ren){
+    if(ren){
       // Keep the name at full width: controls share the row's lower action line.
       let acts=row.querySelector(':scope > .ctrowacts');
       if(!acts){ acts=document.createElement('div'); acts.className='ctrowacts i60gearacts'; row.appendChild(acts); }
       acts.querySelectorAll(':scope > .i60controls').forEach(x=>x.remove());
-      side.insertAdjacentHTML('afterbegin','<div class="i60controls i60attcontrols">'+att+'</div>');
-      if(!att) side.querySelector(':scope > .i60controls')?.remove();
-      if(ren) acts.insertAdjacentHTML('afterbegin','<div class="i60controls">'+ren+'</div>');
+      acts.insertAdjacentHTML('afterbegin','<div class="i60controls">'+ren+'</div>');
     }
-    row.classList.toggle('i60hasatt',!!att);
+    row.classList.remove('i60hasatt');
    }catch(e){ console.error('gear60 row',e); }
   });
 }
@@ -24257,10 +24537,14 @@ function decorateCombat59(){
     ridersFor59(it).forEach(r=>{
       const gated=r.att&&!it.att;
       const lab=(r.when==='cond'?r.cond+' ':'')+riderText59(r);
-      s+='<span class="mchip dmgc i59cbadge '+(gated?'i59gated':'')+'">'+esc(lab)+(r.when==='toggle'&&!lightOn59(it)?' (off)':'')+(gated?' · not attuned':'')+'</span>';
+      if(r.when!=='always'&&r.when!=='toggle'){
+        const on=!!(it.riderState61&&it.riderState61[r.id]);
+        s+='<button type="button" class="mchip dmgc i59cbadge i59rchip cond i61ability '+(on?'on i61active':'')+'" data-a="i59rider" data-id="'+esc(key59(ch,it))+'" data-r="'+esc(r.id)+'" aria-pressed="'+on+'">'+esc(lab)+(gated?' · not attuned':'')+'</button>';
+      }else s+='<span class="mchip dmgc i59cbadge '+(gated?'i59gated':'')+'">'+esc(lab)+(r.when==='toggle'&&!lightOn59(it)?' (off)':'')+(gated?' · not attuned':'')+'</span>';
     });
     if(lightOn59(it)) s+='<span class="mchip i59cbadge i59lit">✦ Light on</span>';
     if(s) chips.insertAdjacentHTML('beforeend', s);
+    attunedBadge61(row,it,chips,null);
     let side=row.querySelector('.cside');
     if(!side){ side=document.createElement('div'); side.className='cside i60side'; row.appendChild(side); }
     const H=healDef59(it);
@@ -24269,9 +24553,9 @@ function decorateCombat59(){
       side.insertAdjacentHTML('afterbegin', '<button type="button" class="mini i59side" data-a="i59heal" data-id="'+esc(key59(ch,it))+'">Heal</button>');
     }
     side.querySelectorAll(':scope > .i60controls').forEach(x=>x.remove());
-    const html=(requires60(it)?toggle60(ch,it):'')+rename60(ch,it);
+    const html=rename60(ch,it);
     row.classList.toggle('i60combatrow',!!html);
-    row.classList.toggle('i60combatatt',requires60(it));
+    row.classList.toggle('i60combatatt',!!html);
     if(html){
       const box=document.createElement('div'); box.className='i60controls i60combatcontrols'; box.innerHTML=html;
       const roll=[...side.children].find(x=>/^(atkroll|uneqroll|cmp49atk|cmp48rollatk|cmp46atk)$/.test(x.dataset.a||'')||x.classList.contains('cbtn'));
@@ -24292,8 +24576,8 @@ function spellLights59(){
   const tab=S.ui.tab||'play';
   if(tab!=='combat' && tab!=='spells') return;
   const o=owner59(ch); const st=o.spellLight59||{};
-  const h='<section class="card i59spelllights"><h3>Light spells</h3>'+names.map(n=>{ const L=SPELL_LIGHTS59[n]; const on=!!st[n];
-    return '<div class="i59prop"><div class="i59pmain"><span class="mchip atype">'+esc(L.act)+'</span> <b>'+esc(n)+'</b> '+info59(n, L.info)+'<div class="mut sm">'+esc(L.radius)+' · '+esc(L.dur)+' '+(on?'<span class="i59lit">✦ Light on</span>':'')+'</div></div><div class="i59pside"><button type="button" class="btn sm '+(on?'on':'')+'" data-a="i59spelllight" data-n="'+esc(n)+'" aria-pressed="'+on+'">'+(on?'On — tap to turn off':'Off — tap to turn on')+'</button></div></div>'; }).join('')+'</section>';
+  const h='<section class="card i59spelllights"><h3>Light spells</h3>'+names.map(n=>{ const L=SPELL_LIGHTS59[n]; const on=A.truth61(st[n]);
+    return '<div class="i59prop"><div class="i59pmain"><span class="mchip atype">'+esc(L.act)+'</span> <b>'+esc(n)+'</b> '+info59(n, L.info)+'<div class="mut sm">'+esc(L.radius)+' · '+esc(L.dur)+' '+(on?'<span class="i59lit">✦ Light on</span>':'')+'</div></div><div class="i59pside"><span class="i59lightctl" role="group" aria-label="'+esc(n)+' light"><button type="button" class="mini i61ability '+(on?'on i61active':'')+'" data-a="i59spelllight" data-n="'+esc(n)+'" data-m="on" aria-pressed="'+on+'">On</button><button type="button" class="mini i61ability '+(!on?'on i61active':'')+'" data-a="i59spelllight" data-n="'+esc(n)+'" data-m="off" aria-pressed="'+(!on)+'">Off</button></span></div></div>'; }).join('')+'</section>';
   main.insertAdjacentHTML('beforeend', h);
 }
 function combatItemProps59(){
@@ -24303,7 +24587,7 @@ function combatItemProps59(){
   const host = document.querySelector('.cmp49-sheet') || main;
   if(!ch.__cmp49 && (S.ui.tab||'play')!=='combat') return;
   if(!ch.__cmp49 && (S.ui.cseg||'actions')!=='actions') return;
-  const items=inv59(ch).filter(it=>it && (it.eq || it.att) && (mdef59(it) || it.rider59));
+  const items=inv59(ch).filter(it=>it && (it.eq || it.att) && (mdef59(it) || it.rider59 || Array.isArray(it.riders59) || lightDef59(it) || healDef59(it) || chargesOf59(it)));
   const rows=[]; const bonus=[]; const react=[];
   items.forEach(it=>{
     const ps=propsFor59(it);
@@ -24315,11 +24599,12 @@ function combatItemProps59(){
   const one=(it,p,prefix)=>{
     let ctl='';
     const k=esc(key59(ch,it));
-    if(p.ctl==='light'){ const on=lightOn59(it); ctl='<button type="button" class="mini '+(on?'on':'')+'" data-a="i59light" data-id="'+k+'" data-m="'+(on?'off':'on')+'">'+(on?'On':'Off')+'</button>'; }
+    if(p.ctl==='light'){ ctl=U.lightCtl59(ch,it); }
     else if(p.ctl==='heal') ctl='<button type="button" class="mini" data-a="i59heal" data-id="'+k+'">Heal</button>';
     else if(p.ctl==='use') ctl='<button type="button" class="mini" data-a="i59use" data-id="'+k+'" data-k="'+esc(p.k)+'">Use</button>';
     else if(p.ctl==='bag') ctl='<button type="button" class="mini" data-a="i59bag" data-id="'+k+'">Open</button>';
-    else if(p.ctl==='charges'){ const c=chargesOf59(it); ctl='<span class="mut sm">'+(c?c.cur+'/'+c.max:'')+'</span>'; }
+    else if(p.ctl==='charges'){ const c=chargesOf59(it); ctl='<span class="i59chg"><button type="button" class="mini" data-a="mchg" data-id="'+k+'" data-v="-1" aria-label="Spend 1">−</button><b>'+(c?c.cur:0)+'/'+(c?c.max:0)+'</b><button type="button" class="mini" data-a="mchg" data-id="'+k+'" data-v="1" aria-label="Add 1">+</button></span>'; }
+    else if(p.ctl==='rider'&&p.r&&p.r.when!=='always'&&p.r.when!=='toggle') ctl=U.riderButton61(ch,it,p.r);
     return '<div class="i59prop"><div class="i59pmain"><span class="mchip atype">'+esc(p.act)+'</span> <b>'+(prefix?esc(label59(it))+': ':'')+esc(p.title)+'</b> '+info59(p.title,p.info||'')+(p.k==='light'&&lightOn59(it)?' <span class="i59lit">✦ Light on</span>':'')+'</div><div class="i59pside">'+ctl+'</div></div>';
   };
   const html='<section class="card i59cprops"><h3>Magic Item Properties</h3>'+rows.map(({it,ps})=>'<div class="i59citem"><b class="i59cname" data-a="itemedit" data-id="'+esc(key59(ch,it))+'">'+esc(label59(it))+'</b>'+(it.att?' <span class="i59badge att">Attuned</span>':'')+ps.map(p=>one(it,p,false)).join('')+'</div>').join('')+'</section>';
@@ -24377,7 +24662,7 @@ const CATS59 = [
   ['reaction','Reactions'],
   ['magic','Magic Items · Actions']
 ];
-let REORDER=null;
+
 function orderStore59(ch){ const o=owner59(ch); o.combatOrder59=o.combatOrder59||{}; return o.combatOrder59; }
 function rowKey59(ch, cat, row){
   if(cat==='unequipped'){ const b=row.querySelector('[data-id]'); return 'i:'+(b?b.dataset.id:''); }
@@ -24385,7 +24670,7 @@ function rowKey59(ch, cat, row){
     let all=[]; try{ all=allAttacks(ch); }catch(e){}
     const a=all[+row.dataset.i];
     if(!a) return 'x:'+row.textContent.trim().slice(0,30);
-    if(a.src) return 'i:'+a.src;
+    if(a.src!=null&&a.src!=='') return 'i:'+a.src;
     if(a.id) return 'm:'+a.id;
     if(/unarmed/i.test(a.baseName||a.name)) return 'unarmed';
     return 'n:'+(a.baseName||a.name);
@@ -24414,17 +24699,21 @@ function orderBody59(sec){
     const nested=direct.querySelector(':scope > .glist, :scope > .clist, :scope > .combat-list');
     return nested||direct;
   }
-  return sec.querySelector(':scope > details > .list')||sec.querySelector(':scope > .clist, :scope > .combat-list')||sec;
+  return sec.querySelector(':scope > details > .list')||sec.querySelector(':scope > .clist, :scope > .combat-list, :scope > .cmp46-rows')||sec;
 }
 function rowsOf59(sec){
   const body=orderBody59(sec);
-  const match=e=>e.classList&&(e.matches('.crow,[data-combat-attack],.atkrow,.cmpatk')||e.classList.contains('wand-box')||e.classList.contains('pearl-box')||e.classList.contains('wand-item'))&&!e.classList.contains('i59sub');
+  const match=e=>e.classList&&(e.matches('.crow,[data-combat-attack],.atkrow,.cmpatk,.cmp46-row')||e.classList.contains('wand-box')||e.classList.contains('pearl-box')||e.classList.contains('wand-item'))&&!e.classList.contains('i59sub');
   const direct=[...body.children].filter(match);
   if(direct.length) return direct;
   // Some layouts wrap each action. Move the wrapper only when it contains one action.
   return [...body.children].filter(e=>!e.matches('.i59sub,.i59reobar,h3,.c-sec-h,button')&&e.querySelectorAll('.crow,[data-combat-attack]').length===1);
 }
 function applyOrder59(){
+  if(typeof DRAG!=='undefined'&&DRAG&&DRAG.active){
+    if(DRAG.row.isConnected)return;
+    clear61();
+  }
   const roots=[document.getElementById('main'), document.querySelector('.cmp49-sheet')].filter(Boolean);
   roots.forEach(root=>{
     const ch=contextFor60(root); if(!ch) return;
@@ -24432,7 +24721,7 @@ function applyOrder59(){
     const combat=companion?(typeof CMP46_TAB!=='undefined'&&CMP46_TAB==='combat'):(S.ui.tab==='combat');
     if(!combat&&!root.querySelector('[data-cat60]')) return;
     if(!companion&&S.ui.tab!=='combat') return;
-    const store=orderStore59(ch);
+    const store=(owner59(ch).combatOrder59||{});
     root.querySelectorAll('section.card, section[data-cat60], [data-combat-category]').forEach(sec=>{
       try{
         const cat=sec.dataset.combatCategory||catOf59(sec); if(!cat) return;
@@ -24448,98 +24737,359 @@ function applyOrder59(){
         decorateReorder59(sec, cat);
       }catch(e){ console.error('reorder60 category',e); }
     });
+    const first=[...root.querySelectorAll('[data-cat59]')].find(x=>!x.closest('.i59cprops'));
+    root.querySelectorAll('.i61dragtip').forEach((tip,n)=>{if(!first||n>0||tip.nextElementSibling!==first)tip.remove();});
+    if(first&&!root.querySelector('.i61dragtip')){
+      const tip=document.createElement('p');tip.className='mut sm i61dragtip';
+      tip.textContent='Tip: press and hold a weapon to drag it into a new order.';
+      first.insertAdjacentElement('beforebegin',tip);
+    }
   });
+  decorateMoves61();
 }
 function decorateReorder59(sec, cat){
   sec.querySelectorAll('.i59reobar, .i59handle, .i59arrows, .i60reonote').forEach(x=>x.remove());
   sec.classList.remove('i59editing');
-  const rows=rowsOf59(sec);
-  const fold=sec.querySelector('.cmbfold-h,.spfold-h,.ct52head')||sec.querySelector(':scope > details > summary');
-  const head=sec.querySelector('h3,h4')||fold;
-  const bar=document.createElement('span'); bar.className='i59reobar';
-  const title=CATS59.find(x=>x[0]===cat);
-  bar.innerHTML=REORDER===cat?'<button type="button" class="mini pri i60reorder" data-a="i59reorderdone">Done</button>':'<button type="button" class="mini i60reorder" data-a="i59reorder" data-c="'+esc(cat)+'" aria-label="'+esc('Reorder '+(fold&&fold.querySelector('.spfold-t')?fold.querySelector('.spfold-t').textContent:head?head.textContent:(title?title[1]:cat)))+'"><span class="i60grip" aria-hidden="true">≡</span> Reorder</button>';
-  let header=sec.querySelector(':scope > .c-sec-h, :scope > .i60reorderhead');
-  if(!header){
-    header=document.createElement('div'); header.className='row i60reorderhead';
-    if(fold&&fold.parentElement===sec){ sec.insertBefore(header,fold); header.appendChild(fold); }
-    else if(head&&head.parentElement&&head.parentElement.classList.contains('row')&&!head.closest('.cmbfold-b')){ header=head.parentElement; }
-    else if(head&&head.parentElement===sec){ sec.insertBefore(header,head); header.appendChild(head); }
-    else {
-      header.className='row i60reorderhead';
-      const label=document.createElement('strong'); label.className='i60category'; label.textContent=head?head.textContent:(title?title[1]:cat);
-      header.appendChild(label); sec.insertBefore(header,sec.firstChild);
-    }
-  }
-  header.classList.add('i60header');
-  header.appendChild(bar);
-  if(REORDER!==cat) return;
-  sec.classList.add('i59editing');
-  if(rows.length<2){
-    const note=document.createElement('p'); note.className='mut sm i60reonote';
-    note.textContent=rows.length?'This category has one item. Add another item here to change their order.':'This category has no items to reorder yet.';
-    orderBody59(sec).appendChild(note);
-  }
-  rows.forEach((r,idx)=>{
-    r.classList.add('i59movable');
-    const hnd=document.createElement('span'); hnd.className='i59handle'; hnd.textContent='≡'; hnd.setAttribute('aria-label','Drag to reorder');
-    r.insertBefore(hnd, r.firstChild);
-    const ar=document.createElement('span'); ar.className='i59arrows';
-    ar.innerHTML='<button type="button" class="mini" data-a="i59move" data-d="-1" aria-label="Move up" '+(idx===0?'disabled':'')+'>↑</button><button type="button" class="mini" data-a="i59move" data-d="1" aria-label="Move down" '+(idx===rows.length-1?'disabled':'')+'>↓</button>';
-    r.appendChild(ar);
-  });
+  rowsOf59(sec).forEach(r=>r.classList.add('i61dragrow'));
 }
-ACT.i59reorder=(el)=>{
-  REORDER=el.dataset.c;
-  const sec=typeof el.closest==='function'?el.closest('section,[data-combat-category]'):null;
-  const fold=sec&&sec.querySelector('.cmbfold-h,.spfold-h');
-  if(fold&&fold.getAttribute('aria-expanded')==='false'&&ACT[fold.dataset.a]){
-    // Unfold through the existing action, which saves and rerenders.
-    ACT[fold.dataset.a](fold);
-    if(fold.isConnected){ const again=sec.querySelector('.cmbfold-h,.spfold-h'); if(again&&again.getAttribute('aria-expanded')==='false'){ sec.classList.remove('cmb-folded'); again.setAttribute('aria-expanded','true'); } }
-    render(); return;
-  }
-  render();
-};
-ACT.i59reorderdone=()=>{ REORDER=null; render(); };
+function placeOrder61(sec, ordered){
+  const rows=rowsOf59(sec); if(!rows.length) return;
+  const anchor=rows[rows.length-1].nextSibling;
+  const body=orderBody59(sec);
+  ordered.forEach(r=>body.insertBefore(r,anchor));
+}
 function saveOrder59(ch, sec, cat){
   const store=orderStore59(ch);
   store[cat]=rowsOf59(sec).map(r=>r.dataset.k59);
   save();
 }
-ACT.i59move=(el)=>{
-  const row=el.closest('.i59movable'); if(!row) return;
-  const sec=row.closest('[data-cat59],section.card'); if(!sec) return; const cat=sec.dataset.cat59;
-  const rows=rowsOf59(sec); const i=rows.indexOf(row); const j=i+(+el.dataset.d);
-  if(j<0||j>=rows.length) return;
-  if(+el.dataset.d<0) orderBody59(sec).insertBefore(row, rows[j]); else orderBody59(sec).insertBefore(rows[j], row);
-  saveOrder59(ch59(), sec, cat);
-  render();
+
+let DRAG=null, suppressClickUntil=0;
+const now61=()=>Date.now();
+function scroller61(el){
+  for(let e=el.parentElement;e;e=e.parentElement){
+    const s=getComputedStyle(e);
+    if(/(auto|scroll)/.test(s.overflowY)&&e.scrollHeight>e.clientHeight+1) return e;
+  }
+  for(let e=el.parentElement;e;e=e.parentElement){
+    if(e.id==='main'||e.classList.contains('sh-b')) return e;
+  }
+  return document.scrollingElement||document.documentElement;
+}
+function innerControl61(t,row){
+  for(let e=t;e&&e!==row;e=e.parentElement){
+    if(e.matches('button,a,input,select,textarea,summary,label,[role="button"],[contenteditable="true"],.cdesc[data-a]')) return true;
+    if(e.matches('[data-a]')&&!e.matches('.cmain')&&e.dataset.a!=='atkinfo'&&e.dataset.a!=='itemedit') return true;
+  }
+  return false;
+}
+function findDragRow61(t){
+  if(!t||!t.closest) return null;
+  const sec=t.closest('[data-cat59]'); if(!sec) return null;
+  const row=rowsOf59(sec).find(r=>r===t||r.contains(t));
+  if(!row||innerControl61(t,row)) return null;
+  return {row,sec};
+}
+function clear61(){
+  const d=DRAG; if(!d) return;
+  clearTimeout(d.timer);
+  if(d.raf) cancelAnimationFrame(d.raf);
+  if(d.active){
+    d.rows.forEach(r=>{
+      const old=d.styles.get(r);
+      r.style.transform=old.transform;
+      r.style.transition=old.transition;
+      r.classList.remove('i61dragging','i61shift');
+    });
+    document.documentElement.classList.remove('i61-drag-active');
+    delete window.__combatDragging61;
+  }
+  DRAG=null;
+}
+function restoreOrder61(d){
+  if(d.sec.isConnected&&d.rows.every(r=>r.parentElement===d.body)) placeOrder61(d.sec,d.rows);
+}
+function cancel61(){
+  const d=DRAG; if(!d) return;
+  if(d.active) suppressClickUntil=now61()+700;
+  clear61();
+}
+function lift61(){
+  const d=DRAG; if(!d) return;
+  if(!d.row.isConnected){clear61();return;}
+  d.rows=rowsOf59(d.sec);
+  d.body=orderBody59(d.sec);
+  if(d.rows.length<2){
+    // A single row still lifts, but cannot leave its category.
+    if(!d.rows.includes(d.row)){clear61();return;}
+  }
+  d.start=d.rows.indexOf(d.row); d.target=d.start;
+  const br=d.body.getBoundingClientRect();
+  d.geo=d.rows.map(r=>{const b=r.getBoundingClientRect();return {top:b.top-br.top,bottom:b.bottom-br.top,height:b.height};});
+  d.styles=new Map(d.rows.map(r=>[r,{transform:r.style.transform,transition:r.style.transition}]));
+  d.scroll=d.scroller.scrollTop;
+  d.active=true;
+  window.__combatDragging61=true;
+  document.documentElement.classList.add('i61-drag-active');
+  d.row.classList.add('i61dragging');
+  d.rows.forEach(r=>{if(r!==d.row)r.classList.add('i61shift');});
+  try{ const sel=window.getSelection(); if(sel&&sel.toString()) sel.removeAllRanges(); }catch(e){}
+  try{ if(typeof navigator.vibrate==='function') navigator.vibrate(18); }catch(e){}
+  try{ window.dispatchEvent(new Event('combatdrag61')); }catch(e){}
+  if(d.kind==='pointer'){try{d.row.setPointerCapture(d.id);}catch(e){}}
+  update61();
+  let last=performance.now();
+  const frame=ts=>{
+    if(DRAG!==d) return;
+    if(!d.row.isConnected){clear61();return;}
+    const dt=Math.min(50,ts-last||16);last=ts;
+    const sc=d.scroller;
+    const isDoc=sc===document.scrollingElement||sc===document.documentElement||sc===document.body;
+    const rect=isDoc?{top:0,bottom:window.innerHeight}:sc.getBoundingClientRect();
+    const top=Math.max(0,rect.top),bottom=Math.min(window.innerHeight,rect.bottom);
+    const edge=64;let speed=0;
+    if(d.moved){
+      if(d.y<top+edge) speed=-Math.min(1,(top+edge-d.y)/edge);
+      else if(d.y>bottom-edge) speed=Math.min(1,(d.y-(bottom-edge))/edge);
+    }
+    if(speed){const before=sc.scrollTop;sc.scrollTop=before+speed*dt*.65;if(sc.scrollTop!==before)update61();}
+    d.raf=requestAnimationFrame(frame);
+  };
+  d.raf=requestAnimationFrame(frame);
+}
+function update61(){
+  const d=DRAG;if(!d||!d.active)return;
+  const i=d.start,g=d.geo,me=g[i];
+  const first=g[0].top,last=g[g.length-1].bottom;
+  const delta=d.y-d.y0+(d.scroller.scrollTop-d.scroll);
+  let top=me.top+delta;
+  top=Math.max(first,Math.min(last-me.height,top));
+  // Keep the lifted row within its own category even if it is the only row.
+  d.row.style.transform='translate3d(0,'+(top-me.top)+'px,0) scale(1.025)';
+  let target=i;
+  if(top>me.top){
+    for(let j=i+1;j<g.length;j++){
+      if(top+me.height>=g[j].top+g[j].height/2) target=j;
+    }
+    if(top>=last-me.height-.5) target=g.length-1;
+  }else if(top<me.top){
+    for(let j=i-1;j>=0;j--){
+      if(top<=g[j].top+g[j].height/2) target=j;
+    }
+    if(top<=first+.5) target=0;
+  }
+  d.target=target;
+  const gap=g.length>1?Math.max(0,i<g.length-1?g[i+1].top-me.bottom:me.top-g[i-1].bottom):0;
+  d.rows.forEach((r,j)=>{
+    if(j===i)return;
+    let shift=0;
+    if(target>i&&j>i&&j<=target) shift=-(me.height+gap);
+    if(target<i&&j>=target&&j<i) shift=me.height+gap;
+    r.style.transform=shift?'translate3d(0,'+shift+'px,0)':d.styles.get(r).transform;
+  });
+}
+function begin61(t,x,y,id,kind){
+  if(DRAG)cancel61();
+  suppressClickUntil=0;
+  const f=findDragRow61(t);if(!f)return;
+  const ch=contextFor60(f.sec);if(!ch)return;
+  DRAG={row:f.row,sec:f.sec,cat:f.sec.dataset.cat59,ch,x0:x,y0:y,x,y,id,kind,active:false,moved:false,scroller:scroller61(f.sec)};
+  DRAG.timer=setTimeout(lift61,400);
+}
+function move61(e,x,y){
+  const d=DRAG;if(!d)return;
+  d.x=x;d.y=y;
+  if(!d.active){
+    if(Math.hypot(x-d.x0,y-d.y0)>8)clear61();
+    return;
+  }
+  if(Math.hypot(x-d.x0,y-d.y0)>8)d.moved=true;
+  if(e.cancelable)e.preventDefault();
+  e.stopPropagation();
+  if(e.stopImmediatePropagation)e.stopImmediatePropagation();
+  update61();
+}
+function end61(e){
+  const d=DRAG;if(!d)return;
+  if(!d.active){clear61();return;}
+  if(e&&e.cancelable)e.preventDefault();
+  if(e){e.stopPropagation();if(e.stopImmediatePropagation)e.stopImmediatePropagation();}
+  suppressClickUntil=now61()+700;
+  const ordered=d.rows.slice();
+  ordered.splice(d.start,1);ordered.splice(d.target,0,d.row);
+  clear61();
+  if(d.sec.isConnected&&d.target!==d.start){
+    placeOrder61(d.sec,ordered);
+    saveOrder59(d.ch,d.sec,d.cat);
+  }
+}
+function touchOf61(e){
+  if(!DRAG)return null;
+  return [...(e.changedTouches||[])].find(t=>t.identifier===DRAG.id)||null;
+}
+window.addEventListener('touchstart',e=>{
+  if(e.touches.length!==1){cancel61();return;}
+  const t=e.touches[0];begin61(e.target,t.clientX,t.clientY,t.identifier,'touch');
+},{capture:true,passive:true});
+window.addEventListener('touchmove',e=>{
+  if(!DRAG||DRAG.kind!=='touch')return;
+  const t=[...e.touches].find(t=>t.identifier===DRAG.id);
+  if(t)move61(e,t.clientX,t.clientY);
+},{capture:true,passive:false});
+window.addEventListener('touchend',e=>{if(DRAG&&DRAG.kind==='touch'&&touchOf61(e))end61(e);},{capture:true,passive:false});
+window.addEventListener('touchcancel',e=>{if(DRAG&&DRAG.kind==='touch')cancel61();},{capture:true,passive:true});
+window.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='touch'||!e.isPrimary||e.button!==0)return;
+  begin61(e.target,e.clientX,e.clientY,e.pointerId,'pointer');
+},true);
+window.addEventListener('pointermove',e=>{if(DRAG&&DRAG.kind==='pointer'&&e.pointerId===DRAG.id)move61(e,e.clientX,e.clientY);},{capture:true,passive:false});
+window.addEventListener('pointerup',e=>{if(DRAG&&DRAG.kind==='pointer'&&e.pointerId===DRAG.id)end61(e);},true);
+window.addEventListener('pointercancel',e=>{if(DRAG&&DRAG.kind==='pointer'&&e.pointerId===DRAG.id)cancel61();},true);
+window.addEventListener('scroll',e=>{
+  if(DRAG&&!DRAG.active&&(e.target===DRAG.scroller||e.target===document))clear61();
+},true);
+window.addEventListener('contextmenu',e=>{
+  if(DRAG||((e.target&&e.target.closest)&&e.target.closest('[data-cat59] .i61dragrow'))){
+    const f=findDragRow61(e.target);
+    if(DRAG||f){e.preventDefault();e.stopPropagation();}
+  }
+},true);
+window.addEventListener('dragstart',e=>{if(DRAG||findDragRow61(e.target))e.preventDefault();},true);
+window.addEventListener('selectstart',e=>{if(DRAG)e.preventDefault();},true);
+window.addEventListener('click',e=>{
+  if(now61()<suppressClickUntil&&e.detail!==0){
+    suppressClickUntil=0;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  }
+},true);
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&DRAG)cancel61();},true);
+
+/* Accessible ordering controls in detail sheets. */
+let opened61=null;
+document.addEventListener('click',e=>{
+  const t=e.target;if(!t||!t.closest)return;
+  if(t.closest('.i61moves'))return;
+  const sec=t.closest('[data-cat59]');
+  const row=sec&&rowsOf59(sec).find(r=>r===t||r.contains(t));
+  if(row&&!innerControl61(t,row)){
+    opened61={ch:contextFor60(sec),cat:sec.dataset.cat59,key:row.dataset.k59,modal:null};
+    setTimeout(()=>{if(opened61){opened61.modal=document.getElementById('modal');decorateMoves61();}},30);
+  }else if(!t.closest('#modal')||t.closest('.cmp49-sheet')){
+    opened61=null;
+    setTimeout(decorateMoves61,30);
+  }
+},true);
+
+function categories61(ch){
+  if(!ch)return [];
+  let live=null;
+  if(ch.__cmp49){
+    const c=document.querySelector('.cmp49-sheet');
+    if(c&&String((contextFor60(c)||{}).__cid)===String(ch.__cid)&&c.querySelector('[data-cat59]'))live=c;
+  }else if(S.ui.tab==='combat')live=document.getElementById('main');
+  let root=live,virtual=false;
+  if(!root||!root.querySelector('[data-cat59]')){
+    root=document.createElement('div');virtual=true;
+    if(ch.__cmp49){
+      const owner=S.chars[ch.__owner],c=ch.__c||(owner&&(owner.companions||[]).find(x=>String(x.id)===String(ch.__cid)));
+      if(owner&&c)root.innerHTML=cmp49TabHTML(owner,c,'combat');
+    }else root.innerHTML=combatActions(ch);
+  }
+  const store=(owner59(ch).combatOrder59||{}),out=[];
+  root.querySelectorAll('section.card,section[data-cat60],[data-combat-category]').forEach(sec=>{
+    const cat=sec.dataset.cat59||sec.dataset.combatCategory||catOf59(sec);if(!cat)return;
+    let rows=rowsOf59(sec);
+    let keys=rows.map((r,i)=>({key:virtual?rowKey59(ch,cat,r):(r.dataset.k59||rowKey59(ch,cat,r)),i,r}));
+    if(virtual){
+      const ord=Array.isArray(store[cat])?store[cat]:[];
+      const rank=x=>{const n=ord.indexOf(x.key);return n<0?10000+x.i:n;};
+      keys.sort((a,b)=>rank(a)-rank(b));
+    }
+    out.push({sec:virtual?null:sec,cat,keys:keys.map(x=>x.key),rows:keys.map(x=>x.r),virtual});
+  });
+  return out;
+}
+function orderKeys61(ch,cat){
+  const c=categories61(ch).find(x=>x.cat===cat);
+  if(!c)return null;
+  // The visible list is the authoritative order; detached generation already applies saved order.
+  return c.keys;
+}
+function moveTarget61(m){
+  if(!m||!m.classList.contains('open'))return null;
+  const kinds=['itemdetail','atkdetail','i59info'];
+  const mark=m.querySelector('[data-item60]');
+  const ch=ch59();if(!ch)return null;
+  let category=opened61&&opened61.ch;
+  const same=(a,b)=>a&&b&&owner59(a)===owner59(b);
+  if(!kinds.includes(m.dataset.kind)&&!(opened61&&!m.querySelector('.cmp49-sheet')))return null;
+  const it=mark&&find59(ch,mark.dataset.item60);
+  if(opened61&&same(category,ch)&&(!it||opened61.key==='i:'+String(it.id)||opened61.key==='i:'+key59(ch,it)||opened61.key==='n:'+label59(it))){
+    return {ch,cat:opened61.cat,key:opened61.key};
+  }
+  if(!mark)return null;
+  const cats=categories61(ch);
+  if(it){
+    const ks=['i:'+String(it.id),'i:'+key59(ch,it)];
+    for(const c of cats){const k=c.keys.find(k=>ks.includes(k));if(k)return {ch,cat:c.cat,key:k};}
+  }
+  return null;
+}
+function decorateMoves61(){
+  const m=document.getElementById('modal');if(!m)return;
+  let target=null;
+  try{target=moveTarget61(m);}catch(e){console.error('combat move controls',e);}
+  const old=m.querySelector('.i61moves');
+  if(!target){if(old)old.remove();return;}
+  let keys=orderKeys61(target.ch,target.cat);
+  // Open companion details replace the companion list; generate that list separately.
+  if(!keys&&target.ch.__cmp49){
+    const c=virtualCategories61(target.ch).find(x=>x.cat===target.cat);keys=c&&c.keys;
+  }
+  if(!keys&&!target.ch.__cmp49&&S.ui.tab==='combat'){
+    const c=virtualCategories61(target.ch).find(x=>x.cat===target.cat);keys=c&&c.keys;
+  }
+  const i=keys?keys.indexOf(target.key):-1;
+  if(i<0){if(old)old.remove();return;}
+  const host=m.querySelector('.sh-b');if(!host)return;
+  const top=host.querySelector('.i60top');
+  const html='<span class="i61movelabel">Combat order</span><button type="button" class="btn sm" data-a="i61move" data-d="-1" aria-label="Move up in Combat"'+(i===0?' disabled':'')+'>Move up</button><button type="button" class="btn sm" data-a="i61move" data-d="1" aria-label="Move down in Combat"'+(i===keys.length-1?' disabled':'')+'>Move down</button><span class="i61movestatus" aria-live="polite">'+(i+1)+' of '+keys.length+'</span>';
+  if(old){if(old.dataset.html61!==html){old.innerHTML=html;old.dataset.html61=html;}return;}
+  const box=document.createElement('div');box.className='i61moves';box.setAttribute('role','group');box.setAttribute('aria-label','Combat order');box.innerHTML=html;box.dataset.html61=html;
+  if(top){const quick=top.querySelector('.i60quick');if(quick)quick.insertAdjacentElement('afterend',box);else top.appendChild(box);}
+  else host.insertBefore(box,host.firstChild);
+}
+function virtualCategories61(ch){
+  const root=document.createElement('div');
+  if(ch.__cmp49){
+    const owner=S.chars[ch.__owner],c=ch.__c||(owner&&(owner.companions||[]).find(x=>String(x.id)===String(ch.__cid)));
+    if(owner&&c)root.innerHTML=cmp49With(cmp49VM(owner,c),()=>combatActions(cur()));
+  }else root.innerHTML=combatActions(ch);
+  const store=(owner59(ch).combatOrder59||{}),out=[];
+  root.querySelectorAll('section.card,section[data-cat60],[data-combat-category]').forEach(sec=>{
+    const cat=sec.dataset.combatCategory||catOf59(sec);if(!cat)return;
+    const ord=Array.isArray(store[cat])?store[cat]:[];
+    const keys=rowsOf59(sec).map((r,i)=>({key:rowKey59(ch,cat,r),i}));
+    const rank=x=>{const n=ord.indexOf(x.key);return n<0?10000+x.i:n;};
+    keys.sort((a,b)=>rank(a)-rank(b));
+    out.push({cat,keys:keys.map(x=>x.key)});
+  });
+  return out;
+}
+ACT.i61move=el=>{
+  const target=moveTarget61(document.getElementById('modal'));if(!target)return;
+  const list=virtualCategories61(target.ch).find(c=>c.cat===target.cat);if(!list)return;
+  const keys=list.keys,i=keys.indexOf(target.key),dir=+el.dataset.d,j=i+dir;
+  if(i<0||j<0||j>=keys.length)return;
+  keys.splice(i,1);keys.splice(j,0,target.key);
+  orderStore59(target.ch)[target.cat]=keys;save();
+  render();decorateMoves61();
+  const box=document.querySelector('#modal .i61moves');
+  if(box){
+    let b=box.querySelector('[data-d="'+dir+'"]');
+    if(b&&b.disabled)b=box.querySelector('[data-d="'+(-dir)+'"]');
+    if(b)try{b.focus({preventScroll:true});}catch(e){}
+  }
 };
-let DRAG=null;
-document.addEventListener('pointerdown', e=>{
-  const h=e.target.closest && e.target.closest('.i59handle'); if(!h) return;
-  const row=h.closest('.i59movable'); const sec=row&&row.closest('[data-cat59],section.card'); if(!sec) return;
-  DRAG={row, sec, cat:sec.dataset.cat59, y:e.clientY, active:false, id:e.pointerId};
-  DRAG.timer=setTimeout(()=>{ if(DRAG){ DRAG.active=true; row.classList.add('i59dragging'); try{ h.setPointerCapture(e.pointerId); }catch(_){} } }, 280);
-}, true);
-document.addEventListener('pointermove', e=>{
-  if(!DRAG) return;
-  if(!DRAG.active){ if(Math.abs(e.clientY-DRAG.y)>12){ clearTimeout(DRAG.timer); DRAG=null; } return; }
-  e.preventDefault();
-  const rows=rowsOf59(DRAG.sec).filter(r=>r!==DRAG.row);
-  const y=e.clientY;
-  let target=null, before=true;
-  for(const r of rows){ const b=r.getBoundingClientRect(); if(y < b.top + b.height/2){ target=r; before=true; break; } target=r; before=false; }
-  if(!target) return;
-  const body=orderBody59(DRAG.sec);
-  if(before) body.insertBefore(DRAG.row, target); else body.insertBefore(target, DRAG.row);
-}, {capture:true, passive:false});
-function endDrag59(){ if(!DRAG) return; clearTimeout(DRAG.timer); if(DRAG.active){ DRAG.row.classList.remove('i59dragging'); saveOrder59(ch59(), DRAG.sec, DRAG.cat); DRAG=null; render(); return; } DRAG=null; }
-document.addEventListener('pointerup', endDrag59, true);
-document.addEventListener('pointercancel', endDrag59, true);
-document.addEventListener('touchmove', e=>{ if(DRAG && DRAG.active){ e.preventDefault(); e.stopPropagation(); } }, {capture:true, passive:false});
-document.addEventListener('touchstart', e=>{ if(e.target.closest && e.target.closest('.i59handle')) e.stopPropagation(); }, {capture:true, passive:true});
 
 function after59(){
   try{ U.applyNames59(); }catch(e){ console.error('names59', e); }
@@ -25121,9 +25671,407 @@ main .card .crow.i60combatrow .mchip,.crow.i60combatrow .mchip{white-space:norma
  main .card .crow.i60combatatt.v211c > .cmain,.crow.i60combatatt.v211c > .cmain{grid-column:2;grid-row:1}
  main .card .crow.i60combatatt > .cside > .i60combatcontrols,.crow.i60combatatt .cside .i60combatcontrols{display:flex;flex-direction:row;align-items:center;gap:6px;width:auto}
  main .card .crow.i60combatatt > .cside > .i60combatcontrols button,.crow.i60combatatt .cside .i60combatcontrols button{width:auto}
- main .card .crow.i60combatatt > .cside > .cbtn{height:38px;min-height:38px}
+ main .card .crow.i60combatatt > .cside > .cbtn{height:44px;min-height:44px}
 }
+.i61newbadge{display:inline-flex;align-items:center;font-size:11.5px;line-height:1.35;padding:1px 7px;border-radius:999px;border:1px solid var(--line,currentColor);background:var(--cardc,var(--bg2));color:var(--tx);font-weight:600;vertical-align:middle;margin:1px 3px;white-space:nowrap}
+.i61dragtip{margin:12px 2px 8px;color:var(--mut,var(--tx));line-height:1.35}
+.i61dragrow{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:pan-y}
+.i61dragrow img,.i61dragrow .art{-webkit-user-drag:none}
+.i61dragrow.i61shift{transition:transform .18s ease}
+.i61dragrow.i61dragging{position:relative;z-index:20!important;background:var(--cardc,var(--bg2))!important;box-shadow:0 14px 32px rgba(0,0,0,.45),0 3px 8px rgba(0,0,0,.3)!important;cursor:grabbing;will-change:transform}
+html.i61-drag-active,html.i61-drag-active body{-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+.i61moves{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:8px}
+.i61moves button{min-height:38px;padding:5px 11px;font-size:13px}
+.i61moves button:disabled{opacity:.45;cursor:default}
+.i61movelabel,.i61movestatus{font-size:12px;color:var(--mut,var(--tx))}
+.i61movelabel{margin-right:2px}
+@media(prefers-reduced-motion:reduce){.i61dragrow.i61shift{transition:none}}
 `;
 const style=document.createElement('style');style.id='css60';style.textContent=css;document.head.appendChild(style);
+})();
+
+
+/* ===== v21.61: immediate, persistent and synchronized ability controls ===== */
+(function(){
+'use strict';
+const A=window.V59API,U=window.V59UI;
+const {find59,key59,label59}=A;
+const selector=['i59light','i59spelllight','mchg','i59heal','i59healapply','i59use','i59rider'].map(a=>'[data-a="'+a+'"]').join(',');
+
+function same(a,b){
+ if(a===b)return true;
+ if(!a||!b)return false;
+ return !!a.__cmp49===!!b.__cmp49&&(a.__cmp49?String(a.__owner)===String(b.__owner)&&String(a.__cid)===String(b.__cid):String(a.id)===String(b.id));
+}
+function within(ch,fn){
+ if(!ch||same(cur(),ch))return fn();
+ const prev=cur();
+ let restore=null,oldCur=null;
+ if(ch.__cmp49||(prev&&!same(prev,ch))){
+   oldCur=cur;
+   restore=cur;
+   cur=function(){return ch;};
+ }
+ try{return fn();}finally{if(restore)cur=restore;}
+}
+// Restore normal rendering after saving so underlying character views stay correct.
+function context(el){
+ if(window.V60&&el&&el.closest){
+   const direct=el.dataset&&el.dataset.id;
+   const ch=window.V60.contextFor(el);
+   if(ch){
+     const found=direct!=null?find59(ch,direct):null;
+     if(found)return {ch,it:found};
+   }
+   const f=window.V60.fromElement(el);
+   if(f&&f.it)return f;
+ }
+ const ch=cur();
+ const it=ch&&el&&el.dataset?find59(ch,el.dataset.id):null;
+ return it?{ch,it}:null;
+}
+function normalized(el,ch,it){
+ const ds=Object.assign({},el&&el.dataset||{});
+ if(it)ds.id=String(key59(ch,it));
+ if(el&&el.closest){
+   // A shallow proxy retains closest() and DOM behavior while correcting legacy keys.
+   if(el.dataset&&String(el.dataset.id)===String(ds.id))return el;
+   return new Proxy(el,{get(target,prop){
+     if(prop==='dataset')return ds;
+     const v=Reflect.get(target,prop,target);
+     return typeof v==='function'?v.bind(target):v;
+   }});
+ }
+ return {dataset:ds};
+}
+function setState(b,on){
+ const v=String(!!on);
+ if(b.getAttribute('aria-pressed')!==v)b.setAttribute('aria-pressed',v);
+ b.classList.add('i61ability');
+ b.classList.toggle('i61active',!!on);
+ b.classList.toggle('on',!!on);
+}
+function sync(root){
+ root=root||document;
+ root.querySelectorAll(selector).forEach(b=>{
+  const a=b.dataset.a;
+  if(a==='i59spelllight'){
+    const ch=window.V60?window.V60.contextFor(b):cur();if(!ch)return;
+    const o=A.owner59(ch),on=A.truth61((o.spellLight59||{})[b.dataset.n]);
+    setState(b,b.dataset.m==='off'?!on:on);return;
+  }
+  const f=context(b);if(!f)return;
+  const {ch,it}=f;
+  if(a==='i59light'){
+    const L=A.lightDef59(it),on=A.lightOn59(it),m=b.dataset.m;
+    if(!L)return;
+    let active;
+    if(m==='off')active=!on;
+    else active=on&&(!L.modes||A.lightMode61(it,L)===m);
+    setState(b,active);
+    if(b.closest('.i59lightctl')&&(m==='on'||m==='off'||m==='bright'||m==='dim')){
+      const mode=L.modes&&L.modes.find(x=>x.k===m);
+      const label=m==='off'?'Off':m==='on'?'On':mode?mode.label:b.textContent;
+      if(b.textContent!==label)b.textContent=label;
+    }
+  }else if(a==='i59rider'){
+    const on=!!(it.riderState61&&it.riderState61[b.dataset.r]);
+    setState(b,on);
+    if(b.textContent==='Active'||b.textContent==='Activate'){
+      const t=on?'Active':'Activate';if(b.textContent!==t)b.textContent=t;
+    }
+  }else if(a==='mchg'){
+    setState(b,String(it.lastCharge61||'')===String(b.dataset.v));
+  }else if(a==='i59use'){
+    setState(b,!!(it.used59&&it.used59[b.dataset.k]));
+  }else if(a==='pwrcast'){
+   setState(b,it.lastPower61!=null&&String(it.lastPower61)===String(b.dataset.idx));
+ }else if(a==='i59heal'||a==='i59healapply'){
+    setState(b,!!it.lastHeal61);
+  }
+ });
+ root.querySelectorAll('.i59props').forEach(sec=>{
+  const b=sec.querySelector('[data-id]');if(!b)return;
+  const f=context(b);if(!f)return;
+  updateProps(sec,f.ch,f.it);
+ });
+}
+function updateProps(sec,ch,it){
+ const t=document.createElement('template');
+ t.innerHTML=emo(U.propsHTML59(ch,it,sec.dataset.where||'sheet'));
+ const fresh=t.content.firstElementChild;
+ if(!fresh)return;
+ if(sec.outerHTML===fresh.outerHTML)return;
+ // Info identifiers change on each render; compare normalized copies to avoid observer loops.
+ const norm=e=>e.outerHTML.replace(/data-k="i59_[^"]+"/g,'');
+ if(norm(sec)===norm(fresh))return;
+ sec.replaceWith(fresh);
+}
+
+let syncing=false;
+function safeSync(){
+ if(syncing)return;syncing=true;
+ try{
+   // Synchronize controls only; regenerating sections here would lose rendered state attributes.
+   syncControls();
+ }catch(e){console.error('ability controls',e);}
+ finally{syncing=false;}
+}
+let syncControls=()=>sync();
+
+function refresh(ch,it){
+ const m=document.getElementById('modal');
+ const openLore=m?Array.from(m.querySelectorAll('.i59lore')).map(d=>d.open):[];
+ const main=document.getElementById('main'),scroll=main?main.scrollTop:0;
+ const scrolls=m?Array.from(m.querySelectorAll('.sh-b,.cmp46-body')).map(e=>({sel:e.classList.contains('cmp46-body')?'.cmp46-body':'.sh-b',top:e.scrollTop})):[];
+ const companion=m&&m.classList.contains('open')&&m.querySelector('.cmp49-sheet');
+
+ if(m&&m.classList.contains('open')&&!companion){
+   if(isModal('itemdetail')){
+      sheetRefresh(esc(label59(it)),itemDetailHTML(ch,it));
+   }else if(m.querySelector('[data-alt60]')&&window.V60){
+      window.V60.refreshAlternate(ch,it);
+   }else{
+      m.querySelectorAll('.i59props').forEach(sec=>{
+        const b=sec.querySelector('[data-id]');
+        if(b&&find59(ch,b.dataset.id)===it)sec.outerHTML=emo(U.propsHTML59(ch,it,sec.dataset.where||'sheet'));
+      });
+   }
+ }
+ if(companion&&ch.__cmp49&&!window.cmp53ActiveKey()){
+    const cid=ch.__cid;
+    // Reopen companion views through their normal renderer.
+    render();
+    if(typeof cmpOpen==='function')cmpOpen(cid);
+ }else render();
+
+ const m2=document.getElementById('modal');
+ if(m2){
+   m2.querySelectorAll('.i59lore').forEach((d,i)=>{if(openLore[i]!=null)d.open=openLore[i];});
+   scrolls.forEach(x=>{const e=m2.querySelector(x.sel);if(e)e.scrollTop=x.top;});
+ }
+ const main2=document.getElementById('main');if(main2)main2.scrollTop=scroll;
+ if(window.V59DECORATE)window.V59DECORATE.after59();
+ safeSync();
+}
+window.V61={sync:safeSync,refresh,context};
+
+// Complete charges support, including custom items and legacy numeric charges.
+ACT.mchg=(el)=>{
+ const ch=cur(),it=ch&&find59(ch,el.dataset.id);if(!it)return;
+ const c=A.chargesOf59(it);if(!c)return;
+ const delta=+el.dataset.v||0,max=+c.max||0,before=+c.cur||0;
+ const next=Math.max(0,Math.min(max,before+delta));
+ if(next===before){
+   toast(delta<0?'No charges left':'Already at maximum charges');
+   it.lastCharge61=0;save();refresh(ch,it);return;
+ }
+ if(!it.ch||typeof it.ch!=='object')it.ch=Object.assign({},c);
+ it.ch.cur=next;
+ it.lastCharge61=delta;
+ save();refresh(ch,it);
+};
+
+let healReturn=null,healContext=null;
+function captureReturn(ch,it){
+ const m=document.getElementById('modal');
+ if(!m||!m.classList.contains('open'))return null;
+ if(m.querySelector('.cmp49-sheet')&&ch.__cmp49)return {companion:ch.__cid};
+ if(isModal('itemdetail'))return {detail:key59(ch,it)};
+ const alt=m.querySelector('[data-alt60]');
+ if(alt&&alt.dataset.alt60==='attack')return {attack:+alt.dataset.index60};
+ return null;
+}
+function restoreReturn(ch,it,r){
+ if(!r)return;
+ if(r.companion!=null){if(typeof cmpOpen==='function')cmpOpen(r.companion);return;}
+ if(r.detail!=null){openItemDetail(key59(ch,it));return;}
+ if(r.attack!=null){
+   const R=atkResolved(ch,r.attack);
+   if(R&&typeof atkDetailHTML==='function')modal(esc(label59(it)),atkDetailHTML(ch,R),{kind:'atkdetail'});
+ }
+}
+
+for(const action of ['i59light','i61addlight','mchg','i59use','i59rider','i59heal','i59healroll','i59healapply']){
+ const old=ACT[action];if(!old)continue;
+ ACT[action]=function(el,e){
+   let f=null;
+   if((action==='i59healroll'||action==='i59healapply')&&healContext){
+      const owner=S.chars[healContext.owner];
+      if(owner){
+        if(healContext.cmp!=null){
+          const c=(owner.companions||[]).find(x=>String(x.id)===String(healContext.cmp));
+          if(c)f={ch:cur()&&cur().__cmp49&&String(cur().__cid)===String(c.id)?cur():cmp49VM(owner,c),it:healContext.it};
+        }else f={ch:owner,it:healContext.it};
+      }
+   }
+   if(!f)f=context(el);
+   if(!f)return old.apply(this,arguments);
+   const {ch,it}=f;
+   const self=this;
+   let result;
+   if(action==='i59heal'){
+      healReturn=captureReturn(ch,it);
+      healContext={owner:ch.__cmp49?ch.__owner:ch.id,cmp:ch.__cmp49?ch.__cid:null,it};
+   }
+   const beforeUse=it.used59&&el.dataset?JSON.stringify(it.used59[el.dataset.k]):null;
+   within(ch,()=>{
+      const previous=window.V61.active;
+      window.V61.active=true;
+      try{result=old.call(self,normalized(el,ch,it),e);}
+      finally{window.V61.active=previous;}
+   });
+   if(action==='i59use'){
+      const after=it.used59?JSON.stringify(it.used59[el.dataset.k]):null;
+      if(after!==beforeUse){delete it.lastCharge61;save();}
+   }
+   safeSync();
+   return result;
+ };
+}
+window.V61.healed=(ch,it,n)=>{
+ it.lastHeal61={at:Date.now(),amount:n};
+ delete it.lastCharge61;
+ save();
+};
+const oldApply=ACT.i59healapply;
+if(oldApply)ACT.i59healapply=function(el,e){
+ const hc=healContext,back=healReturn;
+ const before=hc&&hc.it.lastHeal61;
+ const r=oldApply.call(this,el,e);
+ if(hc&&hc.it.lastHeal61&&hc.it.lastHeal61!==before){
+   let ch=S.chars[hc.owner];
+   if(hc.cmp!=null){
+      const c=ch&&(ch.companions||[]).find(x=>String(x.id)===String(hc.cmp));
+      if(c)ch=(cur()&&cur().__cmp49)?cur():cmp49VM(ch,c);
+   }
+   if(ch&&back)within(ch,()=>restoreReturn(ch,hc.it,back));
+   healContext=null;healReturn=null;
+ }
+ safeSync();return r;
+};
+
+const oldSpell=ACT.i59spelllight;
+ACT.i59spelllight=function(el,e){
+ const ch=window.V60&&el&&el.closest?window.V60.contextFor(el):cur();
+ const self=this;
+ within(ch,()=>oldSpell.call(self,el,e));
+ if(ch&&ch.__cmp49&&typeof cmpOpen==='function'){
+   const m=document.getElementById('modal');
+   if(m&&m.querySelector('.cmp49-sheet'))cmpOpen(ch.__cid);
+ }
+ render();safeSync();
+};
+
+if(typeof magicDawn==='function'){
+ const old=magicDawn;
+ magicDawn=function(ch){
+   const custom=(ch&&ch.inventory||[]).filter(it=>it&&typeof it==='object'&&!(typeof chOf==='function'&&chOf(it))).map(it=>({it,had:!!it.ch,c:A.customCharges61(it)}));
+   const out=old.apply(this,arguments)||[];
+   custom.forEach(x=>{
+     if(x.c&&x.c.d&&x.c.w==='dawn'){
+       if(!x.it.ch||typeof x.it.ch!=='object')x.it.ch=Object.assign({},x.c);
+       const r=chRecharge(x.it);
+       if(r&&r.gain>0)out.push(r);
+     }
+   });
+   (ch&&ch.inventory||[]).forEach(it=>{
+      if(it&&typeof it==='object'&&it.used59)delete it.used59;
+      if(it&&typeof it==='object'&&it.lastHeal61)delete it.lastHeal61;
+   });
+   return out;
+ };
+}
+
+
+for(const action of ['pwrcast','pwrdawn']){
+ const old=ACT[action];if(!old)continue;
+ ACT[action]=function(el,e){
+   const f=context(el);
+   const before=f&&A.chargesOf59(f.it)?+A.chargesOf59(f.it).cur:null;
+   const r=old.apply(this,arguments);
+   if(f){
+     const c=A.chargesOf59(f.it);
+     if(c&&before!==+c.cur){
+       if(action==='pwrcast')f.it.lastPower61=String(el.dataset.idx);
+       else {delete f.it.lastPower61;delete f.it.used59;}
+       delete f.it.lastCharge61;save();
+     }
+     refresh(f.ch,f.it);
+   }
+   safeSync();return r;
+ };
+}
+
+const css=
+"html body button.i61ability{min-height:36px;box-sizing:border-box;border-radius:10px;transition:none!important;opacity:1;font-weight:600}"+
+"html body button.i61ability:not(.i61active):not(.pri),html body button.i61ability.i59rchip.cond:not(.i61active){background:var(--cardc,var(--bg2,#fff))!important;color:var(--tx,#211d32)!important;-webkit-text-fill-color:var(--tx,#211d32)!important;border:1px solid var(--line,#777)!important}"+
+"html body button.i61ability.i61active[aria-pressed=true],html body button.i61ability.i61active[aria-pressed=true]:hover,html body button.i61ability.i61active[aria-pressed=true]:focus{background:#5b21b6!important;background-image:none!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border:2px solid #c4b5fd!important;box-shadow:0 0 0 1px #5b21b6!important;opacity:1!important;font-weight:700}"+
+"html body button.i61ability.i61active[aria-pressed=true]::before{content:'✓';display:inline-block;margin-right:5px;font-weight:800;color:#fff;-webkit-text-fill-color:#fff}"+
+"html body button.i61ability.i61active svg{color:#fff!important;stroke:currentColor}"+
+"html body button.i61ability:focus-visible{outline:3px solid var(--gold,#fbbf24);outline-offset:2px}"+
+"html body button.i61ability:disabled{opacity:.5}"+
+"html body .i59lit,html body .i59badge.lit{display:inline-flex;align-items:center;background:#5b21b6!important;color:#fff!important;-webkit-text-fill-color:#fff;text-shadow:none!important;border:1px solid #c4b5fd;border-radius:999px;padding:2px 7px;font-weight:700}"+
+".i59lightctl{display:inline-flex;flex-wrap:wrap;gap:5px;max-width:100%}.i59chg{display:inline-flex;align-items:center;gap:5px}.i59pside{min-width:0;max-width:100%}.i61addlight{padding-top:8px;text-align:right}"+
+"@media(max-width:440px){.i59prop{flex-wrap:wrap}.i59prop>.i59pside{flex-shrink:1;margin-left:auto}.i59prop>.i59pmain{min-width:120px}}"+
+"body[data-theme=parchment] button.i61ability.i61active[aria-pressed=true],body[data-theme=classic] button.i61ability.i61active[aria-pressed=true]{border-color:#3b087f!important}";
+const style=document.createElement('style');style.id='css61abilities';style.textContent=css;document.head.appendChild(style);
+
+// Avoid rewriting property sections during synchronization; only update control states.
+syncControls=function(){
+ document.querySelectorAll(selector+',[data-a=pwrcast]').forEach(syncOne);
+};
+function syncOne(b){
+ const a=b.dataset.a;
+ if(a==='i59spelllight'){
+   const ch=window.V60?window.V60.contextFor(b):cur();if(!ch)return;
+   const o=A.owner59(ch),on=A.truth61((o.spellLight59||{})[b.dataset.n]);
+   setState(b,b.dataset.m==='off'?!on:on);return;
+ }
+ const f=context(b);if(!f)return;
+ const it=f.it;
+ if(a==='i59light'){
+   const L=A.lightDef59(it);if(!L)return;
+   const on=A.lightOn59(it),m=b.dataset.m;
+   setState(b,m==='off'?!on:on&&(!L.modes||A.lightMode61(it,L)===m));
+ }else if(a==='i59rider'){
+   const on=!!(it.riderState61&&it.riderState61[b.dataset.r]);setState(b,on);
+   if(b.textContent==='Active'||b.textContent==='Activate'){const t=on?'Active':'Activate';if(b.textContent!==t)b.textContent=t;}
+ }else if(a==='mchg')setState(b,String(it.lastCharge61||'')===String(b.dataset.v));
+ else if(a==='i59use')setState(b,!!(it.used59&&it.used59[b.dataset.k]));
+ else if(a==='pwrcast')setState(b,it.lastPower61!=null&&String(it.lastPower61)===String(b.dataset.idx));
+ else if(a==='i59heal'||a==='i59healapply'){
+   if(a==='i59heal')setState(b,!!it.lastHeal61);
+   else {if(!b.hasAttribute('aria-pressed'))b.setAttribute('aria-pressed','false');}
+ }
+}
+
+// Spell details can also offer the corresponding light control.
+function addSpellDetail(){
+ const m=document.getElementById('modal');
+ if(!m||!m.classList.contains('open')||m.querySelector('.cmp49-sheet,.i61spelldetail,.i60top'))return;
+ const title=m.querySelector('.sh-h h2');if(!title)return;
+ const n=title.textContent.trim();
+ if(!A.SPELL_LIGHTS59[n])return;
+ const ch=cur();if(!ch)return;
+ const known=(ch.spells||[]).map(s=>typeof s==='string'?s:s&&s.name);
+ let auto=[];try{auto=autoSpells(ch).map(x=>x.name);}catch(e){}
+ if(!known.includes(n)&&!auto.includes(n))return;
+ const o=A.owner59(ch),on=A.truth61((o.spellLight59||{})[n]);
+ const body=m.querySelector('.sh-b');if(!body)return;
+ body.insertAdjacentHTML('beforeend','<section class="dsec i61spelldetail"><h4>Light</h4><div class="i59lightctl"><button type="button" class="mini i61ability '+(on?'on i61active':'')+'" data-a="i59spelllight" data-n="'+esc(n)+'" data-m="on" aria-pressed="'+on+'">On</button><button type="button" class="mini i61ability '+(!on?'on i61active':'')+'" data-a="i59spelllight" data-n="'+esc(n)+'" data-m="off" aria-pressed="'+(!on)+'">Off</button></div></section>');
+}
+
+let queued=false;
+const observer=new MutationObserver(records=>{
+ if(queued)return;
+ if(!records.some(r=>r.type==='childList'&&r.addedNodes.length))return;
+ queued=true;
+ queueMicrotask(()=>{queued=false;addSpellDetail();safeSync();observer.takeRecords();});
+});
+observer.observe(document.body,{childList:true,subtree:true});
+const ar=window.afterRender;
+window.afterRender=function(){const r=typeof ar==='function'?ar.apply(this,arguments):undefined;safeSync();return r;};
+safeSync();
 })();
 </script></body></html>
