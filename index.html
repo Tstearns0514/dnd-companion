@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.58"><meta name="build-id" content="a743e70490">
+<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.59"><meta name="build-id" content="6c56c1d255">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -23398,4 +23398,963 @@ window.cmp56={
 };
 syncSoon();
 })();
+
+/* ===== v21.59: rename gear, attune from the item, History & Lore, damage riders,
+   item healing, light toggles, item properties you can act on, and Combat reordering. ===== */
+(function(){
+'use strict';
+function ch59(){ return typeof cur==='function' ? cur() : null; }
+function inv59(ch){ return ch && Array.isArray(ch.inventory) ? ch.inventory : []; }
+function find59(ch,id){ if(!ch) return null; if(typeof findItemByKey==='function'){ const x=findItemByKey(ch,id); if(x) return x; } return inv59(ch).find(x=>x&&String(x.id)===String(id))||null; }
+function key59(ch,it){ return typeof itemIdKey==='function' ? itemIdKey(ch,it) : String(it&&it.id||''); }
+function mdef59(it){ try{ return typeof magicDef==='function' ? magicDef(it) : null; }catch(e){ return null; } }
+function label59(it){ if(!it) return ''; const c=(it.customName||'').trim(); return c || it.name || ''; }
+function owner59(ch){ if(ch && ch.__cmp49 && ch.__c) return ch.__c; return ch; }
+function refreshSheet59(ch,it){
+  try{ if(typeof isModal==='function' && isModal('itemdetail') && it){ sheetRefresh(esc(label59(it)), itemDetailHTML(ch,it)); } }catch(e){ console.error(e); }
+  render();
+}
+const INFO59 = {};
+function info59(title, text){ const id='i59_'+Math.random().toString(36).slice(2,9); INFO59[id]={title,text}; return '<button type="button" class="ibtn i59" data-a="i59info" data-k="'+id+'" aria-label="About '+esc(title)+'">i</button>'; }
+ACT.i59info = (el)=>{ const x=INFO59[el.dataset.k]; if(!x) return; modal(esc(x.title), '<p class="pvsum">'+esc(x.text)+'</p>', {kind:'i59info'}); };
+
+(function(){
+  try{ const d = typeof MAGIC_BY_ID!=='undefined' ? MAGIC_BY_ID['crystal-blade'] : null; if(d && !d.ch) d.ch = {n:3, d:'1d3', w:'dawn'}; }catch(e){}
+})();
+
+function canRename59(it){
+  if(!it) return false;
+  const d=mdef59(it);
+  if(d && (d.c==='Potion'||d.c==='Scroll')) return false;
+  if(typeof isConsumable==='function' && isConsumable(it)) return false;
+  if(/potion|scroll|elixir|philter/i.test(it.name||'')) return false;
+  const n=(it.name||'')+' '+(it.ref||'');
+  if(/\b(arrows?|crossbow bolts?|bullets|needles|ammunition)\b/i.test(n)) return false;
+  if(d && d.b && d.b.k==='ammo') return false;
+  return true;
+}
+
+const RIDERS59 = {
+  'crystal-blade': [{id:'cb', dice:'1d8', type:'Radiant', when:'always', att:true}],
+  'frost-brand': [{id:'fb', dice:'1d6', type:'Cold', when:'always', att:true}],
+  'vicious-weapon': [{id:'vw', dice:'2d6', type:'weapon', when:'always'}],
+  'sword-of-wounding': [{id:'sw', dice:'2d6', type:'Necrotic', when:'always', att:true}],
+  'devotees-censer': [{id:'dc', dice:'1d8', type:'Radiant', when:'always', att:true}],
+  'dragon-wing-bow': [{id:'dwb', dice:'1d6', type:'breath', when:'always', att:true}],
+  'flail-of-tiamat': [{id:'fot', dice:'5d4', type:'choice', types:['Acid','Cold','Fire','Lightning','Poison'], when:'always', att:true}],
+  'dragons-wrath-weapon-stirring': [{id:'dws', dice:'1d6', type:'breath', when:'always', att:true}],
+  'dragons-wrath-weapon-wakened': [{id:'dww', dice:'2d6', type:'breath', when:'always', att:true}],
+  'dragons-wrath-weapon-ascendant': [{id:'dwa', dice:'3d6', type:'breath', when:'always', att:true}],
+  'flame-tongue': [{id:'ft', dice:'2d6', type:'Fire', when:'toggle', att:true, toggleLabel:'while ablaze'}],
+  'dragon-slayer': [{id:'ds', dice:'3d6', type:'weapon', when:'cond', cond:'vs Dragon'}],
+  'giant-slayer': [{id:'gs', dice:'2d6', type:'weapon', when:'cond', cond:'vs Giant'}],
+  'holy-avenger': [{id:'ha', dice:'2d10', type:'Radiant', when:'cond', cond:'vs Fiend or Undead', att:true}],
+  'mace-of-disruption': [{id:'md', dice:'2d6', type:'Radiant', when:'cond', cond:'vs Fiend or Undead', att:true}],
+  'sun-blade': [{id:'sb', dice:'1d8', type:'Radiant', when:'cond', cond:'vs Undead', att:true}],
+  'oathbow': [{id:'ob', dice:'3d6', type:'Piercing', when:'cond', cond:'vs Sworn enemy', att:true}],
+  'dwarven-thrower': [{id:'dt1', dice:'1d8', type:'Force', when:'cond', cond:'Ranged hit', att:true}, {id:'dt2', dice:'1d8', type:'Force', when:'cond', cond:'Ranged hit vs Giant (adds to the 1d8)', att:true}],
+  'ammunition-of-slaying': [{id:'as', dice:'6d10', type:'Force', when:'cond', cond:'vs chosen creature type (failed save; half on success)'}],
+  'mace-of-smiting': [{id:'ms', flat:7, type:'Bludgeoning', when:'cond', cond:'Critical hit'}, {id:'ms2', flat:7, type:'Bludgeoning', when:'cond', cond:'Critical hit vs Construct (adds to the 7)'}],
+  'sword-of-life-stealing': [{id:'sls', flat:15, type:'Necrotic', when:'cond', cond:'Critical hit (not Construct or Undead)', att:true}],
+  'sword-of-sharpness': [{id:'ss', flat:14, type:'Slashing', when:'cond', cond:'Critical hit', att:true}],
+  'vorpal-sword': [{id:'vs', flat:30, type:'Slashing', when:'cond', cond:'Critical hit (instead of beheading)', att:true}],
+  'staff-of-striking': [{id:'st', dice:'1d6', type:'Force', when:'cond', cond:'Spend 1 charge', att:true, cost:1}],
+  'staff-of-thunder-and-lightning': [{id:'stl', dice:'2d6', type:'Lightning', when:'cond', cond:'Lightning strike (optional)', att:true}],
+  'staff-of-withering': [{id:'stw', dice:'2d10', type:'Necrotic', when:'cond', cond:'Spend 1 charge', att:true, cost:1}],
+  'dagger-of-venom': [{id:'dv', dice:'2d10', type:'Poison', when:'cond', cond:'Poisoned blade, failed save'}],
+  'dragonlance': [{id:'dl', dice:'3d6', type:'Force', when:'cond', cond:'vs Dragon', att:true}]
+};
+function breathType59(it){ const o=String(it&&it.opt||''); return /^(Acid|Cold|Fire|Force|Lightning|Necrotic|Poison|Psychic|Radiant|Thunder)$/i.test(o) ? o[0].toUpperCase()+o.slice(1).toLowerCase() : 'Breath'; }
+function weaponType59(it,a){ if(a&&a.type) return a.type; const w=typeof weaponDefFor==='function'?weaponDefFor(it):null; return (w&&w.t)||''; }
+function ridersFor59(it, a){
+  if(!it) return [];
+  const d=mdef59(it); const out=[];
+  const base = d && RIDERS59[d.id];
+  if(base) base.forEach(r=>out.push(Object.assign({},r)));
+  const cr = it.rider59;
+  if(cr && (cr.dice||cr.flat)) out.push({id:'custom', dice:cr.dice||'', flat:+cr.flat||0, type:cr.type||'weapon', when:cr.when==='cond'?'cond':'always', cond:cr.cond||'Condition', att:!!cr.att, custom:true});
+  else if(!base && it.customStats && it.customStats.extraDmg){
+    const m=/(\d+d\d+(?:\s*[+-]\s*\d+)?|\d+)\s*([A-Za-z]+)?/.exec(it.customStats.extraDmg);
+    if(m) out.push({id:'custom', dice:/d/.test(m[1])?m[1].replace(/\s/g,''):'', flat:/d/.test(m[1])?0:+m[1], type:m[2]||'weapon', when:'always', custom:true});
+  }
+  out.forEach(r=>{
+    if(r.type==='weapon') r.typeLabel = weaponType59(it,a) || 'weapon';
+    else if(r.type==='breath') r.typeLabel = breathType59(it);
+    else if(r.type==='choice') r.typeLabel = (it.riderType59 && r.types.includes(it.riderType59)) ? it.riderType59 : r.types[0];
+    else r.typeLabel = r.type;
+    r.src = label59(it);
+  });
+  return out;
+}
+function riderAmount59(r){ return r.dice ? r.dice : String(r.flat||0); }
+function riderText59(r){ return '+'+riderAmount59(r)+' '+r.typeLabel; }
+const RIDER_MEM = {};
+
+const LIGHTS59 = {
+  'crystal-blade': {act:'Bonus Action', verb:'Shed light', modes:[{k:'bright',label:'Bright',radius:'Bright light 30 ft, dim light 30 ft more'},{k:'dim',label:'Dim only',radius:'Dim light 10 ft'}], hold:true,
+    info:'As a Bonus Action while holding the sword, you can make it shine bright light in a 30-foot radius with dim light for 30 feet beyond, make it shed only dim light in a 10-foot radius, or put the light out.'},
+  'sun-blade': {act:'Bonus Action', verb:'Blade of radiance', radius:'Bright light 15 ft, dim light 15 ft more (sunlight)', att:true, hold:true,
+    info:'As a Bonus Action while holding the hilt, you make a blade of radiance appear or disappear. While it exists the blade works as a Finesse longsword and shines sunlight: bright light within 15 feet and dim light 15 feet farther.'},
+  'flame-tongue': {act:'Bonus Action', verb:'Flames', radius:'Bright light 40 ft, dim light 40 ft more', att:true, hold:true,
+    info:'As a Bonus Action while holding it, speak the command word to set the weapon ablaze or put the flames out. While ablaze it sheds bright light in a 40-foot radius and dim light 40 feet beyond, and hits deal an extra 2d6 Fire damage. The flames also go out if you drop, stow or sheathe the weapon.'},
+  'moon-touched-sword': {act:'Passive', verb:'Moonlight', radius:'Bright light 15 ft, dim light 15 ft more (in darkness)', passive:true,
+    info:'While unsheathed in darkness, the blade gives off moonlight: bright light in a 15-foot radius and dim light for 15 feet beyond.'},
+  'mace-of-disruption': {act:'Passive', verb:'Glow', radius:'Bright light 20 ft, dim light 20 ft more', passive:true, att:true,
+    info:'While you hold this mace it sheds bright light in a 20-foot radius and dim light for 20 feet beyond.'},
+  'frost-brand': {act:'Passive', verb:'Glow', radius:'Bright light 10 ft, dim light 10 ft more (freezing temperatures)', passive:true, att:true,
+    info:'In freezing temperatures the sword sheds bright light in a 10-foot radius and dim light for 10 feet beyond.'},
+  'gem-of-brightness': {act:'Magic Action', verb:'Shed light', radius:'Bright light 30 ft, dim light 30 ft more',
+    info:'While holding the gem, take a Magic action and speak its first command word to make it shed bright light in a 30-foot radius and dim light 30 feet beyond. This costs no charge. It stays lit until you repeat the command word as a Bonus Action or use another function of the gem.'},
+  'lantern-of-revealing': {act:'Utilize', verb:'Light', radius:'Bright light 30 ft, dim light 30 ft more',
+    info:'While lit, the lantern sheds bright light in a 30-foot radius and dim light 30 feet beyond, and invisible creatures in its bright light can be seen. A Utilize action lowers the hood, leaving only dim light in a 5-foot radius.'},
+  'driftglobe': {act:'Magic Action', verb:'Light', radius:'Bright light 60 ft, dim light 60 ft more',
+    info:'Take a Magic action and speak the command word to make the globe shed light or stop. It gives bright light in a 60-foot radius and dim light for 60 feet beyond.'}
+};
+const SPELL_LIGHTS59 = {
+  'Light': {act:'Action', radius:'Bright light 20 ft, dim light 20 ft more', dur:'1 hour', info:'You touch an object and it sheds bright light in a 20-foot radius and dim light 20 feet farther for 1 hour. Casting it again or covering the object ends it.'},
+  'Dancing Lights': {act:'Action', radius:'Each light: dim light 10 ft', dur:'1 minute (Concentration)', info:'You create up to four fist-sized lights that each shed dim light in a 10-foot radius, or combine them into one glowing humanoid shape. A Bonus Action moves them, and they last up to 1 minute while you concentrate.'},
+  'Daylight': {act:'Action', radius:'Bright light 60 ft, dim light 60 ft more (sunlight)', dur:'1 hour', info:'A 60-foot-radius sphere of bright light spreads from a point or object, with dim light 60 feet beyond, for 1 hour. The light is sunlight.'},
+  'Continual Flame': {act:'Action', radius:'Bright light 20 ft, dim light 20 ft more', dur:'Until dispelled', info:'A flame springs from an object and sheds bright light in a 20-foot radius and dim light 20 feet farther. It gives no heat, uses no fuel, and lasts until dispelled.'},
+  'Produce Flame': {act:'Bonus Action', radius:'Bright light 20 ft, dim light 20 ft more', dur:'10 minutes', info:'A Bonus Action lights a flame in your hand that sheds bright light in a 20-foot radius and dim light 20 feet beyond for 10 minutes. You can hurl it as a ranged spell attack.'},
+  'Faerie Fire': {act:'Action', radius:'Objects outlined in light', dur:'1 minute (Concentration)', info:'Objects and creatures in a 20-foot cube that fail a Dexterity save are outlined in light for 1 minute while you concentrate. Attacks against them have Advantage, and they cannot benefit from being Invisible.'}
+};
+function lightDef59(it){ const d=mdef59(it); return d ? LIGHTS59[d.id]||null : null; }
+function lightOn59(it){ const L=lightDef59(it); if(!L) return false; if(L.passive) return it.light59!==false; return !!it.light59; }
+
+const HEALS59 = {
+  'crystal-blade': {label:'Heal (Crystal Blade)', act:'Free (on a hit)', trigger:'hit', cost:1, equalsRider:'cb', att:true,
+    info:'When you hit a creature with this sword, you can spend 1 of its 3 charges to regain Hit Points equal to the extra Radiant damage the sword dealt on that hit. The sword regains 1d3 expended charges daily at dawn. Healing never raises you above your Hit Point maximum.'},
+  'periapt-of-health': {label:'Heal (Periapt of Health)', act:'Magic Action', dice:'2d4+2', once:true, att:true,
+    info:'While wearing the pendant, you can take a Magic action to regain 2d4 + 2 Hit Points. You cannot do this again until the next dawn.'},
+  'ring-of-regeneration': {label:'Heal (Ring of Regeneration)', act:'Free', dice:'1d6', att:true,
+    info:'While wearing this ring, you regain 1d6 Hit Points every 10 minutes, as long as you have at least 1 Hit Point.'},
+  'ioun-stone-regeneration': {label:'Heal (Ioun Stone of Regeneration)', act:'Free', flat:15, att:true,
+    info:'At the end of each hour the pearly white stone orbits your head, you regain 15 Hit Points, as long as you have at least 1 Hit Point.'},
+  'platinum-scarf': {label:'Heal (Platinum Scarf: Breath of Life)', act:'Action', dice:'10d4', att:true,
+    info:'As an Action, pull off a scale and speak the command word to use Breath of Life: you or a creature you touch regains 10d4 Hit Points. Each scale is used once.'},
+  'devotees-censer': {label:'Heal (Devotee’s Censer)', act:'Bonus Action', dice:'1d4', once:true, att:true,
+    info:'Once per dawn, as a Bonus Action, you can light the censer’s incense for 1 minute. You and each creature of your choice within 10 feet regain 1d4 Hit Points at the start of each of your turns.'},
+  'sword-of-life-stealing': {label:'Gain Temporary HP (Sword of Life Stealing)', act:'Free (on a critical hit)', flat:15, temp:true, att:true,
+    info:'When you roll a 20 on the attack roll with this sword, a target that is not a Construct or Undead takes an extra 15 Necrotic damage, and you gain Temporary Hit Points equal to that Necrotic damage.'},
+  'staff-of-healing': {label:'Heal (Staff of Healing: Cure Wounds)', act:'Magic Action', dice:'2d8', cost:1, att:true, addMod:'spell',
+    info:'While holding the staff you can spend 1 of its charges to cast Cure Wounds at level 1, which restores 2d8 Hit Points plus your spellcasting ability modifier. The staff regains 1d6 + 4 charges daily at dawn.'},
+  'blood-fury-tattoo': {label:'Heal (Blood Fury Tattoo)', act:'Free (on a weapon hit)', dice:'4d6', cost:1, att:true,
+    info:'When you hit with a weapon attack, you can spend 1 of the tattoo’s 10 charges to deal an extra 4d6 Necrotic damage and regain Hit Points equal to the Necrotic damage dealt.'},
+  'vom-blood-mark': {label:'Heal (Blood Mark)', act:'Action', dice:'1d3', cost:1,
+    info:'While holding the coin, you can take an Action and spend 1 charge to regain 1d3 Hit Points.'},
+  'vom-sanguine-lance': {label:'Heal (Sanguine Lance)', act:'Free (on a hit)', dice:'1d6', half:true, att:true,
+    info:'When you hit a creature that has blood with this lance, it takes an extra 1d6 Necrotic damage and you regain Hit Points equal to half that Necrotic damage.'}
+};
+function healDef59(it){ const d=mdef59(it); if(d && HEALS59[d.id]) return HEALS59[d.id]; if(it && it.heal59 && (it.heal59.dice||it.heal59.flat)) return Object.assign({label:'Heal ('+label59(it)+')', act:'Action', custom:true}, it.heal59); return null; }
+
+function chargesOf59(it){ try{ return typeof chOf==='function'?chOf(it):null; }catch(e){ return null; } }
+function actionOf59(s){
+  if(/\breaction\b/i.test(s)) return 'Reaction';
+  if(/\bbonus action\b/i.test(s)) return 'Bonus Action';
+  if(/\bmagic action\b/i.test(s)) return 'Action';
+  if(/\butilize action\b/i.test(s)) return 'Action';
+  if(/\b(as an action|use an action|take an action|an action to)\b/i.test(s)) return 'Action';
+  if(/\b(no action|without an action)\b/i.test(s)) return 'Free';
+  return 'Passive';
+}
+function sentences59(t){
+  return String(t||'').replace(/Source:[^.]*\./g,'').split(/(?<=[.!?])\s+(?=[A-Z(])|\n+/).map(s=>s.trim()).filter(s=>s.length>12 && !/^§/.test(s));
+}
+function propsFor59(it){
+  const d=mdef59(it); const out=[];
+  const nm=label59(it);
+  const riders=ridersFor59(it);
+  riders.forEach(r=>out.push({k:'rider', act:r.when==='cond'?'Free':'Passive', title:(r.when==='cond'?'Extra damage '+r.cond:'Extra damage')+': '+riderText59(r)+(r.when==='toggle'?' ('+r.toggleLabel+')':''),
+    info:'On a hit, '+(r.when==='cond'?'when the condition “'+r.cond+'” applies, ':'')+(r.when==='toggle'?'while it is switched on, ':'')+nm+' adds '+riderAmount59(r)+' '+r.typeLabel+' damage. '+(r.dice?'A critical hit doubles these dice. ':'')+(r.att?'This works only while you are attuned to it.':''), ctl:'rider', r}));
+  const L=lightDef59(it);
+  if(L) out.push({k:'light', act:L.act, title:L.verb, info:L.info, ctl:'light'});
+  const H=healDef59(it);
+  if(H) out.push({k:'heal', act:H.act, title:H.label, info:H.info||'', ctl:'heal'});
+  const c=chargesOf59(it);
+  if(c) out.push({k:'charges', act:'Passive', title:(c.u?'Uses':'Charges')+': '+(+c.cur||0)+' / '+(+c.max||0), info:(c.d?(c.d==='all'?'All expended '+(c.u?'uses':'charges')+' return':'It regains '+c.d+' expended charges')+' daily at dawn.':'It does not recharge on its own.'), ctl:'charges'});
+  if(d){
+    const fx=d.fx||{};
+    const passive=[];
+    if(fx.bonus) passive.push('+'+fx.bonus+' to attack and damage rolls');
+    if(fx.ac) passive.push('+'+fx.ac+' AC');
+    if(fx.save) passive.push('+'+fx.save+' to saving throws');
+    (fx.res||[]).forEach(t=>passive.push('Resistance to '+t));
+    (fx.imm||[]).forEach(t=>passive.push('Immunity to '+t));
+    if(passive.length) out.push({k:'passive', act:'Passive', title:'Passive: '+passive.join(', '), info:'These bonuses apply automatically on your sheet while the item is '+(d.a?'attuned and ':'')+'equipped'+(fx.carry?' or carried':'')+'.', ctl:'none'});
+  }
+  if(d && d.id==='bag-of-holding') out.push({k:'bag', act:'Action', title:'Utilize: retrieve an item', info:'The bag holds up to 500 pounds and 64 cubic feet, yet always weighs 5 pounds. Taking something out of it takes a Utilize action. If it is overloaded, pierced or torn it is destroyed and its contents scatter into the Astral Plane. Never put it inside another extradimensional space.', ctl:'bag'});
+  if(d && d.id==='wand-of-magic-missiles') out.push({k:'wand', act:'Action', title:'Magic Action: cast Magic Missile (1–3 charges)', info:'While holding the wand, spend 1 to 3 of its 7 charges to cast Magic Missile. One charge casts the level 1 spell, and each extra charge raises the level by 1. It regains 1d6 + 1 charges daily at dawn. If the last charge is spent, roll a d20; on a 1 the wand turns to ash.', ctl:'power'});
+  if(d && d.id==='pearl-of-power') out.push({k:'pearl', act:'Action', title:'Magic Action: regain a spell slot (level 3 or lower)', info:'While the pearl is on your person, you can take a Magic action to regain one expended spell slot of level 3 or lower. After that it cannot be used again until the next dawn, and you must be attuned to it.', ctl:'power'});
+  if(d){
+    sentences59(d.t).forEach((s,idx)=>{
+      const act=actionOf59(s);
+      const interesting = act!=='Passive' || /\b(resistance|advantage|bonus to|command word)\b/i.test(s);
+      if(!interesting) return;
+      if(L && /light|flame|ablaze|radiance/i.test(s)) return;
+      if(H && /hit points/i.test(s) && /regain/i.test(s)) return;
+      if(riders.length && /extra/i.test(s) && /damage/i.test(s) && act==='Passive') return;
+      if(d.id==='bag-of-holding' || d.id==='wand-of-magic-missiles' || d.id==='pearl-of-power') return;
+      out.push({k:'text'+idx, act, title:s.length>110?s.slice(0,108).replace(/\s+\S*$/,'')+'…':s, info:s.replace(/\s+/g,' '), ctl: act==='Passive'?'none':'use'});
+    });
+  }
+  return out.slice(0,14);
+}
+window.V59API = { label59, canRename59, ridersFor59, propsFor59, RIDERS59, LIGHTS59, HEALS59, SPELL_LIGHTS59, find59, key59, mdef59, owner59, refreshSheet59, info59, chargesOf59, lightDef59, lightOn59, healDef59, riderText59, riderAmount59, RIDER_MEM, ch59, inv59 };
+})();
+
+/* ===== v21.59 part 2: UI for rename, attunement, lore, riders, healing, light, properties ===== */
+(function(){
+'use strict';
+const A = window.V59API;
+const {label59, canRename59, ridersFor59, propsFor59, find59, key59, mdef59, refreshSheet59, info59, chargesOf59, lightDef59, lightOn59, healDef59, riderText59, riderAmount59, RIDER_MEM, ch59, inv59} = A;
+
+/* ---------- display names ---------- */
+if(typeof weaponAttack==='function'){
+  const _wa=weaponAttack;
+  weaponAttack=function(ch,item,two){ const a=_wa.apply(this,arguments); if(a&&item){ a.baseName=item.name; if(item.customName&&item.customName.trim()) a.name=item.customName.trim(); } return a; };
+}
+function renameMap59(ch){
+  const m=new Map();
+  const add=list=>(list||[]).forEach(it=>{ if(it&&it.customName&&it.customName.trim()&&it.name) m.set(it.name, it.customName.trim()); });
+  add(inv59(ch));
+  return m;
+}
+function applyNames59(){
+  const ch=ch59(); if(!ch) return;
+  const lists=[inv59(ch)];
+  (ch.companions||[]).forEach(c=>lists.push(c.gear53||[]));
+  const renamed=[];
+  lists.forEach(l=>l.forEach(it=>{ if(it&&it.customName&&it.customName.trim()&&it.customName.trim()!==it.name) renamed.push(it); }));
+  if(!renamed.length) return;
+  const roots=[document.getElementById('app'), document.getElementById('modal'), document.querySelector('.cmp49-sheet'), document.getElementById('rollcard'), document.getElementById('rolllog')].filter(Boolean);
+  roots.forEach(root=>{
+    renamed.forEach(it=>{
+      const k=key59(ch,it);
+      const sel='[data-id="'+CSS.escape(String(it.id))+'"],[data-id="'+CSS.escape(String(k))+'"]';
+      let hosts=[]; try{ hosts=[...root.querySelectorAll(sel)]; }catch(e){}
+      hosts.forEach(h=>{
+        const row=h.closest('.inv,.crow,.dslot,.slotopt,.atkd,.sheet')||h;
+        swapText59(row, it.name, it.customName.trim());
+      });
+    });
+    /* doll slots carry the slot, not the item id */
+    root.querySelectorAll('.dslot[data-v]').forEach(b=>{
+      const it=typeof slotOf==='function'?slotOf(ch,b.dataset.v):null;
+      if(it&&it.customName&&it.customName.trim()) swapText59(b, it.name, it.customName.trim());
+    });
+  });
+  /* detail sheet title and heading */
+  const open=document.querySelector('#modal.open .sh-b .dname');
+  if(open){
+    const hit=renamed.find(it=>open.textContent.trim().startsWith(it.name));
+    if(hit){ swapText59(open, hit.name, hit.customName.trim()); const t=document.querySelector('#modal .sh-h h2'); if(t&&t.textContent.trim()===hit.name) t.textContent=hit.customName.trim(); }
+  }
+}
+function swapText59(root, from, to){
+  if(!root||!from) return;
+  const w=document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodes=[]; while(w.nextNode()) nodes.push(w.currentNode);
+  nodes.forEach(n=>{
+    if(n.parentElement && n.parentElement.closest('input,textarea,select,.i59base')) return;
+    const t=n.nodeValue;
+    if(t.trim()===from) n.nodeValue=t.replace(from,to);
+    else if(t.includes(from) && n.parentElement && /^(B|H2|H3|SPAN|SMALL|DIV)$/.test(n.parentElement.tagName) && t.trim().length<from.length+30) n.nodeValue=t.split(from).join(to);
+  });
+  root.querySelectorAll('[aria-label]').forEach(e=>{ const v=e.getAttribute('aria-label'); if(v&&v.includes(from)) e.setAttribute('aria-label', v.split(from).join(to)); });
+}
+
+/* ---------- detail sheet additions ---------- */
+function loreClass59(it){
+  let r=''; try{ r=typeof rarityOf==='function'?rarityOf(it):''; }catch(e){}
+  const k=String(r||'').toLowerCase().replace(/\s+/g,'-');
+  return {common:'rar-common',uncommon:'rar-uncommon',rare:'rar-rare','very-rare':'rar-veryrare',legendary:'rar-legendary',artifact:'rar-artifact'}[k]||'rar-mundane';
+}
+function attEligible59(it){
+  const d=mdef59(it);
+  if(d && d.a) return true;
+  if(it.attReq || it.att) return true;
+  return false;
+}
+function detailExtras59(ch, it){
+  const k=esc(key59(ch,it));
+  let h='';
+  const renamed=(it.customName||'').trim();
+  h+='<div class="i59tools">';
+  if(renamed) h+='<div class="i59base mut sm">Base item: '+esc(it.name)+'</div>';
+  if(canRename59(it)) h+='<button type="button" class="btn sm i59rename" data-a="i59rename" data-id="'+k+'">'+(typeof ic==='function'?ic('edit'):'')+' Rename</button>';
+  h+='</div>';
+  /* attunement */
+  const d=mdef59(it);
+  const needs=attEligible59(it);
+  const shownInMagic = d && d.a;
+  h+='<section class="dsec i59att"><h4>Attunement</h4>';
+  const lim=typeof maxAttuned==='function'?maxAttuned(ch):3;
+  const cnt=typeof attunedCount==='function'?attunedCount(ch):0;
+  if(needs){
+    let warn='';
+    try{ if(d&&d.a&&d.q&&typeof magicReq==='function'){ const r=magicReq(ch,d); if(r&&!r.ok) warn='<p class="i59warn">⚠ '+esc(r.msg||'You may not meet this item’s attunement requirement')+'. You can still attune if your DM allows it.</p>'; } }catch(e){}
+    h+='<div class="i59row"><span class="mut sm">Attuned '+cnt+' of '+lim+(it.att?' · <b class="i59on">Attuned</b>':'')+'</span><button type="button" class="btn '+(it.att?'':'pri')+'" data-a="i59att" data-id="'+k+'">'+(it.att?'End attunement':'Attune')+'</button></div>';
+    h+='<p class="mut sm">'+(it.att?'You are attuned to this item. Ending attunement takes a short rest unless the item says otherwise.':'Attuning takes a short rest spent focused on the item. You can be attuned to '+lim+' items at once.')+'</p>'+warn;
+    if(shownInMagic) h+='<!-- existing magic attune row is hidden by CSS -->';
+  } else {
+    h+='<p class="mut sm">This item does not normally require attunement.</p>';
+  }
+  if(!(d&&d.a)) h+='<label class="i59chk"><input type="checkbox" data-a="i59dmatt" data-id="'+k+'" '+(it.attReq?'checked':'')+'> Requires attunement (DM ruling)</label>';
+  h+='</section>';
+  /* properties */
+  h+=propsHTML59(ch,it,'sheet');
+  /* lore */
+  if(canRename59(it)){
+    const lore=String(it.lore||'');
+    h+='<details class="dsec i59lore '+loreClass59(it)+'" '+(lore?'':'')+'><summary><span class="i59loreh">'+(typeof ic==='function'?ic('scroll'):'')+' History &amp; Lore</span><span class="chev">▾</span></summary>';
+    h+='<p class="mut sm i59lorehelp">Write the item’s backstory: where it came from, who owned it, legends about it.</p>';
+    if(it._loreEdit){
+      h+='<textarea class="i59loreta" id="i59loreta" rows="4" placeholder="Add a history">'+esc(it._loreDraft!=null?it._loreDraft:lore)+'</textarea>';
+      h+='<div class="i59row end"><button type="button" class="btn" data-a="i59lorecancel" data-id="'+k+'">Cancel</button><button type="button" class="btn pri" data-a="i59loresave" data-id="'+k+'">Save</button></div>';
+    } else {
+      h+='<div class="i59loretext'+(lore?'':' empty')+'">'+(lore?esc(lore):'Add a history')+'</div>';
+      h+='<div class="i59row end"><button type="button" class="btn" data-a="i59loreedit" data-id="'+k+'">Edit</button></div>';
+    }
+    h+='</details>';
+  }
+  return h;
+}
+function ctlFor59(ch,it,p){
+  const k=esc(key59(ch,it));
+  if(p.ctl==='light') return lightCtl59(ch,it);
+  if(p.ctl==='heal') return '<button type="button" class="btn pri sm" data-a="i59heal" data-id="'+k+'">Heal</button>';
+  if(p.ctl==='charges'){ const c=chargesOf59(it); return '<span class="i59chg"><button type="button" class="mini" data-a="mchg" data-id="'+k+'" data-v="-1" aria-label="Spend 1">−</button><b>'+(c?c.cur:0)+'/'+(c?c.max:0)+'</b><button type="button" class="mini" data-a="mchg" data-id="'+k+'" data-v="1" aria-label="Add 1">+</button></span>'; }
+  if(p.ctl==='bag') return '<button type="button" class="btn sm" data-a="i59bag" data-id="'+k+'">Open bag</button>';
+  if(p.ctl==='use') return '<button type="button" class="btn sm" data-a="i59use" data-id="'+k+'" data-k="'+esc(p.k)+'">Use</button>';
+  if(p.ctl==='rider') return '';
+  return '';
+}
+function lightCtl59(ch,it){
+  const L=lightDef59(it); if(!L) return '';
+  const k=esc(key59(ch,it)); const on=lightOn59(it);
+  let h='<span class="i59lightctl">';
+  if(L.modes){
+    L.modes.forEach(m=>{ const act=on && (it.lightMode59||'bright')===m.k; h+='<button type="button" class="mini '+(act?'on':'')+'" data-a="i59light" data-id="'+k+'" data-m="'+m.k+'">'+(act?'On: ':'')+esc(m.label)+'</button>'; });
+    h+='<button type="button" class="mini '+(!on?'on':'')+'" data-a="i59light" data-id="'+k+'" data-m="off">Off</button>';
+  } else {
+    h+='<button type="button" class="btn sm '+(on?'on':'pri')+'" data-a="i59light" data-id="'+k+'" data-m="'+(on?'off':'on')+'" aria-pressed="'+on+'">'+(on?'On — tap to turn off':'Off — tap to turn on')+'</button>';
+  }
+  return h+'</span>';
+}
+function lightBadge59(it){
+  const L=lightDef59(it); if(!L||!lightOn59(it)) return '';
+  let rad=L.radius||'';
+  if(L.modes){ const m=L.modes.find(x=>x.k===(it.lightMode59||'bright')); if(m) rad=m.radius; }
+  return '<span class="i59lit" title="'+esc(rad)+'">✦ Light on</span>';
+}
+function propsHTML59(ch,it,where){
+  const ps=propsFor59(it);
+  const L=lightDef59(it);
+  if(!ps.length && !L) return '';
+  let h='<section class="dsec i59props" data-where="'+where+'"><h4>Properties &amp; actions</h4>';
+  if(!ps.length) h+='<p class="mut sm">No special properties listed.</p>';
+  ps.forEach(p=>{
+    h+='<div class="i59prop" data-k="'+esc(p.k)+'"><div class="i59pmain"><span class="mchip atype">'+esc(p.act)+'</span> <b>'+esc(p.title)+'</b> '+info59(p.title, p.info||p.title);
+    if(p.k==='light'&&L){ let rad=L.radius||''; if(L.modes){ const m=L.modes.find(x=>x.k===(it.lightMode59||'bright')); if(m) rad=m.radius; } h+='<div class="mut sm i59rad">'+esc(rad)+' '+lightBadge59(it)+'</div>'; }
+    if(p.k==='rider'&&p.r&&p.r.att&&!it.att) h+='<div class="i59warn sm">Not attuned: this extra damage is not added to rolls.</div>';
+    if(p.k==='heal'){ const H=healDef59(it); if(H&&H.att&&!it.att) h+='<div class="i59warn sm">Not attuned: attune to use this healing.</div>'; if(H&&H.cost){ const c=chargesOf59(it); if(c) h+='<div class="mut sm">Costs '+H.cost+' charge · '+c.cur+'/'+c.max+' left</div>'; } }
+    h+='</div><div class="i59pside">'+ctlFor59(ch,it,p)+'</div></div>';
+  });
+  h+='</section>';
+  return h;
+}
+
+if(typeof itemDetailHTML==='function'){
+  const _idh=itemDetailHTML;
+  itemDetailHTML=function(ch,i){
+    let h=_idh.apply(this,arguments);
+    try{
+      if(i && !i._pv){
+        const extra=detailExtras59(ch,i);
+        const at=h.lastIndexOf('<div class="dacts">');
+        h = at>=0 ? h.slice(0,at)+extra+h.slice(at) : h+extra;
+        if(canRename59(i) && (i.customName||'').trim()){
+          h=h.replace('<h3 class="dname">'+esc(i.name), '<h3 class="dname">'+esc(i.customName.trim()));
+        }
+      }
+    }catch(e){ console.error('v21.59 detail', e); }
+    return h;
+  };
+}
+/* modal title for item detail */
+if(typeof openItemDetail==='function'){
+  const _oid=openItemDetail;
+  openItemDetail=function(id){
+    const r=_oid.apply(this,arguments);
+    try{ const ch=ch59(); const it=find59(ch,id); const t=document.querySelector('#modal.open .sh-h h2'); if(it&&t&&(it.customName||'').trim()&&t.textContent.trim()===it.name) t.textContent=it.customName.trim(); }catch(e){}
+    return r;
+  };
+}
+
+/* ---------- rename flow ---------- */
+let RN=null;
+ACT.i59rename=(el)=>{ const ch=ch59(); const it=find59(ch,el.dataset.id); if(!it||!canRename59(it)) return; RN={id:key59(ch,it), draft:(it.customName||'').trim()||''}; renameModal59(ch,it); };
+function renameModal59(ch,it){
+  const cur=(it.customName||'').trim();
+  modal('Rename '+esc(label59(it)), '<p class="mut sm">Give this item your own name. Its stats, mastery, magic bonuses and attunement stay the same. The original item stays “'+esc(it.name)+'”.</p>'
+   +'<label class="i59lab">New name<input id="i59rn" maxlength="60" value="'+esc(RN.draft)+'" placeholder="'+esc(it.name)+'"></label>'
+   +'<div class="i59row end"><button type="button" class="btn" data-a="i59rncancel">Cancel</button>'+(cur?'<button type="button" class="btn" data-a="i59rnreset" data-id="'+esc(RN.id)+'">Reset to original name</button>':'')+'<button type="button" class="btn pri" data-a="i59rnpreview" data-id="'+esc(RN.id)+'">Preview</button></div>', {kind:'i59rename'});
+  const inp=document.getElementById('i59rn'); if(inp) setTimeout(()=>inp.focus(),50);
+}
+ACT.i59rncancel=()=>{ const ch=ch59(); const it=RN&&find59(ch,RN.id); RN=null; closeModal(); if(it) openItemDetail(key59(ch,it)); };
+ACT.i59rnpreview=(el)=>{ const ch=ch59(); const it=find59(ch,el.dataset.id); if(!it) return; const v=(document.getElementById('i59rn')||{}).value||''; RN.draft=v.trim();
+  if(!RN.draft){ toast('Type a new name, or use Reset to original name'); return; }
+  modal('Preview name', '<p class="mut sm">This is how the item will appear in Gear, Combat and rolls.</p><div class="i59prev"><small>Now</small><b>'+esc(label59(it))+'</b><small>After saving</small><b class="i59new">'+esc(RN.draft)+'</b><small>Base item</small><span>'+esc(it.name)+'</span></div>'
+   +'<div class="i59row end"><button type="button" class="btn" data-a="i59rnback" data-id="'+esc(RN.id)+'">Back</button><button type="button" class="btn pri" data-a="i59rnsave" data-id="'+esc(RN.id)+'">Save name</button></div>', {kind:'i59rename'});
+};
+ACT.i59rnback=(el)=>{ const ch=ch59(); const it=find59(ch,el.dataset.id); if(it) renameModal59(ch,it); };
+ACT.i59rnsave=(el)=>{ const ch=ch59(); const it=find59(ch,el.dataset.id); if(!it||!RN) return; it.customName=RN.draft; RN=null; save(); closeModal(); openItemDetail(key59(ch,it)); toast('Renamed to '+it.customName); };
+ACT.i59rnreset=(el)=>{ const ch=ch59(); const it=find59(ch,el.dataset.id); if(!it) return;
+  modal('Reset name', '<p>Show the original name <b>'+esc(it.name)+'</b> again? Your History &amp; Lore and stats stay as they are.</p><div class="i59row end"><button type="button" class="btn" data-a="i59rnback" data-id="'+esc(key59(ch,it))+'">Cancel</button><button type="button" class="btn pri" data-a="i59rnresetok" data-id="'+esc(key59(ch,it))+'">Reset to original name</button></div>', {kind:'i59rename'});
+};
+ACT.i59rnresetok=(el)=>{ const ch=ch59(); const it=find59(ch,el.dataset.id); if(!it) return; delete it.customName; RN=null; save(); closeModal(); openItemDetail(key59(ch,it)); toast('Name reset to '+it.name); };
+
+/* ---------- lore ---------- */
+ACT.i59loreedit=(el)=>{ const ch=ch59(); const it=find59(ch,el.dataset.id); if(!it) return; it._loreEdit=true; it._loreDraft=String(it.lore||''); refreshSheet59(ch,it); const d=document.querySelector('.i59lore'); if(d) d.open=true; const ta=document.getElementById('i59loreta'); if(ta){ grow59(ta); ta.focus(); } };
+function grow59(ta){ ta.style.height='auto'; ta.style.height=Math.max(96, ta.scrollHeight+2)+'px'; }
+document.addEventListener('input', e=>{ if(e.target && e.target.id==='i59loreta'){ grow59(e.target); const ch=ch59(); const it=ch&&document.querySelector('[data-a="i59loresave"]'); if(it){ const x=find59(ch,it.dataset.id); if(x) x._loreDraft=e.target.value; } } });
+ACT.i59lorecancel=(el)=>{ const ch=ch59(); const it=find59(ch,el.dataset.id); if(!it) return; delete it._loreEdit; delete it._loreDraft; refreshSheet59(ch,it); const d=document.querySelector('.i59lore'); if(d) d.open=true; };
+ACT.i59loresave=(el)=>{ const ch=ch59(); const it=find59(ch,el.dataset.id); if(!it) return; const ta=document.getElementById('i59loreta'); const v=ta?ta.value:(it._loreDraft||''); if(v.trim()) it.lore=v.replace(/\s+$/,''); else delete it.lore; delete it._loreEdit; delete it._loreDraft; save(); refreshSheet59(ch,it); const d=document.querySelector('.i59lore'); if(d){ d.open=true; d.classList.add('shimmer'); setTimeout(()=>d.classList.remove('shimmer'),1200); } toast('History & Lore saved'); };
+document.addEventListener('toggle', e=>{ const d=e.target; if(d && d.classList && d.classList.contains('i59lore') && d.open){ d.classList.remove('shimmer'); void d.offsetWidth; d.classList.add('shimmer'); } }, true);
+
+/* ---------- attunement ---------- */
+ACT.i59dmatt=(el)=>{ const ch=ch59(); const it=find59(ch,el.dataset.id); if(!it) return; if(el.checked) it.attReq=true; else { delete it.attReq; if(it.att){ it.att=false; toast('Ended attunement with '+label59(it)); } } save(); refreshSheet59(ch,it); };
+let ATT_SWAP=null;
+function attuneFlow59(id){
+  const ch=ch59(); const it=find59(ch,id); if(!it) return;
+  const lim=maxAttuned(ch);
+  if(it.att){ it.att=false; save(); toast('Ended attunement with '+label59(it)+' (Attuned '+attunedCount(ch)+' of '+lim+')'); if(isModal('itemdetail')) refreshSheet59(ch,it); else render(); return; }
+  if(attunedCount(ch)>=lim){
+    const others=inv59(ch).filter(x=>x&&x.att);
+    ATT_SWAP={id:key59(ch,it), off:null};
+    modal('Attunement limit reached', '<p>Attuned '+attunedCount(ch)+' of '+lim+'. To attune to <b>'+esc(label59(it))+'</b>, choose one item to end attunement with.</p><div class="i59swap">'+others.map(o=>'<button type="button" class="slotopt" data-a="i59swap" data-id="'+esc(key59(ch,o))+'"><span><b>'+esc(label59(o))+'</b><small class="mut">End attunement</small></span></button>').join('')+'</div><div class="i59row end"><button type="button" class="btn" data-a="closemodal">Cancel</button></div>', {kind:'i59att'});
+    return;
+  }
+  it.att=true;
+  const d=mdef59(it); let msg='Attuned to '+label59(it)+' (Attuned '+attunedCount(ch)+' of '+lim+')';
+  try{ if(d&&d.q&&typeof magicReq==='function'){ const r=magicReq(ch,d); if(r&&!r.ok) msg+='. Note: '+(r.msg||'requirement not met'); } }catch(e){}
+  save(); toast(msg, 3200); if(isModal('itemdetail')) refreshSheet59(ch,it); else render();
+}
+ACT.i59att=(el)=>attuneFlow59(el.dataset.id);
+ACT.iatt=(el)=>attuneFlow59(el.dataset.id);
+ACT.datt=(el)=>attuneFlow59(el.dataset.id);
+ACT.i59swap=(el)=>{ const ch=ch59(); const off=find59(ch,el.dataset.id); if(!off||!ATT_SWAP) return; ATT_SWAP.off=key59(ch,off); const it=find59(ch,ATT_SWAP.id);
+  modal('Preview attunement change', '<div class="i59prev"><small>End attunement</small><b>'+esc(label59(off))+'</b><small>Attune to</small><b class="i59new">'+esc(label59(it))+'</b><small>After</small><span>Attuned '+attunedCount(ch)+' of '+maxAttuned(ch)+'</span></div><div class="i59row end"><button type="button" class="btn" data-a="closemodal">Cancel</button><button type="button" class="btn pri" data-a="i59swapok">Confirm</button></div>', {kind:'i59att'});
+};
+ACT.i59swapok=()=>{ const ch=ch59(); if(!ATT_SWAP) return; const it=find59(ch,ATT_SWAP.id), off=find59(ch,ATT_SWAP.off); if(it&&off){ off.att=false; it.att=true; save(); toast('Ended attunement with '+label59(off)+' and attuned to '+label59(it)); } ATT_SWAP=null; closeModal(); if(it) openItemDetail(key59(ch,it)); };
+
+/* ---------- light ---------- */
+ACT.i59light=(el)=>{ const ch=ch59(); const it=find59(ch,el.dataset.id); const L=it&&lightDef59(it); if(!L) return;
+  const m=el.dataset.m;
+  if(L.att && !it.att && m!=='off'){ toast('Attune to '+label59(it)+' first to use this.'); return; }
+  if(m==='off') it.light59=false; else { it.light59=true; if(L.modes) it.lightMode59=m; }
+  save(); if(isModal('itemdetail')) refreshSheet59(ch,it); else render();
+  toast(label59(it)+': '+(it.light59?'light on':'light off'));
+};
+ACT.i59spelllight=(el)=>{ const ch=ch59(); const o=owner59(ch); o.spellLight59=o.spellLight59||{}; const n=el.dataset.n; o.spellLight59[n]=!o.spellLight59[n]; save(); render(); };
+
+/* ---------- bag ---------- */
+ACT.i59bag=(el)=>{ const ch=ch59(); const it=find59(ch,el.dataset.id); if(!it) return; closeModal(); S.ui.tab='gear'; S.ui.gearTab='container:'+it.id; save(); render(); };
+
+/* generic use: spend a charge if the sentence says so */
+ACT.i59use=(el)=>{ const ch=ch59(); const it=find59(ch,el.dataset.id); if(!it) return; const p=propsFor59(it).find(x=>x.k===el.dataset.k);
+  const c=chargesOf59(it); let spent=0;
+  if(p && c && /expend|spend/i.test(p.info||'')){ if((+c.cur||0)<=0){ toast('No charges left'); return; } if(!it.ch||typeof it.ch!=='object') it.ch=c; it.ch.cur=(+it.ch.cur||0)-1; spent=1; }
+  it.used59=it.used59||{}; it.used59[el.dataset.k]=Date.now();
+  save(); toast('Used: '+(p?p.title:label59(it))+(spent?' (1 charge spent, '+it.ch.cur+'/'+it.ch.max+' left)':''), 3000); if(isModal('itemdetail')) refreshSheet59(ch,it); else render();
+};
+
+window.V59UI = { applyNames59, propsHTML59, lightBadge59, detailExtras59, loreClass59 };
+})();
+
+/* ===== v21.59 part 3: damage riders on rolls, healing into HP, Combat properties, reordering ===== */
+(function(){
+'use strict';
+const A=window.V59API, U=window.V59UI;
+const {label59, ridersFor59, propsFor59, find59, key59, mdef59, refreshSheet59, info59, chargesOf59, lightDef59, lightOn59, healDef59, riderText59, riderAmount59, RIDER_MEM, ch59, inv59, owner59, SPELL_LIGHTS59} = A;
+
+function itemOfAttack59(ch,a){ if(!a||!ch) return null; if(a.src) return inv59(ch).find(x=>x&&String(x.id)===String(a.src))||null; return null; }
+function attackByName59(ch,label){
+  try{ const all=allAttacks(ch); return all.find(a=>a.name===label)||null; }catch(e){ return null; }
+}
+function riderOn59(it,r){ return !!RIDER_MEM[String(it.id||it.name)+'|'+r.id]; }
+
+/* chips shown beside Roll Damage */
+function riderChips59(ch, a, crit){
+  const it=itemOfAttack59(ch,a); if(!it) return '';
+  const rs=ridersFor59(it,a); if(!rs.length) return '';
+  let h='<div class="i59riders">';
+  rs.forEach(r=>{
+    const gated=r.att && !it.att;
+    if(r.when==='always') h+='<span class="i59rchip auto '+(gated?'off':'')+'">'+esc(riderText59(r))+' ('+esc(label59(it))+')'+(gated?' · not attuned':'')+'</span>';
+    else if(r.when==='toggle'){ const on=lightOn59(it); h+='<span class="i59rchip auto '+(gated||!on?'off':'')+'">'+esc(riderText59(r))+' '+esc(r.toggleLabel||'')+(on?'':' · flames off')+(gated?' · not attuned':'')+'</span>'; }
+    else { const on=riderOn59(it,r); h+='<button type="button" class="i59rchip cond '+(on?'on':'')+'" data-a="i59rider" data-id="'+esc(it.id)+'" data-r="'+esc(r.id)+'" aria-pressed="'+on+'">'+esc(r.cond)+' '+esc(riderText59(r))+'</button>'; }
+  });
+  if(crit) h+='<span class="mut sm">Critical: rider dice are doubled.</span>';
+  h+='</div>';
+  return h;
+}
+ACT.i59rider=(el)=>{ const ch=ch59(); const it=find59(ch,el.dataset.id); if(!it) return; const k=String(it.id||it.name)+'|'+el.dataset.r; RIDER_MEM[k]=!RIDER_MEM[k];
+  const c=document.getElementById('rollcard'); if(c) c.querySelectorAll('.i59rchip.cond[data-r="'+el.dataset.r+'"]').forEach(b=>{ b.classList.toggle('on',!!RIDER_MEM[k]); b.setAttribute('aria-pressed', String(!!RIDER_MEM[k])); });
+  document.querySelectorAll('.atkd .i59rchip.cond[data-r="'+el.dataset.r+'"]').forEach(b=>{ b.classList.toggle('on',!!RIDER_MEM[k]); });
+};
+
+const LAST_RIDER={}; /* item id -> {amount, crit} of extra radiant etc. for healing */
+
+function rollDamageWithRiders59(ch, expr, label, dtype, crit, a){
+  const base=rollExpr(expr, crit?{crit:true}:undefined);
+  if(!base){ toast('Bad dice expression: '+expr); return null; }
+  const it=a?itemOfAttack59(ch,a):null;
+  const lines=[]; let extra=0; const hints=[];
+  if(it){
+    ridersFor59(it,a).forEach(r=>{
+      let use=false;
+      if(r.when==='always') use=true;
+      else if(r.when==='toggle') use=lightOn59(it);
+      else use=riderOn59(it,r);
+      if(!use) return;
+      if(r.att && !it.att){ hints.push(riderText59(r)+' ('+label59(it)+') not added: not attuned'); return; }
+      let amt=0, detail='';
+      if(r.dice){ const rr=rollExpr(r.dice, crit?{crit:true}:undefined); amt=rr?rr.total:0; detail=rr?rr.rolls.map(x=>'['+x.rs.join(', ')+']').join(' '):''; }
+      else amt=+r.flat||0;
+      if(r.cost){ const c=chargesOf59(it); if(c){ if((+c.cur||0)<r.cost){ hints.push(riderText59(r)+' not added: no charges left'); return; } if(!it.ch||typeof it.ch!=='object') it.ch=c; it.ch.cur=(+it.ch.cur||0)-r.cost; hints.push(r.cost+' charge spent ('+it.ch.cur+'/'+it.ch.max+')'); } }
+      extra+=amt;
+      lines.push({label:'+'+riderAmount59(r)+' '+r.typeLabel+' ('+label59(it)+')'+(crit&&r.dice?' crit':''), amt, detail, id:r.id});
+      LAST_RIDER[String(it.id)]={amount:amt, crit:!!crit, id:r.id};
+    });
+    save();
+  }
+  const total=base.total+extra;
+  const rec={kind:'dice', label:label, expr, r:Object.assign({}, base, {total}), riders59:lines, hints59:hints, baseTotal:base.total, itemId59:it?it.id:null, crit59:!!crit};
+  rec.r=Object.assign({}, base, {total});
+  recordRoll(rec);
+  if(it) healPrompt59(ch, it, rec);
+  return rec;
+}
+/* roll card shows rider lines */
+if(typeof rollCard==='function'){
+  const _rc=rollCard;
+  rollCard=function(rec){
+    let h=_rc.apply(this,arguments);
+    try{
+      if(rec && rec.riders59 && rec.riders59.length){
+        h+='<div class="i59rlines"><div class="mut sm">Weapon damage '+rec.baseTotal+'</div>'+rec.riders59.map(l=>'<div class="i59rline">'+esc(l.label)+' <b>'+l.amt+'</b> <span class="rd">'+esc(l.detail)+'</span></div>').join('')+'<div class="i59rtot">Total damage <b>'+rec.r.total+'</b></div></div>';
+      }
+      if(rec && rec.hints59 && rec.hints59.length) h+='<div class="i59rhint">'+rec.hints59.map(x=>esc(x)).join('<br>')+'</div>';
+      if(rec && rec.heal59) h+='<div class="i59healprompt">'+rec.heal59+'</div>';
+    }catch(e){}
+    return h;
+  };
+}
+
+if(typeof atkRollDamageFor==='function'){
+  atkRollDamageFor=function(ch,a){
+    const expr=atkDmgExpr(a); const crit=atkPendingCrit(ch,a.name,expr); atkMarkCrit(ch,a.name);
+    rollDamageWithRiders59(ch, expr, a.name+' damage'+(a.type?' ('+a.type+')':'')+(crit?' — critical':''), a.type, crit, a);
+  };
+}
+ACT.atkdmg=(el)=>{ const ch=ch59(); const R=atkResolved(ch,+el.dataset.i); if(!R) return; atkRollDamageFor(ch,R.a); };
+ACT.atkdmgrec=(el)=>{ const ch=ch59(); const rec=S.rolls.find(x=>x.id===el.dataset.id); if(!ch||!rec) return;
+  const crit=!!(rec.r&&rec.r.crit&&!rec.dmgDone); rec.dmgDone=true;
+  const a=attackByName59(ch, rec.label);
+  rollDamageWithRiders59(ch, rec.dmgExpr, rec.label+' damage'+(rec.dtype?' ('+rec.dtype+')':'')+(crit?' — critical':''), rec.dtype, crit, a);
+};
+
+/* add chips to the attack result card, after the Roll Damage button is inserted */
+{
+  const _sr=showRollCard;
+  showRollCard=function(rec){
+    _sr(rec);
+    try{
+      const c=document.getElementById('rollcard'); if(!c||!rec||rec.kind!=='attack'||rec.dmgDone) return;
+      const ch=ch59(); const a=attackByName59(ch, rec.label); if(!a) return;
+      c.querySelectorAll('.i59riders').forEach(x=>x.remove());
+      const html=riderChips59(ch,a,!!(rec.r&&rec.r.crit));
+      if(!html) return;
+      const btn=c.querySelector('.rcatkdmg');
+      if(btn) btn.insertAdjacentHTML('beforeend', html); else c.insertAdjacentHTML('beforeend', html);
+    }catch(e){ console.error('rider chips', e); }
+  };
+}
+
+/* ---------- healing ---------- */
+let HEAL_UNDO=null;
+function spellMod59(ch){ try{ const ci=casterInfo(ch); if(ci&&ci.ab) return abMod(ch, ci.ab); }catch(e){} return 0; }
+function healPreview59(ch,it,H){
+  let amount=null, math='';
+  if(H.equalsRider){
+    const last=LAST_RIDER[String(it.id)];
+    if(last){ amount=last.amount; math='Extra Radiant damage dealt: '+amount+(last.crit?' (critical hit)':''); }
+    else { math='Roll the sword’s damage first, or roll 1d8 now for the extra Radiant damage.'; }
+  } else if(H.dice){
+    math='Roll '+H.dice+(H.addMod==='spell'?' + '+spellMod59(ch)+' (spellcasting modifier)':'')+(H.half?', then halve it':'');
+  } else math=String(H.flat||0)+(H.temp?' Temporary Hit Points':' Hit Points');
+  return {amount, math};
+}
+function healBlocked59(ch,it,H){
+  if(H.att && !it.att) return 'Attune to '+label59(it)+' first.';
+  if(H.cost){ const c=chargesOf59(it); if(c && (+c.cur||0)<H.cost) return 'No charges left.'; }
+  if(H.once && it.healUsed59) return 'Already used. It recharges at dawn.';
+  return '';
+}
+let HEAL_CTX=null;
+ACT.i59heal=(el)=>{ const ch=ch59(); const it=find59(ch,el.dataset.id); const H=it&&healDef59(it); if(!H) return; openHeal59(ch,it,H); };
+function openHeal59(ch,it,H){
+  HEAL_CTX={id:key59(ch,it), rolled:null};
+  const pv=healPreview59(ch,it,H);
+  const block=healBlocked59(ch,it,H);
+  const c=chargesOf59(it);
+  const max=maxHP(ch);
+  let h='<p class="mut sm">'+esc(H.act)+'. '+esc(H.info||'')+'</p>';
+  h+='<div class="i59prev"><small>Amount</small><b id="i59healamt">'+(pv.amount!=null?pv.amount:'—')+'</b><small>Math</small><span>'+esc(pv.math)+'</span><small>Hit Points now</small><span>'+ch.hp+' / '+max+(H.temp?' · Temporary '+(ch.temp||0):'')+'</span>';
+  if(pv.amount!=null){ const after=H.temp?null:Math.min(max, ch.hp+pv.amount); h+='<small>After</small><span>'+(H.temp?'Temporary HP become '+Math.max(ch.temp||0,pv.amount):after+' / '+max+(ch.hp+pv.amount>max?' (capped at maximum)':''))+'</span>'; }
+  if(H.cost&&c) h+='<small>Charges</small><span>'+c.cur+' / '+c.max+' → '+(Math.max(0,c.cur-H.cost))+' / '+c.max+'</span>';
+  h+='</div>';
+  if(block) h+='<p class="i59warn">'+esc(block)+'</p>';
+  h+='<div class="i59row end"><button type="button" class="btn" data-a="closemodal">Cancel</button>';
+  if(pv.amount==null && !block) h+='<button type="button" class="btn" data-a="i59healroll" data-id="'+esc(HEAL_CTX.id)+'">Roll '+esc(H.equalsRider?'1d8':H.dice)+'</button>';
+  h+='<button type="button" class="btn pri" data-a="i59healapply" data-id="'+esc(HEAL_CTX.id)+'" '+(block||pv.amount==null?'disabled':'')+'>'+esc(H.temp?'Gain Temporary HP':'Heal')+'</button></div>';
+  if(pv.amount!=null) HEAL_CTX.rolled=pv.amount;
+  modal(esc(H.label.replace(/\s*\(.*\)$/, m=>m).replace('Heal (Crystal Blade)','Heal (Crystal Blade)')), h, {kind:'i59heal'});
+}
+ACT.i59healroll=(el)=>{ const ch=ch59(); const it=find59(ch,el.dataset.id); const H=it&&healDef59(it); if(!H||!HEAL_CTX) return;
+  const expr=H.equalsRider?'1d8':H.dice; const r=rollExpr(expr); let n=r?r.total:0;
+  if(H.addMod==='spell') n+=spellMod59(ch);
+  if(H.half) n=Math.floor(n/2);
+  n=Math.max(0,n);
+  HEAL_CTX.rolled=n;
+  const box=document.getElementById('i59healamt'); if(box) box.textContent=n+' ('+expr+': '+(r?r.rolls.map(x=>x.rs.join('+')).join(', '):'')+')';
+  const b=document.querySelector('[data-a="i59healapply"]'); if(b) b.disabled=false;
+};
+ACT.i59healapply=(el)=>{ const ch=ch59(); const it=find59(ch,el.dataset.id); const H=it&&healDef59(it); if(!H||!HEAL_CTX||HEAL_CTX.rolled==null) return;
+  const block=healBlocked59(ch,it,H); if(block){ toast(block); return; }
+  const n=HEAL_CTX.rolled;
+  const before={hp:ch.hp, temp:ch.temp||0, tempMax:ch.tempMax||0, ch:it.ch?JSON.parse(JSON.stringify(it.ch)):null, used:!!it.healUsed59, death:JSON.parse(JSON.stringify(ch.death||null)), cond:(ch.conditions||[]).slice()};
+  let got=0;
+  if(H.temp){ ch.temp=Math.max(ch.temp||0, n); ch.tempMax=Math.max(ch.tempMax||0, ch.temp); got=ch.temp-before.temp; }
+  else got=healChar(ch, n);
+  if(H.cost){ const c=chargesOf59(it); if(c){ if(!it.ch||typeof it.ch!=='object') it.ch=c; it.ch.cur=Math.max(0,(+it.ch.cur||0)-H.cost); } }
+  if(H.once) it.healUsed59=true;
+  HEAL_UNDO={chId: ch.__cmp49? ch.__owner : ch.id, cmp: ch.__cmp49? ch.__cid : null, itemId: it.id, before};
+  save(); closeModal(); render();
+  showUndo59(H.temp ? label59(it)+': Temporary Hit Points '+ch.temp : label59(it)+': healed '+got+' HP'+(got<n?' (capped at maximum)':'')+'. Now '+ch.hp+' / '+maxHP(ch));
+};
+function showUndo59(msg){
+  let t=document.getElementById('i59undo'); if(!t){ t=document.createElement('div'); t.id='i59undo'; document.body.appendChild(t); }
+  t.innerHTML='<span>'+esc(msg)+'</span><button type="button" class="btn sm" data-a="i59healundo">Undo</button>';
+  t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'), 12000);
+}
+ACT.i59healundo=()=>{
+  if(!HEAL_UNDO) return;
+  const owner=S.chars[HEAL_UNDO.chId]; if(!owner) return;
+  let ch=owner; let list=owner.inventory;
+  if(HEAL_UNDO.cmp){ const c=(owner.companions||[]).find(x=>x.id===HEAL_UNDO.cmp); if(c){ ch=c; list=c.gear53||[]; } }
+  const b=HEAL_UNDO.before;
+  ch.hp=b.hp; ch.temp=b.temp; ch.tempMax=b.tempMax; if(b.death) ch.death=b.death; if(b.cond) ch.conditions=b.cond;
+  const it=(list||[]).find(x=>x&&x.id===HEAL_UNDO.itemId);
+  if(it){ if(b.ch) it.ch=b.ch; else delete it.ch; if(b.used) it.healUsed59=true; else delete it.healUsed59; }
+  HEAL_UNDO=null; save(); render();
+  const t=document.getElementById('i59undo'); if(t) t.classList.remove('show');
+  toast('Healing undone');
+};
+/* dawn clears once-per-dawn healing */
+if(typeof magicDawn==='function'){
+  const _md=magicDawn;
+  magicDawn=function(ch){ const r=_md.apply(this,arguments); try{ inv59(ch).forEach(it=>{ if(it&&it.healUsed59) delete it.healUsed59; }); }catch(e){} return r; };
+}
+
+/* prompt after a damage roll for on-hit healing */
+function healPrompt59(ch,it,rec){
+  const H=healDef59(it); if(!H || H.trigger!=='hit') return;
+  const block=healBlocked59(ch,it,H);
+  const last=LAST_RIDER[String(it.id)];
+  rec.heal59='<button type="button" class="btn pri sm" data-a="i59heal" data-id="'+esc(it.id)+'" '+(block?'disabled':'')+'>'+esc(H.label)+(last?' · '+last.amount+' HP':'')+'</button>'+(block?'<span class="mut sm"> '+esc(block)+'</span>':'');
+  setTimeout(()=>{ try{ showRollCard(rec); }catch(e){} }, 0);
+}
+
+window.V59DMG={rollDamageWithRiders59, riderChips59, LAST_RIDER};
+})();
+
+/* ===== v21.59 part 4: Combat display, gear badges, custom editor fields, reordering, styles ===== */
+(function(){
+'use strict';
+const A=window.V59API, U=window.V59UI;
+const {label59, ridersFor59, propsFor59, find59, key59, mdef59, info59, lightDef59, lightOn59, healDef59, riderText59, ch59, inv59, owner59, SPELL_LIGHTS59, chargesOf59} = A;
+
+function decorateGear59(){
+  const ch=ch59(); if(!ch) return;
+  document.querySelectorAll('#main .inv, .cmp49-sheet .inv, #modal .inv').forEach(row=>{
+    const idEl=row.querySelector('[data-id]'); if(!idEl) return;
+    const it=find59(ch, idEl.dataset.id); if(!it) return;
+    const b=row.querySelector('.inm b'); if(!b) return;
+    const host=b.parentElement;
+    host.querySelectorAll('.i59badge').forEach(x=>x.remove());
+    let s='';
+    if(it.att) s+='<span class="i59badge att" title="Attuned">Attuned</span>';
+    if(it.lore && String(it.lore).trim()) s+='<span class="i59badge lore" title="Has History & Lore" aria-label="Has History & Lore">'+(typeof ic==='function'?ic('scroll'):'')+'</span>';
+    if(lightOn59(it)) s+='<span class="i59badge lit">✦ Light on</span>';
+    if(s) b.insertAdjacentHTML('afterend', s);
+  });
+}
+function decorateCombat59(){
+  const ch=ch59(); if(!ch) return;
+  let all=[]; try{ all=allAttacks(ch); }catch(e){}
+  document.querySelectorAll('.crow.atk').forEach(row=>{
+    let it=null;
+    if(row.dataset.i!=null && row.dataset.i!==''){ const a=all[+row.dataset.i]; if(a&&a.src) it=inv59(ch).find(x=>x&&String(x.id)===String(a.src)); }
+    else { const b=row.querySelector('[data-id]'); if(b) it=find59(ch,b.dataset.id); }
+    if(!it) return;
+    const chips=row.querySelector('.mchips'); if(!chips) return;
+    row.querySelectorAll('.i59cbadge').forEach(x=>x.remove());
+    let s='';
+    ridersFor59(it).forEach(r=>{
+      const gated=r.att&&!it.att;
+      const lab=(r.when==='cond'?r.cond+' ':'')+riderText59(r);
+      s+='<span class="mchip dmgc i59cbadge '+(gated?'i59gated':'')+'">'+esc(lab)+(r.when==='toggle'&&!lightOn59(it)?' (off)':'')+(gated?' · not attuned':'')+'</span>';
+    });
+    if(it.att) s+='<span class="mchip i59cbadge i59attb">Attuned</span>';
+    if(lightOn59(it)) s+='<span class="mchip i59cbadge i59lit">✦ Light on</span>';
+    if(s) chips.insertAdjacentHTML('beforeend', s);
+    const H=healDef59(it);
+    const side=row.querySelector('.cside');
+    if(side && H){
+      side.querySelectorAll('.i59side').forEach(x=>x.remove());
+      side.insertAdjacentHTML('afterbegin', '<button type="button" class="mini i59side" data-a="i59heal" data-id="'+esc(it.id)+'">Heal</button>');
+    }
+  });
+}
+function spellLights59(){
+  const ch=ch59(); if(!ch) return;
+  const main=document.getElementById('main'); if(!main) return;
+  main.querySelectorAll('.i59spelllights').forEach(x=>x.remove());
+  const known=(ch.spells||[]).map(s=>typeof s==='string'?s:s.name);
+  let auto=[]; try{ auto=autoSpells(ch).map(a=>a.name); }catch(e){}
+  const names=Object.keys(SPELL_LIGHTS59).filter(n=>known.includes(n)||auto.includes(n));
+  if(!names.length) return;
+  const tab=S.ui.tab||'play';
+  if(tab!=='combat' && tab!=='spells') return;
+  const o=owner59(ch); const st=o.spellLight59||{};
+  const h='<section class="card i59spelllights"><h3>Light spells</h3>'+names.map(n=>{ const L=SPELL_LIGHTS59[n]; const on=!!st[n];
+    return '<div class="i59prop"><div class="i59pmain"><span class="mchip atype">'+esc(L.act)+'</span> <b>'+esc(n)+'</b> '+info59(n, L.info)+'<div class="mut sm">'+esc(L.radius)+' · '+esc(L.dur)+' '+(on?'<span class="i59lit">✦ Light on</span>':'')+'</div></div><div class="i59pside"><button type="button" class="btn sm '+(on?'on':'')+'" data-a="i59spelllight" data-n="'+esc(n)+'" aria-pressed="'+on+'">'+(on?'On — tap to turn off':'Off — tap to turn on')+'</button></div></div>'; }).join('')+'</section>';
+  main.insertAdjacentHTML('beforeend', h);
+}
+function combatItemProps59(){
+  const ch=ch59(); if(!ch) return;
+  const main=document.getElementById('main'); if(!main) return;
+  document.querySelectorAll('.i59cprops, .i59sub').forEach(x=>x.remove());
+  const host = document.querySelector('.cmp49-sheet') || main;
+  if(!ch.__cmp49 && (S.ui.tab||'play')!=='combat') return;
+  if(!ch.__cmp49 && (S.ui.cseg||'actions')!=='actions') return;
+  const items=inv59(ch).filter(it=>it && (it.eq || it.att) && (mdef59(it) || it.rider59));
+  const rows=[]; const bonus=[]; const react=[];
+  items.forEach(it=>{
+    const ps=propsFor59(it);
+    if(!ps.length) return;
+    rows.push({it,ps});
+    ps.forEach(p=>{ if(p.act==='Bonus Action') bonus.push({it,p}); if(p.act==='Reaction') react.push({it,p}); });
+  });
+  if(!rows.length) return;
+  const one=(it,p,prefix)=>{
+    let ctl='';
+    const k=esc(key59(ch,it));
+    if(p.ctl==='light'){ const on=lightOn59(it); ctl='<button type="button" class="mini '+(on?'on':'')+'" data-a="i59light" data-id="'+k+'" data-m="'+(on?'off':'on')+'">'+(on?'On':'Off')+'</button>'; }
+    else if(p.ctl==='heal') ctl='<button type="button" class="mini" data-a="i59heal" data-id="'+k+'">Heal</button>';
+    else if(p.ctl==='use') ctl='<button type="button" class="mini" data-a="i59use" data-id="'+k+'" data-k="'+esc(p.k)+'">Use</button>';
+    else if(p.ctl==='bag') ctl='<button type="button" class="mini" data-a="i59bag" data-id="'+k+'">Open</button>';
+    else if(p.ctl==='charges'){ const c=chargesOf59(it); ctl='<span class="mut sm">'+(c?c.cur+'/'+c.max:'')+'</span>'; }
+    return '<div class="i59prop"><div class="i59pmain"><span class="mchip atype">'+esc(p.act)+'</span> <b>'+(prefix?esc(label59(it))+': ':'')+esc(p.title)+'</b> '+info59(p.title,p.info||'')+(p.k==='light'&&lightOn59(it)?' <span class="i59lit">✦ Light on</span>':'')+'</div><div class="i59pside">'+ctl+'</div></div>';
+  };
+  const html='<section class="card i59cprops"><h3>Magic Item Properties</h3>'+rows.map(({it,ps})=>'<div class="i59citem"><b class="i59cname" data-a="itemedit" data-id="'+esc(key59(ch,it))+'">'+esc(label59(it))+'</b>'+(it.att?' <span class="i59badge att">Attuned</span>':'')+ps.map(p=>one(it,p,false)).join('')+'</div>').join('')+'</section>';
+  const cards=[...host.querySelectorAll('section.card')];
+  const bonusCard=cards.find(c=>{ const h=c.querySelector('h3'); return h && h.textContent.trim()==='Bonus Actions'; });
+  const reactCard=cards.find(c=>{ const h=c.querySelector('h3'); return h && h.textContent.trim()==='Reactions'; });
+  if(bonusCard) bonusCard.insertAdjacentHTML('beforebegin', html); else host.insertAdjacentHTML('beforeend', html);
+  const addList=(card, list)=>{
+    if(!card||!list.length) return;
+    const empty=card.querySelector('p.mut'); if(empty && /No (Bonus Actions|Reactions)/.test(empty.textContent)) empty.remove();
+    card.insertAdjacentHTML('beforeend', '<div class="i59sub">'+list.map(({it,p})=>one(it,p,true)).join('')+'</div>');
+  };
+  addList(bonusCard, bonus);
+  addList(reactCard, react);
+}
+
+if(typeof customFormHTML==='function'){
+  const _cf=customFormHTML;
+  customFormHTML=function(d,pfx,isEdit){
+    let h=_cf.apply(this,arguments);
+    try{
+      const P=pfx||'ia';
+      const r=(d&&d.rider59)||{};
+      h+='<div class="cg-sub i59riderform"><h4>Extra damage</h4><p class="mut sm">Optional. Added to this weapon’s damage rolls as its own line.</p><div class="grid2"><label>Dice or amount<input id="'+P+'_r59dice" value="'+esc(r.dice||(r.flat?String(r.flat):''))+'" placeholder="e.g. 1d8"></label><label>Damage type<input id="'+P+'_r59type" value="'+esc(r.type&&r.type!=='weapon'?r.type:'')+'" placeholder="e.g. Radiant"></label></div>'
+        +'<label>When<select id="'+P+'_r59when"><option value="always" '+(r.when!=='cond'?'selected':'')+'>Always on a hit</option><option value="cond" '+(r.when==='cond'?'selected':'')+'>Only when a condition applies</option></select></label>'
+        +'<label>Condition text<input id="'+P+'_r59cond" value="'+esc(r.cond||'')+'" placeholder="e.g. vs Undead"></label>'
+        +'<label class="i59chk"><input type="checkbox" id="'+P+'_r59att" '+(r.att?'checked':'')+'> Only while attuned</label></div>';
+    }catch(e){ console.error(e); }
+    return h;
+  };
+}
+function readRider59(P){
+  const g=id=>{ const e=document.getElementById(P+'_'+id); return e?e.value.trim():''; };
+  const dice=g('r59dice'); if(!dice) return null;
+  const att=document.getElementById(P+'_r59att');
+  const flat=/^\d+$/.test(dice)?+dice:0;
+  return {dice:flat?'':dice, flat, type:g('r59type')||'weapon', when:g('r59when')==='cond'?'cond':'always', cond:g('r59cond'), att:!!(att&&att.checked)};
+}
+function fillRider59(P,it){
+  const r=it&&it.rider59; if(!r) return;
+  const set=(id,v)=>{ const e=document.getElementById(P+'_'+id); if(e) e.value=v; };
+  set('r59dice', r.dice||(r.flat?String(r.flat):'')); set('r59type', r.type&&r.type!=='weapon'?r.type:''); set('r59when', r.when||'always'); set('r59cond', r.cond||'');
+  const a=document.getElementById(P+'_r59att'); if(a) a.checked=!!r.att;
+}
+if(ACT.itemeditform){ const _f=ACT.itemeditform; ACT.itemeditform=(el)=>{ const ch=ch59(); const it=find59(ch, el.dataset.id); _f(el); try{ fillRider59('ed', it); }catch(e){} }; }
+if(ACT.cgeditsave){ const _s=ACT.cgeditsave; ACT.cgeditsave=(el)=>{ const had=!!document.getElementById('ed_r59dice'); const r=had?readRider59('ed'):null; _s(el); if(!had) return; const ch=ch59(); const it=ch&&inv59(ch).find(x=>x&&String(x.id)===String(el.dataset.id)); if(it){ if(r) it.rider59=r; else delete it.rider59; save(); render(); } }; }
+if(ACT.iacustom){ const _a=ACT.iacustom; ACT.iacustom=(el)=>{ const r=readRider59('ia'); const ch=ch59(); const before=inv59(ch).slice(); _a(el); if(!r) return; const list=inv59(ch59()); const it=list.find(x=>!before.includes(x)); if(it){ it.rider59=r; save(); render(); } }; }
+
+const CATS59 = [
+  ['melee','Equipped Weapons · Melee'],
+  ['ranged','Equipped Weapons · Ranged'],
+  ['unequipped','Unequipped Weapons'],
+  ['class','Class & Species Actions'],
+  ['bonus','Bonus Actions'],
+  ['reaction','Reactions'],
+  ['magic','Magic Items · Actions']
+];
+let REORDER=null;
+function orderStore59(ch){ const o=owner59(ch); o.combatOrder59=o.combatOrder59||{}; return o.combatOrder59; }
+function rowKey59(ch, cat, row){
+  if(cat==='unequipped'){ const b=row.querySelector('[data-id]'); return 'i:'+(b?b.dataset.id:''); }
+  if((cat==='melee'||cat==='ranged') && row.dataset.i!=null && row.dataset.i!==''){
+    let all=[]; try{ all=allAttacks(ch); }catch(e){}
+    const a=all[+row.dataset.i];
+    if(!a) return 'x:'+row.textContent.trim().slice(0,30);
+    if(a.src) return 'i:'+a.src;
+    if(a.id) return 'm:'+a.id;
+    if(/unarmed/i.test(a.baseName||a.name)) return 'unarmed';
+    return 'n:'+(a.baseName||a.name);
+  }
+  const nm=row.querySelector('.cname, b');
+  return 'n:'+(nm?nm.textContent.trim():row.textContent.trim().slice(0,40));
+}
+function catOf59(sec){
+  const h=sec.querySelector('h3'); if(!h) return null;
+  const t=h.textContent.trim();
+  const c=CATS59.find(x=>x[1]===t); return c?c[0]:null;
+}
+function orderBody59(sec){
+  return sec.querySelector(':scope > .cmbfold-b') || sec;
+}
+function rowsOf59(sec){
+  return [...orderBody59(sec).children].filter(e=>e.classList && (e.classList.contains('crow') || e.classList.contains('wand-box') || e.classList.contains('pearl-box') || e.classList.contains('wand-item')) && !e.classList.contains('i59sub'));
+}
+function applyOrder59(){
+  const ch=ch59(); if(!ch) return;
+  const store=orderStore59(ch);
+  const roots=[document.getElementById('main'), document.querySelector('.cmp49-sheet')].filter(Boolean);
+  roots.forEach(root=>{
+    root.querySelectorAll('section.card').forEach(sec=>{
+      const cat=catOf59(sec); if(!cat) return;
+      sec.dataset.cat59=cat;
+      const rows=rowsOf59(sec);
+      rows.forEach((r,idx)=>{ if(!r.dataset.k59) r.dataset.k59=rowKey59(ch,cat,r); if(!r.dataset.o59) r.dataset.o59=String(idx); });
+      if(rows.length){
+        const ord=Array.isArray(store[cat])?store[cat]:[];
+        const rank=r=>{ const i=ord.indexOf(r.dataset.k59); return i<0 ? 10000+(+r.dataset.o59) : i; };
+        const sorted=rows.slice().sort((a,b)=>rank(a)-rank(b));
+        if(sorted.some((r,i)=>r!==rows[i])){ const anchor=rows[rows.length-1].nextSibling; sorted.forEach(r=>orderBody59(sec).insertBefore(r, anchor)); }
+      }
+      decorateReorder59(sec, cat);
+    });
+  });
+}
+function decorateReorder59(sec, cat){
+  sec.querySelectorAll('.i59reobar, .i59handle, .i59arrows').forEach(x=>x.remove());
+  sec.classList.remove('i59editing');
+  const rows=rowsOf59(sec);
+  if(rows.length<2 && REORDER!==cat) return;
+  const head=sec.querySelector('h3'); if(!head) return;
+  const bar=document.createElement('span'); bar.className='i59reobar';
+  bar.innerHTML=REORDER===cat?'<button type="button" class="mini pri" data-a="i59reorderdone">Done</button>':'<button type="button" class="mini" data-a="i59reorder" data-c="'+cat+'">Reorder</button>';
+  const wrap=head.parentElement;
+  if(wrap && wrap.classList.contains('row')) wrap.appendChild(bar); else head.insertAdjacentElement('afterend', bar);
+  if(REORDER!==cat) return;
+  sec.classList.add('i59editing');
+  rows.forEach((r,idx)=>{
+    r.classList.add('i59movable');
+    const hnd=document.createElement('span'); hnd.className='i59handle'; hnd.textContent='≡'; hnd.setAttribute('aria-label','Drag to reorder');
+    r.insertBefore(hnd, r.firstChild);
+    const ar=document.createElement('span'); ar.className='i59arrows';
+    ar.innerHTML='<button type="button" class="mini" data-a="i59move" data-d="-1" aria-label="Move up" '+(idx===0?'disabled':'')+'>↑</button><button type="button" class="mini" data-a="i59move" data-d="1" aria-label="Move down" '+(idx===rows.length-1?'disabled':'')+'>↓</button>';
+    r.appendChild(ar);
+  });
+}
+ACT.i59reorder=(el)=>{ REORDER=el.dataset.c; render(); };
+ACT.i59reorderdone=()=>{ REORDER=null; render(); };
+function saveOrder59(ch, sec, cat){
+  const store=orderStore59(ch);
+  store[cat]=rowsOf59(sec).map(r=>r.dataset.k59);
+  save();
+}
+ACT.i59move=(el)=>{
+  const row=el.closest('.i59movable'); if(!row) return;
+  const sec=row.closest('section.card'); const cat=sec.dataset.cat59;
+  const rows=rowsOf59(sec); const i=rows.indexOf(row); const j=i+(+el.dataset.d);
+  if(j<0||j>=rows.length) return;
+  if(+el.dataset.d<0) orderBody59(sec).insertBefore(row, rows[j]); else orderBody59(sec).insertBefore(rows[j], row);
+  saveOrder59(ch59(), sec, cat);
+  render();
+};
+let DRAG=null;
+document.addEventListener('pointerdown', e=>{
+  const h=e.target.closest && e.target.closest('.i59handle'); if(!h) return;
+  const row=h.closest('.i59movable'); const sec=row&&row.closest('section.card'); if(!sec) return;
+  DRAG={row, sec, cat:sec.dataset.cat59, y:e.clientY, active:false, id:e.pointerId};
+  DRAG.timer=setTimeout(()=>{ if(DRAG){ DRAG.active=true; row.classList.add('i59dragging'); try{ h.setPointerCapture(e.pointerId); }catch(_){} } }, 280);
+}, true);
+document.addEventListener('pointermove', e=>{
+  if(!DRAG) return;
+  if(!DRAG.active){ if(Math.abs(e.clientY-DRAG.y)>12){ clearTimeout(DRAG.timer); DRAG=null; } return; }
+  e.preventDefault();
+  const rows=rowsOf59(DRAG.sec).filter(r=>r!==DRAG.row);
+  const y=e.clientY;
+  let target=null, before=true;
+  for(const r of rows){ const b=r.getBoundingClientRect(); if(y < b.top + b.height/2){ target=r; before=true; break; } target=r; before=false; }
+  if(!target) return;
+  const body=orderBody59(DRAG.sec);
+  if(before) body.insertBefore(DRAG.row, target); else body.insertBefore(target, DRAG.row);
+}, {capture:true, passive:false});
+function endDrag59(){ if(!DRAG) return; clearTimeout(DRAG.timer); if(DRAG.active){ DRAG.row.classList.remove('i59dragging'); saveOrder59(ch59(), DRAG.sec, DRAG.cat); DRAG=null; render(); return; } DRAG=null; }
+document.addEventListener('pointerup', endDrag59, true);
+document.addEventListener('pointercancel', endDrag59, true);
+document.addEventListener('touchmove', e=>{ if(DRAG && DRAG.active){ e.preventDefault(); e.stopPropagation(); } }, {capture:true, passive:false});
+document.addEventListener('touchstart', e=>{ if(e.target.closest && e.target.closest('.i59handle')) e.stopPropagation(); }, {capture:true, passive:true});
+
+function after59(){
+  try{ U.applyNames59(); }catch(e){ console.error('names59', e); }
+  try{ decorateGear59(); }catch(e){ console.error('gear59', e); }
+  try{ decorateCombat59(); }catch(e){ console.error('combat59', e); }
+  try{ combatItemProps59(); }catch(e){ console.error('props59', e); }
+  try{ spellLights59(); }catch(e){ console.error('spell lights', e); }
+  try{ applyOrder59(); }catch(e){ console.error('order59', e); }
+}
+{ const _ar=window.afterRender; window.afterRender=function(){ if(typeof _ar==='function') _ar.apply(this,arguments); after59(); }; }
+if(typeof modal==='function'){ const _m=modal; modal=function(){ const r=_m.apply(this,arguments); setTimeout(after59,0); return r; }; }
+if(typeof sheetRefresh==='function'){ const _s=sheetRefresh; sheetRefresh=function(){ const r=_s.apply(this,arguments); setTimeout(after59,0); return r; }; }
+
+if(typeof atkDetailHTML==='function'){
+  const _ad=atkDetailHTML;
+  atkDetailHTML=function(ch,R){
+    let h=_ad.apply(this,arguments);
+    try{ const chips=window.V59DMG.riderChips59(ch, R&&R.a, false); if(chips) h=h.replace('<div class="atkd-foot">', '<section class="atkd-sec i59atkd"><h4>Extra damage</h4>'+chips+'</section><div class="atkd-foot">'); }catch(e){}
+    return h;
+  };
+}
+})();
+
+/* v21.59 styles */
+(function(){ const css='\n.i59tools{display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}\n.i59base{margin-right:auto}\n.i59row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}\n.i59row.end{justify-content:flex-end}\n.dsec .attrow{display:none}\n.i59warn{color:#f59e0b;font-size:.86rem}\n.i59chk{display:flex;gap:8px;align-items:center;margin-top:6px;font-size:.9rem}\n.i59badge{display:inline-flex;align-items:center;gap:2px;font-size:.7rem;margin-left:6px;padding:1px 6px;border-radius:999px;border:1px solid currentColor;vertical-align:middle}\n.i59badge.att{color:#a78bfa}\n.i59badge.lore svg{width:13px;height:13px}\n.i59badge.lit,.i59lit{color:#fde68a;text-shadow:0 0 6px #fbbf24,0 0 12px #f59e0b;font-size:.78rem}\n.i59prop{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:7px 0;border-top:1px solid rgba(127,127,127,.18)}\n.i59pmain{flex:1;min-width:0}\n.i59pside{display:flex;justify-content:flex-end;gap:4px;flex-shrink:0;flex-wrap:wrap}\n.i59lightctl{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}\n.i59riders{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}\n.i59rchip{border:1px solid rgba(127,127,127,.45);border-radius:999px;padding:4px 9px;font-size:.8rem;background:transparent;color:inherit}\n.i59rchip.cond.on{background:rgba(251,191,36,.25);border-color:#fbbf24}\n.i59rchip.off,.i59gated{opacity:.6;text-decoration:line-through}\n.i59rline{font-size:.9rem}\n.i59rtot{font-weight:700;margin-top:2px}\n.i59rhint{font-size:.8rem;opacity:.85}\n.i59prev{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:10px 0}\n.i59new{color:var(--accent,#fbbf24)}\n.i59lab{display:block;margin:8px 0}\n.i59lab input{width:100%}\n#i59undo{position:fixed;left:12px;right:12px;bottom:84px;z-index:80;display:none;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:#1f2937;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.35)}\n#i59undo.show{display:flex}\n.i59lore{--lc:#f3ead7;border:1px solid var(--lc);border-radius:12px;padding:8px 10px;position:relative;overflow:hidden}\n.i59lore.rar-common{--lc:var(--rar-common,#cdd3de)}\n.i59lore.rar-uncommon{--lc:var(--rar-uncommon,#4ade80)}\n.i59lore.rar-rare{--lc:var(--rar-rare,#60a5fa)}\n.i59lore.rar-veryrare{--lc:var(--rar-very-rare,#c084fc)}\n.i59lore.rar-legendary{--lc:var(--rar-legendary,#fb923c)}\n.i59lore.rar-artifact{--lc:var(--rar-artifact,#fb4565)}\n.i59lore.rar-mundane{--lc:#f3ead7}\n[data-theme=classic] .i59lore.rar-mundane,[data-theme=parchment] .i59lore.rar-mundane{--lc:#4a3b28}\n.i59lore summary{display:flex;justify-content:space-between;cursor:pointer;list-style:none}\n.i59loreh,.i59loretext{font-family:var(--fd,\'Cinzel\',Georgia,serif);color:var(--lc);text-shadow:0 0 6px var(--lc)}\n.i59lore.rar-legendary .i59loreh,.i59lore.rar-legendary .i59loretext,.i59lore.rar-artifact .i59loreh,.i59lore.rar-artifact .i59loretext{text-shadow:0 0 4px var(--lc),0 0 12px var(--lc),0 0 22px var(--lc)}\n.i59loretext{white-space:pre-wrap;line-height:1.45;margin:6px 0}\n.i59loretext.empty{opacity:.8;font-style:italic}\n.i59loreta{width:100%;min-height:96px;resize:vertical;font-family:var(--fd,\'Cinzel\',Georgia,serif)}\n.i59lore.shimmer::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-100%);animation:i59shim 1s ease;pointer-events:none}\n@keyframes i59shim{to{transform:translateX(100%)}}\n@media (prefers-reduced-motion: reduce){.i59lore.shimmer::after{animation:none;display:none}}\n.i59handle{font-size:1.4rem;padding:6px 8px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}\n.i59movable{align-items:center}\n.i59dragging{outline:2px solid #fbbf24;opacity:.9}\n.i59arrows{display:flex;flex-direction:column;gap:2px}\n.i59reobar{display:inline-flex;margin-left:8px}\n.i59citem{margin-top:8px}\n.i59swap{display:flex;flex-direction:column;gap:6px}\n'; const s=document.createElement('style'); s.id='css59'; s.textContent=css; document.head.appendChild(s); })();
 </script></body></html>
