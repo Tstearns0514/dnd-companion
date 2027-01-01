@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.59"><meta name="build-id" content="6c56c1d255">
+<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.60"><meta name="build-id" content="29c70014dd">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -3717,7 +3717,7 @@ function stripBonusName(n){
 }
 function weaponDefFor(it){
   if(!it) return null;
-  if(it.kind==='weapon'&&it.customStats&&it.customStats.dice){
+  if((it.kind==='weapon'||!it.kind||it.kind==='custom')&&it.customStats&&it.customStats.dice){
     const cs=it.customStats;
     return {
       n:it.name, d:cs.dice||'1d6', t:cs.dmgType||'Slashing', rg:cs.rg==='R'?'R':'M',
@@ -3727,7 +3727,14 @@ function weaponDefFor(it){
     };
   }
   if(it.kind==='armor'||it.kind==='shield') return null;
-  const w=weaponByName(it.ref||it.name)||weaponByName(stripBonusName(it.name));
+  let w=weaponByName(it.ref||it.name)||weaponByName(stripBonusName(it.name));
+  if(!w){
+    try{
+      const d=typeof magicDef==='function'?magicDef(it):null;
+      if(d&&d.c==='Weapon') w=weaponByName(magicBase(d,{base:it.base||it.baseWeapon||it.weaponType}));
+      if(!w){ for(const b of [it.base,it.baseWeapon,it.baseItem,it.weaponType,it.data&&it.data.ref,it.data&&it.data.name]){ if(typeof b==='string'&&b){ w=weaponByName(b); if(w) break; } } }
+    }catch(e){}
+  }
   if(w&&it.customStats&&it.customStats.extraDmg) return Object.assign({},w,{extraDmg:it.customStats.extraDmg});
   return w||null;
 }
@@ -3828,7 +3835,7 @@ function weaponAttack(ch,item,twoHanded){
 }
 function unequippedWeaponAttacks(ch){
   const out=[];
-  (ch.inventory||[]).filter(i=>i&&!i.eq&&i.kind==='weapon').forEach(i=>{ const a=weaponAttack(ch,i,i.two); if(a){ a.src=i.id; a.unequipped=true; out.push(a); } });
+  (ch.inventory||[]).filter(i=>combatWeapon60(i)&&!i.eq).forEach(i=>{ const a=weaponAttack(ch,i,i.two); if(a){ a.src=(i.id!=null&&i.id!=='')?i.id:(typeof itemIdKey==='function'?itemIdKey(ch,i):i.id); a.unequipped=true; out.push(a); } });
   return out;
 }
 function unarmedAttack(ch){
@@ -3836,9 +3843,27 @@ function unarmedAttack(ch){
   let ab='str',dice='1',bonus=str; if(mk){ const d=getClass('monk').table[mk-1].cs.martial_arts_die||6; dice='1d'+d; if(dex>=str){ab='dex';bonus=dex;} }
   return {name:'Unarmed Strike',ab,atk:abMod(ch,ab)+profBonus(ch)-exhPen(ch),dice,dmgBonus:bonus,type:'Bludgeoning',prof:true,mastery:'',props:[],range:'5'};
 }
+function legacyWeapon60(i){
+  if(!i||typeof i!=='object') return false;
+  if(i.kind==='weapon') return true;
+  if(i.kind&&!['magic','custom','gear',''].includes(i.kind)) return false;
+  try{
+    const d=typeof magicDef==='function'?magicDef(i):null;
+    if(d) return d.c==='Weapon';
+    if(i.customStats&&i.customStats.dice&&(!i.kind||i.kind==='custom')) return true;
+    if(i.kind==='custom'||i.kind==='magic'){
+      for(const b of [i.ref,i.base,i.baseWeapon,i.baseItem,i.weaponType]){
+        if(typeof b==='string'&&b&&weaponByName(b)) return true;
+      }
+    }
+    return !i.kind&&!!weaponByName(i.ref||i.name);
+  }catch(e){ return false; }
+}
+function combatWeapon60(i){ return !!i&&typeof i==='object'&&(i.kind==='weapon'||legacyWeapon60(i)); }
 function allAttacks(ch){
   const out=[];
-  (ch.inventory||[]).filter(i=>i&&i.eq&&i.kind==='weapon').forEach(i=>{ const a=weaponAttack(ch,i,i.two); if(a){ a.src=i.id; out.push(a);} });
+  (ch.inventory||[]).filter(i=>combatWeapon60(i)&&i.eq).forEach(i=>{ const a=weaponAttack(ch,i,i.two); if(a){ a.src=typeof itemIdKey==='function'?itemIdKey(ch,i):i.id;
+    if(i.id!=null&&i.id!=='') a.src=i.id; out.push(a);} });
   out.push(unarmedAttack(ch));
   (ch.attacks||[]).forEach(a=>{ out.push({name:a.name,atk:+a.bonus||0,dice:a.dice||'1d6',dmgBonus:+a.dmgBonus||0,type:a.type||'',mastery:a.mastery||'',props:[],manual:true,id:a.id,range:a.range||'',prof:true}); });
   return out;
@@ -4199,8 +4224,8 @@ APPLY.add_item=(ev,ch,camp,o)=>{
   const addW=w*qty; const curW=totalWeight(ch),max=carryCap(ch);
   if(!ev.force&&curW+addW>max+1e-9) return {pending:{kind:'overweight',ev:Object.assign({},ev),name:def?def.n:name,qty,add:addW,cur:curW,max,msg:'Not enough room'}};
   const nm=def?def.n:name;
-  const isCustomOrBonus=!!(ev.img||ev.custom||ev.bonus||ev.customStats||ev.statMods);
-  const ex=!isCustomOrBonus?ch.inventory.find(i=>lc(i.name)===lc(nm)&&!i.eq&&!(+i.bonus)&&!i.img&&!i.customStats&&(i.in==null||i.in==='')):null;
+  const isCustomOrBonus=!!(ev.img||ev.custom||ev.bonus||ev.customStats||ev.statMods||ev.customName60);
+  const ex=!isCustomOrBonus?ch.inventory.find(i=>!(ev.unnamedPurchase60&&i&&i.customName)&&lc(i.name)===lc(nm)&&!i.eq&&!(+i.bonus)&&!i.img&&!i.customStats&&(i.in==null||i.in==='')):null;
   const extra=Object.assign({},
     ev.magic?{kind:'magic'}:{},
     ev.kind?{kind:ev.kind}:{},
@@ -4579,15 +4604,15 @@ function combatActions(ch){
   const mastCur=(ch.masteries||[]).length;
   const mastBtn=`<button class="mini mast-chg" data-a="mastopen">${mastLim>0?`Change Masteries (${mastCur}/${mastLim})`:'Weapon Masteries'}</button>`;
   const uneq=typeof unequippedWeaponAttacks==='function'?unequippedWeaponAttacks(ch):[];
-  h+=`<section class="card"><div class="row c-sec-h"><h3>Equipped Weapons · Melee</h3>${mastBtn}</div>${melee.length?melee.map(x=>attackRow(x.a,x.i)).join(''):'<p class="mut">No melee weapons equipped.</p>'}<p class="sm mut" style="margin-top:8px">Unarmed Strike (2024): deal damage, or choose <b>Grapple</b> or <b>Shove</b> (Strength or Dexterity save DC ${usDC}).</p></section>`;
-  if(ranged.length) h+=`<section class="card"><h3>Equipped Weapons · Ranged</h3>${ranged.map(x=>attackRow(x.a,x.i)).join('')}</section>`;
-  if(uneq.length) h+=`<section class="card uneq-sec"><div class="row c-sec-h"><h3>Unequipped Weapons</h3><span class="mut sm">${uneq.length} in pack</span></div><p class="mut sm" style="margin:0 0 8px">Stowed in your inventory. Tap Equip to move a weapon into your hands.</p>${uneq.map(a=>unequippedAttackRow(a)).join('')}</section>`;
+  h+=`<section class="card" data-cat60="melee"><div class="row c-sec-h"><h3>Equipped Weapons · Melee</h3>${mastBtn}</div>${melee.length?melee.map(x=>attackRow(x.a,x.i)).join(''):'<p class="mut">No melee weapons equipped.</p>'}<p class="sm mut" style="margin-top:8px">Unarmed Strike (2024): deal damage, or choose <b>Grapple</b> or <b>Shove</b> (Strength or Dexterity save DC ${usDC}).</p></section>`;
+  if(ranged.length) h+=`<section class="card" data-cat60="ranged"><h3>Equipped Weapons · Ranged</h3>${ranged.map(x=>attackRow(x.a,x.i)).join('')}</section>`;
+  if(uneq.length) h+=`<section class="card uneq-sec" data-cat60="unequipped"><div class="row c-sec-h"><h3>Unequipped Weapons</h3><span class="mut sm">${uneq.length} in pack</span></div><p class="mut sm" style="margin:0 0 8px">Stowed in your inventory. Tap Equip to move a weapon into your hands.</p>${uneq.map(a=>unequippedAttackRow(a)).join('')}</section>`;
   const actFeats=feats.filter(f=>f.act==='A');
-  if(actFeats.length) h+=`<section class="card"><h3>Class &amp; Species Actions</h3>${actFeats.map(f=>featureRow(ch,f,'Action')).join('')}</section>`;
+  if(actFeats.length) h+=`<section class="card" data-cat60="class"><h3>Class &amp; Species Actions</h3>${actFeats.map(f=>featureRow(ch,f,'Action')).join('')}</section>`;
   const bonusItems=feats.filter(f=>f.act==='B').map(f=>featureRow(ch,f,'Bonus Action')).join('')+spList.filter(x=>actionTag(x.s)==='B').map(x=>combatSpellRow(x,'Bonus Action')).join('');
-  h+=`<section class="card"><h3>Bonus Actions</h3>${bonusItems||'<p class="mut">No Bonus Actions prepared or tagged.</p>'}</section>`;
+  h+=`<section class="card" data-cat60="bonus"><h3>Bonus Actions</h3>${bonusItems||'<p class="mut">No Bonus Actions prepared or tagged.</p>'}</section>`;
   const reactItems=feats.filter(f=>f.act==='R').map(f=>featureRow(ch,f,'Reaction')).join('')+spList.filter(x=>actionTag(x.s)==='R').map(x=>combatSpellRow(x,'Reaction')).join('');
-  h+=`<section class="card"><h3>Reactions</h3>${reactItems||'<p class="mut">No Reactions prepared or tagged.</p>'}</section>`;
+  h+=`<section class="card" data-cat60="reaction"><h3>Reactions</h3>${reactItems||'<p class="mut">No Reactions prepared or tagged.</p>'}</section>`;
   if(spList.some(x=>actionTag(x.s)==='A'||actionTag(x.s)==='O')) h+=`<section class="card sp-link-card"><div class="row"><span class="sm mut">Cantrips and Action spells are organized on the <b>Spells</b> tab.</span><button class="mini" data-a="tab" data-v="spells">Open Spells →</button></div></section>`;
   h+=`<section class="card sa-card"><details class="sa-fold"><summary class="sa-sum"><span>Standard actions (2024)</span><small class="mut">${STD_ACTIONS.length} reference actions</small></summary><div class="list">${STD_ACTIONS.map(a=>`<div class="sa"><b>${a[0]}</b><span>${a[1]}</span></div>`).join('')}</div></details></section>`;
   return h;
@@ -6063,7 +6088,7 @@ function magicStackable(d){ return !!(d.fx&&d.fx.consume)||(d.b&&d.b.k==='ammo')
 function magicAddItem(ev,ch,camp){ const d=MAGIC_BY_ID[ev.mag]; if(!d) return null; const qty=Math.max(1,Math.floor(+ev.qty||1)); const proto=magicBuild(d,{base:ev.base,opt:ev.opt}); const w=ev.weight!=null?+ev.weight:proto.w;
   const addW=w*qty; const curW=totalWeight(ch),max=carryCap(ch);
   if(!ev.force&&curW+addW>max+1e-9) return {pending:{kind:'overweight',ev:Object.assign({},ev),name:proto.name,qty,add:addW,cur:curW,max,msg:'Not enough room'}};
-  proto.w=w; const ex=magicStackable(d)&&ch.inventory.find(i=>i.mag===d.id&&i.name===proto.name&&!i.eq&&(i.opt||'')===(proto.opt||'')&&(i.in==null||i.in===''));
+  proto.w=w; const ex=!ev.customName60&&magicStackable(d)&&ch.inventory.find(i=>!(ev.unnamedPurchase60&&i&&i.customName)&&i.mag===d.id&&i.name===proto.name&&!i.eq&&(i.opt||'')===(proto.opt||'')&&(i.in==null||i.in===''));
   if(ex) ex.qty+=qty; else if(magicStackable(d)){ proto.qty=qty; ch.inventory.push(proto); } else { proto.qty=1; ch.inventory.push(proto); for(let n=1;n<qty;n++){ const c2=Object.assign({},clone(proto),{id:uid()}); ch.inventory.push(c2); } }
   const shown=ex||proto; if(camp&&camp.state&&!camp.state.found.includes(proto.name)) camp.state.found.push(proto.name); S.ui.newItem={id:shown.id,ts:now()};
   return {ok:true,msg:'+ '+(qty>1?qty+' × ':'')+proto.name+' added ('+fmtW(totalWeight(ch))+' / '+max+' lb)'+(ev.force&&curW+addW>max?' — over capacity':''),detail:magicLine(d),icon:itemIconInfo(shown).icon}; }
@@ -9878,7 +9903,7 @@ function atkPropPlain(w,p){ const k=propKey(p); let t=WPROP_PLAIN[k]||(typeof pr
   if(k==='Ammunition'&&w&&w.r&&w.r!=='5') t+=' Range: '+w.r+' ft.';
   return t; }
 function atkPropLabel(w,p){ try{ return propLabel(w,p); }catch(e){ return p; } }
-function atkResolved(ch,i){ const a0=allAttacks(ch)[i]; if(!a0) return null; const it=a0.src?(ch.inventory||[]).find(x=>x.id===a0.src):null;
+function atkResolved(ch,i){ const a0=allAttacks(ch)[i]; if(!a0) return null; const it=window.V59API&&window.V59API.attackItem59?window.V59API.attackItem59(ch,a0):(a0.src!=null?(ch.inventory||[]).find(x=>x&&String(x.id)===String(a0.src)):null);
   let a=a0; if(it&&it.two){ a=weaponAttack(ch,it,true)||a0; a.src=it.id; }
   return {a,it,i,two:!!(it&&it.two)}; }
 
@@ -23405,25 +23430,33 @@ syncSoon();
 'use strict';
 function ch59(){ return typeof cur==='function' ? cur() : null; }
 function inv59(ch){ return ch && Array.isArray(ch.inventory) ? ch.inventory : []; }
-function find59(ch,id){ if(!ch) return null; if(typeof findItemByKey==='function'){ const x=findItemByKey(ch,id); if(x) return x; } return inv59(ch).find(x=>x&&String(x.id)===String(id))||null; }
+function find59(ch,id){ if(!ch||id==null) return null; const x=inv59(ch).find(x=>x&&typeof x==='object'&&x.id!=null&&String(x.id)!==''&&String(x.id)===String(id)); if(x) return x; if(typeof findItemByKey==='function'){ const y=findItemByKey(ch,id); if(y&&typeof y==='object') return y; } return null; }
 function key59(ch,it){ return typeof itemIdKey==='function' ? itemIdKey(ch,it) : String(it&&it.id||''); }
 function mdef59(it){ try{ return typeof magicDef==='function' ? magicDef(it) : null; }catch(e){ return null; } }
-function label59(it){ if(!it) return ''; const c=(it.customName||'').trim(); return c || it.name || ''; }
+function label59(it){ if(!it) return ''; const c=String(it.customName||'').trim(); return c || String(it.name||it.ref||it.n||''); }
+function byName59(ch,name){ const n=String(name||'').trim().toLowerCase(); if(!n||!ch) return null; const list=inv59(ch).filter(x=>x&&typeof x==='object'); return list.find(x=>String(x.customName||'').trim().toLowerCase()===n)||list.find(x=>String(x.name||x.n||'').trim().toLowerCase()===n)||null; }
+function attackItem59(ch,a){ if(!a||!ch) return null; const list=inv59(ch); for(const k of ['src','itemId','weaponId','srcItem']){ const v=a[k]; if(v!=null&&v!==''){ const it=find59(ch,v); if(it) return it; } } if(a.manual||/^unarmed( strike)?$/i.test(String(a.name||''))) return null; return byName59(ch,a.baseName)||byName59(ch,a.name)||null; }
 function owner59(ch){ if(ch && ch.__cmp49 && ch.__c) return ch.__c; return ch; }
 function refreshSheet59(ch,it){
-  try{ if(typeof isModal==='function' && isModal('itemdetail') && it){ sheetRefresh(esc(label59(it)), itemDetailHTML(ch,it)); } }catch(e){ console.error(e); }
+  try{ if(typeof isModal==='function' && isModal('itemdetail') && it){ sheetRefresh(esc(label59(it)), itemDetailHTML(ch,it)); }
+    else if(typeof isModal==='function'&&it&&window.V60&&window.V60.refreshAlternate(ch,it)){}
+  }catch(e){ console.error(e); }
   render();
 }
 const INFO59 = {};
 function info59(title, text){ const id='i59_'+Math.random().toString(36).slice(2,9); INFO59[id]={title,text}; return '<button type="button" class="ibtn i59" data-a="i59info" data-k="'+id+'" aria-label="About '+esc(title)+'">i</button>'; }
-ACT.i59info = (el)=>{ const x=INFO59[el.dataset.k]; if(!x) return; modal(esc(x.title), '<p class="pvsum">'+esc(x.text)+'</p>', {kind:'i59info'}); };
+ACT.i59info = (el)=>{ const x=INFO59[el.dataset.k]; if(!x) return;
+  const found=window.V60&&window.V60.fromElement ? window.V60.fromElement(el) : null;
+  const extra=found&&found.it&&window.V59UI ? '<div class="i60alternate" data-item60="'+esc(key59(found.ch,found.it))+'">'+window.V59UI.detailExtras59(found.ch,found.it)+'</div>' : '';
+  modal(esc(x.title), '<p class="pvsum">'+esc(x.text)+'</p>'+extra, {kind:'i59info'}); };
 
 (function(){
   try{ const d = typeof MAGIC_BY_ID!=='undefined' ? MAGIC_BY_ID['crystal-blade'] : null; if(d && !d.ch) d.ch = {n:3, d:'1d3', w:'dawn'}; }catch(e){}
 })();
 
 function canRename59(it){
-  if(!it) return false;
+  if(!it||typeof it!=='object') return false;
+  if(/^(spell|spells|consumable|consumables|ammo|ammunition|potion|scroll)$/i.test(String(it.kind||''))||/^(spell|spells|consumable|ammo)$/i.test(String(it.category||''))) return false;
   const d=mdef59(it);
   if(d && (d.c==='Potion'||d.c==='Scroll')) return false;
   if(typeof isConsumable==='function' && isConsumable(it)) return false;
@@ -23599,7 +23632,7 @@ function propsFor59(it){
   }
   return out.slice(0,14);
 }
-window.V59API = { label59, canRename59, ridersFor59, propsFor59, RIDERS59, LIGHTS59, HEALS59, SPELL_LIGHTS59, find59, key59, mdef59, owner59, refreshSheet59, info59, chargesOf59, lightDef59, lightOn59, healDef59, riderText59, riderAmount59, RIDER_MEM, ch59, inv59 };
+window.V59API = { byName59, attackItem59, label59, canRename59, ridersFor59, propsFor59, RIDERS59, LIGHTS59, HEALS59, SPELL_LIGHTS59, find59, key59, mdef59, owner59, refreshSheet59, info59, chargesOf59, lightDef59, lightOn59, healDef59, riderText59, riderAmount59, RIDER_MEM, ch59, inv59 };
 })();
 
 /* ===== v21.59 part 2: UI for rename, attunement, lore, riders, healing, light, properties ===== */
@@ -23771,8 +23804,31 @@ if(typeof itemDetailHTML==='function'){
     try{
       if(i && !i._pv){
         const extra=detailExtras59(ch,i);
-        const at=h.lastIndexOf('<div class="dacts">');
-        h = at>=0 ? h.slice(0,at)+extra+h.slice(at) : h+extra;
+        const tpl=document.createElement('template'); tpl.innerHTML=h;
+        const ex=document.createElement('template'); ex.innerHTML=extra;
+        const tools=ex.content.querySelector('.i59tools');
+        const att=ex.content.querySelector('.i59att');
+        const lore=ex.content.querySelector('.i59lore');
+        const k=esc(key59(ch,i));
+        const bar=document.createElement('section'); bar.className='i60top'; bar.dataset.item60=key59(ch,i);
+        const quick=document.createElement('div'); quick.className='i60quick';
+        const rn=tools&&tools.querySelector('.i59rename'); if(rn) quick.appendChild(rn);
+        if(attEligible59(i)){
+          quick.insertAdjacentHTML('beforeend','<button type="button" class="btn sm i59toggle '+(i.att?'on':'')+'" data-a="i59att" data-id="'+k+'" aria-pressed="'+(!!i.att)+'">'+(i.att?'Attuned ✓':'Attune')+'</button>');
+        }
+        if(lore) quick.insertAdjacentHTML('beforeend','<button type="button" class="btn sm i60lorebtn" data-a="i60lore">History &amp; Lore</button>');
+        bar.appendChild(quick);
+        tpl.content.insertBefore(bar,tpl.content.firstChild);
+        const hero=[...tpl.content.children].find(e=>e.matches('.dhero,.ih'));
+        // Put attunement and lore directly after the item's opening controls.
+        if(att) bar.appendChild(att);
+        if(lore) bar.appendChild(lore);
+        const base=tools&&tools.querySelector('.i59base'); if(base) bar.insertBefore(base,quick.nextSibling);
+        const rest=ex.content; 
+        const actions=[...tpl.content.querySelectorAll('.dacts')].pop();
+        if(actions&&actions.parentNode===tpl.content) tpl.content.insertBefore(rest,actions);
+        else tpl.content.appendChild(rest);
+        h=tpl.innerHTML;
         if(canRename59(i) && (i.customName||'').trim()){
           h=h.replace('<h3 class="dname">'+esc(i.name), '<h3 class="dname">'+esc(i.customName.trim()));
         }
@@ -23824,29 +23880,63 @@ document.addEventListener('toggle', e=>{ const d=e.target; if(d && d.classList &
 
 /* ---------- attunement ---------- */
 ACT.i59dmatt=(el)=>{ const ch=ch59(); const it=find59(ch,el.dataset.id); if(!it) return; if(el.checked) it.attReq=true; else { delete it.attReq; if(it.att){ it.att=false; toast('Ended attunement with '+label59(it)); } } save(); refreshSheet59(ch,it); };
-let ATT_SWAP=null;
-function attuneFlow59(id){
-  const ch=ch59(); const it=find59(ch,id); if(!it) return;
+let ATT_SWAP=null, ATT_UNDO60=null;
+function attRefresh60(ch,it){ if(isModal('itemdetail')||isModal('atkdetail')||isModal('i59info')) refreshSheet59(ch,it); else render(); }
+function context60(ch){ return ch&&ch.__cmp49?{owner:String(ch.__owner),cmp:String(ch.__cid)}:{owner:String(ch&&ch.id),cmp:null}; }
+function sameContext60(ch,c){ if(!ch||!c) return false; const x=context60(ch); return x.owner===c.owner&&x.cmp===c.cmp; }
+function endUndo60(ch,it,msg){
+  const c=context60(ch);
+  ATT_UNDO60={c,it,id:it.id,name:it.name};
+  toast(msg,8000);
+  const t=document.getElementById('toast'); if(!t) return;
+  t.innerHTML='<span>'+esc(msg)+'</span> <button type="button" class="btn sm i60undo" data-a="i60attundo">Undo</button>';
+  t.classList.add('i60undo-toast');
+}
+ACT.i60attundo=()=>{
+  const u=ATT_UNDO60; if(!u) return;
+  const owner=S.chars&&S.chars[u.c.owner]; if(!owner){ toast('That character is no longer available.'); return; }
+  let list=owner.inventory;
+  if(u.c.cmp!=null){ const c=(owner.companions||[]).find(x=>x&&String(x.id)===u.c.cmp); list=c?(c.gear53||[]):null; }
+  if(!Array.isArray(list)){ toast('That item is no longer available.'); return; }
+  const it=list.includes(u.it)?u.it:(u.id!=null?list.find(x=>x&&String(x.id)===String(u.id)):null);
+  if(!it){ toast('That item has moved or is no longer available.'); return; }
+  const ch=cur();
+  let lim=3;
+  if(u.c.cmp==null) lim=maxAttuned(owner);
+  else if(ch&&sameContext60(ch,u.c)) lim=maxAttuned(ch);
+  const count=list.filter(x=>x&&x.att).length;
+  if(!it.att&&count>=lim){ toast('Attuned '+count+' of '+lim+'. End another attunement before restoring '+label59(it)+'.',5000); return; }
+  it.att=true; ATT_UNDO60=null; save();
+  const t=document.getElementById('toast'); if(t)t.classList.remove('i60undo-toast');
+  attRefresh60(ch,sameContext60(ch,u.c)?it:null);
+  toast('Attunement restored: '+label59(it)+' (Attuned '+list.filter(x=>x&&x.att).length+' of '+lim+')');
+};
+function attuneFlow59(id,fromRow){
+  const ch=ch59(); const it=find59(ch,id); if(!it){ toast('Could not find this item. Reopen it and try again.'); return; }
   const lim=maxAttuned(ch);
-  if(it.att){ it.att=false; save(); toast('Ended attunement with '+label59(it)+' (Attuned '+attunedCount(ch)+' of '+lim+')'); if(isModal('itemdetail')) refreshSheet59(ch,it); else render(); return; }
+  if(it.att){ it.att=false; save(); endUndo60(ch,it,'Ended attunement with '+label59(it)+' (Attuned '+attunedCount(ch)+' of '+lim+')'); attRefresh60(ch,it); return; }
   if(attunedCount(ch)>=lim){
     const others=inv59(ch).filter(x=>x&&x.att);
-    ATT_SWAP={id:key59(ch,it), off:null};
+    ATT_SWAP={id:key59(ch,it), off:null,fromRow:!!fromRow,c:context60(ch)};
     modal('Attunement limit reached', '<p>Attuned '+attunedCount(ch)+' of '+lim+'. To attune to <b>'+esc(label59(it))+'</b>, choose one item to end attunement with.</p><div class="i59swap">'+others.map(o=>'<button type="button" class="slotopt" data-a="i59swap" data-id="'+esc(key59(ch,o))+'"><span><b>'+esc(label59(o))+'</b><small class="mut">End attunement</small></span></button>').join('')+'</div><div class="i59row end"><button type="button" class="btn" data-a="closemodal">Cancel</button></div>', {kind:'i59att'});
     return;
   }
-  it.att=true;
+  it.att=true; ATT_UNDO60=null;
   const d=mdef59(it); let msg='Attuned to '+label59(it)+' (Attuned '+attunedCount(ch)+' of '+lim+')';
   try{ if(d&&d.q&&typeof magicReq==='function'){ const r=magicReq(ch,d); if(r&&!r.ok) msg+='. Note: '+(r.msg||'requirement not met'); } }catch(e){}
-  save(); toast(msg, 3200); if(isModal('itemdetail')) refreshSheet59(ch,it); else render();
+  save(); toast(msg, 3200); attRefresh60(ch,it);
 }
-ACT.i59att=(el)=>attuneFlow59(el.dataset.id);
-ACT.iatt=(el)=>attuneFlow59(el.dataset.id);
+ACT.i59att=(el)=>{ try{ if(document.getElementById('pvx')&&document.getElementById('pvx').classList.contains('open')&&el&&typeof el.closest==='function'&&el.closest('#pvx')){ ACT.pvxback(); } }catch(e){} attuneFlow59(el.dataset.id,!!(el&&el.dataset&&el.dataset.row60==='1')); };
+ACT.iatt=(el)=>attuneFlow59(el.dataset.id,!!(el&&typeof el.closest==='function'&&el.closest('.inv')));
 ACT.datt=(el)=>attuneFlow59(el.dataset.id);
 ACT.i59swap=(el)=>{ const ch=ch59(); const off=find59(ch,el.dataset.id); if(!off||!ATT_SWAP) return; ATT_SWAP.off=key59(ch,off); const it=find59(ch,ATT_SWAP.id);
   modal('Preview attunement change', '<div class="i59prev"><small>End attunement</small><b>'+esc(label59(off))+'</b><small>Attune to</small><b class="i59new">'+esc(label59(it))+'</b><small>After</small><span>Attuned '+attunedCount(ch)+' of '+maxAttuned(ch)+'</span></div><div class="i59row end"><button type="button" class="btn" data-a="closemodal">Cancel</button><button type="button" class="btn pri" data-a="i59swapok">Confirm</button></div>', {kind:'i59att'});
 };
-ACT.i59swapok=()=>{ const ch=ch59(); if(!ATT_SWAP) return; const it=find59(ch,ATT_SWAP.id), off=find59(ch,ATT_SWAP.off); if(it&&off){ off.att=false; it.att=true; save(); toast('Ended attunement with '+label59(off)+' and attuned to '+label59(it)); } ATT_SWAP=null; closeModal(); if(it) openItemDetail(key59(ch,it)); };
+ACT.i59swapok=()=>{ const ch=ch59(); if(!ATT_SWAP) return; const sw=ATT_SWAP; if(sw.c&&!sameContext60(ch,sw.c)){ ATT_SWAP=null; toast('The character changed. Nothing was attuned.'); return; }
+  const it=find59(ch,sw.id), off=find59(ch,sw.off); if(it&&off){ off.att=false; it.att=true; ATT_UNDO60=null; save(); toast('Ended attunement with '+label59(off)+' and attuned to '+label59(it)); } ATT_SWAP=null; closeModal();
+  if(it&&!sw.fromRow) openItemDetail(key59(ch,it)); else render(); };
+ACT.i60lore=()=>{ const d=document.querySelector('#modal .i59lore,#pvx .i59lore'); if(d){ d.open=true; d.scrollIntoView({block:'center',behavior:'smooth'}); } };
+
 
 /* ---------- light ---------- */
 ACT.i59light=(el)=>{ const ch=ch59(); const it=find59(ch,el.dataset.id); const L=it&&lightDef59(it); if(!L) return;
@@ -23869,7 +23959,7 @@ ACT.i59use=(el)=>{ const ch=ch59(); const it=find59(ch,el.dataset.id); if(!it) r
   save(); toast('Used: '+(p?p.title:label59(it))+(spent?' (1 charge spent, '+it.ch.cur+'/'+it.ch.max+' left)':''), 3000); if(isModal('itemdetail')) refreshSheet59(ch,it); else render();
 };
 
-window.V59UI = { applyNames59, propsHTML59, lightBadge59, detailExtras59, loreClass59 };
+window.V59UI = { applyNames59, propsHTML59, lightBadge59, detailExtras59, loreClass59, attEligible59 };
 })();
 
 /* ===== v21.59 part 3: damage riders on rolls, healing into HP, Combat properties, reordering ===== */
@@ -23878,7 +23968,7 @@ window.V59UI = { applyNames59, propsHTML59, lightBadge59, detailExtras59, loreCl
 const A=window.V59API, U=window.V59UI;
 const {label59, ridersFor59, propsFor59, find59, key59, mdef59, refreshSheet59, info59, chargesOf59, lightDef59, lightOn59, healDef59, riderText59, riderAmount59, RIDER_MEM, ch59, inv59, owner59, SPELL_LIGHTS59} = A;
 
-function itemOfAttack59(ch,a){ if(!a||!ch) return null; if(a.src) return inv59(ch).find(x=>x&&String(x.id)===String(a.src))||null; return null; }
+function itemOfAttack59(ch,a){ return A.attackItem59(ch,a); }
 function attackByName59(ch,label){
   try{ const all=allAttacks(ch); return all.find(a=>a.name===label)||null; }catch(e){ return null; }
 }
@@ -24086,48 +24176,111 @@ window.V59DMG={rollDamageWithRiders59, riderChips59, LAST_RIDER};
 const A=window.V59API, U=window.V59UI;
 const {label59, ridersFor59, propsFor59, find59, key59, mdef59, info59, lightDef59, lightOn59, healDef59, riderText59, ch59, inv59, owner59, SPELL_LIGHTS59, chargesOf59} = A;
 
+function contextFor60(el){ return window.V60?window.V60.contextFor(el):ch59(); }
+function requires60(it){ if(!it) return false; const d=mdef59(it); return !!((d&&d.a)||it.attReq); }
+function toggle60(ch,it){
+  return '<button type="button" class="btn sm i59toggle i60row '+(it.att?'on':'')+'" data-a="i59att" data-row60="1" data-id="'+esc(key59(ch,it))+'" aria-pressed="'+(!!it.att)+'" aria-label="'+esc((it.att?'End attunement with ':'Attune to ')+label59(it))+'">'+(it.att?'Attuned ✓':'Attune')+'</button>';
+}
+function rename60(ch,it){
+  if(!A.canRename59(it)) return '';
+  return '<button type="button" class="btn sm i60rename" data-a="i59rename" data-id="'+esc(key59(ch,it))+'" aria-label="'+esc('Rename '+label59(it))+'">'+(typeof ic==='function'?ic('edit'):'<span aria-hidden="true">✎</span>')+'<span>Rename</span></button>';
+}
+function insertControls60(side,html){
+  side.querySelectorAll(':scope > .i60controls').forEach(x=>x.remove());
+  if(!html) return;
+  const box=document.createElement('div'); box.className='i60controls'; box.innerHTML=html;
+  side.insertBefore(box,side.firstChild);
+}
+
 function decorateGear59(){
-  const ch=ch59(); if(!ch) return;
-  document.querySelectorAll('#main .inv, .cmp49-sheet .inv, #modal .inv').forEach(row=>{
-    const idEl=row.querySelector('[data-id]'); if(!idEl) return;
-    const it=find59(ch, idEl.dataset.id); if(!it) return;
-    const b=row.querySelector('.inm b'); if(!b) return;
+  document.querySelectorAll('#main .inv, .cmp49-sheet .inv, #modal .inv, .cmp49-sheet [data-a="itemedit"], #main .dslot, #main [data-gear-item]').forEach(node=>{
+   try{
+    let row=node;
+    if(!row.classList.contains('inv')){
+      if(row.closest('.inv,.crow,.i59cprops,#modal .sh-b .dhero,#modal .i60top')) return;
+      if(row.closest('#modal')&&!row.closest('.cmp49-sheet')) return;
+      // Alternate owned-item rows: only in companion gear or explicit legacy rows.
+      if(row.classList.contains('dslot')) return;
+      row=row.closest('.ctrow,.cmpgear-row,.gear-row,.line,.cmp46-item')||null;
+      if(!row) return;
+    }
+    const ch=contextFor60(row); if(!ch) return;
+    const it=window.V60.gearItem(ch,row); if(!it) return;
+    const b=row.querySelector('.inm b')||row.querySelector('.cname,b'); if(!b) return;
     const host=b.parentElement;
     host.querySelectorAll('.i59badge').forEach(x=>x.remove());
     let s='';
-    if(it.att) s+='<span class="i59badge att" title="Attuned">Attuned</span>';
     if(it.lore && String(it.lore).trim()) s+='<span class="i59badge lore" title="Has History & Lore" aria-label="Has History & Lore">'+(typeof ic==='function'?ic('scroll'):'')+'</span>';
     if(lightOn59(it)) s+='<span class="i59badge lit">✦ Light on</span>';
     if(s) b.insertAdjacentHTML('afterend', s);
+    let side=row.querySelector(':scope > .tg')||row.querySelector('.tg');
+    if(!side){ side=document.createElement('div'); side.className='tg i60side'; row.appendChild(side); }
+    row.querySelectorAll('[data-a="iatt"], .i60legacyatt').forEach(x=>x.remove());
+    const att=requires60(it)?toggle60(ch,it):'';
+    // Existing attuned legacy items still need a way to end attunement from the detail sheet.
+    const existing=row.querySelector(':scope > .i60gearacts'); if(existing) existing.remove();
+    const ren=rename60(ch,it);
+    side.querySelectorAll(':scope > .i60controls').forEach(x=>x.remove());
+    if(att||ren){
+      // Keep the name at full width: controls share the row's lower action line.
+      let acts=row.querySelector(':scope > .ctrowacts');
+      if(!acts){ acts=document.createElement('div'); acts.className='ctrowacts i60gearacts'; row.appendChild(acts); }
+      acts.querySelectorAll(':scope > .i60controls').forEach(x=>x.remove());
+      side.insertAdjacentHTML('afterbegin','<div class="i60controls i60attcontrols">'+att+'</div>');
+      if(!att) side.querySelector(':scope > .i60controls')?.remove();
+      if(ren) acts.insertAdjacentHTML('afterbegin','<div class="i60controls">'+ren+'</div>');
+    }
+    row.classList.toggle('i60hasatt',!!att);
+   }catch(e){ console.error('gear60 row',e); }
   });
 }
+function combatRows60(){
+  return [...document.querySelectorAll('.crow.atk, .crow[data-a="atkinfo"], [data-combat-attack], .cmp49-sheet .crow[data-kind="atk"], .crow.cmpatk')];
+}
 function decorateCombat59(){
-  const ch=ch59(); if(!ch) return;
-  let all=[]; try{ all=allAttacks(ch); }catch(e){}
-  document.querySelectorAll('.crow.atk').forEach(row=>{
-    let it=null;
-    if(row.dataset.i!=null && row.dataset.i!==''){ const a=all[+row.dataset.i]; if(a&&a.src) it=inv59(ch).find(x=>x&&String(x.id)===String(a.src)); }
-    else { const b=row.querySelector('[data-id]'); if(b) it=find59(ch,b.dataset.id); }
-    if(!it) return;
-    const chips=row.querySelector('.mchips'); if(!chips) return;
+  combatRows60().forEach(row=>{
+   try{
+    const ch=contextFor60(row); if(!ch) return;
+    const it=window.V60.combatItem(ch,row);
     row.querySelectorAll('.i59cbadge').forEach(x=>x.remove());
+    if(!it){
+      row.classList.remove('i60combatrow','i60combatatt');
+      row.querySelectorAll('.i60controls').forEach(x=>x.remove());
+      return;
+    }
+    let chips=row.querySelector('.mchips');
+    if(!chips){
+      chips=document.createElement('div'); chips.className='mchips i60generated';
+      (row.querySelector('.cmain')||row).appendChild(chips);
+    }
     let s='';
     ridersFor59(it).forEach(r=>{
       const gated=r.att&&!it.att;
       const lab=(r.when==='cond'?r.cond+' ':'')+riderText59(r);
       s+='<span class="mchip dmgc i59cbadge '+(gated?'i59gated':'')+'">'+esc(lab)+(r.when==='toggle'&&!lightOn59(it)?' (off)':'')+(gated?' · not attuned':'')+'</span>';
     });
-    if(it.att) s+='<span class="mchip i59cbadge i59attb">Attuned</span>';
     if(lightOn59(it)) s+='<span class="mchip i59cbadge i59lit">✦ Light on</span>';
     if(s) chips.insertAdjacentHTML('beforeend', s);
+    let side=row.querySelector('.cside');
+    if(!side){ side=document.createElement('div'); side.className='cside i60side'; row.appendChild(side); }
     const H=healDef59(it);
-    const side=row.querySelector('.cside');
     if(side && H){
       side.querySelectorAll('.i59side').forEach(x=>x.remove());
-      side.insertAdjacentHTML('afterbegin', '<button type="button" class="mini i59side" data-a="i59heal" data-id="'+esc(it.id)+'">Heal</button>');
+      side.insertAdjacentHTML('afterbegin', '<button type="button" class="mini i59side" data-a="i59heal" data-id="'+esc(key59(ch,it))+'">Heal</button>');
     }
+    side.querySelectorAll(':scope > .i60controls').forEach(x=>x.remove());
+    const html=(requires60(it)?toggle60(ch,it):'')+rename60(ch,it);
+    row.classList.toggle('i60combatrow',!!html);
+    row.classList.toggle('i60combatatt',requires60(it));
+    if(html){
+      const box=document.createElement('div'); box.className='i60controls i60combatcontrols'; box.innerHTML=html;
+      const roll=[...side.children].find(x=>/^(atkroll|uneqroll|cmp49atk|cmp48rollatk|cmp46atk)$/.test(x.dataset.a||'')||x.classList.contains('cbtn'));
+      if(roll) side.insertBefore(box,roll); else side.appendChild(box);
+    }
+   }catch(e){ console.error('combat60 row',e); }
   });
 }
+
 function spellLights59(){
   const ch=ch59(); if(!ch) return;
   const main=document.getElementById('main'); if(!main) return;
@@ -24241,48 +24394,92 @@ function rowKey59(ch, cat, row){
   return 'n:'+(nm?nm.textContent.trim():row.textContent.trim().slice(0,40));
 }
 function catOf59(sec){
-  const h=sec.querySelector('h3'); if(!h) return null;
-  const t=h.textContent.trim();
-  const c=CATS59.find(x=>x[1]===t); return c?c[0]:null;
+  if(sec.dataset.cat60) return sec.dataset.cat60;
+  const h=sec.querySelector('.cmbfold-h .spfold-t, .spfold-h .spfold-t, h3, h4, summary'); if(!h) return null;
+  const t=h.textContent.replace(/\s+/g,' ').trim();
+  const c=CATS59.find(x=>x[1]===t); if(c) return c[0];
+  const n=t.toLowerCase().replace(/[–—-]/g,'·').replace(/\s*·\s*/g,' · ');
+  if(/^(attacks|weapons|equipped weapons|equipped weapons · melee|melee weapons)$/.test(n)) return 'melee';
+  if(/^(ranged attacks|ranged weapons|equipped weapons · ranged)$/.test(n)) return 'ranged';
+  if(/^(unequipped weapons|weapons in inventory)$/.test(n)) return 'unequipped';
+  if(/^(class · species actions|class actions|actions|class & species actions)$/.test(n)) return 'class';
+  if(/^bonus actions?(?:\s*\(\d+\))?$/.test(n)) return 'bonus';
+  if(/^reactions?(?:\s*\(\d+\))?$/.test(n)) return 'reaction';
+  if(/^magic items(?: · actions)?$/.test(n)) return 'magic';
+  return null;
 }
 function orderBody59(sec){
-  return sec.querySelector(':scope > .cmbfold-b') || sec;
+  const direct=sec.querySelector(':scope > .cmbfold-b');
+  if(direct){
+    const nested=direct.querySelector(':scope > .glist, :scope > .clist, :scope > .combat-list');
+    return nested||direct;
+  }
+  return sec.querySelector(':scope > details > .list')||sec.querySelector(':scope > .clist, :scope > .combat-list')||sec;
 }
 function rowsOf59(sec){
-  return [...orderBody59(sec).children].filter(e=>e.classList && (e.classList.contains('crow') || e.classList.contains('wand-box') || e.classList.contains('pearl-box') || e.classList.contains('wand-item')) && !e.classList.contains('i59sub'));
+  const body=orderBody59(sec);
+  const match=e=>e.classList&&(e.matches('.crow,[data-combat-attack],.atkrow,.cmpatk')||e.classList.contains('wand-box')||e.classList.contains('pearl-box')||e.classList.contains('wand-item'))&&!e.classList.contains('i59sub');
+  const direct=[...body.children].filter(match);
+  if(direct.length) return direct;
+  // Some layouts wrap each action. Move the wrapper only when it contains one action.
+  return [...body.children].filter(e=>!e.matches('.i59sub,.i59reobar,h3,.c-sec-h,button')&&e.querySelectorAll('.crow,[data-combat-attack]').length===1);
 }
 function applyOrder59(){
-  const ch=ch59(); if(!ch) return;
-  const store=orderStore59(ch);
   const roots=[document.getElementById('main'), document.querySelector('.cmp49-sheet')].filter(Boolean);
   roots.forEach(root=>{
-    root.querySelectorAll('section.card').forEach(sec=>{
-      const cat=catOf59(sec); if(!cat) return;
-      sec.dataset.cat59=cat;
-      const rows=rowsOf59(sec);
-      rows.forEach((r,idx)=>{ if(!r.dataset.k59) r.dataset.k59=rowKey59(ch,cat,r); if(!r.dataset.o59) r.dataset.o59=String(idx); });
-      if(rows.length){
-        const ord=Array.isArray(store[cat])?store[cat]:[];
-        const rank=r=>{ const i=ord.indexOf(r.dataset.k59); return i<0 ? 10000+(+r.dataset.o59) : i; };
-        const sorted=rows.slice().sort((a,b)=>rank(a)-rank(b));
-        if(sorted.some((r,i)=>r!==rows[i])){ const anchor=rows[rows.length-1].nextSibling; sorted.forEach(r=>orderBody59(sec).insertBefore(r, anchor)); }
-      }
-      decorateReorder59(sec, cat);
+    const ch=contextFor60(root); if(!ch) return;
+    const companion=root!==document.getElementById('main');
+    const combat=companion?(typeof CMP46_TAB!=='undefined'&&CMP46_TAB==='combat'):(S.ui.tab==='combat');
+    if(!combat&&!root.querySelector('[data-cat60]')) return;
+    if(!companion&&S.ui.tab!=='combat') return;
+    const store=orderStore59(ch);
+    root.querySelectorAll('section.card, section[data-cat60], [data-combat-category]').forEach(sec=>{
+      try{
+        const cat=sec.dataset.combatCategory||catOf59(sec); if(!cat) return;
+        sec.dataset.cat59=cat;
+        const rows=rowsOf59(sec);
+        rows.forEach((r,idx)=>{ if(!r.dataset.k59) r.dataset.k59=rowKey59(ch,cat,r); if(!r.dataset.o59) r.dataset.o59=String(idx); });
+        if(rows.length){
+          const ord=Array.isArray(store[cat])?store[cat]:[];
+          const rank=r=>{ const i=ord.indexOf(r.dataset.k59); return i<0 ? 10000+(+r.dataset.o59) : i; };
+          const sorted=rows.slice().sort((a,b)=>rank(a)-rank(b));
+          if(sorted.some((r,i)=>r!==rows[i])){ const anchor=rows[rows.length-1].nextSibling; sorted.forEach(r=>orderBody59(sec).insertBefore(r, anchor)); }
+        }
+        decorateReorder59(sec, cat);
+      }catch(e){ console.error('reorder60 category',e); }
     });
   });
 }
 function decorateReorder59(sec, cat){
-  sec.querySelectorAll('.i59reobar, .i59handle, .i59arrows').forEach(x=>x.remove());
+  sec.querySelectorAll('.i59reobar, .i59handle, .i59arrows, .i60reonote').forEach(x=>x.remove());
   sec.classList.remove('i59editing');
   const rows=rowsOf59(sec);
-  if(rows.length<2 && REORDER!==cat) return;
-  const head=sec.querySelector('h3'); if(!head) return;
+  const fold=sec.querySelector('.cmbfold-h,.spfold-h,.ct52head')||sec.querySelector(':scope > details > summary');
+  const head=sec.querySelector('h3,h4')||fold;
   const bar=document.createElement('span'); bar.className='i59reobar';
-  bar.innerHTML=REORDER===cat?'<button type="button" class="mini pri" data-a="i59reorderdone">Done</button>':'<button type="button" class="mini" data-a="i59reorder" data-c="'+cat+'">Reorder</button>';
-  const wrap=head.parentElement;
-  if(wrap && wrap.classList.contains('row')) wrap.appendChild(bar); else head.insertAdjacentElement('afterend', bar);
+  const title=CATS59.find(x=>x[0]===cat);
+  bar.innerHTML=REORDER===cat?'<button type="button" class="mini pri i60reorder" data-a="i59reorderdone">Done</button>':'<button type="button" class="mini i60reorder" data-a="i59reorder" data-c="'+esc(cat)+'" aria-label="'+esc('Reorder '+(fold&&fold.querySelector('.spfold-t')?fold.querySelector('.spfold-t').textContent:head?head.textContent:(title?title[1]:cat)))+'"><span class="i60grip" aria-hidden="true">≡</span> Reorder</button>';
+  let header=sec.querySelector(':scope > .c-sec-h, :scope > .i60reorderhead');
+  if(!header){
+    header=document.createElement('div'); header.className='row i60reorderhead';
+    if(fold&&fold.parentElement===sec){ sec.insertBefore(header,fold); header.appendChild(fold); }
+    else if(head&&head.parentElement&&head.parentElement.classList.contains('row')&&!head.closest('.cmbfold-b')){ header=head.parentElement; }
+    else if(head&&head.parentElement===sec){ sec.insertBefore(header,head); header.appendChild(head); }
+    else {
+      header.className='row i60reorderhead';
+      const label=document.createElement('strong'); label.className='i60category'; label.textContent=head?head.textContent:(title?title[1]:cat);
+      header.appendChild(label); sec.insertBefore(header,sec.firstChild);
+    }
+  }
+  header.classList.add('i60header');
+  header.appendChild(bar);
   if(REORDER!==cat) return;
   sec.classList.add('i59editing');
+  if(rows.length<2){
+    const note=document.createElement('p'); note.className='mut sm i60reonote';
+    note.textContent=rows.length?'This category has one item. Add another item here to change their order.':'This category has no items to reorder yet.';
+    orderBody59(sec).appendChild(note);
+  }
   rows.forEach((r,idx)=>{
     r.classList.add('i59movable');
     const hnd=document.createElement('span'); hnd.className='i59handle'; hnd.textContent='≡'; hnd.setAttribute('aria-label','Drag to reorder');
@@ -24292,7 +24489,18 @@ function decorateReorder59(sec, cat){
     r.appendChild(ar);
   });
 }
-ACT.i59reorder=(el)=>{ REORDER=el.dataset.c; render(); };
+ACT.i59reorder=(el)=>{
+  REORDER=el.dataset.c;
+  const sec=typeof el.closest==='function'?el.closest('section,[data-combat-category]'):null;
+  const fold=sec&&sec.querySelector('.cmbfold-h,.spfold-h');
+  if(fold&&fold.getAttribute('aria-expanded')==='false'&&ACT[fold.dataset.a]){
+    // Unfold through the existing action, which saves and rerenders.
+    ACT[fold.dataset.a](fold);
+    if(fold.isConnected){ const again=sec.querySelector('.cmbfold-h,.spfold-h'); if(again&&again.getAttribute('aria-expanded')==='false'){ sec.classList.remove('cmb-folded'); again.setAttribute('aria-expanded','true'); } }
+    render(); return;
+  }
+  render();
+};
 ACT.i59reorderdone=()=>{ REORDER=null; render(); };
 function saveOrder59(ch, sec, cat){
   const store=orderStore59(ch);
@@ -24301,7 +24509,7 @@ function saveOrder59(ch, sec, cat){
 }
 ACT.i59move=(el)=>{
   const row=el.closest('.i59movable'); if(!row) return;
-  const sec=row.closest('section.card'); const cat=sec.dataset.cat59;
+  const sec=row.closest('[data-cat59],section.card'); if(!sec) return; const cat=sec.dataset.cat59;
   const rows=rowsOf59(sec); const i=rows.indexOf(row); const j=i+(+el.dataset.d);
   if(j<0||j>=rows.length) return;
   if(+el.dataset.d<0) orderBody59(sec).insertBefore(row, rows[j]); else orderBody59(sec).insertBefore(rows[j], row);
@@ -24311,7 +24519,7 @@ ACT.i59move=(el)=>{
 let DRAG=null;
 document.addEventListener('pointerdown', e=>{
   const h=e.target.closest && e.target.closest('.i59handle'); if(!h) return;
-  const row=h.closest('.i59movable'); const sec=row&&row.closest('section.card'); if(!sec) return;
+  const row=h.closest('.i59movable'); const sec=row&&row.closest('[data-cat59],section.card'); if(!sec) return;
   DRAG={row, sec, cat:sec.dataset.cat59, y:e.clientY, active:false, id:e.pointerId};
   DRAG.timer=setTimeout(()=>{ if(DRAG){ DRAG.active=true; row.classList.add('i59dragging'); try{ h.setPointerCapture(e.pointerId); }catch(_){} } }, 280);
 }, true);
@@ -24353,8 +24561,569 @@ if(typeof atkDetailHTML==='function'){
     return h;
   };
 }
+window.V59DECORATE={after59,decorateGear59,decorateCombat59,applyOrder59,combatRows59:combatRows60};
 })();
 
 /* v21.59 styles */
 (function(){ const css='\n.i59tools{display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}\n.i59base{margin-right:auto}\n.i59row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}\n.i59row.end{justify-content:flex-end}\n.dsec .attrow{display:none}\n.i59warn{color:#f59e0b;font-size:.86rem}\n.i59chk{display:flex;gap:8px;align-items:center;margin-top:6px;font-size:.9rem}\n.i59badge{display:inline-flex;align-items:center;gap:2px;font-size:.7rem;margin-left:6px;padding:1px 6px;border-radius:999px;border:1px solid currentColor;vertical-align:middle}\n.i59badge.att{color:#a78bfa}\n.i59badge.lore svg{width:13px;height:13px}\n.i59badge.lit,.i59lit{color:#fde68a;text-shadow:0 0 6px #fbbf24,0 0 12px #f59e0b;font-size:.78rem}\n.i59prop{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:7px 0;border-top:1px solid rgba(127,127,127,.18)}\n.i59pmain{flex:1;min-width:0}\n.i59pside{display:flex;justify-content:flex-end;gap:4px;flex-shrink:0;flex-wrap:wrap}\n.i59lightctl{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}\n.i59riders{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}\n.i59rchip{border:1px solid rgba(127,127,127,.45);border-radius:999px;padding:4px 9px;font-size:.8rem;background:transparent;color:inherit}\n.i59rchip.cond.on{background:rgba(251,191,36,.25);border-color:#fbbf24}\n.i59rchip.off,.i59gated{opacity:.6;text-decoration:line-through}\n.i59rline{font-size:.9rem}\n.i59rtot{font-weight:700;margin-top:2px}\n.i59rhint{font-size:.8rem;opacity:.85}\n.i59prev{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:10px 0}\n.i59new{color:var(--accent,#fbbf24)}\n.i59lab{display:block;margin:8px 0}\n.i59lab input{width:100%}\n#i59undo{position:fixed;left:12px;right:12px;bottom:84px;z-index:80;display:none;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:#1f2937;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.35)}\n#i59undo.show{display:flex}\n.i59lore{--lc:#f3ead7;border:1px solid var(--lc);border-radius:12px;padding:8px 10px;position:relative;overflow:hidden}\n.i59lore.rar-common{--lc:var(--rar-common,#cdd3de)}\n.i59lore.rar-uncommon{--lc:var(--rar-uncommon,#4ade80)}\n.i59lore.rar-rare{--lc:var(--rar-rare,#60a5fa)}\n.i59lore.rar-veryrare{--lc:var(--rar-very-rare,#c084fc)}\n.i59lore.rar-legendary{--lc:var(--rar-legendary,#fb923c)}\n.i59lore.rar-artifact{--lc:var(--rar-artifact,#fb4565)}\n.i59lore.rar-mundane{--lc:#f3ead7}\n[data-theme=classic] .i59lore.rar-mundane,[data-theme=parchment] .i59lore.rar-mundane{--lc:#4a3b28}\n.i59lore summary{display:flex;justify-content:space-between;cursor:pointer;list-style:none}\n.i59loreh,.i59loretext{font-family:var(--fd,\'Cinzel\',Georgia,serif);color:var(--lc);text-shadow:0 0 6px var(--lc)}\n.i59lore.rar-legendary .i59loreh,.i59lore.rar-legendary .i59loretext,.i59lore.rar-artifact .i59loreh,.i59lore.rar-artifact .i59loretext{text-shadow:0 0 4px var(--lc),0 0 12px var(--lc),0 0 22px var(--lc)}\n.i59loretext{white-space:pre-wrap;line-height:1.45;margin:6px 0}\n.i59loretext.empty{opacity:.8;font-style:italic}\n.i59loreta{width:100%;min-height:96px;resize:vertical;font-family:var(--fd,\'Cinzel\',Georgia,serif)}\n.i59lore.shimmer::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-100%);animation:i59shim 1s ease;pointer-events:none}\n@keyframes i59shim{to{transform:translateX(100%)}}\n@media (prefers-reduced-motion: reduce){.i59lore.shimmer::after{animation:none;display:none}}\n.i59handle{font-size:1.4rem;padding:6px 8px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}\n.i59movable{align-items:center}\n.i59dragging{outline:2px solid #fbbf24;opacity:.9}\n.i59arrows{display:flex;flex-direction:column;gap:2px}\n.i59reobar{display:inline-flex;margin-left:8px}\n.i59citem{margin-top:8px}\n.i59swap{display:flex;flex-direction:column;gap:6px}\n'; const s=document.createElement('style'); s.id='css59'; s.textContent=css; document.head.appendChild(s); })();
+
+/* ===== v21.60: legacy item migration, consistent item controls and naming at purchase ===== */
+(function(){
+'use strict';
+const A=window.V59API,U=window.V59UI;
+const {label59,find59,key59,byName59,attackItem59}=A;
+const inv=ch=>ch&&Array.isArray(ch.inventory)?ch.inventory:[];
+
+function assign(list,owner){
+ if(!Array.isArray(list)) return false;
+ let changed=false;
+ const used=new Set(list.filter(x=>x&&typeof x==='object'&&x.id!=null&&String(x.id)!=='').map(x=>String(x.id)));
+ list.forEach((it,index)=>{
+   if(!it||typeof it!=='object'||Array.isArray(it)) return;
+   if(it.id!=null&&String(it.id)!=='') return;
+   let id; do{ id='i60_'+String(uid()); }while(used.has(id));
+   used.add(id); it.id=id; changed=true;
+   const store=owner&&owner.combatOrder59;
+   if(store&&typeof store==='object'){
+     Object.keys(store).forEach(cat=>{
+       if(!Array.isArray(store[cat])) return;
+       store[cat]=store[cat].map(k=>{
+         if(k==='i:__idx:'+index) return 'i:'+id;
+         if(k==='n:'+String(it.customName||it.name||'')||k==='n:'+String(it.name||'')) return 'i:'+id;
+         return k;
+       });
+     });
+   }
+ });
+ return changed;
+}
+let migrating=false;
+function migrate(){
+ if(migrating||typeof S==='undefined'||!S||!S.chars) return;
+ migrating=true;
+ try{
+   let changed=false;
+   Object.values(S.chars).forEach(ch=>{
+     if(!ch||typeof ch!=='object') return;
+     if(assign(ch.inventory,ch)) changed=true;
+     (Array.isArray(ch.companions)?ch.companions:[]).forEach(c=>{
+       if(!c) return;
+       // Keep the original v17 companion inventory untouched; gear53 is its working copy.
+       if(assign(c.gear53,c)) changed=true;
+     });
+   });
+   if(changed) save();
+ }catch(e){ console.error('item id migration',e); }
+ finally{ migrating=false; }
+}
+
+function ownerNow(){ return S&&S.chars?S.chars[S.cur]||null:null; }
+const companionViews=new WeakMap();
+function companionView(owner,c){
+ const now=cur();
+ if(now&&now.__cmp49&&String(now.__cid)===String(c.id)&&String(now.__owner)===String(owner.id)) return now;
+ let v=companionViews.get(c);
+ if(!v){
+   v=Object.create(owner||null);
+   Object.defineProperties(v,{
+     __cmp49:{value:true},__owner:{value:owner.id},__cid:{value:c.id},__c:{value:c},
+     inventory:{get(){return c.gear53||[];}},
+     __attacks:{get(){return cmp49VM(owner,c).__attacks;}},
+     __fallback60:{value:true}
+   });
+   companionViews.set(c,v);
+ }
+ return v;
+}
+function contextFor(el){
+ const now=cur();
+ if(!el||!el.closest) return now;
+ const sheet=el.closest('.cmp49-sheet');
+ if(sheet){
+   const owner=(now&&now.__cmp49&&S.chars[now.__owner])||ownerNow();
+   const tab=sheet.querySelector('[data-a="cmp46tab"]');
+   const id=sheet.dataset.cmpid||(tab&&tab.dataset.id)||(typeof CMP_OPEN!=='undefined'?CMP_OPEN:null);
+   const c=owner&&(owner.companions||[]).find(x=>x&&String(x.id)===String(id));
+   if(c) return companionView(owner,c);
+   return now;
+ }
+ if(el.closest('#main')&&now&&now.__cmp49) return S.chars[now.__owner]||ownerNow();
+ return now;
+}
+function gearItem(ch,row){
+ const preferred=[...row.querySelectorAll('.inm[data-id],[data-a="itemedit"][data-id]')];
+ if(row.matches('[data-id]')) preferred.unshift(row);
+ const others=[...row.querySelectorAll('[data-id]')];
+ for(const el of preferred.concat(others)){
+   const it=find59(ch,el.dataset.id);
+   if(it) return it;
+ }
+ const b=row.querySelector('.inm b,.cname,b');
+ return b?byName59(ch,b.textContent):null;
+}
+function combatItem(ch,row){
+ let all=[]; try{ all=allAttacks(ch)||[]; }catch(e){}
+ let a=null;
+ const marker=row.matches('[data-i]')?row:row.querySelector('[data-a="atkroll"][data-i],[data-a="atkinfo"][data-i]');
+ const isCompanion=!!row.closest('.cmp49-sheet');
+ if(marker&&marker.dataset.i!=null&&marker.dataset.i!==''&&!row.classList.contains('uneq')) a=all[+marker.dataset.i]||null;
+ let it=a?attackItem59(ch,a):null;
+ if(it&&a) return it;
+ const ids=[row,...row.querySelectorAll('[data-id]')];
+ if(!isCompanion||!marker||!marker.dataset.kind){
+   for(const el of ids){
+     if(el.dataset.id!=null&&el.dataset.id!==''){
+       const x=find59(ch,el.dataset.id); if(x) return x;
+     }
+   }
+ }
+ const nm=row.querySelector('.cname,.cmain b,b');
+ const name=nm?nm.textContent.trim():'';
+ if(/^unarmed( strike)?$/i.test(name)) return null;
+ if(isCompanion&&!a) return null;
+ return byName59(ch,name)||(a?byName59(ch,a.baseName||a.name):null);
+}
+function fromElement(el){
+ if(!el||!el.closest) return null;
+ const ch=contextFor(el); if(!ch) return null;
+ const direct=el.closest('[data-item60]');
+ if(direct){ const it=find59(ch,direct.dataset.item60); if(it) return {ch,it}; }
+ const g=el.closest('.inv');
+ if(g){ const it=gearItem(ch,g); if(it) return {ch,it}; }
+ const c=el.closest('.crow.atk,.crow[data-a="atkinfo"],[data-combat-attack],.crow[data-kind="atk"],.crow.cmpatk');
+ if(c){ const it=combatItem(ch,c); if(it) return {ch,it}; }
+ const p=el.closest('.i59citem');
+ if(p){ const b=p.querySelector('.i59cname'); const it=b&&(find59(ch,b.dataset.id)||byName59(ch,b.textContent)); if(it)return {ch,it}; }
+ const slot=el.closest('.dslot[data-v]');
+ if(slot&&typeof slotOf==='function'){ const it=slotOf(ch,slot.dataset.v)||slotOf(ch,slot.dataset.v==='off'?'main':slot.dataset.v); if(it)return {ch,it}; }
+ const prop=el.closest('.i59prop');
+ if(prop){
+   // Property controls and the surrounding Magic Item Properties entry identify owned items.
+   const ctl=prop.querySelector('[data-id]'); if(ctl){const it=find59(ch,ctl.dataset.id);if(it)return {ch,it};}
+ }
+ return null;
+}
+
+function alternateHTML(ch,it,kind,index){
+ return '<div class="i60alternate" data-item60="'+esc(key59(ch,it))+'" data-alt60="'+esc(kind)+'"'+(index!=null?' data-index60="'+esc(index)+'"':'')+'>'+U.detailExtras59(ch,it)+'</div>';
+}
+function splitExtras(ch,it,html,kind,index){
+ const ex=document.createElement('template');ex.innerHTML=U.detailExtras59(ch,it);
+ const tools=ex.content.querySelector('.i59tools');
+ const top=document.createElement('section');top.className='i60top i60alternate';top.dataset.item60=key59(ch,it);top.dataset.alt60=kind;
+ if(index!=null)top.dataset.index60=String(index);
+ const quick=document.createElement('div');quick.className='i60quick';
+ const rn=tools&&tools.querySelector('.i59rename');if(rn)quick.appendChild(rn);
+ if(U.attEligible59(it)) quick.insertAdjacentHTML('beforeend','<button type="button" class="btn sm i59toggle '+(it.att?'on':'')+'" data-a="i59att" data-id="'+esc(key59(ch,it))+'" aria-pressed="'+(!!it.att)+'">'+(it.att?'Attuned ✓':'Attune')+'</button>');
+ const lore=ex.content.querySelector('.i59lore'),att=ex.content.querySelector('.i59att');
+ if(lore)quick.insertAdjacentHTML('beforeend','<button type="button" class="btn sm i60lorebtn" data-a="i60lore">History &amp; Lore</button>');
+ top.appendChild(quick);
+ const base=tools&&tools.querySelector('.i59base');if(base)top.appendChild(base);
+ if(att)top.appendChild(att);
+ if(lore)top.appendChild(lore);
+ if(tools)tools.remove();
+ const rest=document.createElement('div');rest.className='i60rest';rest.appendChild(ex.content);
+ return {top:top.outerHTML,rest:rest.innerHTML};
+}
+
+if(typeof atkDetailHTML==='function'){
+ const old=atkDetailHTML;
+ atkDetailHTML=function(ch,R){
+   let h=old.apply(this,arguments);
+   try{
+     if(!R||!R.a)return h;
+     let it=R.it&&inv(ch).includes(R.it)?R.it:attackItem59(ch,R.a);
+     if(!it&&R.it)it=byName59(ch,R.it.name);
+     if(it&&!it._pv){
+       const x=splitExtras(ch,it,h,'attack',R.i);
+       if(h.startsWith('<div class="atkd">'))h='<div class="atkd">'+x.top+h.slice('<div class="atkd">'.length);
+       else h=x.top+h;
+       h=h.includes('<div class="atkd-foot">')?h.replace('<div class="atkd-foot">',()=>x.rest+'<div class="atkd-foot">'):h+x.rest;
+     }
+   }catch(e){console.error('attack item controls',e);}
+   return h;
+ };
+}
+
+function refreshAlternate(ch,it){
+ const m=document.getElementById('modal');
+ if(!m||!m.classList.contains('open'))return false;
+ const mark=m.querySelector('[data-alt60]'); if(!mark)return false;
+ if(mark.dataset.alt60==='attack'){
+   const i=+mark.dataset.index60;
+   let R=atkResolved(ch,i);
+   if(!R||attackItem59(ch,R.a)!==it){
+     const j=allAttacks(ch).findIndex(a=>attackItem59(ch,a)===it);
+     if(j<0){openItemDetail(key59(ch,it));return true;}
+     R=atkResolved(ch,j);
+   }
+   sheetRefresh(esc(label59(it)),atkDetailHTML(ch,R));
+   return true;
+ }
+ if(mark.dataset.alt60==='info'){
+   const x=splitExtras(ch,it,'','info');
+   const rest=m.querySelectorAll('.i60rest');rest.forEach(e=>e.remove());
+   mark.outerHTML=x.top+'<div class="i60rest">'+x.rest+'</div>';
+   return true;
+ }
+ return false;
+}
+
+// Property info buttons are distributed through item properties; associate each with its property section's item.
+const _info=ACT.i59info;
+ACT.i59info=function(el,e){
+ const ch=cur();
+ let found=fromElement(el);
+ if(!found&&el){
+   const prop=el.closest&&el.closest('.i59prop');
+   const section=prop&&prop.closest('.i59props');
+   if(section){
+     const holder=section.closest('[data-item60],.i59citem');
+     if(holder)found=fromElement(holder);
+     if(!found){
+       const m=el.closest('#modal,#pvx');
+       const marker=m&&m.querySelector('[data-item60]');
+       if(marker){const it=find59(contextFor(marker),marker.dataset.item60);if(it)found={ch:contextFor(marker),it};}
+     }
+   }
+ }
+ const r=_info.apply(this,arguments);
+ try{
+   if(found&&isModal('i59info')&&!document.querySelector('#modal [data-item60]')){
+     const x=splitExtras(found.ch,found.it,'','info');
+     document.querySelector('#modal .sh-b').insertAdjacentHTML('afterbegin',x.top+'<div class="i60rest">'+x.rest+'</div>');
+   }else if(isModal('i59info')){
+     const old=document.querySelector('#modal .i60alternate:not(.i60top)');
+     if(old){
+       const c=contextFor(old),it=find59(c,old.dataset.item60);
+       if(it){const x=splitExtras(c,it,'','info');old.outerHTML=x.top+'<div class="i60rest">'+x.rest+'</div>';}
+     }
+   }
+ }catch(err){console.error('item info controls',err);}
+ return r;
+};
+
+function addPreviewControls(){
+ if(typeof PVX==='undefined'||!PVX||!PVX.item60)return;
+ const body=document.querySelector('#pvx .pvx-b');if(!body||body.querySelector('.i60top'))return;
+ const now=cur(); if(!now||String(now.id)!==PVX.item60.character)return;
+ const it=find59(now,PVX.item60.id);if(!it)return;
+ const x=splitExtras(now,it,'','preview');
+ // Keep the rules explanation and include the owned item's controls.
+ body.insertAdjacentHTML('afterbegin',x.top+'<div class="i60rest">'+x.rest+'</div>');
+}
+if(typeof renderPreviewSheet==='function'){
+ const old=renderPreviewSheet;
+ renderPreviewSheet=function(){const r=old.apply(this,arguments);try{addPreviewControls();}catch(e){console.error('preview item controls',e);}return r;};
+}
+if(ACT.pvx){
+ const old=ACT.pvx;
+ ACT.pvx=function(el,e){
+   let found=null;try{found=fromElement(el);}catch(err){}
+   const r=old.apply(this,arguments);
+   try{if(found&&PVX){PVX.item60={id:key59(found.ch,found.it),character:String(found.ch.id)};addPreviewControls();}}catch(err){console.error(err);}
+   return r;
+ };
+}
+
+// Actions from an informational overlay must leave no overlay covering the resulting editor.
+document.addEventListener('click',e=>{
+ const b=e.target&&e.target.closest&&e.target.closest('#pvx [data-a]');
+ if(!b)return;
+ const a=b.dataset.a;
+ if(['i59rename','i59loreedit','i59loresave','i59lorecancel','i59dmatt'].includes(a)){
+   PVX=null;try{PVSTACK=[];}catch(err){}
+   renderPreviewSheet();
+   // Open the complete item sheet after removing the overlay, then repeat the requested action.
+   e.stopPropagation();e.preventDefault();
+   const ch=cur(),id=b.dataset.id;
+   openItemDetail(id);
+   if(find59(ch,id)&&ACT[a])ACT[a](b,e);
+ }
+},true);
+
+// ---- purchase-time naming ----
+let queued=null, warning=null;
+function purchaseAllowed(it){
+ if(!it)return false;
+ try{return A.canRename59(it);}catch(e){return false;}
+}
+function customCandidate(d){
+ d=d||{};
+ const cat=d.cat||'gear';
+ return {name:d.name||'',kind:typeof customCatToKind==='function'?customCatToKind(cat):cat,category:cat,custom:true};
+}
+function previewText(name,base){
+ return '<small>Will appear in Gear and Combat as</small><b class="i59new">'+esc(String(name||'').trim()||base||'this item')+'</b><small>Base item</small><span>'+esc(base||'New item')+'</span>';
+}
+function purchaseField(kind,it,value){
+ const allowed=purchaseAllowed(it);
+ return '<section class="i60purchase" data-purchase60="'+kind+'"'+(allowed?'':' hidden')+'><label class="i59lab">Custom name (optional)<input type="text" maxlength="60" id="i60name-'+kind+'" data-customname60="'+kind+'" value="'+esc(value||'')+'" placeholder="'+esc(it&&it.name||'Leave blank to keep the original name')+'" autocomplete="off"></label><div class="i59prev i60nameprev" aria-live="polite">'+previewText(value,it&&it.name)+'</div></section>';
+}
+if(typeof pvControlsHTML==='function'){
+ const old=pvControlsHTML;
+ pvControlsHTML=function(ch,it){
+   const h=old.apply(this,arguments);
+   const p=S.ui.ia&&S.ui.ia.pv;if(!p)return h;
+   const field=purchaseField('preview',it,p.customName60);
+   return field+h;
+ };
+}
+if(typeof customFormHTML==='function'){
+ const old=customFormHTML;
+ customFormHTML=function(d,pfx,isEdit){
+   let h=old.apply(this,arguments);
+   if(isEdit||(pfx&&pfx!=='ia'))return h;
+   const field=purchaseField('custom',customCandidate(d),d&&d.customName60);
+   const marker='id="ia_c"';
+   const t=document.createElement('template');t.innerHTML=h;
+   const input=t.content.querySelector('#'+ 'ia_c');
+   if(input){const row=input.parentElement;row.insertAdjacentHTML('afterend',field);return t.innerHTML;}
+   return field+h;
+ };
+}
+if(typeof readCustomForm==='function'){
+ const old=readCustomForm;
+ readCustomForm=function(P,prev){
+   const d=old.apply(this,arguments);
+   if((P||'ia')==='ia'&&d){
+     const f=document.querySelector('[data-customname60="custom"]');
+     if(f)d.customName60=f.value;
+   }
+   return d;
+ };
+}
+document.addEventListener('input',e=>{
+ const t=e.target;if(!t||!t.closest)return;
+ S.ui.ia=S.ui.ia||{};
+ if(t.dataset&&t.dataset.customname60){
+   const k=t.dataset.customname60;
+   if(k==='preview'&&S.ui.ia.pv)S.ui.ia.pv.customName60=t.value;
+   if(k==='custom'){S.ui.ia.cdraft=S.ui.ia.cdraft||defaultCustomDraft();S.ui.ia.cdraft.customName60=t.value;}
+ }
+ if((t.dataset&&t.dataset.customname60)||t.id==='ia_c'||t.id==='ia_cat'){
+   const box=t.closest('.i60purchase')||document.querySelector('[data-purchase60="custom"]');
+   if(!box)return;
+   const k=box.dataset.purchase60;
+   let it=null;
+   try{it=k==='preview'?pvItem():customCandidate(readCustomForm('ia',S.ui.ia.cdraft));}catch(err){}
+   const field=box.querySelector('[data-customname60]');
+   if(it){
+     box.hidden=!purchaseAllowed(it);
+     box.querySelector('.i60nameprev').innerHTML=previewText(field&&field.value,it.name);
+   }
+ }
+});
+document.addEventListener('change',e=>{
+ const t=e.target;if(t&&t.id==='ia_c')t.dispatchEvent(new Event('input',{bubbles:true}));
+});
+if(ACT.ihcustompreview){
+ const old=ACT.ihcustompreview;
+ ACT.ihcustompreview=function(){
+   const r=old.apply(this,arguments);
+   try{
+     const b=document.querySelector('#modal .sh-b'),d=S.ui.ia&&S.ui.ia.cdraft;
+     if(b&&d&&b.querySelector('[data-a="ihcustomadd"]')&&!b.querySelector('.i60purchase')){
+       const act=b.querySelector('.dacts.pvacts');
+       const h=purchaseField('custom',customCandidate(d),d.customName60);
+       if(act)act.insertAdjacentHTML('beforebegin',h);else b.insertAdjacentHTML('beforeend',h);
+     }
+   }catch(e){console.error(e);}
+   return r;
+ };
+}
+
+function currentPurchase(kind){
+ const f=S.ui.ia||{};
+ if(kind==='preview'){
+   const p=f.pv;if(!p)return null;
+   const field=document.querySelector('[data-customname60="preview"]');
+   const value=String(field?field.value:p.customName60||'').trim().slice(0,60);
+   const it=pvItem();
+   return {name:purchaseAllowed(it)?value:'',kind};
+ }
+ const d=readCustomForm('ia',f.cdraft);
+ const field=document.querySelector('[data-customname60="custom"]');
+ const value=String(field?field.value:d.customName60||'').trim().slice(0,60);
+ return {name:purchaseAllowed(customCandidate(d))?value:'',kind};
+}
+function withPurchase(q,fn,self,args){
+ const prev=queued;queued=q;
+ try{return fn.apply(self,args);}
+ finally{
+   queued=prev;
+   warning=isModal('cost43warning')?q:null;
+ }
+}
+[['pvadd','preview'],['iacustom','custom']].forEach(([action,kind])=>{
+ if(!ACT[action])return;
+ const old=ACT[action];
+ ACT[action]=function(){return withPurchase(currentPurchase(kind),old,this,arguments);};
+});
+if(ACT.c43confirm){
+ const old=ACT.c43confirm;
+ ACT.c43confirm=function(el){
+   if(el&&el.dataset&&el.dataset.v==='back'){warning=null;return old.apply(this,arguments);}
+   return withPurchase(warning,old,this,arguments);
+ };
+}
+const _fire=fire;
+fire=function(ev,o){
+ if(queued&&ev&&ev.type==='add_item'){
+   ev=Object.assign({},ev);
+   if(queued.name)ev.customName60=queued.name;
+   else ev.unnamedPurchase60=true;
+   queued=null;
+ }
+ return _fire.call(this,ev,o);
+};
+const _add=APPLY.add_item;
+APPLY.add_item=function(ev,ch){
+ const before=new Set(inv(ch));
+ const r=_add.apply(this,arguments);
+ if(r&&r.ok&&ev&&ev.customName60){
+   inv(ch).forEach(it=>{
+     if(it&&!before.has(it)&&purchaseAllowed(it))it.customName=String(ev.customName60).trim().slice(0,60);
+   });
+ }
+ return r;
+};
+
+window.V60={migrate,contextFor,gearItem,combatItem,fromElement,refreshAlternate};
+
+const _render=render;
+render=function(){migrate();return _render.apply(this,arguments);};
+const _import=doImport;
+doImport=function(){const r=_import.apply(this,arguments);migrate();return r;};
+const _save=save;
+save=function(){
+ // Assign missing IDs before persistence without recursively saving.
+ if(!migrating&&typeof S!=='undefined'&&S&&S.chars){
+   try{
+     Object.values(S.chars).forEach(ch=>{
+       if(!ch)return;
+       assign(ch.inventory,ch);
+       (Array.isArray(ch.companions)?ch.companions:[]).forEach(c=>{if(c)assign(c.gear53,c);});
+     });
+   }catch(e){console.error('item id migration',e);}
+ }
+ return _save.apply(this,arguments);
+};
+const _detail=openItemDetail;
+openItemDetail=function(id){
+ let ch=cur();
+ // Migrate before opening only if the requested item is a legacy index.
+ if(String(id||'').startsWith('__idx:')){
+   const target=find59(ch,id);
+   migrate();
+   ch=cur();
+   if(target)id=key59(ch,target);
+ }
+ let found=find59(ch,id);
+ if(!found&&id!=null)found=byName59(ch,id);
+ if(found)id=key59(ch,found);
+ return _detail.call(this,id);
+};
+if(typeof itemDetailHTML==='function'){
+ const old=itemDetailHTML;
+ itemDetailHTML=function(ch,it){
+   let h=old.apply(this,arguments);
+   try{
+     if(ch&&it&&!it._pv&&inv(ch).includes(it)&&!h.includes('data-item60=')){
+       const x=splitExtras(ch,it,h,'item');
+       h=x.top+h+x.rest;
+     }
+   }catch(e){console.error(e);}
+   return h;
+ };
+}
+
+function addPropertyRename(){
+ document.querySelectorAll('.i59citem').forEach(row=>{
+   row.querySelectorAll(':scope > .i60property').forEach(x=>x.remove());
+   const b=row.querySelector('.i59cname');if(!b)return;
+   const ch=contextFor(row),it=ch&&(find59(ch,b.dataset.id)||byName59(ch,b.textContent));
+   if(it&&A.canRename59(it))b.insertAdjacentHTML('afterend','<button type="button" class="btn sm i60rename i60property" data-a="i59rename" data-id="'+esc(key59(ch,it))+'" aria-label="'+esc('Rename '+label59(it))+'">'+(typeof ic==='function'?ic('edit'):'✎')+' Rename</button>');
+ });
+}
+const _after=window.afterRender;
+window.afterRender=function(){const r=typeof _after==='function'?_after.apply(this,arguments):undefined;try{addPropertyRename();}catch(e){console.error(e);}return r;};
+if(typeof cmpOpen==='function'){
+ const old=cmpOpen;
+ cmpOpen=function(){
+   migrate();
+   const r=old.apply(this,arguments);
+   setTimeout(()=>{try{window.V59DECORATE.after59();addPropertyRename();}catch(e){console.error(e);}},0);
+   return r;
+ };
+}
+// Gear searches replace their result rows without a full render.
+document.addEventListener('input',e=>{
+ if(e.target&&(e.target.id==='ctsearch'||e.target.id==='cmp53-search')){
+   setTimeout(()=>{try{window.V59DECORATE.decorateGear59();}catch(err){console.error(err);}},0);
+ }
+});
+
+const css=`
+.i60top{margin:0 0 12px;padding:10px;border:1px solid var(--line,rgba(127,127,127,.4));border-radius:14px;background:var(--card2,transparent);color:var(--tx,inherit)}
+.i60top>.i59att,.i60top>.i59lore{margin-top:10px}
+.i60quick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-start}
+.i60quick .btn{min-height:38px;padding:5px 10px;font-size:13px;white-space:nowrap}
+.i60top .i59base{margin:6px 0 0;overflow-wrap:anywhere}
+button.i59toggle{display:inline-flex;align-items:center;justify-content:center;gap:4px;box-sizing:border-box;min-width:36px;min-height:38px;height:auto;padding:5px 10px;border-radius:11px;border:1px solid var(--line,currentColor);background:var(--cardc,var(--bg2,#fff));color:var(--tx,inherit);font-size:13px;font-weight:700;line-height:1.2;white-space:nowrap;letter-spacing:0}
+button.i59toggle.on{background:#184c40;border-color:#36a985;color:#fff;box-shadow:0 0 0 1px rgba(54,169,133,.35),0 0 10px rgba(54,169,133,.3)}
+body[data-theme=parchment] button.i59toggle.on,body[data-theme=classic] button.i59toggle.on{background:#185c45;border-color:#104832;color:#fff}
+button.i59toggle:focus-visible,button.i60rename:focus-visible,button.i60reorder:focus-visible{outline:3px solid var(--gold,#fbbf24);outline-offset:2px}
+.i60controls{display:flex;align-items:center;justify-content:flex-end;gap:5px;min-width:0}
+button.i60rename{display:inline-flex;align-items:center;justify-content:center;gap:4px;box-sizing:border-box;min-height:36px;min-width:36px;height:auto;padding:4px 9px;border-radius:10px;font-size:12.5px;white-space:nowrap;background:var(--card2,transparent);color:var(--tx,inherit);border:1px solid var(--line,currentColor)}
+button.i60rename svg,button.i59rename svg{width:15px;height:15px;flex:none}
+.inv .tg{margin-left:auto;justify-content:flex-end;align-items:center;flex-wrap:wrap;max-width:100%}
+.inv.i60hasatt .inm{min-width:0}
+.inv .inm>b{overflow-wrap:normal;word-break:normal}
+@media(max-width:440px){
+ .inv.gq.i60hasatt{grid-template-columns:38px minmax(0,1fr) auto}
+ .inv.gq.i60hasatt>.tg{grid-column:2/-1;grid-row:auto;justify-content:flex-end;flex-wrap:wrap;gap:6px}
+ .inv.gq.i60hasatt>.stp{grid-row:auto}
+ .inv.gq .i60gearacts{display:flex;justify-content:flex-end}
+}
+.inv .ctrowacts{justify-content:flex-end}
+.cside .i60combatcontrols{display:flex;flex-direction:column;align-items:stretch;gap:5px;width:100%}
+.cside .i60combatcontrols button{width:100%}
+.cside.i60side{display:flex;flex-direction:column;align-items:flex-end;gap:5px;margin-left:auto}
+button.i60property{margin-left:6px;vertical-align:middle}
+.i59reobar.i59reobar{display:inline-flex;flex:0 0 auto;margin-left:auto;align-items:center}
+.i60header{display:flex!important;align-items:center;gap:6px;flex-wrap:wrap}
+.i60header>.cmbfold-h,.i60header>.spfold-h{flex:1 1 120px;min-width:0;width:auto}
+.i60header>h3,.i60category{min-width:0}
+.i60category{flex:1 1 120px}
+button.i60reorder{display:inline-flex!important;visibility:visible!important;align-items:center;justify-content:center;gap:5px;min-height:36px;box-sizing:border-box;padding:5px 10px;white-space:nowrap;font-size:13px;font-weight:700;border:1px solid var(--gold,var(--line));border-radius:10px;background:var(--cardc,var(--bg2));color:var(--tx)}
+.i60grip{font-size:17px;line-height:1}
+#toast.i60undo-toast.show{pointer-events:auto}
+#toast.i60undo-toast .i60undo{pointer-events:auto;min-height:36px;margin-left:8px}
+.i60purchase{margin:12px 0}
+.i60purchase[hidden]{display:none!important}
+.i60purchase input{display:block;width:100%;box-sizing:border-box;margin-top:5px;min-height:42px}
+.i60nameprev{margin-top:7px;overflow-wrap:anywhere}
+
+body button.i59toggle,body button.i60rename,body button.i60reorder{background:var(--cardc,var(--bg2,#fff))!important;color:var(--tx,#222)!important;-webkit-text-fill-color:currentColor;border:1px solid var(--line,currentColor)!important;min-width:36px!important;min-height:40px!important;max-height:none!important;height:auto!important;flex-shrink:0!important;box-sizing:border-box}
+body button.i59toggle.on{background:#185c45!important;color:#fff!important;-webkit-text-fill-color:#fff;border-color:#36a985!important}
+body button.i60reorder{border-color:var(--gold,var(--line))!important}
+main .card .crow.i60combatrow,.crow.i60combatrow,.v211c.crow.i60combatrow{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important}
+main .card .crow.i60combatrow .cmain,.crow.i60combatrow .cmain{max-height:none!important;height:auto!important;overflow:visible!important}
+main .card .crow.i60combatrow .cname,.crow.i60combatrow .cname{white-space:normal!important;overflow:visible!important;text-overflow:clip;overflow-wrap:break-word!important}
+main .card .crow.i60combatrow .mchip,.crow.i60combatrow .mchip{white-space:normal!important;overflow:visible!important;height:auto}
+.crow.i60combatrow .cside{min-width:0;max-width:100%}
+@media(max-width:520px){
+ main .card .crow.i60combatatt,main .card .crow.v211c.i60combatatt,.crow.i60combatatt.v211c,.crow.i60combatatt{grid-template-columns:44px minmax(0,1fr)!important;row-gap:8px}
+ main .card .crow.i60combatatt:not(.v211c){grid-template-columns:minmax(0,1fr)!important}
+ main .card .crow.i60combatatt > .cside,.crow.i60combatatt > .cside,.crow.i60combatatt > .cside.i60side{grid-column:1/-1!important;grid-row:auto!important;display:flex!important;flex-direction:row!important;flex-wrap:wrap;align-items:center!important;justify-content:flex-end!important;gap:6px;width:100%;margin-left:0}
+ main .card .crow.i60combatatt > .v211ic,.crow.i60combatatt > .v211ic{grid-column:1;grid-row:1}
+ main .card .crow.i60combatatt.v211c > .cmain,.crow.i60combatatt.v211c > .cmain{grid-column:2;grid-row:1}
+ main .card .crow.i60combatatt > .cside > .i60combatcontrols,.crow.i60combatatt .cside .i60combatcontrols{display:flex;flex-direction:row;align-items:center;gap:6px;width:auto}
+ main .card .crow.i60combatatt > .cside > .i60combatcontrols button,.crow.i60combatatt .cside .i60combatcontrols button{width:auto}
+ main .card .crow.i60combatatt > .cside > .cbtn{height:38px;min-height:38px}
+}
+`;
+const style=document.createElement('style');style.id='css60';style.textContent=css;document.head.appendChild(style);
+})();
 </script></body></html>
