@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.76"><meta name="build-id" content="b9c6f85d93">
+<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.77"><meta name="build-id" content="17742d5f46">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -3689,6 +3689,35 @@ html.home-screen body #app{top:0;bottom:auto;height:100vh}
 
 /* v21.76: keep roll results hidden while the dice animation is on screen. */
 body:has(#dice3d) #rollcard{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+
+/* v21.77: weapon damage uses the docked dice panel */
+#dicetray.dp77,#dtback.dp77{z-index:86}
+#dtback.dp77{z-index:85}
+#dicetray .dp77name{flex:1;text-align:center;font-weight:800;color:var(--gold,#e0b84c)}
+#dicetray .dp77sum{text-align:center;font-size:18px;font-weight:800;margin:2px 0 8px}
+#dicetray .dp77crit{width:100%;min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--bg2);color:var(--txt);font-weight:800;font-size:16px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#dicetray .dp77crit small{font-weight:600;font-size:12px;opacity:.8}
+#dicetray .dp77crit.on{border-color:var(--gold,#e0b84c);background:color-mix(in srgb,var(--gold,#e0b84c) 22%,var(--bg2))}
+#dicetray .dp77sec{margin-top:10px}
+#dicetray .dp77dice{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:6px}
+#dicetray .dp77die{border:1px solid var(--line);border-radius:12px;padding:6px 2px;text-align:center;background:rgba(0,0,0,.16)}
+#dicetray .dp77die.sel{border-color:var(--gold,#e0b84c)}
+#dicetray .dp77die>span{display:block;font-weight:800}
+#dicetray .dp77step{display:flex;align-items:center;justify-content:center;gap:2px;margin-top:4px}
+#dicetray .dp77step .dtpm{width:32px;height:36px;font-size:20px}
+#dicetray .dp77step b{min-width:16px}
+#dicetray .dp77extras,#dicetray .dp77slots{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#dicetray .dp77chip,#dicetray .dp77slot{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--txt);padding:6px 10px;font-weight:800;display:flex;flex-direction:column;align-items:flex-start}
+#dicetray .dp77chip small,#dicetray .dp77slot small{font-weight:600;opacity:.8}
+#dicetray .dp77chip.on,#dicetray .dp77slot.on{border-color:var(--acc,#a78bfa);background:color-mix(in srgb,var(--acc,#a78bfa) 24%,var(--bg2))}
+#dicetray .dp77chip:disabled,#dicetray .dp77slot:disabled{opacity:.45}
+#dicetray .dp77lines{display:flex;flex-direction:column;gap:2px;margin-top:4px}
+#dicetray .dp77line{display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:14px}
+#dicetray .dp77line small{grid-column:1/-1;opacity:.8}
+#dicetray .dp77stage{margin-top:10px}
+
+#dicetray.dp77 .ub-stage.dp77stage{height:auto!important;min-height:124px!important;max-height:none!important;overflow:visible!important}
+#dicetray.dp77 .ub-stage.dp77stage .ub-res{align-items:flex-start}
 </style></head>
 <body><div id="app"></div><div id="modal"></div><div id="rollcard"></div><div id="toast"></div>
 <script type="text/plain" id="pdfjs-main">/**
@@ -29537,5 +29566,336 @@ PVK.info=function(key){
  return P75_prevInfo.apply(this,arguments);
 };
 window.P75={tools:P75_TOOLS,tool:p75tool,weapon:p75weapon};
+})();
+
+/* ===== v21.77: weapon damage opens the docked dice panel, preloaded, with crit, extra dice and feature extras ===== */
+(function(){
+'use strict';
+const DP={on:false, ctx:null, rolling:false};
+window.DP77=DP;
+const EXTRA_DICE=[4,6,8,10,12];
+const sneakUsed={};
+
+function E(s){ return esc(String(s==null?'':s)); }
+function sgn77(n){ n=+n||0; return (n>0?'+':n<0?'−':'')+Math.abs(n); }
+function reduced77(){ try{ return !!((window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)||(S.ui&&S.ui.reduceMotion)); }catch(e){ return false; } }
+
+function parseDmg77(expr){
+  const t=parseExpr(String(expr||'0').trim()||'0');
+  const groups=[]; let mod=0;
+  if(!t){ const n=parseInt(expr,10); return {groups, mod:isNaN(n)?0:n, bad:true}; }
+  t.forEach(x=>{
+    if(x.c!==undefined) mod+=x.sign*x.c;
+    else groups.push({n:x.n, d:x.d, sign:x.sign});
+  });
+  return {groups, mod};
+}
+
+function knowsSpell77(ch, name){
+  const k=lc(name);
+  const list=[].concat(ch.spells||[]);
+  if(list.some(s=>lc(typeof s==='string'?s:s.name)===k)) return true;
+  try{ if(autoSpells(ch).some(s=>lc(s.name)===k)) return true; }catch(e){}
+  return false;
+}
+function concentrating77(ch, name){
+  const c=lc(String(ch.conc||''));
+  return c && c.replace(/[^a-z]/g,'')===lc(name).replace(/[^a-z]/g,'');
+}
+
+function slotChoices77(ch){
+  const ci=casterInfo(ch); const out=[];
+  for(let l=1;l<=9;l++){
+    const max=ci.slots[l-1]||0; const left=Math.max(0, max-(ch.slotsUsed[l-1]||0));
+    if(max>0) out.push({level:l, left, pact:false});
+  }
+  if(ci.pact && ci.pact.n){
+    const left=Math.max(0, ci.pact.n-(ch.pactUsed||0));
+    if(!out.some(x=>x.level===ci.pact.lvl)) out.push({level:ci.pact.lvl, left, pact:true});
+    else out.forEach(x=>{ if(x.level===ci.pact.lvl && x.left<=0 && left>0){ x.left=left; x.pact=true; } });
+  }
+  return out;
+}
+function freeSmite77(ch){
+  const r=(ch.resources||[]).find(x=>/paladin'?s smite/i.test(x.name||'')||/paladinssmite/i.test(x.auto||''));
+  if(!r) return null;
+  const left=Math.max(0,(+r.max||0)-(+r.used||0));
+  return {res:r, left};
+}
+
+function weaponQualifiesSneak77(a){
+  if(!a) return false;
+  const props=(a.props||[]).map(p=>lc(p));
+  const w=a.w||null;
+  const ranged=(w&&w.rg==='R')||a.rg==='R'||props.some(p=>/ranged/.test(p));
+  const finesse=props.some(p=>/finesse/.test(p)) || (w&&(w.p||[]).some(p=>/finesse/i.test(p)));
+  return !!(finesse||ranged);
+}
+
+function riderGroups77(ch, a){
+  const out=[];
+  try{
+    const A=window.V59API; if(!A||!a) return out;
+    const it=A.attackItem59(ch,a); if(!it) return out;
+    A.ridersFor59(it,a).forEach(r=>{
+      let on=false, optional=false;
+      if(r.when==='always') on=true;
+      else if(r.when==='toggle') on=!!A.lightOn59(it);
+      else { optional=true; on=!!(it.riderState61&&it.riderState61[r.id]); }
+      if(r.att && !it.att) on=false;
+      const parsed=r.dice?parseDmg77(r.dice):{groups:[],mod:+r.flat||0};
+      out.push({id:'rider:'+r.id, kind:'rider', label:(r.cond&&optional?r.cond+' ':'')+'+'+A.riderAmount59(r)+' '+(r.typeLabel||''), type:r.typeLabel||'', dice:parsed.groups, mod:parsed.mod, on, optional, it, rider:r, gated:!!(r.att&&!it.att)});
+    });
+  }catch(e){ console.warn('damage riders', e); }
+  return out;
+}
+
+function openDamagePanel(opts){
+  const ch=cur(); if(!ch) return;
+  const parsed=parseDmg77(opts.expr);
+  const ctx={
+    charId:ch.id,
+    name:opts.name||'Damage',
+    expr:opts.expr||'',
+    type:opts.type||'',
+    kind:opts.kind||'weapon',
+    attack:opts.attack||null,
+    crit:!!opts.crit,
+    critAuto:!!opts.crit,
+    base:parsed.groups.map((g,i)=>({n:g.n,d:g.d,sign:g.sign,type:opts.type||'',label:opts.name||'Weapon'})),
+    mod:parsed.mod,
+    extra:{4:0,6:0,8:0,10:0,12:0},
+    extras:[],
+    result:null,
+    markDone:opts.markDone||null,
+    note:opts.note||''
+  };
+  const sneakLvl=classLevel(ch,'rogue');
+  if(opts.kind!=='spell' && opts.kind!=='companion' && sneakLvl>0 && weaponQualifiesSneak77(opts.attack)){
+    const d=Math.ceil(sneakLvl/2);
+    ctx.extras.push({id:'sneak', label:'Sneak Attack', detail:d+'d6', dice:[{n:d,d:6}], type:opts.type||'', on:false, once:'sneak', used:!!sneakUsed[ch.id]});
+  }
+  if(opts.kind!=='spell' && opts.kind!=='companion' && classLevel(ch,'paladin')>=2 && opts.melee!==false){
+    const slots=slotChoices77(ch);
+    const free=freeSmite77(ch);
+    const first=slots.find(s=>s.left>0);
+    ctx.extras.push({id:'smite', label:'Divine Smite', detail:'2d8 radiant', dice:[], type:'Radiant', on:false, slots, free, level:first?first.level:1, useFree:false, fiend:false});
+  }
+  if(opts.kind!=='companion' && knowsSpell77(ch,"Hunter's Mark")){
+    ctx.extras.push({id:'mark', label:"Hunter's Mark", detail:'1d6 force', dice:[{n:1,d:6}], type:'Force', on:concentrating77(ch,"Hunter's Mark")});
+  }
+  if(opts.kind!=='companion' && knowsSpell77(ch,'Hex')){
+    ctx.extras.push({id:'hex', label:'Hex', detail:'1d6 necrotic', dice:[{n:1,d:6}], type:'Necrotic', on:concentrating77(ch,'Hex')});
+  }
+  if(opts.kind==='weapon') riderGroups77(ch, opts.attack).forEach(r=>ctx.extras.push(r));
+  DP.ctx=ctx; DP.on=true; DP.rolling=false;
+  const card=document.getElementById('rollcard'); if(card){ card.classList.remove('show'); }
+  if(!RAIL.open){ dtOpen(true); } else { dtRender(); }
+  raise77();
+}
+
+function raise77(){
+  const t=document.getElementById('dicetray'); const b=document.getElementById('dtback');
+  if(t){ t.classList.toggle('dp77', DP.on); }
+  if(b){ b.classList.toggle('dp77', DP.on); }
+}
+
+function closeDamageMode(){ DP.on=false; DP.ctx=null; DP.rolling=false; }
+
+function smiteDice(level, fiend){
+  let n=2+Math.max(0,(+level||1)-1); if(fiend) n+=1; return n;
+}
+
+function summary77(ctx){
+  const bits=[];
+  ctx.base.forEach(g=>{ bits.push((ctx.crit?g.n*2:g.n)+'d'+g.d+(ctx.type?' '+lc(ctx.type):'')); });
+  EXTRA_DICE.forEach(d=>{ if(ctx.extra[d]) bits.push((ctx.crit?ctx.extra[d]*2:ctx.extra[d])+'d'+d+(ctx.type?' '+lc(ctx.type):'')); });
+  ctx.extras.forEach(x=>{
+    if(!x.on||x.used) return;
+    if(x.id==='smite'){ const n=smiteDice(x.level,x.fiend); bits.push((ctx.crit?n*2:n)+'d8 radiant'); }
+    else (x.dice||[]).forEach(g=>bits.push((ctx.crit?g.n*2:g.n)+'d'+g.d+(x.type?' '+lc(x.type):'')));
+    if(x.mod) bits.push(sgn77(x.mod));
+  });
+  let s=bits.join(' + ');
+  if(ctx.mod) s+=(s?' ':'')+ (s?sgn77(ctx.mod):String(ctx.mod));
+  if(!s) s='0';
+  if(ctx.type && !ctx.base.length) s+=' '+lc(ctx.type);
+  if(ctx.crit) s+=' · critical';
+  return s;
+}
+
+function dpHTML(){
+  const ctx=DP.ctx; if(!ctx) return '';
+  let h='<div class="dthead"><b>Damage</b><span class="dp77name">'+E(ctx.name)+(ctx.type?' · '+E(ctx.type):'')+'</span><button class="dtx" data-a="dtclose" aria-label="Close damage dice">✕</button></div>';
+  h+='<div class="dp77sum" aria-live="polite">'+E(summary77(ctx))+'</div>';
+  h+='<section class="ub-stage dp77stage" aria-live="polite" aria-label="Damage result">'+resultHTML(ctx)+'</section>';
+  h+='<button type="button" class="dp77crit'+(ctx.crit?' on':'')+'" data-a="dp77crit" aria-pressed="'+ctx.crit+'">Critical Hit'+(ctx.critAuto?' · natural 20':'')+'<small>Doubles the dice, not the modifier</small></button>';
+
+  h+='<div class="dp77sec"><div class="ub-qlabel"><span>Extra dice</span></div><div class="dp77dice">';
+  EXTRA_DICE.forEach(d=>{
+    const n=ctx.extra[d]||0;
+    h+='<div class="dp77die'+(n?' sel':'')+'"><span>d'+d+'</span><div class="dp77step"><button type="button" class="dtpm" data-a="dp77extra" data-d="'+d+'" data-v="-1" aria-label="Remove one d'+d+'">−</button><b>'+n+'</b><button type="button" class="dtpm" data-a="dp77extra" data-d="'+d+'" data-v="1" aria-label="Add one d'+d+'">+</button></div></div>';
+  });
+  h+='</div></div>';
+
+  if(ctx.extras.length){
+    h+='<div class="dp77sec"><div class="ub-qlabel"><span>Add to this damage</span></div><div class="dp77extras">';
+    ctx.extras.forEach(x=>{
+      const dis=x.used||x.gated;
+      h+='<button type="button" class="dp77chip'+(x.on&&!x.used?' on':'')+'" data-a="dp77extraon" data-id="'+E(x.id)+'" aria-pressed="'+(!!x.on&&!x.used)+'"'+(dis?' disabled':'')+'>'+E(x.label)+' <small>'+E(x.used?'used this turn':x.gated?'not attuned':x.detail)+'</small></button>';
+    });
+    h+='</div>';
+    const sm=ctx.extras.find(x=>x.id==='smite'&&x.on);
+    if(sm){
+      h+='<div class="dp77slots" role="group" aria-label="Divine Smite slot">';
+      if(sm.free && sm.free.left>0) h+='<button type="button" class="dp77slot'+(sm.useFree?' on':'')+'" data-a="dp77smitefree" aria-pressed="'+sm.useFree+'">Free cast <small>level 1</small></button>';
+      sm.slots.forEach(s=>{
+        const on=!sm.useFree && sm.level===s.level;
+        h+='<button type="button" class="dp77slot'+(on?' on':'')+'" data-a="dp77smitelevel" data-l="'+s.level+'"'+(s.left?'':' disabled')+' aria-pressed="'+on+'">Level '+s.level+' <small>'+s.left+' left</small></button>';
+      });
+      h+='<button type="button" class="dp77slot'+(sm.fiend?' on':'')+'" data-a="dp77smitefiend" aria-pressed="'+sm.fiend+'">Fiend or Undead <small>+1d8</small></button>';
+      h+='</div>';
+    }
+    h+='</div>';
+  }
+
+  h+='<div class="dtfoot"><button class="btn pri dtroll" data-a="dp77roll"'+(DP.rolling?' disabled':'')+'>🎲 Roll damage</button></div>';
+  return h;
+}
+
+function resultHTML(ctx){
+  const r=ctx.result;
+  if(!r) return '<div class="ub-idle"><span class="ub-idle-orb" aria-hidden="true">🎲</span><div class="ub-idle-txt"><b>'+E(summary77(ctx))+'</b><small>Adjust the dice, then tap Roll damage</small></div></div>';
+  const lines=r.lines.map(l=>'<div class="dp77line"><span>'+E(l.label)+'</span><b>'+E(l.amt)+'</b><small>'+E(l.detail)+'</small></div>').join('');
+  return '<div class="ub-res'+(r.crit?' is-nat20':'')+'"><div class="ub-top"><div class="ub-orb">'+E(r.total)+'</div><div class="ub-meta"><div class="ub-title">'+(r.crit?'<span class="ub-badge nat20">Critical Hit</span>':'')+'<span class="ub-formula">'+E(ctx.name)+' damage</span></div><div class="dp77lines">'+lines+'</div></div></div></div>';
+}
+
+function rerender(){ if(DP.on){ dtRender(); raise77(); } }
+
+ACT.dp77crit=()=>{ const c=DP.ctx; if(!c||DP.rolling) return; c.crit=!c.crit; c.result=null; rerender(); };
+ACT.dp77extra=(el)=>{ const c=DP.ctx; if(!c||DP.rolling) return; const d=+el.dataset.d; const v=+el.dataset.v; c.extra[d]=Math.max(0, Math.min(20, (c.extra[d]||0)+v)); c.result=null; rerender(); };
+ACT.dp77extraon=(el)=>{ const c=DP.ctx; if(!c||DP.rolling) return; const x=c.extras.find(e=>e.id===el.dataset.id); if(!x||x.used||x.gated) return; x.on=!x.on; c.result=null; rerender(); };
+ACT.dp77smitelevel=(el)=>{ const c=DP.ctx; if(!c) return; const x=c.extras.find(e=>e.id==='smite'); if(!x) return; x.level=+el.dataset.l; x.useFree=false; c.result=null; rerender(); };
+ACT.dp77smitefree=()=>{ const c=DP.ctx; if(!c) return; const x=c.extras.find(e=>e.id==='smite'); if(!x) return; x.useFree=!x.useFree; if(x.useFree) x.level=1; c.result=null; rerender(); };
+ACT.dp77smitefiend=()=>{ const c=DP.ctx; if(!c) return; const x=c.extras.find(e=>e.id==='smite'); if(!x) return; x.fiend=!x.fiend; c.result=null; rerender(); };
+
+function rollGroup(n,d,crit){
+  const count=crit?n*2:n; const rs=[];
+  for(let i=0;i<count;i++) rs.push(rint(1,d));
+  return {d, rs, total:rs.reduce((a,b)=>a+b,0)};
+}
+
+ACT.dp77roll=()=>{
+  const ctx=DP.ctx; if(!ctx||DP.rolling) return;
+  const ch=cur(); if(!ch) return;
+  const lines=[]; const anim=[]; let total=0;
+  const add=(label, rolled, type)=>{
+    total+=rolled.total;
+    lines.push({label:label+(type?' · '+type:''), amt:rolled.total, detail:rolled.rs.join(', ')});
+    rolled.rs.forEach(v=>anim.push({s:rolled.d, v}));
+  };
+  ctx.base.forEach(g=>{
+    const rr=rollGroup(g.n,g.d,ctx.crit);
+    if(g.sign<0){ rr.total=-rr.total; }
+    add((ctx.crit?g.n*2:g.n)+'d'+g.d+(ctx.crit?' crit':''), rr, g.type||ctx.type);
+  });
+  EXTRA_DICE.forEach(d=>{
+    const n=ctx.extra[d]||0; if(!n) return;
+    add((ctx.crit?n*2:n)+'d'+d+' extra', rollGroup(n,d,ctx.crit), ctx.type);
+  });
+  ctx.extras.forEach(x=>{
+    if(!x.on||x.used) return;
+    if(x.id==='smite'){
+      const lvl=x.useFree?1:x.level;
+      if(x.useFree){ if(!x.free||x.free.left<=0){ toast('No free Divine Smite left'); return; } x.free.res.used=(+x.free.res.used||0)+1; }
+      else {
+        const ci=casterInfo(ch);
+        const slot=x.slots.find(s=>s.level===lvl);
+        if(slot&&slot.pact&&!(ci.slots[lvl-1]>0)) ch.pactUsed=(ch.pactUsed||0)+1;
+        else ch.slotsUsed[lvl-1]=(ch.slotsUsed[lvl-1]||0)+1;
+      }
+      const n=smiteDice(lvl, x.fiend);
+      add((ctx.crit?n*2:n)+'d8 Divine Smite', rollGroup(n,8,ctx.crit), 'Radiant');
+      return;
+    }
+    if(x.kind==='rider' && x.rider && x.rider.cost){
+      try{ const c=window.V59API.chargesOf59(x.it); if(c){ if((+c.cur||0)<x.rider.cost){ return; } if(!x.it.ch||typeof x.it.ch!=='object') x.it.ch=c; x.it.ch.cur=(+x.it.ch.cur||0)-x.rider.cost; } }catch(e){}
+    }
+    (x.dice||[]).forEach(g=>add((ctx.crit?g.n*2:g.n)+'d'+g.d+' '+x.label, rollGroup(g.n,g.d,ctx.crit), x.type));
+    if(x.mod){ total+=x.mod; lines.push({label:x.label, amt:x.mod, detail:''}); }
+    if(x.id==='sneak') sneakUsed[ch.id]=true;
+  });
+  if(ctx.mod){ total+=ctx.mod; lines.push({label:'Modifier', amt:ctx.mod, detail:''}); }
+  if(ctx.markDone) try{ ctx.markDone(); }catch(e){}
+  const expr=summary77(ctx);
+  const rec={kind:'dice', label:ctx.name+' damage'+(ctx.type?' ('+ctx.type+')':'')+(ctx.crit?' — critical':''), expr, r:{total, rolls:[], expr}, charId:ch.id, dp77:true, crit59:!!ctx.crit};
+  const finish=()=>{
+    DP.rolling=false;
+    ctx.result={total, lines, crit:ctx.crit};
+    rec.__a=1;
+    recordRoll(rec);
+    save();
+    rerender();
+  };
+  DP.rolling=true;
+  if(anim.length && window.diceAnim && S.ui.anim!==false && !reduced77()){
+    diceAnim(anim.slice(0,6), finish, {label:rec.label});
+  } else finish();
+};
+
+/* route damage buttons into the panel */
+function weaponMelee(a){
+  if(!a) return true;
+  const w=a.w; if(w&&w.rg==='R') return false;
+  if(a.rg==='R') return false;
+  return true;
+}
+ACT.atkdmg=(el)=>{
+  const ch=cur(); const R=atkResolved(ch,+el.dataset.i); if(!R) return;
+  const a=R.a; const expr=atkDmgExpr(a); const crit=atkPendingCrit(ch,a.name,expr);
+  openDamagePanel({name:a.name, expr, type:a.type||'', kind:'weapon', attack:a, crit, melee:weaponMelee(a), markDone:()=>atkMarkCrit(ch,a.name)});
+};
+ACT.atkdmgrec=(el)=>{
+  const ch=cur(); const rec=S.rolls.find(x=>x.id===el.dataset.id); if(!ch||!rec) return;
+  const crit=!!(rec.r&&rec.r.crit&&!rec.dmgDone);
+  let a=null; try{ a=allAttacks(ch).find(x=>x.name===rec.label)||null; }catch(e){}
+  const spell=!!rec.spell;
+  openDamagePanel({name:rec.label, expr:rec.dmgExpr, type:rec.dtype||'', kind:spell?'spell':'weapon', attack:a, crit, melee:spell?false:weaponMelee(a), markDone:()=>{ rec.dmgDone=true; }});
+};
+if(ACT.cmp46dmg){
+  ACT.cmp46dmg=(el)=>{
+    const ch=cur(), c=cmpFind(el.dataset.id, ch); if(!c) return;
+    const der=cmp46Derived(ch,c); const a=der.attacks[+el.dataset.i]; if(!a) return;
+    let expr=String(a.dice||'1').trim();
+    if(/^d+$/.test(expr)) expr=String(+expr);
+    const label=c.name+': '+a.name;
+    const crit=atkPendingCrit(ch,label,expr);
+    openDamagePanel({name:label, expr, type:a.type||'', kind:'companion', attack:null, crit, markDone:()=>atkMarkCrit(ch,label)});
+  };
+}
+if(ACT.cmp48rolldmg){
+  ACT.cmp48rolldmg=(el)=>{ if(!CMP48_CUR) return; ACT.cmp46dmg({ dataset:{ id:CMP48_CUR.id, i:el.dataset.i } }); };
+}
+if(ACT.sprdmg){
+  const _sd=ACT.sprdmg;
+  ACT.sprdmg=(el)=>{
+    const ch=cur(); const sp=spellByName(el.dataset.n); if(!sp) return _sd(el);
+    if(['Magic Missile','Scorching Ray','Eldritch Blast','Ice Knife'].includes(sp.n)) return _sd(el);
+    const dmg=sprDmg(ch,sp,sprLevel(sp)); if(!dmg) return _sd(el);
+    const isAtk=sprIsAttack(sp); const crit=isAtk&&atkPendingCrit(ch,sp.n,dmg.expr);
+    openDamagePanel({name:sp.n, expr:dmg.expr, type:dmg.dt||'', kind:'spell', attack:null, crit, note:dmg.note||'', markDone:()=>{ if(isAtk) atkMarkCrit(ch,sp.n); }});
+  };
+}
+
+/* keep the docked panel in damage mode across redraws */
+const _dtHTML=dtHTML;
+dtHTML=function(){ if(DP.on&&DP.ctx) return dpHTML(); return _dtHTML.apply(this,arguments); };
+const _dtClose=dtClose;
+dtClose=function(){ closeDamageMode(); return _dtClose.apply(this,arguments); };
+const _dice=ACT.dice;
+ACT.dice=()=>{ if(DP.on){ dtClose(); return; } return _dice.apply(this,arguments); };
+{ const _n=ACT.nextturn; if(_n) ACT.nextturn=function(){ const ch=cur(); if(ch) delete sneakUsed[ch.id]; return _n.apply(this,arguments); }; }
+const _dtRender=dtRender;
+dtRender=function(){ const out=_dtRender.apply(this,arguments); raise77(); return out; };
 })();
 </script></body></html>
