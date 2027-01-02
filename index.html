@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.90"><meta name="build-id" content="3d6e324899">
+<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.91"><meta name="build-id" content="8cbf260c19">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -3970,6 +3970,14 @@ header .hport.cb84port{overflow:visible!important}
 #dicetray .dp90v.dropped{opacity:.45;text-decoration:line-through;font-weight:600}
 #dicetray .dp90sep{opacity:.45;font-weight:600;font-size:11px}
 #dicetray .dp90flat{padding-top:5px;border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent);font-weight:700}
+
+/* v21.91 animated death saving throws */
+.tp-ds .ds91opts{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.tp-ds .ds91modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tp-ds .ds91bonus{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:12px}
+.tp-ds .ds91btn{min-height:38px;padding:4px 8px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--txt);font-size:13px;font-weight:700}
+.tp-ds .ds91btn.on{border-color:var(--gold,#e0b84c);background:color-mix(in srgb,var(--gold,#e0b84c) 24%,var(--bg2))}
+.tp-ds .ds91btn:disabled{opacity:.5}
 </style></head>
 <body><div id="app"></div><div id="modal"></div><div id="rollcard"></div><div id="toast"></div>
 <script type="text/plain" id="pdfjs-main">/**
@@ -5167,7 +5175,6 @@ ACT.hptemp=()=>{ const a=curAmt(); if(!a) return toast('Enter an amount'); runEv
 ACT.hpq=(el)=>{ const v=+el.dataset.v; if(v<0) runEvent({type:'damage',amount:-v},{src:'play'}); else runEvent({type:'heal',amount:v},{src:'play'}); render(); };
 ACT.dss=(el)=>{ const ch=cur(); const i=+el.dataset.i; ch.death.s=ch.death.s===i+1?i:i+1; commit(); };
 ACT.dsf=(el)=>{ const ch=cur(); const i=+el.dataset.i; ch.death.f=ch.death.f===i+1?i:i+1; commit(); };
-ACT.dsroll=()=>{ const ch=cur(); const r=d20('n',0); recordRoll({kind:'d20',label:'Death save',bonus:0,r,mode:'n'}); if(r.v===20){ ch.hp=1; ch.death={s:0,f:0}; ch.conditions=ch.conditions.filter(c=>c!=='Unconscious'); toast('Natural 20 — you regain 1 HP!'); } else if(r.v===1) ch.death.f=Math.min(3,ch.death.f+2); else if(r.v>=10) ch.death.s=Math.min(3,ch.death.s+1); else ch.death.f=Math.min(3,ch.death.f+1); commit(); };
 ACT.insp=()=>{ const ch=cur(); ch.insp=!ch.insp; commit(); };
 ACT.exh=(el)=>{ const ch=cur(); ch.exh=clamp(ch.exh+ +el.dataset.v,0,6); commit(); };
 ACT.conc=()=>{ const ch=cur(); ch.conc=ch.conc?'':'Spell'; commit(); };
@@ -12567,7 +12574,8 @@ function tpDeathHTML(ch,where){
    +'<div class="tp-ds-h"><b>Death Saving Throws</b>'+infoBtn('Death Saving Throws')+'</div>'+state
    +'<div class="tp-ds-rows"><div class="tp-ds-row"><span>Successes</span><div class="tp-orbs">'+[0,1,2].map(i=>orb('s',i)).join('')+'</div><b>'+d.s+' / 3</b></div>'
    +'<div class="tp-ds-row"><span>Failures</span><div class="tp-orbs">'+[0,1,2].map(i=>orb('f',i)).join('')+'</div><b>'+d.f+' / 3</b></div></div>'
-   +'<div class="tp-ds-acts"><button type="button" class="btn pri tp-ds-roll" data-a="dsroll"'+(dead?' disabled':'')+'>🎲 Roll Death Save</button>'
+   +(window.ds91controls&&!dead?window.ds91controls(ch):'')
+   +'<div class="tp-ds-acts"><button type="button" class="btn pri tp-ds-roll" data-a="dsroll"'+(dead||(window.ds91pending&&window.ds91pending())?' disabled':'')+'>🎲 Roll Death Save</button>'
    +'<button type="button" class="btn" data-a="tpdsstable"'+(stable||dead?' disabled':'')+'>Stabilize</button>'
    +'<button type="button" class="btn" data-a="tpdsreset">Reset</button></div>'
    +'<p class="tp-ds-hint mut sm">Roll a d20 on your turn: 10 or higher is a success, 9 or lower is a failure. Natural 20: regain 1 Hit Point. Natural 1: two failures. You can also tap the markers for physical dice.</p>'
@@ -12575,16 +12583,6 @@ function tpDeathHTML(ch,where){
 }
 ACT.tpdsstable=()=>{ const ch=cur(); const d=tpDeath(ch); d.s=3; commit(); toast('Stabilized — no more Death Saving Throws needed'); };
 ACT.tpdsreset=()=>{ const ch=cur(); ch.death={s:0,f:0}; commit(); toast('Death Saving Throws reset'); };
-ACT.dsroll=()=>{ const ch=cur(); const d=tpDeath(ch);
-  if(d.f>=3) return toast('Three failures — the character has died');
-  const r=d20('n',0); recordRoll({kind:'d20',label:'Death Saving Throw',bonus:0,r,mode:'n'});
-  if(r.v===20){ ch.hp=1; ch.death={s:0,f:0}; ch.conditions=(ch.conditions||[]).filter(c=>c!=='Unconscious'); commit(); toast('🎉 Natural 20! '+ch.name+' regains 1 Hit Point and is back up!',4200); return; }
-  let msg;
-  if(r.v===1){ d.f=Math.min(3,d.f+2); msg='Natural 1 — two failures ('+d.f+' / 3)'; }
-  else if(r.v>=10){ d.s=Math.min(3,d.s+1); msg='Rolled '+r.v+' — success ('+d.s+' / 3)'; }
-  else { d.f=Math.min(3,d.f+1); msg='Rolled '+r.v+' — failure ('+d.f+' / 3)'; }
-  if(d.f>=3) msg+=' — the character has died'; else if(d.s>=3) msg+=' — Stable!';
-  commit(); toast(msg,3400); };
 { const _tpl=tabPlay; tabPlay=function(ch){ let h=_tpl(ch);
    if((+ch.hp||0)<=0){ const re=/<section class="card"><h3>Death Saving Throws[\s\S]*?<\/section>/; const nh=tpDeathHTML(ch,'play'); h=re.test(h)?h.replace(re,nh):nh+h; }
    return '<div class="tp-quick">'+tpPartyChip()+tpCopyRow()+'</div>'+h; }; }
@@ -26863,6 +26861,10 @@ function compactBreakdown(rec, fallback){
 }
 
 function describe(c,rec){
+  if(rec&&rec.death91&&rec.r&&window.ds91Breakdown){
+    const r=rec.r;
+    return {total:String(r.total),label:rec.label,brk:window.ds91Breakdown(rec),kind:r.crit?'natural 20':r.fumble?'natural 1':'save',name:rec.label+(rec.mode==='a'?' · Advantage':rec.mode==='d'?' · Disadvantage':''),cls:r.crit?'crit':r.fumble?'fumble':''};
+  }
   const rc=c.querySelector(':scope > .rc')||c.querySelector('.rc');
   const total=txt(rc&&rc.querySelector('.rn'))||(rec&&rec.r?String(rec.r.total):'');
   const label=txt(rc&&rc.querySelector('.rl'));
@@ -31348,5 +31350,188 @@ document.addEventListener('click',e=>{
  }
  if(openRow && (!row || row!==openRow)) closeRow(openRow);
 },true);
+})();
+
+/* ===== v21.91: Death Saving Throws use the standard animated d20 roll ===== */
+(function(){
+'use strict';
+let pending=false;
+const prefs={};
+function pref(id){
+ const ch=S.chars[id];
+ if(!prefs[id]||prefs[id].ch!==ch) prefs[id]={ch,mode:null,global:null,bless:null};
+ return prefs[id];
+}
+function effects(ch){
+ const names=[];
+ if(typeof ch.conc==='string'&&ch.conc) names.push(ch.conc);
+ ['effects','activeEffects','buffs','conditions'].forEach(k=>{
+  if(Array.isArray(ch[k])) ch[k].forEach(e=>{
+   if(e&&typeof e==='object'&&(e.active===false||e.on===false)) return;
+   const n=typeof e==='string'?e:e&&(e.name||e.spell||e.n);
+   if(n) names.push(String(n));
+  });
+ });
+ return names.map(n=>lc(n.trim()));
+}
+function settings(ch,id){
+ const p=pref(id), names=effects(ch), beacon=names.includes('beacon of hope');
+ const g=rollMode()==='a'||rollMode()==='d'?rollMode():'n';
+ let mode;
+ if(p.mode&&p.global===g) mode=p.mode;
+ else mode=beacon?(g==='d'?'n':'a'):g;
+ const extra=[];
+ const bless=p.bless===null?names.includes('bless'):p.bless;
+ return {mode,bless,bane:names.includes('bane'),beacon,extra};
+}
+function death(ch){
+ if(!ch.death||typeof ch.death!=='object') ch.death={s:0,f:0};
+ ch.death.s=+ch.death.s||0; ch.death.f=+ch.death.f||0;
+ return ch.death;
+}
+function controls(ch){
+ const id=S.cur, s=settings(ch,id), dis=pending||death(ch).f>=3?' disabled':'';
+ let b=(on)=>on?' on':'';
+ return '<div class="ds91opts"><div class="ds91modes" role="group" aria-label="Death Saving Throw advantage or disadvantage">'+
+  [['d','Disadvantage'],['n','Normal'],['a','Advantage']].map(([k,l])=>'<button type="button" class="ds91btn'+b(s.mode===k)+'" data-a="ds91mode" data-v="'+k+'" aria-pressed="'+(s.mode===k)+'"'+dis+'>'+l+'</button>').join('')+
+  '</div><div class="ds91bonus"><button type="button" class="ds91btn'+b(s.bless)+'" data-a="ds91bless" aria-pressed="'+!!s.bless+'"'+dis+'>'+(s.bless?'✓ ':'')+'Bless +1d4</button>'+
+  (s.bane?'<span>Bane −1d4</span>':'')+(s.beacon?'<span>Beacon of Hope</span>':'')+'</div></div>';
+}
+window.ds91controls=controls;
+window.ds91pending=()=>pending;
+
+ACT.ds91mode=el=>{
+ if(pending||!cur()) return;
+ const m=el.dataset.v; if(!['d','n','a'].includes(m)) return;
+ const p=pref(S.cur); p.mode=m; p.global=rollMode()==='a'||rollMode()==='d'?rollMode():'n'; render();
+};
+ACT.ds91bless=()=>{
+ if(pending||!cur()) return;
+ const p=pref(S.cur); p.bless=!settings(cur(),S.cur).bless; render();
+};
+
+function animate(list,finish,rec){
+ const reduced=(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)||S.ui.reduceMotion;
+ let animated=false;
+ const done=()=>{
+   if(!animated && (rec.r.crit||rec.r.fumble)){
+     try{ if(window.haptic81) window.haptic81(rec.r.crit?'crit':'fumble'); }catch(e){}
+   }
+   finish();
+ };
+ if(window.diceAnim&&S.ui.anim!==false){
+   animated=!reduced;
+   try{ window.diceAnim(list,done); }catch(e){ console.error(e); finish(); }
+ }else done();
+}
+function apply(ch,r){
+ const d=death(ch);
+ let msg='';
+ if(r.v===20){
+   ch.hp=1; ch.death={s:0,f:0};
+   ch.conditions=(ch.conditions||[]).filter(c=>c!=='Unconscious');
+   return 'Natural 20 · regained 1 HP';
+ }
+ if(r.v===1){ d.f=Math.min(3,d.f+2); msg='Natural 1 · 2 failures'; }
+ else if(r.total>=10){ d.s=Math.min(3,d.s+1); msg='Success ('+d.s+'/3)'; }
+ else { d.f=Math.min(3,d.f+1); msg='Failure ('+d.f+'/3)'; }
+ if(d.f>=3) msg+=' · Died';
+ else if(d.s>=3) msg+=' · Stable';
+ return msg;
+}
+function start(ch,id,rec,list,finish){
+ pending=true;
+ const c=document.getElementById('rollcard');
+ if(c){ c.classList.remove('show'); clearTimeout(c._t); }
+ const t=document.getElementById('toast');
+ if(t){ t.classList.remove('show'); clearTimeout(TOASTT); }
+ document.querySelectorAll('[data-a="dsroll"], [data-a="ds91mode"], [data-a="ds91bless"]').forEach(el=>{ el.disabled=true; });
+ let ended=false;
+ animate(list,()=>{
+   if(ended) return; ended=true;
+   pending=false;
+   finish();
+ },rec);
+}
+
+ACT.dsroll=()=>{
+ const ch=cur(); if(!ch||pending) return;
+ const d=death(ch);
+ if(d.f>=3) return toast('Three failures — the character has died');
+ if(document.getElementById('dice3d')) return;
+ const id=S.cur, s=settings(ch,id), mode=s.mode;
+ const r=d20(mode,0);
+ const extras=[];
+ if(s.bless){ const v=rint(1,4); extras.push({name:'Bless',die:4,v,value:v}); }
+ if(s.bane){ const v=rint(1,4); extras.push({name:'Bane',die:4,v,value:-v}); }
+ const bonus=extras.reduce((a,x)=>a+x.value,0);
+ r.bonus=bonus; r.total=r.v+bonus;
+ const rec={kind:'d20',label:'Death Save',bonus,r,mode,charId:id,death91:{extras},__a:1};
+ const list=[{s:20,v:r.v,kept:true}];
+ if(r.all.length>1) list.push({s:20,v:r.all[0]===r.v?r.all[1]:r.all[0],dropped:true});
+ extras.forEach(x=>list.push({s:x.die,v:x.v,kept:true}));
+ start(ch,id,rec,list,()=>{
+   const target=S.chars[id]===ch?ch:(Object.values(S.chars).includes(ch)?ch:null);
+   if(!target){ render(); return; }
+   rec.death91.before={s:d.s,f:d.f};
+   rec.death91.unconscious=(target.conditions||[]).includes('Unconscious');
+   if((+target.hp||0)>0) rec.death91.msg='Already above 0 HP · no change';
+   else rec.death91.msg=apply(target,r);
+   rec.death91.after=Object.assign({},death(target));
+   if(prefs[id]){ prefs[id].mode=null; if((+target.hp||0)>0) delete prefs[id]; }
+   save(); render();
+   recordRoll(rec);
+ });
+};
+
+/* Keep Heroic Inspiration rerolls consistent with the death-save markers. */
+const oldInspiration=ACT.inspreroll;
+if(oldInspiration) ACT.inspreroll=(el,e)=>{
+ const rec=S.rolls.find(x=>x.id===el.dataset.id);
+ if(!rec||!rec.death91) return oldInspiration(el,e);
+ const id=rec.charId, ch=S.chars[id];
+ if(!ch||!cur()||!cur().insp||pending) return;
+ const before=rec.death91.before, after=rec.death91.after;
+ if(!before||!after||rec.inspUsed||S.rolls[0]!==rec) return;
+ const d=death(ch);
+ if(d.s!==after.s||d.f!==after.f||(rec.r.v===20?ch.hp!==1:(+ch.hp||0)>0)){
+   toast('Death saves have changed since this roll. Tap the markers to adjust them.'); return;
+ }
+ const v=rint(1,20), r=Object.assign({},rec.r,{v,all:[v],total:v+(rec.bonus||0),crit:v===20,fumble:v===1,mode:'n'});
+ const n=Object.assign({},rec,{r,mode:'n',inspUsed:true,label:rec.label+' — rerolled',death91:{extras:rec.death91.extras||[]}});
+ delete n.id; rec.inspUsed=true;
+ const owner=cur(); owner.insp=false;
+ start(ch,id,n,[{s:20,v,kept:true}].concat(n.death91.extras.map(x=>({s:x.die,v:x.v,kept:true}))),()=>{
+   ch.hp=0; ch.death={s:before.s,f:before.f};
+   if(rec.r.v===20&&rec.death91.unconscious&&!ch.conditions.includes('Unconscious')) ch.conditions.push('Unconscious');
+   ch.death=ch.death||{s:0,f:0};
+   n.death91.msg=apply(ch,r);
+   save(); runEvent({type:'inspiration',on:false},{src:'roll',silent:true}); render(); recordRoll(n);
+ });
+};
+
+['dss','dsf','tpdsstable','tpdsreset'].forEach(k=>{
+ const f=ACT[k]; if(!f) return;
+ ACT[k]=function(){ if(pending) return; return f.apply(this,arguments); };
+});
+
+window.ds91Breakdown=rec=>{
+ const r=rec.r; let s=rec.death91.msg||'';
+ let bits=r.all&&r.all.length>1?'d20 '+r.all.join('/')+' → '+r.v:'d20 '+r.v;
+ (rec.death91.extras||[]).forEach(x=>{ bits+=' '+(x.value<0?'− ':'+ ')+x.v+' '+x.name; });
+ return s+(s?' · ':'')+bits;
+};
+const _rc=rollCard;
+rollCard=function(rec){
+ let h=_rc.apply(this,arguments);
+ try{
+  if(rec&&rec.death91&&rec.death91.msg){
+   h=h.replace(/(<div class="rd">[\s\S]*?<\/div>)/, '$1<div class="rd ds91outcome"><b>'+esc(rec.death91.msg)+'</b>'+
+     (rec.death91.extras||[]).map(x=>' · '+esc(x.name)+' '+(x.value<0?'−':'+')+x.v).join('')+'</div>');
+  }
+ }catch(e){ console.error(e); }
+ return h;
+};
+window.ds91Unconscious=(rec,ch)=>{ rec.death91.unconscious=(ch.conditions||[]).includes('Unconscious'); };
 })();
 </script></body></html>
