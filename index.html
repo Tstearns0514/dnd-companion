@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.83"><meta name="build-id" content="f64b57a87b">
+<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.84"><meta name="build-id" content="205a3a874e">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -3853,6 +3853,47 @@ html body .flags.st79 .st79-spell.cp80-switch{display:block;align-self:flex-star
 #main .gn-flt,#main .cx-flt{min-height:40px;border-radius:12px;font-size:14px;font-weight:650;display:inline-flex;align-items:center;justify-content:center}
 #main .cx-search{min-height:44px;border-radius:14px;font-size:15px}
 #main .cx-jcard,#main .cx-empty{border-radius:16px}
+
+/* v21.84 condition badges */
+.cb84{--c:#8fb4d6;--bg:#10202c;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;border:2px solid var(--c);background:var(--bg);box-shadow:0 0 10px color-mix(in srgb,var(--c) 55%,transparent);flex:none;box-sizing:border-box}
+.cb84 svg{width:18px;height:18px;display:block}
+.cb84.cb84sm{width:26px;height:26px;border-width:2px}
+.cb84.cb84sm svg{width:15px;height:15px}
+.cb84chip{display:flex!important;align-items:center;gap:8px;text-align:left}
+.cb84chip .cb84{margin-left:2px}
+.hport.cb84port{position:relative;overflow:visible}
+.cb84pins{position:absolute;inset:0;pointer-events:none;z-index:3}
+.cb84pin{position:absolute;pointer-events:auto}
+.cb84pin.tr{right:-8px;top:-8px}
+.cb84pin.br{right:-8px;bottom:-8px}
+.cb84pin.bl{left:-8px;bottom:-8px}
+.cb84more{width:26px;height:26px;border-radius:50%;border:2px solid #8fb7c9;background:#0a1622;color:#e6f1f5;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0}
+.cg84{display:flex;flex-direction:column;gap:8px}
+.cg84row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:8px 10px;border-radius:14px;border:1px solid var(--line);background:var(--inp);color:inherit}
+.cg84row span:last-child{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cg84row b{font-size:15px}
+.cg84row small{color:var(--mut);font-size:13px;line-height:1.3}
+
+header .hport.cb84port{overflow:visible!important}
+.cb84.cb84sm{width:18px;height:18px;border-width:1.5px}
+.cb84.cb84sm svg{width:11px;height:11px}
+.cb84pin.tr{right:-4px;top:-4px}
+.cb84pin.br{right:-4px;bottom:-4px}
+.cb84pin.bl{left:-4px;bottom:-4px}
+.cb84more{width:18px;height:18px;font-size:9px;border-width:1.5px}
+#main .cb84chip{overflow:visible}
+#main .cb84chip .cb84{width:24px;height:24px}
+#main .cb84chip .cb84 svg{width:15px;height:15px}
+#main .chips.conds .ibwrap{min-width:0}
+#main .chips.conds button.cb84chip{min-width:0;overflow:hidden}
+
+.hport .cb84.cb84sm,.hport .cb84more{min-width:18px!important;min-height:18px!important;width:18px!important;height:18px!important}
+.hport.cb84port{overflow:visible!important}
+
+#main .chips.conds .ibwrap .chip.cb84chip{font-size:12px;padding:4px 2px 4px 4px;gap:5px;overflow:visible}
+#main .chips.conds .ibwrap .chip.cb84chip .cb84{width:20px;height:20px;min-width:20px}
+#main .chips.conds .ibwrap .chip.cb84chip .cb84 svg{width:13px;height:13px}
+#main .chips.conds .ibwrap .ibtn.sm{width:22px;height:22px;min-width:22px}
 </style></head>
 <body><div id="app"></div><div id="modal"></div><div id="rollcard"></div><div id="toast"></div>
 <script type="text/plain" id="pdfjs-main">/**
@@ -30693,5 +30734,148 @@ DP.openDamage=(o)=>{ DP.atk=null; return _openDmg(o); };
   }
   wrap('grshortgo','short');
   wrap('grlonggo','long');
+})();
+
+/* v21.84 condition badges and Condition Guide */
+(function(){
+  const META={
+    Blinded:{c:'#8fb4d6',bg:'#10202c',sum:'You can’t see. Attacks against you have Advantage, and your attacks have Disadvantage.'},
+    Charmed:{c:'#ff7eb6',bg:'#2a1020',sum:'You can’t attack the charmer, and it has Advantage on social checks with you.'},
+    Deafened:{c:'#c4b48a',bg:'#241e12',sum:'You can’t hear, and you automatically fail checks that need hearing.'},
+    Frightened:{c:'#d7a6ff',bg:'#221433',sum:'Disadvantage on checks and attacks while you can see the source, and you can’t move closer.'},
+    Grappled:{c:'#e0a36a',bg:'#2a1b10',sum:'Your Speed is 0, and attacks against anyone but the grappler have Disadvantage.'},
+    Incapacitated:{c:'#9aa7b5',bg:'#161d24',sum:'You can’t take actions, Bonus Actions or Reactions, and you lose Concentration.'},
+    Invisible:{c:'#b7d7e6',bg:'#102028',sum:'You can’t be seen. Advantage on Initiative and attacks; attacks against you have Disadvantage.'},
+    Paralyzed:{c:'#7ec8e3',bg:'#0e2430',sum:'Incapacitated, can’t move or speak, and hits from within 5 feet are Critical Hits.'},
+    Petrified:{c:'#b9b3a6',bg:'#22201c',sum:'Turned to stone: Incapacitated, Resistance to all damage, and immune to Poisoned.'},
+    Poisoned:{c:'#5fd47a',bg:'#0f2a1a',sum:'You have Disadvantage on attack rolls and ability checks.'},
+    Prone:{c:'#a9b8c4',bg:'#18222b',sum:'Lying down. Melee attacks against you have Advantage; ranged attacks have Disadvantage.'},
+    Restrained:{c:'#d0b07a',bg:'#261e12',sum:'Speed 0. Attacks against you have Advantage; your attacks and Dexterity saves have Disadvantage.'},
+    Stunned:{c:'#f2c14e',bg:'#2a2410',sum:'Incapacitated, automatically fail Strength and Dexterity saves, and attacks against you have Advantage.'},
+    Unconscious:{c:'#8ea0d8',bg:'#14182c',sum:'Knocked out: you drop what you hold, fall Prone, and nearby hits are Critical Hits.'},
+    Exhaustion:{c:'#e08a6a',bg:'#2a1612',sum:'Each level gives −2 to d20 Tests and −5 feet of Speed. Level 6 is death. A Long Rest lowers it by 1.'},
+    Concentrating:{c:'#b07cff',bg:'#1c1030',sum:'You are concentrating on a spell. Damage can force a Constitution save to keep it.'},
+    Raging:{c:'#ff6b5a',bg:'#2c1010',sum:'While raging, you have Resistance to Bludgeoning, Piercing and Slashing damage and bonus melee damage.'}
+  };
+  const ORDER=['Blinded','Charmed','Deafened','Exhaustion','Frightened','Grappled','Incapacitated','Invisible','Paralyzed','Petrified','Poisoned','Prone','Restrained','Stunned','Unconscious','Concentrating','Raging'];
+  function svg(name, level){
+    const m=META[name]||META.Blinded; const c=m.c;
+    const open='<svg viewBox="0 0 24 24" aria-hidden="true">';
+    const close='</svg>';
+    if(name==='Poisoned') return open+'<path d="M12 2C9 7 6 10 6 14a6 6 0 0012 0c0-4-3-7-6-12z" fill="'+c+'"/><circle cx="10" cy="14" r="1.6" fill="'+m.bg+'"/><circle cx="14" cy="16" r="1.1" fill="'+m.bg+'"/>'+close;
+    if(name==='Stunned') return open+'<g fill="'+c+'"><path d="M12 3l1.5 3.2 3.5.4-2.6 2.3.8 3.4L12 10.6 8.8 12.3l.8-3.4L7 6.6l3.5-.4z"/><path d="M5 13l.8 1.6 1.8.2-1.3 1.2.4 1.7L5 16.9l-1.6.8.4-1.7-1.3-1.2 1.8-.2z" opacity=".8"/><path d="M19 13l.8 1.6 1.8.2-1.3 1.2.4 1.7-1.7-.8-1.6.8.4-1.7-1.3-1.2 1.8-.2z" opacity=".8"/></g>'+close;
+    if(name==='Charmed') return open+'<path d="M12 21s-8-5.2-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 10c0 5.8-8 11-8 11z" fill="'+c+'"/><path d="M8.5 8.5a2 2 0 012-1" stroke="#fff" stroke-width="1.4" fill="none" opacity=".7"/>'+close;
+    if(name==='Prone') return open+'<g fill="none" stroke="'+c+'" stroke-width="2" stroke-linecap="round"><path d="M7 9a2 2 0 104 0 2 2 0 10-4 0" fill="'+c+'"/><path d="M12 11l6 0M12 11l-1 5M11 16l-5 2M18 11l3 2"/><path d="M3 20h18" stroke-dasharray="2 2"/></g>'+close;
+    if(name==='Concentrating') return open+'<circle cx="12" cy="12" r="8" stroke="'+c+'" stroke-width="2" fill="none"/><circle cx="12" cy="12" r="4.5" stroke="#d9c2ff" stroke-width="1.5" stroke-dasharray="3 2" fill="none"/><circle cx="12" cy="12" r="1.6" fill="#fff"/>'+close;
+    if(name==='Blinded') return open+'<path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z" fill="none" stroke="'+c+'" stroke-width="1.8"/><circle cx="12" cy="12" r="2.4" fill="'+c+'"/><path d="M5 19L19 5" stroke="'+c+'" stroke-width="2" stroke-linecap="round"/>'+close;
+    if(name==='Deafened') return open+'<path d="M8 10a4 4 0 118 0c0 3-2 3.5-2 6a2 2 0 11-4 0" fill="none" stroke="'+c+'" stroke-width="1.8" stroke-linecap="round"/><path d="M5 19L19 5" stroke="'+c+'" stroke-width="2" stroke-linecap="round"/>'+close;
+    if(name==='Exhaustion') return open+'<text x="12" y="16.5" text-anchor="middle" font-size="13" font-weight="700" fill="'+c+'">'+(level||1)+'</text>'+close;
+    if(name==='Frightened') return open+'<circle cx="8" cy="11" r="3.2" fill="none" stroke="'+c+'" stroke-width="1.7"/><circle cx="16" cy="11" r="3.2" fill="none" stroke="'+c+'" stroke-width="1.7"/><circle cx="8" cy="11" r="1.2" fill="'+c+'"/><circle cx="16" cy="11" r="1.2" fill="'+c+'"/><path d="M8 17c1.4 1.2 6.6 1.2 8 0" fill="none" stroke="'+c+'" stroke-width="1.6" stroke-linecap="round"/>'+close;
+    if(name==='Grappled') return open+'<path d="M8 13V7.5a1.4 1.4 0 012.8 0V12M10.8 11V6.2a1.4 1.4 0 012.8 0V12M13.6 11.2V7a1.4 1.4 0 012.8 0v6.2c0 3.2-2 5.3-5 5.3H10c-2.4 0-4-1.6-4-3.6v-2.2" fill="none" stroke="'+c+'" stroke-width="1.7" stroke-linecap="round"/>'+close;
+    if(name==='Incapacitated') return open+'<circle cx="12" cy="12" r="7.5" fill="none" stroke="'+c+'" stroke-width="1.8"/><path d="M8 12h8" stroke="'+c+'" stroke-width="2" stroke-linecap="round"/>'+close;
+    if(name==='Invisible') return open+'<path d="M12 4.5c2.4 0 4 1.8 4 4.1 0 1.6-.8 2.6-1.6 3.4 2.6.8 4.1 2.6 4.1 5.2H5.5c0-2.6 1.5-4.4 4.1-5.2C8.8 11.2 8 10.2 8 8.6c0-2.3 1.6-4.1 4-4.1z" fill="none" stroke="'+c+'" stroke-width="1.7" stroke-dasharray="2.2 2"/>'+close;
+    if(name==='Paralyzed') return open+'<path d="M12 3v18M7 8l5 3 5-3M7 16l5-3 5 3" fill="none" stroke="'+c+'" stroke-width="1.8" stroke-linecap="round"/>'+close;
+    if(name==='Petrified') return open+'<path d="M7 20V9l3-5h4l3 5v11z" fill="none" stroke="'+c+'" stroke-width="1.7"/><path d="M9 12h6M10 16h4" stroke="'+c+'" stroke-width="1.5"/>'+close;
+    if(name==='Restrained') return open+'<path d="M8 7h8v4H8zM8 13h8v4H8z" fill="none" stroke="'+c+'" stroke-width="1.7"/><path d="M6 9h2M16 9h2M6 15h2M16 15h2" stroke="'+c+'" stroke-width="1.7" stroke-linecap="round"/>'+close;
+    if(name==='Unconscious') return open+'<text x="12" y="16" text-anchor="middle" font-size="9" font-weight="700" fill="'+c+'">Zzz</text>'+close;
+    if(name==='Raging') return open+'<path d="M12 21c4 0 6.5-2.6 6.5-6.1 0-3.2-2.2-5-3.3-7.4-.3 2.2-1.4 3.2-2.4 3.6.3-2.6-.6-5.2-2.6-7.1.2 3.2-1.6 4.6-3.1 6.4C5.8 12 5.5 13.6 5.5 15c0 3.4 2.6 6 6.5 6z" fill="'+c+'"/>'+close;
+    return open+'<circle cx="12" cy="12" r="6" fill="'+c+'"/>'+close;
+  }
+  function badge(name, opt){
+    opt=opt||{};
+    const m=META[name]||META.Blinded;
+    const mini=opt.mini?' cb84sm':'';
+    const lvl=name==='Exhaustion'?(opt.level||1):'';
+    return '<span class="cb84'+mini+'" data-a="cb84rule" data-v="'+esc(name)+'" style="--c:'+m.c+';--bg:'+m.bg+'" aria-label="'+esc(name)+(lvl?' level '+lvl:'')+' rules">'+svg(name,lvl)+'</span>';
+  }
+  function infoKey(name){
+    if(name==='Exhaustion') return 'exh';
+    if(name==='Concentrating') return 'conc';
+    if(name==='Raging') return 'gloss:Rage';
+    return 'cond:'+name;
+  }
+  ACT.cb84rule=(el,e)=>{ if(e){ e.stopPropagation(); e.preventDefault(); } const name=el.dataset.v; ACT.pvx({dataset:{kind:'info',v:infoKey(name)}}, e); };
+  function active(ch){
+    const out=[];
+    (CONDITIONS||[]).forEach(c=>{ if((ch.conditions||[]).includes(c)) out.push(c); });
+    if(ch.exh>0) out.push('Exhaustion');
+    if(ch.conc) out.push('Concentrating');
+    if(ch.raging) out.push('Raging');
+    return out;
+  }
+  function decorateGrid(){
+    const chips=document.querySelectorAll('#main .chips.conds button[data-a=cond]');
+    chips.forEach(btn=>{
+      if(btn.querySelector('.cb84')) return;
+      const name=btn.dataset.v;
+      btn.classList.add('cb84chip');
+      btn.insertAdjacentHTML('afterbegin', badge(name));
+    });
+    const h3=[...document.querySelectorAll('#main section.card h3')].find(h=>h.textContent.trim().startsWith('Conditions'));
+    if(h3){
+      const ib=h3.querySelector('.ibtn');
+      if(ib){ ib.dataset.a='cb84guide'; ib.removeAttribute('data-kind'); ib.setAttribute('aria-label','Condition Guide'); }
+      else if(!h3.querySelector('[data-a=cb84guide]')) h3.insertAdjacentHTML('beforeend',' <button class="ibtn" data-a="cb84guide" aria-label="Condition Guide">i</button>');
+    }
+  }
+  function decoratePortrait(){
+    const port=document.querySelector('header .hport');
+    const ch=cur();
+    if(!port||!ch) return;
+    port.classList.add('cb84port');
+    let box=port.querySelector('.cb84pins');
+    const list=active(ch);
+    const sig=list.join('|')+'|'+ (ch.exh||0);
+    if(box && box.dataset.sig===sig) return;
+    if(box) box.remove();
+    if(!list.length) return;
+    box=document.createElement('span');
+    box.className='cb84pins';
+    box.dataset.sig=sig;
+    const shown=list.slice(0,2);
+    const spots=['tr','br','bl'];
+    shown.forEach((name,i)=>{
+      const wrap=document.createElement('span');
+      wrap.className='cb84pin '+spots[i];
+      wrap.innerHTML=badge(name,{mini:true,level:ch.exh});
+      box.appendChild(wrap);
+    });
+    if(list.length>2){
+      const more=document.createElement('button');
+      more.type='button';
+      more.className='cb84pin bl cb84more';
+      more.dataset.a='cb84guide';
+      more.textContent='+'+(list.length-2);
+      more.setAttribute('aria-label',(list.length-2)+' more conditions');
+      box.appendChild(more);
+    }
+    port.appendChild(box);
+  }
+  function decorateMenu(){
+    const m=document.querySelector('#modal');
+    if(!m || m.dataset.kind!=='menu') return;
+    const col=m.querySelector('.col');
+    if(!col || col.querySelector('[data-a=cb84guide]')) return;
+    const b=document.createElement('button');
+    b.className='btn';
+    b.dataset.a='cb84guide';
+    b.textContent='Condition Guide';
+    const settings=[...col.querySelectorAll('button')].find(x=>/Settings/.test(x.textContent));
+    if(settings) settings.before(b); else col.appendChild(b);
+  }
+  function scan(){ try{ decorateGrid(); decoratePortrait(); decorateMenu(); }catch(e){ console.warn('badges', e); } }
+  function guideHTML(){
+    const ch=cur();
+    return '<div class="cg84">'+ORDER.map(name=>{
+      const m=META[name];
+      const lvl=name==='Exhaustion'?(ch&&ch.exh)||'': '';
+      return '<button type="button" class="cg84row" data-a="cb84rule" data-v="'+esc(name)+'">'+badge(name,{level:ch&&ch.exh})+'<span><b>'+esc(name)+(name==='Exhaustion'&&ch&&ch.exh?' · level '+ch.exh:'')+'</b><small>'+esc(m.sum)+'</small></span></button>';
+    }).join('')+'</div>';
+  }
+  ACT.cb84guide=()=>{ modal('Condition Guide', guideHTML(), {kind:'cb84'}); };
+  const mo=new MutationObserver(()=>scan());
+  function boot(){ scan(); mo.observe(document.body,{childList:true,subtree:true}); }
+  if(document.body) boot(); else document.addEventListener('DOMContentLoaded', boot);
+  window.cb84scan=scan;
 })();
 </script></body></html>
