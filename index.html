@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.84"><meta name="build-id" content="205a3a874e">
+<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.85"><meta name="build-id" content="2199a4da95">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -3894,6 +3894,19 @@ header .hport.cb84port{overflow:visible!important}
 #main .chips.conds .ibwrap .chip.cb84chip .cb84{width:20px;height:20px;min-width:20px}
 #main .chips.conds .ibwrap .chip.cb84chip .cb84 svg{width:13px;height:13px}
 #main .chips.conds .ibwrap .ibtn.sm{width:22px;height:22px;min-width:22px}
+
+/* v21.85 menu banners and swipe-to-delete */
+.pcw.sw85{position:relative;display:block;overflow:hidden;border-radius:14px;touch-action:pan-y}
+.pcw.sw85 .pc{width:100%;position:relative;z-index:1;transition:transform .18s ease}
+.sw85del{visibility:hidden;position:absolute;z-index:0;top:0;right:0;bottom:0;width:88px;border:0;border-radius:0 14px 14px 0;background:#d7263d;color:#fff;font:700 16px/1 var(--fd,Georgia,serif);letter-spacing:.02em}
+.pc.ban85{background-color:#10131c;background-image:linear-gradient(90deg,rgba(6,8,16,.9) 0%,rgba(6,8,16,.72) 46%,rgba(6,8,16,.28) 100%),var(--ban85);background-size:cover;background-position:center 30%}
+.pc.ban85 .pc-tx small{color:#e6e2d6}
+.pc.ban85 .pc-chips i{background:rgba(8,10,18,.72)}
+
+.sw85.open .sw85del,.sw85.drag .sw85del{visibility:visible}
+
+.pcw.sw85 .pc{transform:translateX(var(--sx85, 0px))}
+.pcw.sw85 .pc:active{transform:translateX(var(--sx85, 0px)) scale(.98)}
 </style></head>
 <body><div id="app"></div><div id="modal"></div><div id="rollcard"></div><div id="toast"></div>
 <script type="text/plain" id="pdfjs-main">/**
@@ -30877,5 +30890,128 @@ DP.openDamage=(o)=>{ DP.atk=null; return _openDmg(o); };
   function boot(){ scan(); mo.observe(document.body,{childList:true,subtree:true}); }
   if(document.body) boot(); else document.addEventListener('DOMContentLoaded', boot);
   window.cb84scan=scan;
+})();
+
+/* ===== v21.85: menu character rows use banner art; swipe left to Delete ===== */
+(function(){
+'use strict';
+const KEYS=['harbinger','darth','shade','sebastian'];
+const norm=x=>typeof x==='string'?x.trim().toLowerCase():'';
+function bannerKey(ch){
+ if(!ch) return null;
+ if(ch.headerBanner===false||ch.headerBanner==='none') return null;
+ const custom=norm(ch.headerBanner);
+ if(KEYS.includes(custom)) return custom;
+ const name=norm(ch.name);
+ return KEYS.includes(name)?name:null;
+}
+function artUrl(p){
+ try{ if(typeof artHas==='function'&&artHas(p)) return artSrc(p); }catch(e){}
+ return 'art/'+p;
+}
+const _pc=pcCard;
+pcCard=function(id){
+ let html=_pc(id);
+ html=html.replace(/<button class="mini x" data-a="delchar"[^>]*>[\s\S]*?<\/button>/,'');
+ const c=S.chars[id];
+ const key=bannerKey(c);
+ const del='<button type="button" class="sw85del" data-a="delchar" data-id="'+id+'" aria-label="Delete character">Delete</button>';
+ html=html.replace('<div class="pcw">','<div class="pcw sw85'+(key?' ban85':'')+'" data-id="'+id+'">'+del);
+ if(key){
+  const still='hdr/'+(['shade','sebastian'].includes(key)?key+'-strip':key)+'.webp';
+  html=html.replace('class="pc ','style="--ban85:url(\''+artUrl(still)+'\')" class="pc ban85 ');
+ }
+ return html;
+};
+
+const OPEN=88;
+let openRow=null, g=null, suppress=false;
+
+function closeRow(row){
+ if(!row) return;
+ row.classList.remove('open'); row.classList.remove('drag');
+ const pc=row.querySelector('.pc');
+ if(pc) pc.style.removeProperty('--sx85');
+ if(openRow===row) openRow=null;
+}
+function closeAll(except){
+ document.querySelectorAll('.sw85.open').forEach(r=>{ if(r!==except) closeRow(r); });
+}
+function setX(row,x){
+ const pc=row.querySelector('.pc');
+ if(pc) pc.style.setProperty('--sx85', x+'px');
+}
+function openSwipe(row){
+ closeAll(row);
+ row.classList.add('open'); row.classList.remove('drag');
+ setX(row,-OPEN);
+ openRow=row;
+}
+
+document.addEventListener('touchstart',e=>{
+ const row=e.target.closest&&e.target.closest('.sw85');
+ if(!row||e.touches.length!==1){ g=null; if(!row) suppress=false; if(openRow && !row) closeRow(openRow); return; }
+ if(openRow && openRow!==row) closeRow(openRow);
+ if(!row) suppress=false;
+ const t=e.touches[0];
+ g={row,x:t.clientX,y:t.clientY,dx:0,lock:null,base:row.classList.contains('open')?-OPEN:0,moved:false};
+},{passive:true,capture:true});
+
+document.addEventListener('touchmove',e=>{
+ if(!g) return;
+ if(e.touches.length!==1){ g=null; return; }
+ const t=e.touches[0];
+ const dx=t.clientX-g.x, dy=t.clientY-g.y;
+ if(!g.lock){
+  if(Math.abs(dy)>8 && Math.abs(dy)>=Math.abs(dx)){ g.lock='v'; return; }
+  if(Math.abs(dx)>8 && Math.abs(dx)>Math.abs(dy)) g.lock='h';
+  else return;
+ }
+ if(g.lock!=='h') return;
+ g.row.classList.add('drag');
+ g.moved=true;
+ g.dx=dx;
+ let x=g.base+dx;
+ if(x>0) x=0;
+ if(x<-OPEN-24) x=-OPEN-24;
+ setX(g.row,x);
+ if(e.cancelable) e.preventDefault();
+},{passive:false,capture:true});
+
+function endTouch(){
+ if(!g) return;
+ const row=g.row, lock=g.lock, dx=g.dx, base=g.base, moved=g.moved;
+ g=null;
+ if(lock!=='h'||!moved){ if(row.classList.contains('open')) setX(row,-OPEN); else setX(row,0); return; }
+ suppress=true;
+ setTimeout(()=>{suppress=false;},400);
+ const x=base+dx;
+ if(x<-OPEN*0.45) openSwipe(row);
+ else closeRow(row);
+}
+document.addEventListener('touchend',endTouch,{passive:true,capture:true});
+document.addEventListener('touchcancel',()=>{ if(g){ const row=g.row; g=null; if(row.classList.contains('open')) setX(row,-OPEN); else setX(row,0);} },{passive:true,capture:true});
+
+document.addEventListener('click',e=>{
+ const del=e.target.closest&&e.target.closest('.sw85del');
+ if(del){
+  suppress=false;
+  return;
+ }
+ const row=e.target.closest&&e.target.closest('.sw85');
+ if(suppress){
+  suppress=false;
+  if(row){
+   e.preventDefault(); e.stopPropagation();
+   return;
+  }
+ }
+ if(row && row.classList.contains('open')){
+  e.preventDefault(); e.stopPropagation();
+  closeRow(row);
+  return;
+ }
+ if(openRow && (!row || row!==openRow)) closeRow(openRow);
+},true);
 })();
 </script></body></html>
