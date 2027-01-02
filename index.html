@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.72"><meta name="build-id" content="f5d8483097">
+<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.73"><meta name="build-id" content="abbdfd8b73">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -3683,6 +3683,9 @@ html.home-screen,html.home-screen body{height:100vh;min-height:100vh}
 html.home-screen body #app{top:0;bottom:auto;height:100vh}
 /* Use the persistent page background throughout swipes and taps. */
 #pager .pgpane{background:transparent;background-image:none}
+
+/* v21.73: Hide #main completely behind #pager even when descendants set visibility:visible!important. */
+#main.pg-hide{visibility:hidden!important;opacity:0!important;pointer-events:none!important;transition:none!important}
 </style></head>
 <body><div id="app"></div><div id="modal"></div><div id="rollcard"></div><div id="toast"></div>
 <script type="text/plain" id="pdfjs-main">/**
@@ -9042,7 +9045,7 @@ function buildPager(dir,toTab){
  pg.style.top=r.top+'px'; pg.style.left=r.left+'px'; pg.style.width=r.width+'px'; pg.style.height=r.height+'px';
  const mk=(tab,cls)=>{ const pane=document.createElement('main'); pane.className='pgpane '+cls; pane.dataset.tab=tab||'';
    // copy main's classes so padding/rail spacing match
-   main.classList.forEach(c=>{ if(!/^tabin|^cardsin/.test(c)) pane.classList.add(c); });
+   main.classList.forEach(c=>{ if(!/^tabin|^cardsin|^pg-hide/.test(c)) pane.classList.add(c); });
    pane.innerHTML=tab?tabHTML(tab):main.innerHTML; if(!tab) copyViewState(main,pane); if(tab){ try{ if(typeof isDecorate==='function') isDecorate(pane,tab); }catch(e){} try{ if(tab==='play'&&window.cmp55&&typeof cmp55.decorateList==='function') cmp55.decorateList(pane); }catch(e){} } return pane; };
  const cur=mk(null,'pgcur'); pg.appendChild(cur);
  let nb=null;
@@ -9064,6 +9067,7 @@ function buildPager(dir,toTab){
  cur.setAttribute('aria-hidden','true'); if(nb) nb.setAttribute('aria-hidden','true');
  cur.scrollTop=main.scrollTop;
  if(nb) nb.scrollTop=SCROLL[ORDER[ni]]||0;
+ main.classList.add('pg-hide');
  main.style.visibility='hidden';
  return {pg,cur,nb,w:r.width,i,ni,dir,span:Math.max(1,Math.abs(ni-i))};
 }
@@ -9078,7 +9082,7 @@ function moveIndicator(P0,dx){ const nav=document.querySelector('nav.tabs'); if(
  const left=a.left+(bq.left-a.left)*f-nr.left, width=a.width+(bq.width-a.width)*f;
  ind.style.width=width+'px'; ind.style.transform='translate3d('+left.toFixed(1)+'px,0,0)'; ind.style.opacity='1'; }
 function clearIndicator(){ const ind=document.querySelector('nav.tabs .pgind'); if(ind) ind.remove(); }
-function destroyPager(P0){ if(!P0) return; if(P0.pg&&P0.pg.parentNode) P0.pg.remove(); const m=mainEl(); if(m) m.style.visibility=''; clearIndicator(); }
+function destroyPager(P0){ if(!P0) return; if(P0.pg&&P0.pg.parentNode) P0.pg.remove(); const m=mainEl(); if(m){ m.classList.remove('pg-hide'); m.style.visibility=''; } clearIndicator(); }
 function animateTo(P0,target,done){ P0.anim=true;
  let ended=false,timer=null;
  const finish=()=>{ if(ended) return; ended=true; clearTimeout(timer); P0.cur.removeEventListener('transitionend',onEnd); P0.anim=false; done(); };
