@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.79"><meta name="build-id" content="67ca668ccd">
+<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.80"><meta name="build-id" content="61b1e00c9b">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -3770,6 +3770,33 @@ html body .flags.st79 button:focus-visible{outline:2px solid var(--gold2);outlin
 @media(prefers-reduced-motion:reduce){
  html body .flags.st79 .st79-track,html body .flags.st79 .st79-track > span{transition:none}
 }
+
+
+/* v21.80: Concentration spell picker */
+html body .flags.st79 .st79-spell.cp80-switch{display:block;align-self:flex-start;max-width:100%;margin:0;padding:3px 0;border:0;border-radius:0;background:transparent;color:var(--gold2);font-family:inherit;font-size:12px;font-weight:500;line-height:1.4;text-align:left;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--gold2) 45%,transparent);text-underline-offset:3px;box-shadow:none;cursor:pointer;overflow-wrap:anywhere}
+#modal[data-kind="cp80"] .cp80{display:flex;flex-direction:column;gap:14px;padding-bottom:env(safe-area-inset-bottom,0px);min-width:0}
+#modal[data-kind="cp80"] .cp80-intro{margin:0;color:var(--mut);font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+#modal[data-kind="cp80"] .cp80-slots{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px;color:var(--tx)}
+#modal[data-kind="cp80"] .cp80-slots b{color:var(--mut);font-weight:600;margin-right:2px}
+#modal[data-kind="cp80"] .cp80-slots span{padding:3px 8px;border:1px solid var(--line);border-radius:999px;background:var(--inp)}
+#modal[data-kind="cp80"] .cp80-group h3{margin:0 0 7px;color:var(--gold2);font-family:inherit;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+#modal[data-kind="cp80"] .cp80-list{display:flex;flex-direction:column;gap:7px}
+#modal[data-kind="cp80"] .cp80-pick{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;margin:0;padding:10px 12px;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--tx);font-family:inherit;text-align:left;cursor:pointer}
+#modal[data-kind="cp80"] .cp80-pick.active{border-color:var(--gold2);background:linear-gradient(135deg,color-mix(in srgb,var(--pri1) 35%,transparent),color-mix(in srgb,var(--pri2) 35%,transparent))}
+#modal[data-kind="cp80"] .cp80-name{display:flex;flex-direction:column;gap:3px;min-width:0;overflow-wrap:anywhere}
+#modal[data-kind="cp80"] .cp80-name b{font-size:15px;font-weight:600}
+#modal[data-kind="cp80"] .cp80-name small{font-size:12px;color:var(--mut);line-height:1.35}
+#modal[data-kind="cp80"] .cp80-meta{flex:none;max-width:40%;text-align:right;font-size:12px;color:var(--mut)}
+#modal[data-kind="cp80"] .cp80-meta em{font-style:normal;color:var(--gold2);font-weight:700}
+#modal[data-kind="cp80"] .cp80-empty{margin:0;color:var(--tx);line-height:1.5}
+#modal[data-kind="cp80"] .cp80 summary{cursor:pointer;padding:10px 0;color:var(--gold2);font-size:14px;font-weight:600}
+#modal[data-kind="cp80"] .cp80-custom{display:flex;flex-direction:column;gap:7px;margin-top:4px}
+#modal[data-kind="cp80"] .cp80-custom label{font-size:13px;font-weight:600;color:var(--tx)}
+#modal[data-kind="cp80"] .cp80-entry{display:flex;gap:8px}
+#modal[data-kind="cp80"] .cp80-entry input{flex:1;min-width:0;width:100%;height:44px;margin:0;box-sizing:border-box;font-size:16px}
+#modal[data-kind="cp80"] .cp80-entry button{flex:none;min-width:64px;min-height:44px;margin:0}
+#modal[data-kind="cp80"] .cp80-error{margin:0;color:#fecaca;font-size:13px}
+#modal[data-kind="cp80"] button:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 </style></head>
 <body><div id="app"></div><div id="modal"></div><div id="rollcard"></div><div id="toast"></div>
 <script type="text/plain" id="pdfjs-main">/**
@@ -4949,7 +4976,7 @@ function tabPlay(ch){
    <div class="st79-row st79-insp"><div class="st79-label"><span class="st79-name">★ Heroic Inspiration</span></div>${st79Toggle('insp','Heroic Inspiration',!!ch.insp)}${infoBtn('Heroic Inspiration')}</div>
    <div class="st79-row st79-exh"><div class="st79-label"><span class="st79-name">Exhaustion</span></div><div class="exh st79-step" role="group" aria-label="Exhaustion level"><button type="button" data-a="exh" data-v="-1" aria-label="Decrease Exhaustion" ${(ch.exh||0)<=0?'aria-disabled="true"':''}>−</button><b aria-live="polite" aria-label="Exhaustion level ${ch.exh}">${ch.exh}</b><button type="button" data-a="exh" data-v="1" aria-label="Increase Exhaustion" ${(ch.exh||0)>=6?'aria-disabled="true"':''}>+</button></div>${infoBtn('Exhaustion')}
    ${ch.exh?`<div class="warn st79-detail ${ch.exh>=6?'st79-fatal':''}"><span>−${exhPen(ch)} to d20 Tests</span><span aria-hidden="true">·</span><span>−${ch.exh*5} ft Speed</span>${ch.exh>=6?'<strong>Level 6 is death</strong>':''}</div>`:''}</div>
-   <div class="st79-row st79-conc"><div class="st79-label"><span class="st79-name">Concentration</span>${ch.conc?`<span class="st79-spell">${esc(ch.conc)}</span>`:''}</div>${st79Toggle('conc','Concentration',!!ch.conc)}${infoBtn('Concentration')}</div>
+   <div class="st79-row st79-conc"><div class="st79-label"><span class="st79-name">Concentration</span>${ch.conc?`<button type="button" class="st79-spell cp80-switch" data-a="cp80open" aria-label="Change Concentration from ${esc(ch.conc)}">${esc(ch.conc)}</button>`:''}</div>${st79Toggle('conc','Concentration',!!ch.conc)}${infoBtn('Concentration')}</div>
    ${classLevel(ch,'barbarian')?`<div class="st79-row"><div class="st79-label"><span class="st79-name">🔥 Raging</span></div>${st79Toggle('rage','Raging',!!ch.raging)}</div>`:''}
    </section>`;
   h+=`<section class="card"><h3>Conditions</h3><div class="chips conds">${CONDITIONS.map(c=>`<button class="chip ${ch.conditions.includes(c)?'on':''}" data-a="cond" data-v="${c}">${c}</button>`).join('')}</div></section>`;
@@ -22787,6 +22814,12 @@ window.a48Entries=a48Entries;
  };
 
  window.conc54={
+   setManually(ch){
+     const key={owner:ch.id,cid:null};
+     queue=queue.filter(c=>{if(same(c,key)&&!c.rolling){c.cancelled=true;return false;}return true;});
+     [...undos.values()].forEach(c=>{if(same(c,key))undos.delete(c.id);});
+     sync();
+   },
    afterEvent(ev,ch,res,rec,meta){
      if(meta){
        const c={owner:ch.id,cid:null,spell:meta.spell,dmg:meta.dmg,raw:meta.raw,tempAbs:meta.tempAbs,notes:meta.notes,event:rec&&rec.id};
@@ -30182,5 +30215,233 @@ const _render=dtRender;
 dtRender=function(){ const out=_render.apply(this,arguments); raise(); return out; };
 const _openDmg=DP.openDamage;
 DP.openDamage=(o)=>{ DP.atk=null; return _openDmg(o); };
+})();
+
+/* ===== v21.80: choose a Concentration spell from Play without spending anything ===== */
+(function(){
+  const arr=v=>Array.isArray(v)?v:[];
+  const norm=v=>String(v==null?'':v).replace(/[’‘]/g,"'");
+  const key=v=>lc(norm(v)).trim();
+  const lookup=n=>{
+    if(n&&typeof n==='object') n=n.name||n.n;
+    if(typeof n!=='string'||!n.trim()) return null;
+    return spellByName(n)||allSpells().find(s=>key(s.n)===key(n))||null;
+  };
+  const isWord=c=>!!c&&/[A-Za-z0-9]/.test(c);
+  function contains(text,n){
+    if(!n) return false;
+    let i=text.indexOf(n);
+    while(i>=0){
+      if(!isWord(text[i-1])&&!isWord(text[i+n.length])) return true;
+      i=text.indexOf(n,i+1);
+    }
+    return false;
+  }
+
+  function mentionedSpells(text,spells,isFeature){
+    const out=new Set();
+    text=norm(text).replace(/<[^>]*>/g,' ');
+    if(!text) return out;
+    const parts=text.split(/(?<=[.!?])\s+|\n+/);
+    let table=false;
+    for(const part of parts){
+      const p=part.trim();
+      const isTable=/^[§•]/.test(p);
+      if(!isFeature&&p.startsWith('§')&&p.includes('|')){
+        const first=p.slice(1).split('|')[0].trim().replace(/\s*\([^)]*\)\s*$/,'');
+        const row=lookup(first);
+        if(row&&row.cc){out.add(key(row.n));continue;}
+      }
+      let candidate='';
+      if(isTable&&table) candidate=p;
+      else{
+        if(!isTable) table=false;
+        const m=p.match(/\bcast(?:s|ing)?\b/i);
+        if(m){
+          candidate=p.slice(m.index);
+          if(/\b(?:following spells?|these spells?|following table)\b/i.test(candidate)) table=true;
+        }
+        if(isFeature&&!candidate){
+          const f=p.match(/\b(?:you (?:can |also )?(?:know|learn)|always (?:have|prepared)|you have)\b.*/i);
+          if(f) candidate=f[0];
+        }
+        if(/\bcan't\b.*\bcast\b|\bcannot cast\b|no concentration required/i.test(p)) candidate='';
+        if(/\bcasts?\b.+\bon you\b/i.test(p)) candidate='';
+      }
+      if(!candidate) continue;
+      for(const sp of spells) if(contains(candidate,norm(sp.n))) out.add(key(sp.n));
+    }
+    const lower=text.toLowerCase();
+    for(const sp of spells){
+      if(lower.includes("don't need to concentrate on this "+key(sp.n))) out.delete(key(sp.n));
+    }
+    return out;
+  }
+
+  function choices(ch){
+    const map=new Map(),unprepared=new Map();
+    const spells=allSpells().filter(s=>s&&s.cc);
+    const removed=new Set(arr(ch.removedAutoSpells).map(key));
+    function add(n,source,detail,available=true){
+      const sp=lookup(n);
+      if(!sp||!sp.cc) return;
+      const k=key(sp.n),dest=available?map:unprepared;
+      let x=dest.get(k);
+      if(!x){x={sp,sources:[],details:[]};dest.set(k,x);}
+      if(source&&!x.sources.includes(String(source))) x.sources.push(String(source));
+      if(detail&&!x.details.includes(String(detail))) x.details.push(String(detail));
+    }
+    function explicit(obj,source,details){
+      if(!obj||typeof obj!=='object') return;
+      for(const field of ['spells','cantrips','grantedSpells','itemSpells','innateSpells']){
+        arr(obj[field]).forEach(n=>add(n,source,details));
+      }
+      if(typeof obj.spell==='string') add(obj.spell,source,details);
+    }
+    const auto=autoSpells(ch)||[];
+    auto.forEach(a=>add(a.name,p44SourceLabel(a.src)));
+    arr(ch.spells).forEach(e=>{
+      const name=typeof e==='string'?e:e&&e.name;
+      const sp=lookup(name); if(!sp||!sp.cc) return;
+      const entry=typeof e==='object'&&e?e:{};
+      const a=auto.find(x=>key(x.name)===key(name));
+      const src=String(entry.src||'');
+      const always=!!(entry.always||a||/^(feat|species|subclass|item|Mystic Arcanum|Circle of the Land)$/i.test(src)||/magic initiate|fey[- ]touched|shadow[- ]touched|ritual caster|telekinetic/i.test(src));
+      const available=typeof e==='string'||!sp.l||!!entry.prep||always;
+      const label=a?p44SourceLabel(a.src):(!src||src==='class'||src==='manual'||src==='file')?'':src.charAt(0).toUpperCase()+src.slice(1);
+      add(name,label,'',available);
+    });
+
+    [...arr(ch.customFeatures),...arr(ch.feats)].forEach(f=>explicit(f,f&&f.name||'Feature'));
+    try{
+      const features=typeof featureList==='function'?featureList(ch):[];
+      const extras=[...features,...(typeof feats==='function'?feats(ch):[])];
+      extras.forEach(f=>{
+        if(!f) return;
+        const found=mentionedSpells([f.sum,f.desc,f.text].filter(v=>typeof v==='string').join('\n'),spells,true);
+        found.forEach(n=>{ if(!removed.has(n)) add(spells.find(s=>key(s.n)===n),f.src||f.name); });
+      });
+    }catch(e){console.warn('Concentration feature spells',e);}
+
+    const powers=typeof window.itemPowersOf==='function'?window.itemPowersOf(ch,p=>p.kind==='spell-charges'):[];
+    arr(ch.inventory).forEach(it=>{
+      if(!it||typeof it!=='object'||(it.qty!=null&&+it.qty<=0)) return;
+      const source=it.name||it.ref||'Item';
+      let d=null;
+      try{d=typeof magicDef==='function'?magicDef(it):null;}catch(e){}
+      const own=powers.filter(x=>x.it===it);
+      const p=own[0];
+      const needs=!!((p&&p.p.att)||(d&&d.a))&&!it.att;
+      let detail=needs?'Needs attunement':'';
+      if(p&&p.c) detail=[detail,p.c.u?(p.c.cur>0?'Ready':'Used'):p.c.cur+'/'+p.c.max+' charges'].filter(Boolean).join(' · ');
+      explicit(it,source,detail);
+      own.forEach(({p})=>{
+        if(p.spell) add(p.spell,source,detail);
+        arr(p.options).forEach(o=>{
+          if(o.spell) add(o.spell,source,detail);
+          else if(typeof o.sub==='string'){
+            const direct=lookup(o.sub.replace(/\s*\([^)]*\)\s*$/,'').replace(/^Cast\s+/i,''));
+            if(direct) add(direct,source,detail);
+          }
+        });
+      });
+      if(d&&d.fx&&d.fx.pick==='spell'&&it.opt) add(it.opt,source,detail);
+      const scroll=String(it.name||'').match(/^(?:spell\s+)?scroll\s*(?:of\s+|:\s*|—\s*|-\s*)(.+)$/i)||String(it.name||'').match(/^(?:spell\s+)?scroll\s*\((.+)\)$/i);
+      if(scroll) add(scroll[1].trim(),source,detail);
+      const text=[d&&typeof magicText==='function'?magicText(d):'',it.notes,it.description,it.desc].filter(v=>typeof v==='string'&&v).join('\n');
+      if(text){
+        mentionedSpells(text,spells,false).forEach(n=>add(spells.find(s=>key(s.n)===n),source,detail));
+      }
+    });
+    map.forEach((v,k)=>unprepared.delete(k));
+    const sort=(a,b)=>(+a.sp.l||0)-(+b.sp.l||0)||a.sp.n.localeCompare(b.sp.n);
+    return {ready:[...map.values()].sort(sort),unprepared:[...unprepared.values()].sort(sort)};
+  }
+
+  let picker=null;
+  function open(){
+    const ch=cur(); if(!ch) return;
+    picker={id:ch.id};
+    const {ready,unprepared}=choices(ch),ci=casterInfo(ch);
+    const slots=[];
+    arr(ci.slots).forEach((n,i)=>{if(n>0) slots.push('L'+(i+1)+': '+Math.max(0,n-(arr(ch.slotsUsed)[i]||0))+'/'+n);});
+    if(ci.pact) slots.push('Pact L'+ci.pact.lvl+': '+Math.max(0,ci.pact.n-(ch.pactUsed||0))+'/'+ci.pact.n);
+    function slotText(sp){
+      if(!sp.l) return 'Cantrip';
+      const n=arr(ci.slots)[sp.l-1]||0;
+      if(n>0) return Math.max(0,n-(arr(ch.slotsUsed)[sp.l-1]||0))+'/'+n+' slots';
+      if(ci.pact&&ci.pact.lvl>=sp.l) return Math.max(0,ci.pact.n-(ch.pactUsed||0))+'/'+ci.pact.n+' Pact slots';
+      return '0 slots';
+    }
+    function row(x){
+      const sp=x.sp,active=!!ch.conc&&key(ch.conc)===key(sp.n);
+      const meta=[...x.sources,...x.details];
+      if(!meta.length&&sp.du) meta.push(sp.du);
+      return '<button type="button" class="cp80-pick'+(active?' active':'')+'" data-a="cp80pick" data-n="'+esc(sp.n)+'" aria-pressed="'+(active?'true':'false')+'"><span class="cp80-name"><b>'+esc(sp.n)+'</b>'+(meta.length?'<small>'+esc(meta.join(' · '))+'</small>':'')+'</span><span class="cp80-meta">'+(active?'<em>Active</em>':esc(slotText(sp)))+'</span></button>';
+    }
+    let h='<div class="cp80"><p class="cp80-intro">'+(ch.conc?'Currently concentrating on <b>'+esc(ch.conc)+'</b>. Choosing another spell replaces it. ':'')+'Choosing here only records Concentration and uses no spell slots or charges.</p>';
+    if(slots.length) h+='<div class="cp80-slots" aria-label="Spell slots remaining"><b>Slots left</b>'+slots.map(s=>'<span>'+esc(s)+'</span>').join('')+'</div>';
+    if(!ready.length&&!unprepared.length) h+='<p class="cp80-empty">'+esc(ch.name)+' has no Concentration spells. Enter a custom spell or effect below.</p>';
+    let last=null;
+    ready.forEach(x=>{
+      const l=+x.sp.l||0;
+      if(last!==l){
+        if(last!==null) h+='</div></section>';
+        h+='<section class="cp80-group"><h3>'+(l===0?'Cantrips':'Level '+l)+'</h3><div class="cp80-list">';
+        last=l;
+      }
+      h+=row(x);
+    });
+    if(last!==null) h+='</div></section>';
+    if(unprepared.length) h+='<details class="cp80-unprep"'+(ready.length?'':' open')+'><summary>Not prepared ('+unprepared.length+')</summary><div class="cp80-list">'+unprepared.map(row).join('')+'</div></details>';
+    const form='<div class="cp80-custom"><label for="cp80-name">Custom spell or effect</label><div class="cp80-entry"><input id="cp80-name" type="text" maxlength="120" autocomplete="off" enterkeyhint="done" placeholder="Enter a name"><button type="button" class="btn pri" data-a="cp80custom">Set</button></div><p id="cp80-error" class="cp80-error" role="alert" hidden>Enter a name first.</p></div>';
+    h+=(!ready.length&&!unprepared.length)?form:'<details class="cp80-more"><summary>Enter a custom name</summary>'+form+'</details>';
+    h+='</div>';
+    modal(ch.conc?'Change Concentration':'Choose Concentration',h,{kind:'cp80'});
+  }
+
+  function apply(name){
+    const ch=cur();
+    if(!ch||!picker||String(ch.id)!==String(picker.id)||!isModal('cp80')) return;
+    name=String(name||'').trim();
+    if(!name) return;
+    const changed=ch.conc!==name;
+    ch.conc=name;
+    if(changed){
+      V21_CONC=null;
+      if(window.conc54&&typeof window.conc54.setManually==='function') window.conc54.setManually(ch);
+    }
+    picker=null;
+    ACT.closemodal();
+    commit();
+  }
+  window.cp80Choices=choices;
+  const previous=ACT.conc;
+  ACT.conc=el=>{
+    const ch=cur(); if(!ch) return;
+    if(ch.conc) return previous(el);
+    open();
+  };
+  ACT.cp80open=()=>open();
+  ACT.cp80pick=el=>{
+    const ch=cur(); if(!ch) return;
+    const {ready,unprepared}=choices(ch);
+    const hit=ready.concat(unprepared).find(x=>key(x.sp.n)===key(el.dataset.n));
+    if(hit) apply(hit.sp.n);
+  };
+  ACT.cp80custom=()=>{
+    const input=document.getElementById('cp80-name');
+    const value=input?input.value.trim():'';
+    if(!value){
+      const err=document.getElementById('cp80-error'); if(err) err.hidden=false;
+      if(input) input.focus();
+      return;
+    }
+    const sp=lookup(value);
+    apply(sp?sp.n:value);
+  };
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Enter'&&e.target&&e.target.id==='cp80-name'&&!e.isComposing){e.preventDefault();ACT.cp80custom();}
+  });
 })();
 </script></body></html>
