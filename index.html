@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.78"><meta name="build-id" content="b95b39828f">
+<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.78"><meta name="build-id" content="c85588464c">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -30026,7 +30026,7 @@ function resultHTML(c){
   if(!c.results) return '<div class="ub-idle"><span class="ub-idle-orb" aria-hidden="true">🎲</span><div class="ub-idle-txt"><b>'+E(summary(c))+'</b></div></div>';
   if(c.results.length===1){
     const r=c.results[0];
-    return '<div class="ub-res'+(r.crit?' is-nat20':'')+(r.fumble?' is-nat1':'')+'"><div class="ub-top"><div class="ub-orb">'+E(r.total)+'</div><div class="ub-meta"><div class="ub-title">'+(r.crit?'<span class="ub-badge nat20">Critical Hit · natural 20</span>':r.fumble?'<span class="ub-badge nat1">Natural 1 · miss</span>':'')+'<span class="ub-formula">'+E(c.name)+' to hit</span></div><div class="dp77lines"><div class="dp77line"><span>d20'+(c.mode!=='n'?' · '+modeName(c.mode):'')+'</span><b>'+E(r.v)+'</b><small>'+E(r.diceText)+'</small></div></div></div></div></div>';
+    return '<div class="ub-res'+(r.crit?' is-nat20':'')+(r.fumble?' is-nat1':'')+'"><div class="ub-top"><div class="ub-orb">'+E(r.total)+'</div><div class="ub-meta"><div class="ub-title">'+(r.crit?'<span class="ub-badge nat20">Critical Hit · natural 20</span>':r.fumble?'<span class="ub-badge nat1">Natural 1 · miss</span>':'')+'<span class="ub-formula">'+E(c.name)+' to hit</span></div><div class="dp77lines"><div class="dp77line"><span>'+E(r.diceText)+'</span></div></div></div></div></div>';
   }
   return '<div class="ap78list">'+c.results.map((r,i)=>'<div class="ap78row'+(r.crit?' crit':'')+(r.fumble?' fumble':'')+'"><span>Attack '+(i+1)+'</span><b>'+E(r.total)+'</b><small>'+E(r.diceText)+(r.crit?' · Critical Hit, natural 20':r.fumble?' · Natural 1, miss':'')+'</small></div>').join('')+'</div>';
 }
