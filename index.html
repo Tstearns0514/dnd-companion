@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.75"><meta name="build-id" content="ec8a6ba2ea">
+<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.76"><meta name="build-id" content="b9c6f85d93">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -3686,6 +3686,9 @@ html.home-screen body #app{top:0;bottom:auto;height:100vh}
 
 /* v21.73: Hide #main completely behind #pager even when descendants set visibility:visible!important. */
 #main.pg-hide{visibility:hidden!important;opacity:0!important;pointer-events:none!important;transition:none!important}
+
+/* v21.76: keep roll results hidden while the dice animation is on screen. */
+body:has(#dice3d) #rollcard{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
 </style></head>
 <body><div id="app"></div><div id="modal"></div><div id="rollcard"></div><div id="toast"></div>
 <script type="text/plain" id="pdfjs-main">/**
@@ -4846,7 +4849,7 @@ ACT.rollcheck=(el)=>{ const ch=cur(); const t=el.dataset.t,k=el.dataset.k; let b
 function rollAttack(a,twoHanded){ const ch=cur(); const mode=rollMode(); const r=d20(mode,a.atk);
   /* v21.11: Roll Attack rolls ONLY the d20 to hit. Damage is rolled separately when the player taps Roll Damage. */
   const dmgExpr=(a.dice+(a.dmgBonus?sgn(a.dmgBonus):'')).replace('+-','-'); const rec={kind:'attack',label:a.name,bonus:a.atk,r,mode,dmgExpr,dtype:a.type,charId:ch.id};
-  const go=()=>recordRoll(rec); if(window.diceAnim&&S.ui.anim!==false) window.diceAnim([{s:20,v:r.v}],go); else go(); }
+  recordRoll(rec); }
 /* ---- Play tab ---- */
 function pips(n,used,act,extra){ let h=''; for(let i=0;i<n;i++) h+=`<button class="pip ${i<used?'used':''}" data-a="${act}" data-i="${i}" ${extra||''} aria-label="pip ${i+1}"></button>`; return h; }
 function tabPlay(ch){
@@ -5867,7 +5870,7 @@ window.__audDebug=()=>({state:AUD.ctx&&AUD.ctx.state,silent:!!(_silentEl&&!_sile
   opts=opts||{}; let fin=false; const finish=()=>{ if(fin) return; fin=true; try{ done&&done(); }catch(e){ console.error(e); } };
   try{
    if(!list||!list.length) return finish();
-   const reduced=(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)||S.ui.reduceMotion; const quick=S.ui.diceSpeed==='quick'||reduced;
+   const reduced=(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)||S.ui.reduceMotion; if(reduced) return finish(); const quick=S.ui.diceSpeed==='quick'||reduced;
    style(); let ov=document.getElementById('dice3d'); if(ov) ov.remove(); ov=document.createElement('div'); ov.id='dice3d'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-label','Dice roll');
    const tray=document.createElement('div'); tray.className='tray'; ov.appendChild(tray); document.body.appendChild(ov);
    const W=tray.clientWidth,H=tray.clientHeight;
@@ -5905,7 +5908,7 @@ window.__audDebug=()=>({state:AUD.ctx&&AUD.ctx.state,silent:!!(_silentEl&&!_sile
     if(crit){ const c=document.createElement('div'); c.className='d3crit g'; c.textContent='NATURAL 20!'; tray.appendChild(c); for(let i=0;i<26;i++){ const p=document.createElement('i'); p.className='d3p'; const a=i/26*Math.PI*2; p.style.left=(dice[0].x)+'px'; p.style.top=(dice[0].y)+'px'; p.style.setProperty('--dx',(Math.cos(a)*(90+Math.random()*80)).toFixed(0)+'px'); p.style.setProperty('--dy',(Math.sin(a)*(90+Math.random()*80)).toFixed(0)+'px'); tray.appendChild(p); } try{ HOOKS.sfx('crit'); }catch(e){} vib([30,40,60]); }
     else if(fumble){ const c=document.createElement('div'); c.className='d3crit r'; c.textContent='NATURAL 1'; tray.appendChild(c); try{ HOOKS.sfx('down'); }catch(e){} vib([60,30,60]); }
     else vib(14);
-    const hold=quick?260:(crit||fumble?1300:750); setTimeout(()=>{ ov.classList.remove('on'); setTimeout(()=>ov.remove(),200); finish(); },hold); };
+    const hold=quick?260:(crit||fumble?1300:750); setTimeout(()=>{ ov.classList.remove('on'); setTimeout(()=>{ try{ ov.remove(); }catch(e){} finish(); },200); },hold); };
    const hint=document.createElement('div'); hint.className='d3hint'; hint.textContent='tap to skip'; tray.appendChild(hint);
    ov.addEventListener('click',()=>{ ov.remove(); finish(); });
    requestAnimationFrame(()=>{ ov.classList.add('on'); requestAnimationFrame(frame); }); try{ HOOKS.sfx('dice'); }catch(e){}
@@ -5913,7 +5916,7 @@ window.__audDebug=()=>({state:AUD.ctx&&AUD.ctx.state,silent:!!(_silentEl&&!_sile
   }catch(e){ console.warn('diceAnim',e); finish(); } };
  window.__diceShape=(s)=>{ const b=build(s); return {faces:b.fm.length,labels:b.lab.slice()}; };
  /* animate non-d20 rolls too (damage, dice sheet); the card appears after the tumble */
- const _rr=recordRoll; recordRoll=function(rec){ if(rec.__a||rec.kind==='d20'||S.ui.anim===false||!window.diceAnim) return _rr(rec); const list=[]; if(rec.kind==='attack'&&rec.r){ list.push({s:20,v:rec.r.v}); if(rec.dmg&&rec.dmg.rolls) rec.dmg.rolls.forEach(x=>x.rs.slice(0,3).forEach(v=>list.push({s:x.d,v}))); } else if(rec.r&&rec.r.rolls) rec.r.rolls.forEach(x=>{ const kp=(x.kept||[]).slice(); const spot=(x.rs||[]).length>(x.kept||[]).length; x.rs.slice(0,5).forEach(v=>{ const k=kp.indexOf(v); const on=k>=0; if(on) kp.splice(k,1); list.push({s:x.d,v,kept:spot&&on,dropped:spot&&!on}); }); }); if(!list.length) return _rr(rec); rec.__a=1; diceAnim(list.slice(0,6),()=>_rr(rec),{label:rec.label}); };
+ const _rr=recordRoll; recordRoll=function(rec){ if(rec.__a||rec.kind==='d20'||S.ui.anim===false||!window.diceAnim) return _rr(rec); const list=[]; if(rec.kind==='attack'&&rec.r){ const all=(rec.r.all&&rec.r.all.length)?rec.r.all:[rec.r.v]; if(all.length>1){ let used=false; all.forEach(v=>{ const kept=!used&&v===rec.r.v; if(kept) used=true; list.push({s:20,v,kept,dropped:!kept}); }); } else list.push({s:20,v:rec.r.v}); if(rec.dmg&&rec.dmg.rolls) rec.dmg.rolls.forEach(x=>x.rs.slice(0,3).forEach(v=>list.push({s:x.d,v}))); } else if(rec.r&&rec.r.rolls) rec.r.rolls.forEach(x=>{ const kp=(x.kept||[]).slice(); const spot=(x.rs||[]).length>(x.kept||[]).length; x.rs.slice(0,5).forEach(v=>{ const k=kp.indexOf(v); const on=k>=0; if(on) kp.splice(k,1); list.push({s:x.d,v,kept:spot&&on,dropped:spot&&!on}); }); }); if(!list.length) return _rr(rec); rec.__a=1; diceAnim(list.slice(0,6),()=>_rr(rec),{label:rec.label}); };
 })();
 
 /* ===== Gear: paper doll with equipment slots, item icons, undoable equip events ===== */
@@ -10463,7 +10466,7 @@ function atkDetailHTML(ch,R){ const a=R.a, it=R.it, w=a.w||null; const unarmed=/
   try{ atkFeatLines(ch,a,R).forEach(x=>sp.push(x)); }catch(e){ console.warn('atkFeatLines',e); }
   if(sp.length) h+=`<section class="atkd-sec"><h4>Special Abilities &amp; Notes</h4>${sp.map(x=>`<p class="atkd-sp">${x}</p>`).join('')}</section>`;
   /* actions */
-  h+=`<div class="atkd-foot"><div class="atkd-acts"><button class="btn pri" data-a="atkroll" data-i="${R.i}">\u2694 Roll Attack</button><button class="btn" data-a="atkdmg" data-i="${R.i}">\ud83c\udfb2 Roll Damage</button></div><p class="atkd-note ctr">Roll Attack rolls only the d20 to hit. If it hits, tap Roll Damage.</p></div></div>`;
+  h+=`<div class="atkd-foot"><div class="atkd-acts"><button class="btn pri" data-a="atkroll" data-i="${R.i}">\u2694 Roll Attack</button><button class="btn" data-a="atkdmg" data-i="${R.i}">\ud83c\udfb2 Roll Damage</button></div></div></div>`;
   return h; }
 ACT.atkinfo=(el)=>{ const ch=cur(); const R=atkResolved(ch,+el.dataset.i); if(!R) return; modal(esc(R.a.name),atkDetailHTML(ch,R),{kind:'atkdetail'}); };
 function atkDmgExpr(a){ return (a.dice+(a.dmgBonus?sgn(a.dmgBonus):'')).replace('+-','-'); }
@@ -10567,7 +10570,7 @@ function sprFootHTML(ch,sp){ const lvl=sprLevel(sp); const atk=sprIsAttack(sp); 
   if(atk){ btns.push('<button class="btn pri" data-a="spatk2" data-n="'+esc(sp.n)+'">\u2694 Roll Attack</button>');
     if(dmg) btns.push('<button class="btn" data-a="sprdmg" data-n="'+esc(sp.n)+'">\ud83c\udfb2 Roll Damage</button>');
     info='Spell attack '+sgn(spellAtk(ch)-exhPen(ch))+(dmg?' \u00b7 Damage '+esc(dmg.expr)+(dmg.dt?' '+esc(dmg.dt):'')+(dmg.note?' ('+esc(dmg.note)+')':''):'')+(sp.l?' at level '+lvl:'');
-    info+=dmg?'. Roll Attack rolls only the d20 to hit. If it hits, tap Roll Damage.':'. Roll Attack rolls only the d20 to hit.';
+    info+='.';
   } else if(heal){ btns.push('<button class="btn pri" data-a="sprheal" data-n="'+esc(sp.n)+'">\ud83d\udc9a Roll Healing</button>');
     info='Healing '+(heal.flat!==null?heal.flat+' Hit Points':esc(heal.expr))+(sp.l?' at level '+lvl:'')+(heal.life?' (includes Disciple of Life +'+heal.life+')':'');
   } else { btns.push('<button class="btn pri" data-a="sprdmg" data-n="'+esc(sp.n)+'">\ud83c\udfb2 Roll Damage</button>');
@@ -10583,7 +10586,7 @@ function sprFootHTML(ch,sp){ const lvl=sprLevel(sp); const atk=sprIsAttack(sp); 
 ACT.spatk2=(el)=>{ const ch=cur(); const sp=spellByName(el.dataset.n); if(!sp) return; const mode=rollMode(); const bonus=spellAtk(ch)-exhPen(ch); const r=d20(mode,bonus);
   const dmg=sprDmg(ch,sp,sprLevel(sp));
   const rec={kind:'attack',label:sp.n,bonus,r,mode,dmgExpr:dmg?dmg.expr:undefined,dtype:dmg?dmg.dt:'',charId:ch.id,spell:true};
-  const go=()=>recordRoll(rec); if(window.diceAnim&&S.ui.anim!==false) window.diceAnim([{s:20,v:r.v}],go); else go(); };
+  recordRoll(rec); };
 ACT.sprdmg=(el)=>{ const ch=cur(); const sp=spellByName(el.dataset.n); if(!sp) return; const dmg=sprDmg(ch,sp,sprLevel(sp)); if(!dmg) return;
   const isAtk=sprIsAttack(sp); const crit=isAtk&&atkPendingCrit(ch,sp.n,dmg.expr); if(isAtk) atkMarkCrit(ch,sp.n);
   rollDice(dmg.expr,sp.n+' damage'+(dmg.dt?' ('+dmg.dt+')':'')+(dmg.note?' \u2014 '+dmg.note:'')+(crit?' \u2014 critical':''),crit?{crit:true}:undefined); };
@@ -18093,7 +18096,7 @@ ACT.ea44info=()=>{ const ch=cur(); const e=ea44Info(ch);
 { const _adh=atkDetailHTML; atkDetailHTML=function(ch,R){ let h=_adh.apply(this,arguments); try{ const e=ea44Info(ch); if(e.n<2||!R) return h;
   const btn='<div class="atkd-acts ea44-all"><button class="btn" data-a="ea44all" data-i="'+R.i+'">\u2694 Roll all '+e.n+' attacks</button></div><p class="atkd-note ctr ea44-note">Roll all '+e.n+' attacks rolls each attack and its damage separately, as when you take the Attack action with Extra Attack. Each critical hit doubles only its own damage dice.</p>';
   const i=h.indexOf('<p class="atkd-note ctr">Roll Attack rolls only');
-  h = i>=0 ? h.slice(0,i)+btn+h.slice(i) : h.replace('</div></div>','</div>'+btn+'</div>');
+  if(i>=0) h=h.slice(0,i)+btn+h.slice(i); else { const f=h.lastIndexOf('<div class="atkd-foot">'); const close=f>=0 ? h.indexOf('</div></div>', f) : -1; h = close>=0 ? h.slice(0,close)+'</div>'+btn+'</div>'+h.slice(close+12) : h; }
   }catch(err){ console.error('extra attack v21.44',err); } return h; }; }
 ACT.ea44all=(el)=>{ const ch=cur(); const R=atkResolved(ch,+el.dataset.i); if(!R) return; const e=ea44Info(ch); if(e.n<2) return;
   let a=R.a; const it=a.src&&ch.inventory.find(x=>x.id===a.src); if(it&&it.two){ try{ a=weaponAttack(ch,it,true); }catch(err){} }
@@ -20373,7 +20376,7 @@ function cmp48AttackHTML(ch, c, der, i){
   h += '</section>';
   h += '<section class="atkd-sec"><h4>What it does</h4><p class="atkd-sp">' + cmp48AttackText(ch, c, a) + '</p>' + (a.note ? '<p class="atkd-sp"><b>Note:</b> ' + esc(a.note) + '</p>' : '') + '</section>';
   if(c.type === 'familiar' || c.ruleKind === 'familiar') h += '<section class="atkd-sec"><h4>Familiar rule</h4><p class="atkd-sp">A familiar can\'t attack unless a feature says otherwise. It shares your Initiative and acts on its own turn, and it can take the Help action.</p></section>';
-  h += '<div class="atkd-foot"><div class="atkd-acts' + (bonus == null ? ' one' : '') + '">' + (bonus != null ? '<button type="button" class="btn pri" data-a="cmp48rollatk" data-i="' + i + '">⚔ Roll Attack</button>' : '') + '<button type="button" class="btn" data-a="cmp48rolldmg" data-i="' + i + '">🎲 Roll Damage</button></div><p class="atkd-note ctr">Roll Attack rolls only the d20 to hit. If it hits, tap Roll Damage.</p></div></div>';
+  h += '<div class="atkd-foot"><div class="atkd-acts' + (bonus == null ? ' one' : '') + '">' + (bonus != null ? '<button type="button" class="btn pri" data-a="cmp48rollatk" data-i="' + i + '">⚔ Roll Attack</button>' : '') + '<button type="button" class="btn" data-a="cmp48rolldmg" data-i="' + i + '">🎲 Roll Damage</button></div></div></div>';
   return { title: a.name, html: h };
 }
 function cmp48BAHTML(ch, c, der, i){
@@ -26530,6 +26533,40 @@ function navH(){
 function txt(el){ return el?String(el.textContent||'').replace(/\s+/g,' ').trim():''; }
 function recOf(c){ return c.__rec || (typeof lastRoll!=='undefined'?lastRoll:null) || (S.rolls&&S.rolls[0]) || null; }
 
+
+function sgn62(n){ n=+n||0; return (n>0?'+':'')+n; }
+function compactBreakdown(rec, fallback){
+  if(!rec) return fallback||'';
+  if(rec.kind==='attack' && rec.r){
+    const all=(rec.r.all&&rec.r.all.length)?rec.r.all:[rec.r.v];
+    let b='d20 '+rec.r.v;
+    if(all.length>1) b='d20 '+all.join('/')+' → '+rec.r.v;
+    if(rec.bonus) b+=' '+sgn62(rec.bonus);
+    if(rec.mode==='a') b+=' adv';
+    if(rec.mode==='d') b+=' dis';
+    return b;
+  }
+  const damage=rec.kind==='dice' && /\bdamage\b/i.test(rec.label||'');
+  if(damage && rec.r){
+    const bits=[];
+    (rec.r.rolls||[]).forEach(x=>{
+      const kept=(x.kept&&x.kept.length)?x.kept:(x.rs||[]);
+      if(!kept.length) return;
+      bits.push(kept.length+'d'+x.d+' ('+kept.join('+')+')');
+    });
+    const expr=String(rec.expr||'');
+    const mod=expr.match(/([+-]\d+)\s*$/);
+    if(mod && /\d*d\d+/i.test(expr)) bits.push(mod[1]);
+    (rec.riders59||[]).forEach(l=>{
+      bits.push(String(l.label||'').replace(/^\+/, '+ ').trim()+(l.amt!=null?' '+l.amt:''));
+    });
+    if(bits.length) return bits.join(' + ').replace(/\+ \+/g,'+');
+    if(expr && /\d*d\d+/i.test(expr)) return expr;
+    if(expr) return '';
+  }
+  return fallback||'';
+}
+
 function describe(c,rec){
   const rc=c.querySelector(':scope > .rc')||c.querySelector('.rc');
   const total=txt(rc&&rc.querySelector('.rn'))||(rec&&rec.r?String(rec.r.total):'');
@@ -26550,7 +26587,15 @@ function describe(c,rec){
     else if(/initiative/i.test(label)) kind='initiative';
     else kind='check';
   }
-  const cls=rc?(rc.classList.contains('crit')?'crit':rc.classList.contains('fumble')?'fumble':''):'';
+  let cls=rc?(rc.classList.contains('crit')?'crit':rc.classList.contains('fumble')?'fumble':''):'';
+  if(rec&&rec.kind==='attack'&&rec.r){
+    if(rec.r.crit) cls='crit';
+    else if(rec.r.fumble) cls='fumble';
+    if(rec.r.crit) kind='critical hit';
+    else if(rec.r.fumble) kind='miss';
+    else kind='to hit';
+  }
+  brk=compactBreakdown(rec, brk);
   return {total,label,brk,kind,name,cls};
 }
 
@@ -26576,8 +26621,9 @@ function decorate(){
     if(rid!==lastRecId){ expanded=false; ridersOpen=false; lastRecId=rid; }
     c.querySelectorAll(':scope > .r62bar').forEach(x=>x.remove());
     if(!shown){
-      c.classList.remove('r62slim','r62open','r62crit','r62fumble');
-      document.documentElement.classList.remove('r62roll');
+      c.classList.remove('r62slim','r62open','r62crit','r62fumble','r62compact');
+      c.style.removeProperty('bottom');
+      document.documentElement.classList.remove('r62roll','r62sheet');
       document.documentElement.style.removeProperty('--r62pad');
       return;
     }
@@ -26614,9 +26660,21 @@ function decorate(){
     c.classList.toggle('r62ridersopen',expanded&&ridersOpen);
     c.classList.toggle('r62crit',d.cls==='crit');
     c.classList.toggle('r62fumble',d.cls==='fumble');
+    const compact=!!(rec&&(rec.kind==='attack'||(rec.kind==='dice'&&/\bdamage\b/i.test(rec.label||''))));
+    c.classList.toggle('r62compact',compact);
     const nh=navH();
     c.style.setProperty('--r62nav',nh+'px');
     document.documentElement.classList.add('r62roll');
+    const modal=document.getElementById('modal');
+    const foot=modal&&modal.classList.contains('open')?modal.querySelector('.atkd-foot'):null;
+    let fr=foot&&foot.getBoundingClientRect();
+    let sheetOpen=!!(fr&&fr.height>0&&fr.bottom>0&&fr.top<innerHeight);
+    document.documentElement.classList.toggle('r62sheet',sheetOpen);
+    if(sheetOpen){
+      fr=foot.getBoundingClientRect();
+      const lift=Math.max(0, Math.round(innerHeight-fr.top))+6;
+      c.style.setProperty('bottom', lift+'px', 'important');
+    } else c.style.removeProperty('bottom');
     const bh=expanded?Math.min(c.offsetHeight,Math.round(innerHeight*0.7)):c.offsetHeight;
     document.documentElement.style.setProperty('--r62pad',(bh+nh+14)+'px');
     document.documentElement.style.setProperty('--r62navh',nh+'px');
@@ -26655,7 +26713,7 @@ const obs=new MutationObserver(ms=>{
 /*obs off*/
 window.addEventListener('resize',()=>decorate());
 
-const css=
+const css='html.r62roll.r62sheet #modal .sh-b,html.r62roll.r62sheet #modal .cmp46-body{padding-bottom:0!important}#rollcard.r62slim.r62compact.r62open > .rc,#rollcard.r62slim.r62compact .rcadj,#rollcard.r62slim.r62compact .rccopyrow,#rollcard.r62slim.r62compact .inspre,#rollcard.r62slim.r62compact .rcatkdmg,#rollcard.r62slim.r62compact .i59riders,#rollcard.r62slim.r62compact .i59rlines,#rollcard.r62slim.r62compact .i59rhint{display:none!important}#rollcard.r62slim.r62compact .r62chev{display:none!important}'+
 '#rollcard.r62slim{top:auto!important;bottom:calc(var(--r62nav,60px) + 6px)!important;left:8px!important;right:8px!important;max-width:560px;margin:0 auto;border-radius:16px!important;padding:6px 8px!important;max-height:96px;overflow:hidden;display:flex;flex-direction:column;box-sizing:border-box}'+
 '#rollcard.r62slim:not(.show){transform:translateY(160%)!important}'+
 '#rollcard.r62slim.show{transform:none!important}'+
