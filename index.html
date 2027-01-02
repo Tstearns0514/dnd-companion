@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.80"><meta name="build-id" content="61b1e00c9b">
+<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.81"><meta name="build-id" content="54bfdb7415">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -3797,6 +3797,14 @@ html body .flags.st79 .st79-spell.cp80-switch{display:block;align-self:flex-star
 #modal[data-kind="cp80"] .cp80-entry button{flex:none;min-width:64px;min-height:44px;margin:0}
 #modal[data-kind="cp80"] .cp80-error{margin:0;color:#fecaca;font-size:13px}
 #modal[data-kind="cp80"] button:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+
+/* v21.81 haptics */
+#hap81{position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0.01;overflow:hidden;pointer-events:none;z-index:-1}
+#hap81 input,#hap81 label{width:1px;height:1px}
+.hap81rel{position:relative}
+.hap81over{position:absolute;z-index:4;margin:0;padding:0;opacity:0;display:block;cursor:pointer}
+.hap81over input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.hap81set{display:flex;align-items:center;gap:8px;margin:10px 0 4px}
 </style></head>
 <body><div id="app"></div><div id="modal"></div><div id="rollcard"></div><div id="toast"></div>
 <script type="text/plain" id="pdfjs-main">/**
@@ -5880,9 +5888,10 @@ function sfx(name,amt){ if(!AUD.ctx||!audRunning()) return; const c=AUD.ctx,t=c.
    case 'down': envOsc(o,'sawtooth',220,t,1,0.2,55); break;
    case 'growl': { const f=70+Math.random()*30; envOsc(o,'sawtooth',f,t,0.7,0.25,f*0.7); burst(o,t,0.5,0.15,'lowpass',500,'brown'); break; }
    case 'click': envOsc(o,'square',900,t,0.03,0.08); break;
+   case 'land': burst(o,t,0.07,0.45,'bandpass',1400,'white'); envOsc(o,'sine',220,t,0.08,0.35,90); break;
   } }catch(e){ console.warn('sfx',e); } }
 const SFX_MAP={roll:'dice',damage:'hit',heal:'heal',temp_hp:'heal',cast:'spell',add_item:'loot',remove_item:'click',coins:'coin',level_up:'level',xp:'chime',rest:'rest',condition:'growl',use_resource:'chime'};
-HOOKS.sfx=(type,ev)=>{ let k=SFX_MAP[type]; if(type==='roll'&&ev&&ev.r&&ev.r.crit) k='crit'; if(type==='quest'&&ev&&ev.status==='done') k='triumph'; if(type==='oracle'||type==='roll') {} if(typeof type==='string'&&['dice','hit','crit','miss','spell','heal','coin','loot','door','level','triumph','horn','chime','potion','rest','down','growl','click'].includes(type)) k=type; if(k) sfx(k); };
+HOOKS.sfx=(type,ev)=>{ let k=SFX_MAP[type]; if(type==='roll'&&ev&&ev.r&&ev.r.crit) k='crit'; if(type==='quest'&&ev&&ev.status==='done') k='triumph'; if(type==='oracle'||type==='roll') {} if(typeof type==='string'&&['dice','hit','crit','miss','spell','heal','coin','loot','door','level','triumph','horn','chime','potion','rest','down','growl','click','land'].includes(type)) k=type; if(k) sfx(k); };
 /* --- UI: header 🔊 opens a small Sound panel --- */
 function audStatus(){ const a=audCfg(); if(!AUD.ctx||!AUD.started) return {k:'off',t:'Tap to enable'}; if(AUD.ctx.state!=='running') return {k:'paused',t:'Paused — tap to resume'}; if(a.mute) return {k:'muted',t:'Muted'}; return {k:'on',t:'Sound on'}; }
 function audPill(){ const s=audStatus(); return `<button class="audst ${s.k}" data-a="${s.k==='on'||s.k==='muted'?'audmute':'audstart'}" aria-label="Audio status: ${s.t}"><i></i>${s.t}</button>`; }
@@ -5896,6 +5905,7 @@ function audUiRefresh(){ try{ const st=document.querySelector('#modal .audst'); 
 ACT.audio=()=>{ const a=audCfg(); if(a.vMaster==null) a.vMaster=1; if(a.sfxOn==null) a.sfxOn=true;
   modal('Sound',`<div class="mixhd">${audPill()}<span class="mut sm">Dice, spell and button sounds</span></div>
   <div id="mixrows" class="mixrows">${mixRows()}</div>
+  <label class="sw hap81set"><input type="checkbox" data-s="ui.haptics" ${S.ui.haptics!==false?'checked':''}> Haptics on (dice landing and key toggles)</label>
   <div class="row"><button class="btn" data-a="audtest" data-v="dice">🎲 Test dice</button><button class="btn" data-a="audtest" data-v="spell">✨ Test spell</button></div>
   <p class="mut sm mixhint">No sound on iPhone? Check the volume buttons; if it still stays quiet, flip the ring/silent switch off once.</p><button class="btn pri" data-a="closemodal" style="width:100%">Done</button>`,{kind:'audio'}); };
 ACT.mixtog=(el)=>{ const k=el.dataset.v,a=audCfg(); if(!audRunning()) audStart(); const on=!mixOn(k);
@@ -5977,6 +5987,7 @@ window.__audDebug=()=>({state:AUD.ctx&&AUD.ctx.state,silent:!!(_silentEl&&!_sile
   const m=[[f.ex.x,f.ex.y,f.ex.z],[f.dn.x,f.dn.y,f.dn.z],[f.n.x,f.n.y,f.n.z]]; return qmul(qaxis([0,0,1],twist),matq(m)); }
  function tick(force){ try{ if(window.sfx&&typeof AUD!=='undefined'&&AUD.ctx&&AUD.ctx.state==='running'&&!S.settings.audio.mute) sfx('tick',Math.min(1,force)); }catch(e){} }
  let lastVib=0; function vib(p){ try{ if(S.ui.haptics===false) return; const t=performance.now(); if(t-lastVib<60) return; lastVib=t; if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
+ function landHaptic(kind){ try{ if(window.haptic81) window.haptic81(kind); else vib(kind==='crit'?[30,40,60]:kind==='fumble'?[60,30,60]:14); }catch(e){} }
  window.diceAnim=function(list,done,opts){
   opts=opts||{}; let fin=false; const finish=()=>{ if(fin) return; fin=true; try{ done&&done(); }catch(e){ console.error(e); } };
   try{
@@ -6016,9 +6027,9 @@ window.__audDebug=()=>({state:AUD.ctx&&AUD.ctx.state,silent:!!(_silentEl&&!_sile
    const land=()=>{ if(settled) return; settled=true; window.__diceLast=dice.map(d=>{ const m=qmat(d.tq); let bi=0,bz=-9; d.m.sh.fm.forEach((f,i)=>{ const z=m[2][0]*f.n.x+m[2][1]*f.n.y+m[2][2]*f.n.z; if(z>bz){ bz=z; bi=i; } }); return {s:d.s,want:d.face,got:d.m.sh.lab[bi],pct:!!d.pct}; }); dice.forEach(d=>{ d.m.faces[d.fi].classList.add('win'); if(d.dropped){ d.m.el.classList.add('advdrop'); } /* v21.25: no opacity/filter on the preserve-3d die (iOS flattens it) */ if(d.kept&&dice.some(q=>q.dropped)){ d.m.el.classList.add('advkept'); const g=document.createElement('div'); g.className='d3glow'; g.style.transform='translate('+d.x.toFixed(1)+'px,'+d.y.toFixed(1)+'px)'; tray.insertBefore(g,tray.firstChild); d.glow=g; } });
     const tot=document.createElement('div'); tot.className='d3tot'; const parts=list.map(d=>d.v); tot.innerHTML=(list.length>1?parts.join(' · '):String(parts[0]))+(opts.label?`<small>${esc(opts.label)}</small>`:''); tray.appendChild(tot); requestAnimationFrame(()=>tot.classList.add('on'));
     const first=list[0]; const crit=first&&first.s===20&&first.v===20, fumble=first&&first.s===20&&first.v===1;
-    if(crit){ const c=document.createElement('div'); c.className='d3crit g'; c.textContent='NATURAL 20!'; tray.appendChild(c); for(let i=0;i<26;i++){ const p=document.createElement('i'); p.className='d3p'; const a=i/26*Math.PI*2; p.style.left=(dice[0].x)+'px'; p.style.top=(dice[0].y)+'px'; p.style.setProperty('--dx',(Math.cos(a)*(90+Math.random()*80)).toFixed(0)+'px'); p.style.setProperty('--dy',(Math.sin(a)*(90+Math.random()*80)).toFixed(0)+'px'); tray.appendChild(p); } try{ HOOKS.sfx('crit'); }catch(e){} vib([30,40,60]); }
-    else if(fumble){ const c=document.createElement('div'); c.className='d3crit r'; c.textContent='NATURAL 1'; tray.appendChild(c); try{ HOOKS.sfx('down'); }catch(e){} vib([60,30,60]); }
-    else vib(14);
+    if(crit){ const c=document.createElement('div'); c.className='d3crit g'; c.textContent='NATURAL 20!'; tray.appendChild(c); for(let i=0;i<26;i++){ const p=document.createElement('i'); p.className='d3p'; const a=i/26*Math.PI*2; p.style.left=(dice[0].x)+'px'; p.style.top=(dice[0].y)+'px'; p.style.setProperty('--dx',(Math.cos(a)*(90+Math.random()*80)).toFixed(0)+'px'); p.style.setProperty('--dy',(Math.sin(a)*(90+Math.random()*80)).toFixed(0)+'px'); tray.appendChild(p); } try{ HOOKS.sfx('crit'); }catch(e){} landHaptic('crit'); }
+    else if(fumble){ const c=document.createElement('div'); c.className='d3crit r'; c.textContent='NATURAL 1'; tray.appendChild(c); try{ HOOKS.sfx('down'); }catch(e){} landHaptic('fumble'); }
+    else { try{ HOOKS.sfx('land'); }catch(e){} landHaptic('light'); }
     const hold=quick?260:(crit||fumble?1300:750); setTimeout(()=>{ ov.classList.remove('on'); setTimeout(()=>{ try{ ov.remove(); }catch(e){} finish(); },200); },hold); };
    const hint=document.createElement('div'); hint.className='d3hint'; hint.textContent='tap to skip'; tray.appendChild(hint);
    ov.addEventListener('click',()=>{ ov.remove(); finish(); });
@@ -8562,7 +8573,7 @@ ACT.custsave=(el)=>{ const k=el.dataset.k; const v=id=>($('#'+id)||{}).value||''
 /* ---- settings ---- */
 ACT.settheme=(el)=>{ S.settings.theme=el.dataset.v; save(); applyTheme(); render(); ACT.settings(); };
 ACT.dicespeed=(el)=>{ const v=el.dataset.v; S.ui.anim=v!=='off'; S.ui.diceSpeed=v==='quick'?'quick':'full'; save(); ACT.settings(); };
-ACT.settings=()=>{ const s=S.settings; modal('Settings',`<section class="card"><h3>Display</h3><h3>${ic('palette')} Theme</h3>${themePicker()}<label style="margin-top:12px">Dice animation</label><div class="seg">${[['full','Full roll'],['quick','Quick roll'],['off','Off']].map(([k,l])=>{ const on=(S.ui.anim===false?'off':(S.ui.diceSpeed==='quick'?'quick':'full'))===k; return `<button class="${on?'on':''}" data-a="dicespeed" data-v="${k}">${l}</button>`; }).join('')}</div><label class="sw"><input type="checkbox" data-s="ui.haptics" ${S.ui.haptics!==false?'checked':''}> Vibration on dice bounces (where supported)</label><label class="sw"><input type="checkbox" data-s="ui.reduceMotion" data-re="1" ${S.ui.reduceMotion?'checked':''}> Reduce motion (no particles or glow animations)</label><label class="sw"><input type="checkbox" data-s="settings.spellFX" ${S.settings.spellFX!==false?'checked':''}> Spell effects (a short burst of color when a spell is cast)</label><label class="sw"><input type="checkbox" data-s="settings.hints" data-re="1" ${S.settings.hints!==false?'checked':''}> Show helper text (small tips under fields and stat boxes)</label></section>
+ACT.settings=()=>{ const s=S.settings; modal('Settings',`<section class="card"><h3>Display</h3><h3>${ic('palette')} Theme</h3>${themePicker()}<label style="margin-top:12px">Dice animation</label><div class="seg">${[['full','Full roll'],['quick','Quick roll'],['off','Off']].map(([k,l])=>{ const on=(S.ui.anim===false?'off':(S.ui.diceSpeed==='quick'?'quick':'full'))===k; return `<button class="${on?'on':''}" data-a="dicespeed" data-v="${k}">${l}</button>`; }).join('')}</div><label class="sw"><input type="checkbox" data-s="ui.haptics" ${S.ui.haptics!==false?'checked':''}> Haptics on (dice landing and key toggles)</label><label class="sw"><input type="checkbox" data-s="ui.reduceMotion" data-re="1" ${S.ui.reduceMotion?'checked':''}> Reduce motion (no particles or glow animations)</label><label class="sw"><input type="checkbox" data-s="settings.spellFX" ${S.settings.spellFX!==false?'checked':''}> Spell effects (a short burst of color when a spell is cast)</label><label class="sw"><input type="checkbox" data-s="settings.hints" data-re="1" ${S.settings.hints!==false?'checked':''}> Show helper text (small tips under fields and stat boxes)</label></section>
  <button class="btn pri" data-a="closemodal">Done</button>`,{kind:'settings',full:true}); };
 /* ---- sample character ---- */
 function makeSample(){
@@ -30443,5 +30454,116 @@ DP.openDamage=(o)=>{ DP.atk=null; return _openDmg(o); };
   document.addEventListener('keydown',e=>{
     if(e.key==='Enter'&&e.target&&e.target.id==='cp80-name'&&!e.isComposing){e.preventDefault();ACT.cp80custom();}
   });
+})();
+
+/* v21.81 haptics
+   Android and other browsers that implement navigator.vibrate get short patterns.
+   iPhone Safari has never implemented navigator.vibrate. iOS 17.4+ can play the
+   system tick of <input type="checkbox" switch> when that switch is toggled.
+   A programmatic label click worked on iOS 17.4 through about 26.4, and is silent
+   on iOS 26.5 and iOS 27, which require a real finger on the switch. Dice landing
+   is not a finger tap, so the scripted click is a best effort only.
+   Key toggles get a transparent native switch overlay so the finger itself can
+   toggle the switch on those newer iOS versions. */
+(function(){
+  const KEY='button.st79-toggle, button.mixt, input[data-s="ui.haptics"]';
+  let box=null, sw=null, lab=null;
+  function on(){ try{ return S.ui.haptics!==false; }catch(e){ return true; } }
+  function ensure(){
+    if(box&&box.isConnected) return;
+    box=document.createElement('div');
+    box.id='hap81';
+    box.setAttribute('aria-hidden','true');
+    sw=document.createElement('input');
+    sw.type='checkbox';
+    sw.setAttribute('switch','');
+    sw.id='hap81sw';
+    sw.tabIndex=-1;
+    lab=document.createElement('label');
+    lab.htmlFor='hap81sw';
+    lab.id='hap81lb';
+    box.appendChild(sw); box.appendChild(lab);
+    document.body.appendChild(box);
+  }
+  function iosTick(){
+    try{ ensure(); lab.click(); window.__hap81Clicks=(window.__hap81Clicks||0)+1; }catch(e){}
+  }
+  window.haptic81=function(kind){
+    if(!on()) return false;
+    kind=kind||'light';
+    let pattern=12;
+    if(kind==='crit') pattern=[35,45,70];
+    else if(kind==='fumble') pattern=[70,35,70];
+    else if(kind==='toggle') pattern=8;
+    else if(kind==='bounce') pattern=6;
+    let vibrated=false;
+    try{ if(typeof navigator.vibrate==='function'){ navigator.vibrate(pattern); vibrated=true; } }catch(e){}
+    if(!vibrated){
+      iosTick();
+      if(kind==='crit'||kind==='fumble') setTimeout(()=>{ if(on()) iosTick(); },110);
+    }
+    window.__hap81Last=kind;
+    return true;
+  };
+  function hostOf(node){
+    const over=node.closest&&node.closest('.hap81over');
+    return over?over._host:null;
+  }
+  function place(host){
+    if(!host||host.dataset.hap81==='1') return;
+    const parent=host.parentElement; if(!parent) return;
+    host.dataset.hap81='1';
+    const cs=getComputedStyle(parent);
+    if(cs.position==='static') parent.classList.add('hap81rel');
+    const lab2=document.createElement('label');
+    lab2.className='hap81over';
+    lab2.setAttribute('aria-hidden','true');
+    const inp=document.createElement('input');
+    inp.type='checkbox';
+    inp.setAttribute('switch','');
+    inp.tabIndex=-1;
+    inp.setAttribute('aria-hidden','true');
+    lab2.appendChild(inp);
+    lab2._host=host;
+    parent.appendChild(lab2);
+    const sync=()=>{
+      const pr=parent.getBoundingClientRect(), hr=host.getBoundingClientRect();
+      lab2.style.left=(hr.left-pr.left+parent.scrollLeft)+'px';
+      lab2.style.top=(hr.top-pr.top+parent.scrollTop)+'px';
+      lab2.style.width=hr.width+'px';
+      lab2.style.height=hr.height+'px';
+      const hide=!on()||hr.width<8||hr.height<8||host.disabled;
+      lab2.style.display=hide?'none':'block';
+    };
+    lab2._sync=sync;
+    sync();
+  }
+  function scan(){
+    try{
+      document.querySelectorAll(KEY).forEach(place);
+      document.querySelectorAll('.hap81over').forEach(o=>{
+        if(!o._host||!o._host.isConnected){ o.remove(); return; }
+        o._sync&&o._sync();
+      });
+    }catch(e){}
+  }
+  document.addEventListener('click',e=>{
+    const host=hostOf(e.target);
+    if(!host) return;
+    e.stopPropagation();
+    if(!on()) return;
+    try{ host.click(); }catch(err){}
+  },true);
+  document.addEventListener('change',e=>{ const el=e.target; if(el&&el.dataset&&el.dataset.s==='ui.haptics') setTimeout(scan,0); });
+  const mo=new MutationObserver(()=>{ scan(); });
+  function boot(){
+    ensure();
+    scan();
+    mo.observe(document.documentElement,{childList:true,subtree:true});
+    window.addEventListener('resize',scan);
+    window.addEventListener('scroll',scan,true);
+  }
+  if(document.body) boot(); else document.addEventListener('DOMContentLoaded',boot);
+  window.haptic81Scan=scan;
 })();
 </script></body></html>
