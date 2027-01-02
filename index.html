@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.89"><meta name="build-id" content="3d7be5d3b7">
+<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.90"><meta name="build-id" content="3d6e324899">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -3945,20 +3945,31 @@ header .hport.cb84port{overflow:visible!important}
 #rest82.rs87.still .rs87-kb,#rest82.rs87.still .rs87-kb>i{animation:none!important}
 #rest82.rs87.still .rs87-fx,#rest82.rs87.still .rs87-fire,#rest82.rs87.still .rs87-flare{display:none}
 
-/* v21.89 damage advantage and disadvantage */
-#dicetray .dp89res{display:block;width:100%}
-#dicetray .dp89pairs{display:flex;flex-direction:column;gap:8px;margin:10px 0}
-#dicetray .dp89modeLabel{font-size:12px;font-weight:700;color:var(--txt);opacity:.85;margin-bottom:3px}
-#dicetray .dp89hit{font-size:13px;font-weight:700;margin-bottom:4px}
-#dicetray .dp89pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#dicetray .dp89opt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:7px 6px;border:1px solid var(--line);border-radius:12px;background:var(--bg2);color:var(--txt)}
-#dicetray .dp89opt span{font-size:12px;font-weight:700}
-#dicetray .dp89opt b{font-size:26px;line-height:1.15}
-#dicetray .dp89opt small{font-size:11px;font-weight:700}
-#dicetray .dp89opt.kept{border-color:var(--gold,#e0b84c);background:color-mix(in srgb,var(--gold,#e0b84c) 22%,var(--bg2));box-shadow:0 0 0 1px var(--gold,#e0b84c)}
-#dicetray .dp89opt.dropped{opacity:.5}
-#dicetray .dp89opt.dropped b{text-decoration:line-through}
-#dicetray .dp89modes{margin-bottom:8px}
+/* v21.90 per-die-group damage advantage and disadvantage */
+#dicetray .dp90sec{margin-top:8px;margin-bottom:8px}
+#dicetray .dp90rows{display:flex;flex-direction:column;gap:6px;margin-top:5px}
+#dicetray .dp90row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.16)}
+#dicetray .dp90lbl{font-size:13px;line-height:1.25;min-width:0;overflow-wrap:break-word}
+#dicetray .dp90lbl b{font-weight:800;color:var(--txt)}
+#dicetray .dp90lbl em{font-style:normal;font-weight:700;color:var(--gold,#e0b84c);margin-left:3px;white-space:nowrap}
+#dicetray .dp90seg{display:grid;grid-template-columns:46px 62px 46px;gap:4px}
+#dicetray .dp90btn{min-height:36px;padding:0 4px;border-radius:9px;border:1px solid var(--line);background:var(--bg2);color:var(--txt);font-size:12.5px;font-weight:800;white-space:nowrap}
+#dicetray .dp90btn.on{border-color:var(--gold,#e0b84c);background:color-mix(in srgb,var(--gold,#e0b84c) 24%,var(--bg2))}
+#dicetray .dp90btn:disabled{opacity:.45}
+#dicetray .dp90res{display:block;width:100%}
+#dicetray .dp90lines{gap:6px;margin-top:8px}
+#dicetray .dp90line{padding-top:5px;border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+#dicetray .dp90line:first-child{padding-top:0;border-top:0}
+#dicetray .dp90llbl{display:inline-flex;align-items:center;flex-wrap:wrap;gap:5px;font-weight:700}
+#dicetray .dp90tag{font-style:normal;font-size:11px;font-weight:800;padding:1px 6px;border-radius:999px;border:1px solid var(--gold,#e0b84c);color:var(--gold,#e0b84c);background:color-mix(in srgb,var(--gold,#e0b84c) 14%,transparent)}
+#dicetray .dp90tag.d{border-color:var(--acc,#a78bfa);color:var(--acc,#a78bfa);background:color-mix(in srgb,var(--acc,#a78bfa) 14%,transparent)}
+#dicetray .dp90chips{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px;margin-top:3px}
+#dicetray .dp90die,#dicetray .dp90pair{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:8px;border:1px solid var(--line);background:rgba(0,0,0,.22);font-size:13px;font-weight:800;line-height:1.2}
+#dicetray .dp90pair{border-color:color-mix(in srgb,var(--gold,#e0b84c) 45%,var(--line))}
+#dicetray .dp90v.kept{color:var(--gold,#e0b84c);font-weight:900}
+#dicetray .dp90v.dropped{opacity:.45;text-decoration:line-through;font-weight:600}
+#dicetray .dp90sep{opacity:.45;font-weight:600;font-size:11px}
+#dicetray .dp90flat{padding-top:5px;border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent);font-weight:700}
 </style></head>
 <body><div id="app"></div><div id="modal"></div><div id="rollcard"></div><div id="toast"></div>
 <script type="text/plain" id="pdfjs-main">/**
@@ -29916,7 +29927,7 @@ function openDamagePanel(opts){
     expr:opts.expr||'',
     type:opts.type||'',
     kind:opts.kind||'weapon',
-    mode:'n',
+    groupModes:{},
     attack:opts.attack||null,
     crit:!!opts.crit,
     critAuto:!!opts.crit,
@@ -30006,12 +30017,61 @@ function summary77(ctx){
   return s;
 }
 
+function groupMode90(ctx, key){
+  const m = ctx && ctx.groupModes && ctx.groupModes[key];
+  return (m === 'a' || m === 'd') ? m : 'n';
+}
+
+function activeGroups90(ctx){
+  const out = [];
+  const multi = multi77(ctx);
+  const scrit = !multi && !!ctx.crit;
+  ctx.base.forEach((g, bi) => {
+    const c = scrit ? g.n * 2 : g.n;
+    const key = 'base:' + bi;
+    const dt = (g.sign < 0 ? '−' : '') + c + 'd' + g.d + (multi ? '/hit' : '');
+    out.push({ key, label: ctx.name, diceText: dt, mode: groupMode90(ctx, key) });
+  });
+  EXTRA_DICE.forEach(d => {
+    const n = ctx.extra[d] || 0;
+    if (!n) return;
+    const c = scrit ? n * 2 : n;
+    const key = 'extra:' + d;
+    out.push({ key, label: '+' + c + 'd' + d, diceText: multi ? 'extra/hit' : 'extra', mode: groupMode90(ctx, key) });
+  });
+  const xcrit = extraCrit77(ctx);
+  ctx.extras.forEach(x => {
+    if (!x.on || x.used) return;
+    if (x.id === 'smite') {
+      const lvl = x.useFree ? 1 : x.level;
+      const n = smiteDice(lvl, x.fiend);
+      const c = xcrit ? n * 2 : n;
+      const key = 'feat:smite';
+      out.push({ key, label: 'Divine Smite', diceText: c + 'd8', mode: groupMode90(ctx, key) });
+      return;
+    }
+    (x.dice || []).forEach((g, gi) => {
+      const c = xcrit ? g.n * 2 : g.n;
+      const key = 'feat:' + x.id + (gi ? ':' + gi : '');
+      out.push({ key, label: x.label, diceText: (g.sign < 0 ? '−' : '') + c + 'd' + g.d, mode: groupMode90(ctx, key) });
+    });
+  });
+  return out;
+}
+
 function dpHTML(){
   const ctx=DP.ctx; if(!ctx) return '';
   let h='<div class="dthead"><b>Damage</b><span class="dp77name">'+E(ctx.name)+(ctx.type?' · '+E(ctx.type):'')+'</span><button class="dtx" data-a="dtclose" aria-label="Close damage dice">✕</button></div>';
   h+='<div class="dp77sum" aria-live="polite">'+E(summary77(ctx))+'</div>';
   h+='<section class="ub-stage dp77stage" aria-live="polite" aria-label="Damage result">'+resultHTML(ctx)+'</section>';
-  h+='<div class="ap78modes dp89modes" role="group" aria-label="Damage advantage or disadvantage">'+[['d','Disadvantage'],['n','Normal'],['a','Advantage']].map(([k,l])=>'<button type="button" class="ap78mode'+((ctx.mode||'n')===k?' on':'')+'" data-a="dp89mode" data-v="'+k+'" aria-pressed="'+((ctx.mode||'n')===k)+'"'+(DP.rolling?' disabled':'')+'>'+l+'</button>').join('')+'</div>';
+  const groups90=activeGroups90(ctx);
+  if(groups90.length){
+    h+='<div class="dp77sec dp90sec" role="region" aria-label="Die advantage and disadvantage"><div class="ub-qlabel"><span>Die advantage</span></div><div class="dp90rows">';
+    groups90.forEach(g=>{
+      h+='<div class="dp90row" data-k="'+E(g.key)+'"><span class="dp90lbl"><b>'+E(g.label)+'</b> <em>'+E(g.diceText)+'</em></span><div class="dp90seg" role="group" aria-label="'+E(g.label+' '+g.diceText)+' advantage">'+[['d','Dis'],['n','Normal'],['a','Adv']].map(([v,lbl])=>'<button type="button" class="dp90btn'+(g.mode===v?' on':'')+'" data-a="dp90mode" data-k="'+E(g.key)+'" data-v="'+v+'" aria-pressed="'+(g.mode===v)+'"'+(DP.rolling?' disabled':'')+'>'+lbl+'</button>').join('')+'</div></div>';
+    });
+    h+='</div></div>';
+  }
   if(multi77(ctx)){
     h+='<div class="dp77hits" role="group" aria-label="Critical hits">';
     ctx.hits.forEach((hh,i)=>{ h+='<button type="button" class="dp77crit dp77hitcrit'+(hh.crit?' on':'')+'" data-a="dp78hitcrit" data-i="'+i+'" aria-pressed="'+hh.crit+'">'+E(hh.label)+(hh.crit?' · Critical':'')+'</button>'; });
@@ -30055,71 +30115,108 @@ function dpHTML(){
 function resultHTML(ctx){
   const r=ctx.result;
   if(!r) return '<div class="ub-idle"><span class="ub-idle-orb" aria-hidden="true">🎲</span><div class="ub-idle-txt"><b>'+E(summary77(ctx))+'</b><small>Adjust the dice, then tap Roll damage</small></div></div>';
-  const lines=r.lines.map(l=>'<div class="dp77line"><span>'+E(l.label)+'</span><b>'+E(l.amt)+'</b><small>'+E(l.detail)+'</small></div>').join('');
-  const top='<div class="ub-top"><div class="ub-orb">'+E(r.total)+'</div><div class="ub-meta"><div class="ub-title">'+(r.crit?'<span class="ub-badge nat20">Critical Hit</span>':'')+'<span class="ub-formula">'+E(ctx.name)+' damage</span></div>';
-  if(r.pairs){
-    const pairs='<div class="dp89pairs"><div class="dp89modeLabel">'+(r.mode==='a'?'Advantage':'Disadvantage')+' · kept the '+(r.mode==='a'?'higher':'lower')+' total'+(r.pairs.length>1?' for each hit':'')+'</div>'+r.pairs.map(g=>{
-      const tie=g.rolls[0].total===g.rolls[1].total;
-      return '<div class="dp89group">'+(g.multi?'<div class="dp89hit">'+E(g.label)+'</div>':'')+'<div class="dp89pair">'+g.rolls.map((x,i)=>{
-        const kept=i===g.kept;
-        return '<div class="dp89opt '+(kept?'kept':'dropped')+'"><span>'+(i===0?'First roll':'Second roll')+'</span><b>'+E(x.total)+'</b><small>'+(kept?(tie?'Kept · tie':'Kept'):'Discarded')+'</small></div>';
-      }).join('')+'</div></div>';
-    }).join('')+'</div>';
-    return '<div class="ub-res dp89res'+(r.crit?' is-nat20':'')+'">'+top+'</div></div>'+pairs+'<div class="dp77lines"><div class="dp89modeLabel">Kept roll details</div>'+lines+'</div></div>';
-  }
-  return '<div class="ub-res'+(r.crit?' is-nat20':'')+'">'+top+'<div class="dp77lines">'+lines+'</div></div></div></div>';
+  const lines=r.lines.map(l=>{
+    if(l.dice&&l.dice.length){
+      const tag=l.mode==='a'?'<em class="dp90tag a">Adv</em>':l.mode==='d'?'<em class="dp90tag d">Dis</em>':'';
+      const chips=l.dice.map(die=>{
+        if(die.mode==='n') return '<span class="dp90die norm">'+E(die.v)+'</span>';
+        const v0=die.vals[0], v1=die.vals[1];
+        return '<span class="dp90pair" aria-label="kept '+E(die.v)+', dropped '+E(die.vals[1-die.kept])+'"><span class="dp90v '+(die.kept===0?'kept':'dropped')+'">'+E(v0)+'</span><span class="dp90sep" aria-hidden="true">/</span><span class="dp90v '+(die.kept===1?'kept':'dropped')+'">'+E(v1)+'</span></span>';
+      }).join('');
+      return '<div class="dp77line dp90line"><span class="dp90llbl">'+E(l.label)+tag+'</span><b>'+E(l.amt)+'</b><div class="dp90chips">'+chips+'</div></div>';
+    }
+    const amtTxt=(+l.amt>0?'+':'')+E(l.amt);
+    return '<div class="dp77line dp90flat"><span>'+E(l.label)+'</span><b>'+amtTxt+'</b></div>';
+  }).join('');
+  return '<div class="ub-res dp90res'+(r.crit?' is-nat20':'')+'"><div class="ub-top"><div class="ub-orb">'+E(r.total)+'</div><div class="ub-meta"><div class="ub-title">'+(r.crit?'<span class="ub-badge nat20">Critical Hit</span>':'')+'<span class="ub-formula">'+E(ctx.name)+' damage</span></div></div></div><div class="dp77lines dp90lines">'+lines+'</div></div>';
 }
 
-ACT.dp89mode=(el)=>{ const c=DP.ctx; if(!c||DP.rolling) return; const m=el.dataset.v; if(!['d','n','a'].includes(m)||c.mode===m) return; c.mode=m; c.result=null; rerender(); };
+ACT.dp90mode=(el)=>{
+  const c=DP.ctx; if(!c||DP.rolling) return;
+  const k=el.dataset.k, m=el.dataset.v;
+  if(!k||!['d','n','a'].includes(m)) return;
+  if(!c.groupModes) c.groupModes={};
+  if((c.groupModes[k]||'n')===m) return;
+  if(m==='n') delete c.groupModes[k]; else c.groupModes[k]=m;
+  c.result=null;
+  rerender();
+};
 
 function rerender(){ if(DP.on){ dtRender(); raise77(); } }
 
 ACT.dp77crit=()=>{ const c=DP.ctx; if(!c||DP.rolling) return; c.crit=!c.crit; if(c.hits&&c.hits.length) c.hits[0].crit=c.crit; c.result=null; rerender(); };
 ACT.dp78hitcrit=(el)=>{ const c=DP.ctx; if(!c||DP.rolling||!c.hits) return; const h=c.hits[+el.dataset.i]; if(!h) return; h.crit=!h.crit; c.crit=c.hits.some(x=>x.crit); c.result=null; rerender(); };
-ACT.dp77extra=(el)=>{ const c=DP.ctx; if(!c||DP.rolling) return; const d=+el.dataset.d; const v=+el.dataset.v; c.extra[d]=Math.max(0, Math.min(20, (c.extra[d]||0)+v)); c.result=null; rerender(); };
-ACT.dp77extraon=(el)=>{ const c=DP.ctx; if(!c||DP.rolling) return; const x=c.extras.find(e=>e.id===el.dataset.id); if(!x||x.used||x.gated) return; x.on=!x.on; c.result=null; rerender(); };
+ACT.dp77extra=(el)=>{ const c=DP.ctx; if(!c||DP.rolling) return; const d=+el.dataset.d; const v=+el.dataset.v; c.extra[d]=Math.max(0, Math.min(20, (c.extra[d]||0)+v)); if(!c.extra[d]&&c.groupModes) delete c.groupModes['extra:'+d]; c.result=null; rerender(); };
+ACT.dp77extraon=(el)=>{ const c=DP.ctx; if(!c||DP.rolling) return; const x=c.extras.find(e=>e.id===el.dataset.id); if(!x||x.used||x.gated) return; x.on=!x.on; if(!x.on&&c.groupModes){ Object.keys(c.groupModes).forEach(k=>{ if(k==='feat:'+x.id||k.startsWith('feat:'+x.id+':')) delete c.groupModes[k]; }); } c.result=null; rerender(); };
 ACT.dp77smitelevel=(el)=>{ const c=DP.ctx; if(!c) return; const x=c.extras.find(e=>e.id==='smite'); if(!x) return; x.level=+el.dataset.l; x.useFree=false; c.result=null; rerender(); };
 ACT.dp77smitefree=()=>{ const c=DP.ctx; if(!c) return; const x=c.extras.find(e=>e.id==='smite'); if(!x) return; x.useFree=!x.useFree; if(x.useFree) x.level=1; c.result=null; rerender(); };
 ACT.dp77smitefiend=()=>{ const c=DP.ctx; if(!c) return; const x=c.extras.find(e=>e.id==='smite'); if(!x) return; x.fiend=!x.fiend; c.result=null; rerender(); };
 
-function rollGroup(n,d,crit){
-  const count=crit?n*2:n; const rs=[];
-  for(let i=0;i<count;i++) rs.push(rint(1,d));
-  return {d, rs, n, crit:!!crit, sign:1, total:rs.reduce((a,b)=>a+b,0)};
+function rollGroup90(n,d,crit,mode,sign){
+  const count=crit?n*2:n;
+  const m=(mode==='a'||mode==='d')?mode:'n';
+  const sg=sign<0?-1:1;
+  const dice=[];
+  let raw=0;
+  for(let i=0;i<count;i++){
+    if(m==='n'){
+      const v=rint(1,d);
+      dice.push({d, vals:[v], kept:0, v, mode:'n'});
+      raw+=v;
+    } else {
+      const v1=rint(1,d), v2=rint(1,d);
+      let kept=0;
+      if(m==='a'&&v2>v1) kept=1;
+      if(m==='d'&&v2<v1) kept=1;
+      const v=kept===0?v1:v2;
+      dice.push({d, vals:[v1,v2], kept, v, mode:m});
+      raw+=v;
+    }
+  }
+  return {d, n, count, crit:!!crit, mode:m, sign:sg, dice, total:raw*sg};
 }
 
 ACT.dp77roll=()=>{
   const ctx=DP.ctx; if(!ctx||DP.rolling) return;
   const ch=cur(); if(!ch) return;
-  const lines=[]; const anim=[]; let total=0;
-  const mode=ctx.mode==='a'||ctx.mode==='d'?ctx.mode:'n';
-  const parts=[]; let bucket=0;
-  const flat=(label,amt)=>{ total+=amt; const line={label, amt, detail:''}; lines.push(line); parts.push({bucket, line}); };
-  const add=(label, rolled, type)=>{
+  const lines=[]; const animPri=[]; const animNorm=[]; let total=0;
+  const flat=(label,amt)=>{ total+=amt; lines.push({label, amt, detail:'', flat:true}); };
+  const add=(key, label, rolled, type)=>{
     total+=rolled.total;
-    lines.push({label:label+(type?' · '+type:''), amt:rolled.total, detail:rolled.rs.join(', ')});
-    rolled.rs.forEach(v=>anim.push({s:rolled.d, v}));
-    parts.push({bucket, line:lines[lines.length-1], dice:{n:rolled.n,d:rolled.d,crit:rolled.crit,sign:rolled.sign}, rolled});
+    lines.push({
+      key,
+      label:label+(type?' · '+type:''),
+      amt:rolled.total,
+      detail:rolled.dice.map(x=>x.v).join(', '),
+      mode:rolled.mode,
+      dice:rolled.dice
+    });
+    rolled.dice.forEach(die=>{
+      if(die.mode==='n'){
+        animNorm.push({s:die.d, v:die.v});
+      } else {
+        animPri.push({s:die.d, v:die.vals[0], kept:die.kept===0, dropped:die.kept!==0});
+        animPri.push({s:die.d, v:die.vals[1], kept:die.kept===1, dropped:die.kept!==1});
+      }
+    });
   };
   const hits=hitList77(ctx); const multi=multi77(ctx);
   hits.forEach((hit,hi)=>{
-    bucket=hi;
     const pre=multi?hit.label+(hit.crit?' (crit)':'')+' · ':'';
-    ctx.base.forEach(g=>{
-      const rr=rollGroup(g.n,g.d,hit.crit);
-      if(g.sign<0){ rr.total=-rr.total; rr.sign=-1; }
-      add(pre+(hit.crit?g.n*2:g.n)+'d'+g.d+(hit.crit&&!multi?' crit':''), rr, g.type||ctx.type);
+    ctx.base.forEach((g,bi)=>{
+      const key='base:'+bi;
+      const rr=rollGroup90(g.n, g.d, hit.crit, groupMode90(ctx, key), g.sign);
+      add(key, pre+(hit.crit?g.n*2:g.n)+'d'+g.d+(hit.crit&&!multi?' crit':''), rr, g.type||ctx.type);
     });
     EXTRA_DICE.forEach(d=>{
       const n=ctx.extra[d]||0; if(!n) return;
-      add(pre+(hit.crit?n*2:n)+'d'+d+' extra', rollGroup(n,d,hit.crit), ctx.type);
+      const key='extra:'+d;
+      const rr=rollGroup90(n, d, hit.crit, groupMode90(ctx, key), 1);
+      add(key, pre+(hit.crit?n*2:n)+'d'+d+' extra', rr, ctx.type);
     });
     if(ctx.mod){ flat(pre+'Modifier', ctx.mod); }
   });
   const xcrit=extraCrit77(ctx);
-  /* Shared extras (Smite, Sneak Attack, etc.) are still applied only once.
-     For multiple hits they join the first critical hit, or the first hit if none is critical. */
-  bucket=Math.max(0,hits.findIndex(h=>h.crit));
   ctx.extras.forEach(x=>{
     if(!x.on||x.used) return;
     if(x.id==='smite'){
@@ -30132,70 +30229,46 @@ ACT.dp77roll=()=>{
         else ch.slotsUsed[lvl-1]=(ch.slotsUsed[lvl-1]||0)+1;
       }
       const n=smiteDice(lvl, x.fiend);
-      add((xcrit?n*2:n)+'d8 Divine Smite', rollGroup(n,8,xcrit), 'Radiant');
+      const key='feat:smite';
+      add(key, (xcrit?n*2:n)+'d8 Divine Smite', rollGroup90(n, 8, xcrit, groupMode90(ctx, key), 1), 'Radiant');
       return;
     }
     if(x.kind==='rider' && x.rider && x.rider.cost){
       try{ const c=window.V59API.chargesOf59(x.it); if(c){ if((+c.cur||0)<x.rider.cost){ return; } if(!x.it.ch||typeof x.it.ch!=='object') x.it.ch=c; x.it.ch.cur=(+x.it.ch.cur||0)-x.rider.cost; } }catch(e){}
     }
-    (x.dice||[]).forEach(g=>add((xcrit?g.n*2:g.n)+'d'+g.d+' '+x.label, rollGroup(g.n,g.d,xcrit), x.type));
+    (x.dice||[]).forEach((g,gi)=>{
+      const key='feat:'+x.id+(gi?':'+gi:'');
+      add(key, (xcrit?g.n*2:g.n)+'d'+g.d+' '+x.label, rollGroup90(g.n, g.d, xcrit, groupMode90(ctx, key), g.sign), x.type);
+    });
     if(x.mod){ flat(x.label, x.mod); }
     if(x.id==='sneak') sneakUsed[ch.id]=true;
   });
-  let pairs=null;
-  if(mode!=='n'){
-    pairs=hits.map((hit,hi)=>{
-      const own=parts.filter(x=>x.bucket===hi);
-      const first={total:own.reduce((a,x)=>a+(+x.line.amt||0),0),lines:own.map(x=>x.line),anim:[]};
-      const second={total:0,lines:[],anim:[]};
-      own.forEach(x=>{
-        if(!x.dice){ second.total+=+x.line.amt; second.lines.push({...x.line}); return; }
-        const g=x.dice;
-        x.rolled.rs.forEach(v=>first.anim.push({s:g.d,v}));
-        const rr=rollGroup(g.n,g.d,g.crit);
-        const amt=rr.total*g.sign;
-        second.total+=amt;
-        second.lines.push({label:x.line.label,amt,detail:rr.rs.join(', ')});
-        rr.rs.forEach(v=>second.anim.push({s:g.d,v}));
-      });
-      let kept=0;
-      if(mode==='a'&&second.total>first.total) kept=1;
-      if(mode==='d'&&second.total<first.total) kept=1;
-      return {label:hit.label+(hit.crit?' (crit)':''),multi,kept,rolls:[first,second]};
-    });
-    // Keep separate per-hit data intact, but display kept components per hit when multiple.
-    lines.length=0; anim.length=0; total=0;
-    pairs.forEach(g=>{
-      const chosen=g.rolls[g.kept];
-      total+=chosen.total;
-      lines.push(...chosen.lines);
-    });
-    pairs.forEach(g=>g.rolls.forEach((r,i)=>r.anim.forEach(d=>anim.push({...d}))));
-  }
   if(ctx.markDone) try{ ctx.markDone(); }catch(e){}
   const anyCrit=hits.some(h=>h.crit);
   const expr=summary77(ctx);
-  const modeLabel=mode==='a'?' — advantage':mode==='d'?' — disadvantage':'';
-  const rec={kind:'dice', label:ctx.name+' damage'+(ctx.type?' ('+ctx.type+')':'')+(multi?' — '+hits.length+' hits':'')+(anyCrit?' — critical':'')+modeLabel, expr, r:{total, rolls:[], expr}, charId:ch.id, dp77:true, crit59:!!anyCrit};
-  const shownPairs=pairs?pairs.map(g=>({label:g.label,multi:g.multi,kept:g.kept,rolls:g.rolls.map(r=>({total:r.total,lines:r.lines}))})):null;
-  if(shownPairs){ rec.mode=mode; rec.r.damagePairs=shownPairs.map(g=>({label:g.label,kept:g.kept,totals:g.rolls.map(r=>r.total)})); }
+  const hasAdv=lines.some(l=>l.mode==='a'), hasDis=lines.some(l=>l.mode==='d');
+  const modeNote=hasAdv&&hasDis?' — adv/dis':hasAdv?' — advantage':hasDis?' — disadvantage':'';
+  const rec={
+    kind:'dice',
+    label:ctx.name+' damage'+(ctx.type?' ('+ctx.type+')':'')+(multi?' — '+hits.length+' hits':'')+(anyCrit?' — critical':'')+modeNote,
+    expr,
+    r:{total, rolls:[], expr, groups:lines.map(l=>({label:l.label, amt:l.amt, mode:l.mode||'n', dice:l.dice||null}))},
+    charId:ch.id,
+    dp77:true,
+    crit59:!!anyCrit
+  };
   const finish=()=>{
     DP.rolling=false;
     ctx.result={total, lines, crit:anyCrit};
-    if(shownPairs){ ctx.result.mode=mode; ctx.result.pairs=shownPairs; }
     rec.__a=1;
     recordRoll(rec);
     save();
     rerender();
   };
   DP.rolling=true;
-  let shownAnim=anim.slice(0,6);
-  if(pairs){
-    const first=[],second=[];
-    pairs.forEach(g=>g.rolls.forEach((r,i)=>r.anim.forEach(d=>{ (i===0?first:second).push({...d,kept:i===g.kept,dropped:i!==g.kept}); })));
-    shownAnim=first.slice(0,3).concat(second.slice(0,3));
-  }
-  if(anim.length && window.diceAnim && S.ui.anim!==false && !reduced77()){
+  const shownAnim=animPri.slice(0,6).concat(animNorm).slice(0,6);
+  if(shownAnim.length && window.diceAnim && S.ui.anim!==false && !reduced77()){
+    rerender();
     diceAnim(shownAnim, finish, {label:rec.label});
   } else finish();
 };
