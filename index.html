@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.81"><meta name="build-id" content="54bfdb7415">
+<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.82"><meta name="build-id" content="66c165a951">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -3805,6 +3805,39 @@ html body .flags.st79 .st79-spell.cp80-switch{display:block;align-self:flex-star
 .hap81over{position:absolute;z-index:4;margin:0;padding:0;opacity:0;display:block;cursor:pointer}
 .hap81over input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 .hap81set{display:flex;align-items:center;gap:8px;margin:10px 0 4px}
+
+/* v21.82 rest screens */
+#rest82{position:fixed;inset:0;z-index:120;display:flex;align-items:flex-end;justify-content:center;background:rgba(4,10,16,.62);padding:16px 12px calc(18px + env(safe-area-inset-bottom))}
+#rest82 .rs82-card{width:min(440px,100%);background:#0c1c2a;border:1px solid #2c4a60;border-radius:22px;padding:16px 16px 14px;color:#e6f1f5;box-shadow:0 18px 40px rgba(0,0,0,.4)}
+#rest82 h2{margin:4px 0 0;font-family:Georgia,serif;font-variant:small-caps;letter-spacing:1px;font-size:28px;text-align:center}
+#rest82 .rs82-sub{margin:2px 0 10px;text-align:center;color:#9fb5c2;font-size:14px}
+#rest82 dl{margin:0 0 12px}
+#rest82 dl>div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid rgba(143,183,201,.18)}
+#rest82 dt{color:#9fb5c2;font-size:14px}
+#rest82 dd{margin:0;text-align:right;font-size:14px;font-weight:650}
+#rest82 .rs82-skip{width:100%;min-height:44px}
+.rs82-art{position:relative;height:92px;margin:0 auto 4px;overflow:hidden;border-radius:16px}
+.rs82-art.camp{background:radial-gradient(circle at 50% 80%,#3a2414,#101820 70%)}
+.rs82-art .log{position:absolute;bottom:16px;width:54px;height:10px;border-radius:6px;background:#6b3e22}
+.rs82-art .log.l{left:calc(50% - 34px);transform:rotate(18deg)}
+.rs82-art .log.r{left:calc(50% - 16px);transform:rotate(-18deg)}
+.rs82-art .flame{position:absolute;bottom:22px;left:50%;border-radius:50% 50% 40% 40%;transform-origin:50% 100%}
+.rs82-art .f1{width:28px;height:46px;margin-left:-14px;background:linear-gradient(#ffe08a,#ff7a2f 70%,#d23b12);animation:rs82flick 0.7s ease-in-out infinite alternate}
+.rs82-art .f2{width:16px;height:30px;margin-left:-8px;background:linear-gradient(#fff6c8,#ffb347);animation:rs82flick 0.55s ease-in-out infinite alternate-reverse}
+.rs82-art .f3{width:10px;height:18px;margin-left:-5px;bottom:26px;background:#fff4c2;animation:rs82flick 0.45s ease-in-out infinite alternate}
+.rs82-art .ember{position:absolute;width:4px;height:4px;border-radius:50%;background:#ffc36b;bottom:28px;left:50%;animation:rs82ember 1.6s linear infinite}
+.rs82-art .e2{left:46%;animation-delay:.4s}
+.rs82-art .e3{left:54%;animation-delay:.8s}
+@keyframes rs82flick{from{transform:scaleY(1) translateY(0)}to{transform:scaleY(1.12) translateY(-3px)}}
+@keyframes rs82ember{from{transform:translateY(0);opacity:.9}to{transform:translateY(-46px);opacity:0}}
+.rs82-art.sun{background:linear-gradient(#1a2744,#f0a15a 78%,#f6d28a)}
+.rs82-art .orb{position:absolute;left:50%;bottom:-18px;width:54px;height:54px;margin-left:-27px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff4c4,#ffb24a 60%,#ff7a32);box-shadow:0 0 24px #ffb24a;animation:rs82rise 1.8s ease-out forwards}
+.rs82-art .hill{position:absolute;left:-10%;right:-10%;bottom:-18px;height:36px;border-radius:50% 50% 0 0;background:#1a2430}
+@keyframes rs82rise{from{transform:translateY(28px)}to{transform:translateY(-28px)}}
+#rest82.still .flame,#rest82.still .ember,#rest82.still .orb{animation:none}
+#rest82.still .orb{transform:translateY(-22px)}
+#rest82.out{opacity:0;transition:opacity .18s ease}
+@media (prefers-reduced-motion:reduce){#rest82 .flame,#rest82 .ember,#rest82 .orb{animation:none!important}#rest82 .orb{transform:translateY(-22px)}}
 </style></head>
 <body><div id="app"></div><div id="modal"></div><div id="rollcard"></div><div id="toast"></div>
 <script type="text/plain" id="pdfjs-main">/**
@@ -30565,5 +30598,85 @@ DP.openDamage=(o)=>{ DP.atk=null; return _openDmg(o); };
   }
   if(document.body) boot(); else document.addEventListener('DOMContentLoaded',boot);
   window.haptic81Scan=scan;
+})();
+
+/* v21.82 rest screens: campfire for Short Rest, sunrise for Long Rest, plus a restored summary. */
+(function(){
+  function reduced(){
+    try{ return !!((window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)||S.ui.reduceMotion); }catch(e){ return false; }
+  }
+  function snap(ch){
+    const ci=casterInfo(ch);
+    const slots=(ci.slots||[]).map((n,i)=>({l:i+1,max:n,used:ch.slotsUsed[i]||0})).filter(x=>x.max>0);
+    return {
+      hp:ch.hp, max:maxHP(ch),
+      hd:hdInfo(ch).map(x=>({id:x.id,name:x.name,die:x.die,used:x.used,total:x.total})),
+      slots,
+      pact:ci.pact?{n:ci.pact.n,used:ch.pactUsed||0}:null,
+      res:(ch.resources||[]).map(r=>({id:r.id,name:r.name,used:r.used||0,max:r.max})),
+      exh:ch.exh||0,
+      conc:ch.conc||'',
+      temp:ch.temp||0
+    };
+  }
+  function lines(kind,a,b){
+    const out=[];
+    const hpGain=b.hp-a.hp;
+    if(kind==='long') out.push(['Hit Points', a.hp+' / '+a.max+' → '+b.hp+' / '+b.max+(hpGain>0?' (+'+hpGain+')':'')]);
+    else out.push(['Hit Points', hpGain>0?(a.hp+' → '+b.hp+' (+'+hpGain+')'):(b.hp+' / '+b.max+', none restored')]);
+    const spent=[];
+    a.hd.forEach(x=>{ const y=b.hd.find(z=>z.id===x.id); if(!y) return; const d=y.used-x.used; if(d>0) spent.push(d+' d'+x.die); });
+    const restored=[];
+    a.hd.forEach(x=>{ const y=b.hd.find(z=>z.id===x.id); if(!y) return; const d=x.used-y.used; if(d>0) restored.push(d+' d'+x.die); });
+    if(kind==='short') out.push(['Hit Dice spent', spent.length?spent.join(', '):'None']);
+    else out.push(['Hit Dice', restored.length?('Restored '+restored.join(', ')):'Already full']);
+    const slotBits=[];
+    a.slots.forEach(x=>{ const y=b.slots.find(z=>z.l===x.l); if(!y) return; const d=x.used-y.used; if(d>0) slotBits.push(d+' level '+x.l+' slot'+(d>1?'s':'')); });
+    if(a.pact&&b.pact){ const d=a.pact.used-b.pact.used; if(d>0) slotBits.push(d+' pact'); }
+    if(a.slots.length||a.pact) out.push(['Spell slots', slotBits.length?('Restored '+slotBits.join(', ')):'None restored']);
+    const resBits=[];
+    a.res.forEach(x=>{ const y=b.res.find(z=>z.id===x.id)||b.res.find(z=>z.name===x.name); if(!y) return; const d=x.used-y.used; if(d>0) resBits.push(x.name+' +'+d); });
+    if(a.res.length) out.push(['Class resources', resBits.length?resBits.join(', '):'None restored']);
+    if(kind==='long'){
+      if(a.exh>0) out.push(['Exhaustion', 'Level '+a.exh+' → level '+b.exh]);
+      else out.push(['Exhaustion', 'None']);
+    }
+    return out;
+  }
+  function art(kind){
+    if(kind==='short') return '<div class="rs82-art camp" aria-hidden="true"><i class="log l"></i><i class="log r"></i><i class="flame f1"></i><i class="flame f2"></i><i class="flame f3"></i><i class="ember e1"></i><i class="ember e2"></i><i class="ember e3"></i></div>';
+    return '<div class="rs82-art sun" aria-hidden="true"><i class="sky"></i><i class="orb"></i><i class="hill"></i></div>';
+  }
+  function show(kind, rows){
+    const old=document.getElementById('rest82'); if(old) old.remove();
+    const el=document.createElement('div');
+    el.id='rest82';
+    el.className='rs82 '+(kind==='long'?'long':'short')+(reduced()?' still':'');
+    el.setAttribute('role','dialog');
+    el.setAttribute('aria-label', kind==='long'?'Long Rest summary':'Short Rest summary');
+    el.innerHTML='<div class="rs82-card">'+art(kind)+'<h2>'+(kind==='long'?'Long Rest':'Short Rest')+'</h2><p class="rs82-sub">'+(kind==='long'?'The night passes.':'A quiet hour by the fire.')+'</p><dl>'+rows.map(r=>'<div><dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd></div>').join('')+'</dl><button type="button" class="btn pri rs82-skip" data-rs82="skip">Skip</button></div>';
+    document.body.appendChild(el);
+    const close=()=>{ if(!el.isConnected) return; el.classList.add('out'); setTimeout(()=>{ try{ el.remove(); }catch(e){} }, reduced()?0:180); };
+    el.addEventListener('click', close);
+    const wait=reduced()?2200:4200;
+    const t=setTimeout(close, wait);
+    el._close=()=>{ clearTimeout(t); close(); };
+  }
+  function wrap(name, kind){
+    const prev=ACT[name];
+    if(typeof prev!=='function') return;
+    ACT[name]=function(){
+      const ch=cur();
+      const before=ch?snap(ch):null;
+      const r=prev.apply(this, arguments);
+      try{
+        const after=cur();
+        if(before&&after) show(kind, lines(kind, before, snap(after)));
+      }catch(e){ console.warn('rest screen', e); }
+      return r;
+    };
+  }
+  wrap('grshortgo','short');
+  wrap('grlonggo','long');
 })();
 </script></body></html>
