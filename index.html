@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.87"><meta name="build-id" content="5b5bb50fb9">
+<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.88"><meta name="build-id" content="819f4e53c9">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -3914,38 +3914,36 @@ header .hport.cb84port{overflow:visible!important}
 /* v21.87 realistic rest scenes */
 #rest82.rs87 .rs82-card{padding:0;overflow:hidden;display:flex;flex-direction:column;max-height:calc(100dvh - 34px - env(safe-area-inset-bottom))}
 #rest82.rs87 .rs82-art.photo{height:auto;aspect-ratio:4/3;max-height:46dvh;margin:0;border-radius:0;background:#0a0d14;flex:0 0 auto}
-#rest82.rs87 .rs87-kb{position:absolute;inset:-2%;will-change:transform;animation:rs87kb 10s ease-in-out infinite}
+#rest82.rs87 .rs82-art.photo,#rest82.rs87 .rs87-kb,#rest82.rs87 .rs87-img{transform:none;translate:none;scale:none;rotate:none;animation:none;will-change:auto}
+#rest82.rs87 .rs87-kb{position:absolute;inset:0}
 #rest82.rs87 .rs87-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 #rest82.rs87 .rs87-kb>i,#rest82.rs87 .rs87-fx{position:absolute;pointer-events:none}
 #rest82.rs87 .rs87-fx{inset:0;width:100%;height:100%}
 #rest82.rs87 .rs87-body{padding:10px 16px 0;overflow:auto;-webkit-overflow-scrolling:touch;min-height:0}
 #rest82.rs87 .rs87-foot{padding:4px 16px 14px;flex:0 0 auto}
 #rest82.rs87 .rs82-finish{width:100%;min-height:46px}
-/* short rest: firelight */
-#rest82.rs87 .rs87-fire{left:58%;top:68%;border-radius:50%;mix-blend-mode:screen;transform:translate(-50%,-50%)}
-#rest82.rs87 .rs87-fire.f1{width:78%;aspect-ratio:1;background:radial-gradient(circle,rgba(255,150,60,.42) 0%,rgba(255,110,30,.16) 38%,rgba(255,90,20,0) 68%);animation:rs87flickA 2.3s ease-in-out infinite}
-#rest82.rs87 .rs87-fire.f2{width:40%;aspect-ratio:1;background:radial-gradient(circle,rgba(255,205,120,.5) 0%,rgba(255,140,50,.2) 45%,rgba(255,120,40,0) 70%);animation:rs87flickB 1.7s ease-in-out infinite}
-#rest82.rs87 .rs87-flare{left:58%;top:68%;width:90%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);mix-blend-mode:screen;background:radial-gradient(circle,rgba(255,190,100,.55) 0%,rgba(255,120,40,.22) 40%,rgba(255,100,30,0) 70%);opacity:0;animation:rs87flare 10s linear infinite}
-/* long rest: sun, rays, brightening, mist */
-#rest82.rs87 .rs87-sun{left:64%;top:23%;width:62%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);mix-blend-mode:screen;background:radial-gradient(circle,rgba(255,236,190,.55) 0%,rgba(255,200,130,.22) 30%,rgba(255,180,110,0) 66%);animation:rs87sun 10s ease-in-out infinite}
-#rest82.rs87 .rs87-rays{left:64%;top:23%;width:150%;aspect-ratio:1;transform:translate(-50%,-50%);mix-blend-mode:screen;opacity:.55;background:repeating-conic-gradient(from 0deg,rgba(255,226,170,.0) 0deg,rgba(255,226,170,.22) 5deg,rgba(255,226,170,0) 11deg,rgba(255,226,170,0) 24deg);-webkit-mask-image:radial-gradient(circle,rgba(0,0,0,.9) 0%,rgba(0,0,0,.5) 30%,transparent 62%);mask-image:radial-gradient(circle,rgba(0,0,0,.9) 0%,rgba(0,0,0,.5) 30%,transparent 62%);animation:rs87rays 10s linear infinite}
-#rest82.rs87 .rs87-bright{inset:0;background:linear-gradient(180deg,rgba(255,214,160,.28),rgba(255,200,150,.08) 60%,rgba(255,220,180,.04));mix-blend-mode:screen;opacity:0;animation:rs87bright 10s ease-in-out infinite}
-#rest82.rs87 .rs87-mist{left:-30%;width:160%;border-radius:50%;filter:blur(6px);-webkit-filter:blur(6px)}
-#rest82.rs87 .rs87-mist.m1{top:52%;height:16%;background:linear-gradient(90deg,rgba(230,232,240,0),rgba(232,234,242,.34) 30%,rgba(236,236,244,.22) 60%,rgba(230,232,240,0));animation:rs87mistA 10s ease-in-out infinite}
-#rest82.rs87 .rs87-mist.m2{top:62%;height:14%;background:linear-gradient(90deg,rgba(226,228,238,0),rgba(228,230,240,.3) 40%,rgba(236,236,244,.3) 70%,rgba(230,232,240,0));animation:rs87mistB 10s ease-in-out infinite}
-#rest82.rs87 .rs87-mist.m3{top:70%;height:12%;background:linear-gradient(90deg,rgba(226,228,238,0),rgba(236,236,244,.26) 45%,rgba(226,228,238,0));animation:rs87mistC 10s ease-in-out infinite}
-@keyframes rs87kb{0%{transform:scale(1) translate(0,0)}50%{transform:scale(1.07) translate(-1.2%,-.8%)}100%{transform:scale(1) translate(0,0)}}
-@keyframes rs87flickA{0%{opacity:.62;transform:translate(-50%,-50%) scale(1)}18%{opacity:.9}31%{opacity:.7}47%{opacity:1}63%{opacity:.66}79%{opacity:.88}100%{opacity:.62;transform:translate(-50%,-50%) scale(1.04)}}
-@keyframes rs87flickB{0%{opacity:.55;transform:translate(-50%,-50%) scale(1)}22%{opacity:.95;transform:translate(-50%,-50%) scale(1.08)}41%{opacity:.6}58%{opacity:.85}76%{opacity:.5;transform:translate(-50%,-50%) scale(.94)}100%{opacity:.55;transform:translate(-50%,-50%) scale(1)}}
-@keyframes rs87flare{0%,52%{opacity:0}64%{opacity:.15}66%{opacity:.85}69%{opacity:.4}74%{opacity:.12}82%,100%{opacity:0}}
-@keyframes rs87sun{0%{opacity:.45;transform:translate(-50%,-50%) scale(.92)}50%{opacity:.8;transform:translate(-50%,-58%) scale(1.08)}72%{opacity:1;transform:translate(-50%,-60%) scale(1.16)}100%{opacity:.45;transform:translate(-50%,-50%) scale(.92)}}
-@keyframes rs87rays{0%{transform:translate(-50%,-50%) rotate(0deg);opacity:.4}50%{transform:translate(-50%,-50%) rotate(9deg);opacity:.7}100%{transform:translate(-50%,-50%) rotate(18deg);opacity:.4}}
+/* v21.88 short rest: fixed camera; only the photographed flames flicker, no halo */
+#rest82.rs87 .rs87-fire,#rest82.rs87 .rs87-flare{inset:0;background-size:cover;background-position:center;filter:brightness(1.16) saturate(1.02);-webkit-mask-image:radial-gradient(ellipse 4.8% 10% at 58.5% 67.5%,#000 0%,rgba(0,0,0,.8) 35%,transparent 100%);mask-image:radial-gradient(ellipse 4.8% 10% at 58.5% 67.5%,#000 0%,rgba(0,0,0,.8) 35%,transparent 100%)}
+#rest82.rs87 .rs87-fire{opacity:.4;animation:rs87flickA 2.3s ease-in-out infinite;bottom:auto;right:auto;height:100%;width:100%;margin:0;transform:none}
+#rest82.rs87 .rs87-flare{opacity:0;animation:rs87flare 10s linear infinite}
+/* long rest: subtle sun glow and rays kept close to the sun */
+#rest82.rs87 .rs87-sun{left:64%;top:23%;width:24%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);mix-blend-mode:screen;background:radial-gradient(circle,rgba(255,236,190,.30) 0%,rgba(255,220,170,.10) 30%,rgba(255,215,165,0) 66%);animation:rs87sun 10s ease-in-out infinite}
+#rest82.rs87 .rs87-rays{left:64%;top:23%;width:150%;aspect-ratio:1;transform:translate(-50%,-50%);mix-blend-mode:screen;opacity:.25;background:repeating-conic-gradient(from 0deg,rgba(255,226,170,.0) 0deg,rgba(255,226,170,.10) 5deg,rgba(255,226,170,0) 11deg,rgba(255,226,170,0) 24deg);-webkit-mask-image:radial-gradient(circle,rgba(0,0,0,.9) 0%,rgba(0,0,0,.5) 20%,transparent 40%);mask-image:radial-gradient(circle,rgba(0,0,0,.9) 0%,rgba(0,0,0,.5) 20%,transparent 40%);animation:rs87rays 10s linear infinite}
+#rest82.rs87 .rs87-bright{inset:0;background:linear-gradient(180deg,rgba(255,230,195,.08),rgba(255,230,195,.03) 60%,rgba(255,230,195,0));mix-blend-mode:screen;opacity:0;animation:rs87bright 10s ease-in-out infinite}
+#rest82.rs87 .rs87-mist{left:-30%;width:160%;border-radius:50%;-webkit-mask-image:radial-gradient(ellipse closest-side,#000 0%,rgba(0,0,0,.6) 50%,transparent 100%);mask-image:radial-gradient(ellipse closest-side,#000 0%,rgba(0,0,0,.6) 50%,transparent 100%)}
+#rest82.rs87 .rs87-mist.m1{top:45%;height:20%;background:linear-gradient(90deg,rgba(230,232,240,0),rgba(232,234,242,.24) 30%,rgba(236,236,244,.16) 60%,rgba(230,232,240,0));animation:rs87mistA 10s ease-in-out infinite}
+#rest82.rs87 .rs87-mist.m2{top:54%;height:18%;background:linear-gradient(90deg,rgba(226,228,238,0),rgba(228,230,240,.20) 40%,rgba(236,236,244,.20) 70%,rgba(230,232,240,0));animation:rs87mistB 10s ease-in-out infinite}
+#rest82.rs87 .rs87-mist.m3{top:61%;height:14%;background:linear-gradient(90deg,rgba(226,228,238,0),rgba(236,236,244,.16) 45%,rgba(226,228,238,0));animation:rs87mistC 10s ease-in-out infinite}
+@keyframes rs87flickA{0%{opacity:.25}18%{opacity:.65}31%{opacity:.35}47%{opacity:.8}63%{opacity:.3}79%{opacity:.6}100%{opacity:.25}}
+@keyframes rs87flare{0%,52%{opacity:0}64%{opacity:.1}66%{opacity:.8}69%{opacity:.35}74%{opacity:.1}82%,100%{opacity:0}}
+@keyframes rs87sun{0%{opacity:.45;transform:translate(-50%,-50%)}50%{opacity:.8;transform:translate(-50%,-50%)}72%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:.45;transform:translate(-50%,-50%)}}
+@keyframes rs87rays{0%{transform:translate(-50%,-50%) rotate(0deg);opacity:.25}50%{transform:translate(-50%,-50%) rotate(6deg);opacity:.5}100%{transform:translate(-50%,-50%) rotate(12deg);opacity:.25}}
 @keyframes rs87bright{0%{opacity:0}60%{opacity:.7}100%{opacity:0}}
 @keyframes rs87mistA{0%{transform:translateX(0);opacity:.55}35%{transform:translateX(9%);opacity:.9}70%{transform:translateX(3%);opacity:.6}100%{transform:translateX(0);opacity:.55}}
 @keyframes rs87mistB{0%{transform:translateX(0);opacity:.5}50%{transform:translateX(-11%);opacity:.85}100%{transform:translateX(0);opacity:.5}}
-@keyframes rs87mistC{0%{transform:translateX(-4%);opacity:.4}40%{transform:translateX(6%);opacity:.8}100%{transform:translateX(-4%);opacity:.4}}
+@keyframes rs87mistC{0%{transform:translateX(-4%);opacity:.4}40%{transform:translateX(6%);opacity:.8}100%{opacity:.4;transform:translateX(-4%)}}
 #rest82.rs87.still .rs87-kb,#rest82.rs87.still .rs87-kb>i{animation:none!important}
-#rest82.rs87.still .rs87-fx{display:none}
+#rest82.rs87.still .rs87-fx,#rest82.rs87.still .rs87-fire,#rest82.rs87.still .rs87-flare{display:none}
 </style></head>
 <body><div id="app"></div><div id="modal"></div><div id="rollcard"></div><div id="toast"></div>
 <script type="text/plain" id="pdfjs-main">/**
@@ -30764,7 +30762,7 @@ DP.openDamage=(o)=>{ DP.atk=null; return _openDmg(o); };
     if(long){
       layers='<i class="rs87-bright"></i><i class="rs87-rays"></i><i class="rs87-sun"></i><i class="rs87-mist m1"></i><i class="rs87-mist m2"></i><i class="rs87-mist m3"></i>';
     }else{
-      layers='<i class="rs87-fire f1"></i><i class="rs87-fire f2"></i><i class="rs87-flare"></i>';
+      layers='<i class="rs87-fire" style="background-image:url(&quot;'+restSrc(kind)+'&quot;)"></i><i class="rs87-flare" style="background-image:url(&quot;'+restSrc(kind)+'&quot;)"></i>';
     }
     return '<div class="rs82-art photo '+(long?'long':'short')+'" aria-hidden="true"><div class="rs87-kb"><img class="rs87-img" src="'+restSrc(kind)+'" alt="" decoding="async">'+layers+'<canvas class="rs87-fx"></canvas></div></div>';
   }
@@ -30796,7 +30794,7 @@ DP.openDamage=(o)=>{ DP.atk=null; return _openDmg(o); };
     function short(t){
       const fx=W*0.58, fy=H*0.68;
       // gust bends the smoke between ~3.5 s and ~6.5 s
-      const gust=Math.sin(Math.PI*Math.max(0,Math.min(1,(t-3.2)/3.4)));
+      const gust=Math.sin(Math.PI*Math.max(0,Math.min(1,((t%LOOP)-3.2)/3.4)));
       ctx.globalCompositeOperation='source-over';
       for(let i=0;i<6;i++){
         const per=3.1+rnd(i)*1.6;
