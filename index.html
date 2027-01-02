@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.87"><meta name="build-id" content="7f0ad848bd">
+<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.87"><meta name="build-id" content="5b5bb50fb9">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -30820,10 +30820,11 @@ DP.openDamage=(o)=>{ DP.atk=null; return _openDmg(o); };
         ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
       }
       // log settles: brief flare and spark burst around 6.5 s
-      const burst=Math.max(0,1-Math.abs(t-6.6)/0.9);
+      const tl=t%LOOP;
+      const burst=Math.max(0,1-Math.abs(tl-6.6)/0.9);
       if(burst>0){
         for(let i=0;i<12;i++){
-          const k=Math.min(1,(t-5.7)/1.6);
+          const k=Math.min(1,(tl-5.7)/1.6);
           const ang=-Math.PI/2+(rnd(i+130)-0.5)*1.5;
           const sp=(0.12+rnd(i+140)*0.2)*W;
           const x=fx+Math.cos(ang)*sp*k+(rnd(i+150)-0.5)*W*0.02;
@@ -30859,7 +30860,7 @@ DP.openDamage=(o)=>{ DP.atk=null; return _openDmg(o); };
         soft(x,y,W*(0.008+age*0.022),'rgba(225,225,230,A)',a);
       }
       // distant birds crossing the sky once per loop, around 4–8 s
-      const bk=(t-3.8)/4.2;
+      const bk=((t%LOOP)-3.8)/4.2;
       if(bk>0&&bk<1){
         const a=Math.sin(bk*Math.PI)*0.75;
         ctx.strokeStyle='rgba(40,36,48,'+a.toFixed(3)+')';
@@ -30891,7 +30892,7 @@ DP.openDamage=(o)=>{ DP.atk=null; return _openDmg(o); };
     }
     function frame(now){
       if(!el.isConnected) return;
-      const t=((now-t0)/1000)%LOOP;
+      const t=(now-t0)/1000; // continuous, so particle paths never jump at the loop boundary
       ctx.clearRect(0,0,W,H);
       if(kind==='long') long(t); else short(t);
       el._fxT=t;
