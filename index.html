@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.74"><meta name="build-id" content="d49e0839ab">
+<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.75"><meta name="build-id" content="ec8a6ba2ea">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -4921,6 +4921,8 @@ function profRowHTML(label,items,kind){
    if(kind==='armor') return `<button type="button" class="prof-chip prof-tap" data-a="pvx" data-kind="info" data-v="armor:${esc(x)}"><span>${esc(cap(String(x)))}</span></button>`;
    if(kind==='lang') return `<button type="button" class="prof-chip prof-tap" data-a="pvx" data-kind="lang" data-v="${esc(x)}"><span>${esc(x)}</span></button>`;
    if(kind==='companion') return `<span class="prof-chip prof-tap"><span>${esc(x)}</span></span>`;
+   if(kind==='weapon') return `<button type="button" class="prof-chip prof-tap" data-a="pvx" data-kind="info" data-v="wprof:${esc(x)}"><span>${esc(x)}</span></button>`;
+   if(kind==='tool') return `<button type="button" class="prof-chip prof-tap" data-a="pvx" data-kind="info" data-v="tool:${esc(x)}"><span>${esc(x)}</span></button>`;
    return `<span class="prof-chip"><span>${esc(x)}</span></span>`;
  }).join('');
  return `<b class="prof-label">${esc(label)}<span class="prof-colon">:</span></b><span class="prof-items">${chips||'<span class="prof-none mut">None</span>'}</span>`;
@@ -4939,7 +4941,7 @@ function profWeaponItems(ch){
  return out.filter(Boolean);
 }
 function profCardHTML(ch){
- const rows=[['armor','Armor',[...profArmor(ch)],'armor'],['weapons','Weapons',profWeaponItems(ch),''],['tools','Tools',ch.tools,''],['languages','Languages',ch.languages,'lang']];
+ const rows=[['armor','Armor',[...profArmor(ch)],'armor'],['weapons','Weapons',profWeaponItems(ch),'weapon'],['tools','Tools',ch.tools,'tool'],['languages','Languages',ch.languages,'lang']];
  return rows.map(([key,label,items,kind])=>`<p class="prof-row" data-prof="${key}" data-is="1">${profRowHTML(label,items,kind)}</p>`).join('');
 }
 
@@ -21101,6 +21103,7 @@ function cmp49Adapt(ch, c, sheet){
     else if(/^gloss:Saving Throw/.test(v)) conv(el, 'saves');
     else if(/^gloss:Skill/.test(v)) conv(el, 'skills');
     else if(el.dataset.kind === 'lang') conv(el, 'lang');
+    else if(/^(wprof|tool):/.test(v)) { /* v21.75: weapon and tool proficiency chips keep their info sheet */ }
     else { el.removeAttribute('data-a'); el.classList.remove('tapinfo'); }
   });
   // stat tiles: map by label as well (tile carries data-v)
@@ -29307,5 +29310,174 @@ cmpWrap('cmp49hpdmg','dmg',()=>{ const s=document.getElementById('cmp49_dtype');
 cmpWrap('cmp49hpheal','heal');
 cmpWrap('cmp49hpq',el=>+el.dataset.v<0?'dmg':'heal');
 window.hpcardPolish={run, moodColors};
+})();
+
+/* ===== v21.75: info sheets for every Weapons and Tools proficiency chip ===== */
+(function(){
+const P75_PROPS={
+ Ammunition:'You need ammunition to attack with it, and you can draw a piece as part of the attack. After a fight you can recover half the ammunition you used (1 minute).',
+ Finesse:'You can use your Strength or Dexterity modifier for the attack and damage rolls. You must use the same modifier for both.',
+ Heavy:'You have Disadvantage on attack rolls with a Heavy melee weapon if your Strength is less than 13, or with a Heavy ranged weapon if your Dexterity is less than 13.',
+ Light:'When you take the Attack action and attack with a Light weapon, you can make one extra attack with a different Light weapon as a Bonus Action. You don’t add your ability modifier to the extra attack’s damage unless it is negative.',
+ Loading:'You can fire only one piece of ammunition from it per action, Bonus Action or Reaction, no matter how many attacks you can make.',
+ Range:'It can attack targets at a distance, within its listed range.',
+ Reach:'It adds 5 feet to your reach when you attack with it, and when you work out your reach for Opportunity Attacks.',
+ Thrown:'You can throw it to make a ranged attack, and you can draw it as part of that attack. If it is a melee weapon, use the same ability modifier for the attack and damage rolls that you would for a melee attack with it.',
+ 'Two-Handed':'It needs two hands to attack with.',
+ Versatile:'It can be used with one or two hands. The damage in parentheses is for two hands when it is a melee weapon.'
+};
+const P75_CRAFT='If you have tool proficiency, you can craft the items listed for that tool, following the crafting rules (usually half the item’s cost in raw materials, at 10 GP of progress per day).';
+const P75_ADV='If you are proficient with a skill that also applies to the check, you have Advantage on the check.';
+
+/* 2024 Player’s Handbook tool entries, written in plain English. */
+const P75_TOOLS=[
+ {n:"Alchemist's Supplies",cat:'Artisan’s Tools',ab:'Intelligence',use:['Identify a substance (DC 15)','Start a fire (DC 15)'],craft:'Acid, Alchemist’s Fire, Component Pouch, Oil, Paper, Perfume',about:'Bottles, burners and ingredients for mixing chemicals and identifying substances.'},
+ {n:"Brewer's Supplies",cat:'Artisan’s Tools',ab:'Intelligence',use:['Detect poisoned drink (DC 15)','Identify alcohol (DC 10)'],craft:'Antitoxin',about:'Everything needed to brew beer, ale and other drinks.'},
+ {n:"Calligrapher's Supplies",cat:'Artisan’s Tools',ab:'Dexterity',use:['Write text with impressive flourishes that guard against forgery (DC 15)'],craft:'Ink, Spell Scroll',about:'Fine pens, inks and papers for beautiful, hard-to-forge writing.'},
+ {n:"Carpenter's Tools",cat:'Artisan’s Tools',ab:'Strength',use:['Seal or pry open a door or container (DC 20)'],craft:'Club, Greatclub, Quarterstaff, Barrel, Chest, Ladder, Pole, Portable Ram, Torch',about:'Saws, hammers and other tools for building and repairing things made of wood.'},
+ {n:"Cartographer's Tools",cat:'Artisan’s Tools',ab:'Wisdom',use:['Draft a map of a small area (DC 15)'],craft:'Map',about:'Pens, inks and measuring tools for drawing maps.'},
+ {n:"Cobbler's Tools",cat:'Artisan’s Tools',ab:'Dexterity',use:['Modify footwear to give Advantage on the wearer’s next Dexterity (Acrobatics) check (DC 10)'],craft:'Climber’s Kit',about:'Tools for making and repairing shoes and boots.'},
+ {n:"Cook's Utensils",cat:'Artisan’s Tools',ab:'Wisdom',use:['Improve food’s flavor (DC 10)','Detect spoiled or poisoned food (DC 15)'],craft:'Rations',about:'Pots, pans and utensils for preparing meals.'},
+ {n:"Glassblower's Tools",cat:'Artisan’s Tools',ab:'Intelligence',use:['Discern what a glass object held in the past 24 hours (DC 15)'],craft:'Glass Bottle, Magnifying Glass, Spyglass, Vial',about:'Tools for shaping glass and learning about glass objects.'},
+ {n:"Jeweler's Tools",cat:'Artisan’s Tools',ab:'Intelligence',use:['Determine a gem’s value (DC 15)'],craft:'Arcane Focus, Holy Symbol',about:'Tools for cutting gems and making jewelry.'},
+ {n:"Leatherworker's Tools",cat:'Artisan’s Tools',ab:'Dexterity',use:['Add a design to a leather item (DC 10)'],craft:'Sling, Whip, Hide Armor, Leather Armor, Studded Leather Armor, Backpack, Crossbow Bolt Case, Map or Scroll Case, Parchment, Pouch, Quiver, Waterskin',about:'Knives and awls for working leather.'},
+ {n:"Mason's Tools",cat:'Artisan’s Tools',ab:'Strength',use:['Chisel a symbol or hole in stone (DC 10)'],craft:'Block and Tackle',about:'Chisels and hammers for working stone.'},
+ {n:"Painter's Supplies",cat:'Artisan’s Tools',ab:'Wisdom',use:['Paint a recognizable image of something you’ve seen (DC 10)'],craft:'Druidic Focus, Holy Symbol',about:'Paints, brushes and canvas for painting.'},
+ {n:"Potter's Tools",cat:'Artisan’s Tools',ab:'Intelligence',use:['Discern what a ceramic object held in the past 24 hours (DC 15)'],craft:'Jug, Lamp',about:'Tools for shaping and firing clay.'},
+ {n:"Smith's Tools",cat:'Artisan’s Tools',ab:'Strength',use:['Pry open a door or container (DC 20)'],craft:'Any Melee weapon (except Club, Greatclub, Quarterstaff and Whip), Medium armor (except Hide Armor), Heavy armor, Ball Bearings, Bucket, Caltrops, Chain, Crowbar, Firearm Bullets, Grappling Hook, Iron Pot, Iron Spikes, Sling Bullets',about:'Hammers, tongs and a small forge for working metal.'},
+ {n:"Tinker's Tools",cat:'Artisan’s Tools',ab:'Dexterity',use:['Assemble a Tiny item made of scrap, which falls apart in 1 minute (DC 20)'],craft:'Musket, Pistol, Bell, Bullseye Lantern, Flask, Hooded Lantern, Hunting Trap, Lock, Manacles, Mirror, Shovel, Signal Whistle, Tinderbox',about:'Small tools for building and fixing gadgets and mechanisms.'},
+ {n:"Weaver's Tools",cat:'Artisan’s Tools',ab:'Dexterity',use:['Mend a tear in clothing (DC 10)','Sew a Tiny design (DC 10)'],craft:'Padded Armor, Basket, Bedroll, Blanket, Fine Clothes, Net, Robe, Rope, Sack, String, Tent, Traveler’s Clothes',about:'Tools for weaving and sewing cloth.'},
+ {n:"Woodcarver's Tools",cat:'Artisan’s Tools',ab:'Dexterity',use:['Carve a pattern in wood (DC 10)'],craft:'Club, Greatclub, Quarterstaff, Ranged weapons (except Pistol, Musket and Sling), Arcane Focus, Arrows, Bolts, Druidic Focus, Ink Pen, Needles',about:'Knives and gouges for carving wood.'},
+ {n:'Disguise Kit',cat:'Other Tools',ab:'Charisma',use:['Apply makeup (DC 10)'],craft:'Costume',about:'Cosmetics, hair dye and small props for changing how someone looks.'},
+ {n:'Forgery Kit',cat:'Other Tools',ab:'Dexterity',use:['Mimic 10 or fewer words of someone else’s handwriting (DC 15)','Duplicate a wax seal (DC 20)'],craft:'',about:'Inks, papers and seals for copying documents and handwriting.'},
+ {n:'Herbalism Kit',cat:'Other Tools',ab:'Intelligence',use:['Identify a plant (DC 10)'],craft:'Antitoxin, Candle, Healer’s Kit, Potion of Healing',about:'Pouches, clippers and gloves for gathering and working with plants.'},
+ {n:"Navigator's Tools",cat:'Other Tools',ab:'Wisdom',use:['Plot a course (DC 10)','Determine your position by stargazing (DC 15)'],craft:'',about:'Charts and instruments for finding your way by the stars and landmarks.'},
+ {n:"Poisoner's Kit",cat:'Other Tools',ab:'Intelligence',use:['Detect a poisoned object (DC 10)'],craft:'Basic Poison',about:'Vials and ingredients for making and spotting poisons.'},
+ {n:"Thieves' Tools",cat:'Other Tools',ab:'Dexterity',use:['Pick a lock (DC 15)','Disarm a trap (DC 15)'],craft:'',about:'Lockpicks and small tools for opening locks and disabling traps.'},
+ {n:'Dice Set',cat:'Gaming Set',ab:'Wisdom',use:['Discern whether someone is cheating (DC 10)','Win the game (DC 20)'],craft:'',about:'A gaming set. You play games of chance and skill with dice.',alias:['dice','dice sets','gaming set','gaming sets']},
+ {n:'Dragonchess Set',cat:'Gaming Set',ab:'Wisdom',use:['Discern whether someone is cheating (DC 10)','Win the game (DC 20)'],craft:'',about:'A gaming set: a three-level chess-like strategy game.',alias:['dragonchess','dragonchess set']},
+ {n:'Playing Card Set',cat:'Gaming Set',ab:'Wisdom',use:['Discern whether someone is cheating (DC 10)','Win the game (DC 20)'],craft:'',about:'A gaming set: a deck of cards for games of chance and skill.',alias:['playing cards','playing card set','cards']},
+ {n:'Three-Dragon Ante Set',cat:'Gaming Set',ab:'Wisdom',use:['Discern whether someone is cheating (DC 10)','Win the game (DC 20)'],craft:'',about:'A gaming set: a card game themed around dragons.',alias:['three-dragon ante','three-dragon ante set']},
+ {n:'Bagpipes',cat:'Musical Instrument',ab:'Charisma',use:['Play a known tune (DC 10)','Improvise a song (DC 15)'],craft:'',about:'A musical instrument.'},
+ {n:'Drum',cat:'Musical Instrument',ab:'Charisma',use:['Play a known tune (DC 10)','Improvise a song (DC 15)'],craft:'',about:'A musical instrument.'},
+ {n:'Dulcimer',cat:'Musical Instrument',ab:'Charisma',use:['Play a known tune (DC 10)','Improvise a song (DC 15)'],craft:'',about:'A musical instrument.'},
+ {n:'Flute',cat:'Musical Instrument',ab:'Charisma',use:['Play a known tune (DC 10)','Improvise a song (DC 15)'],craft:'',about:'A musical instrument.'},
+ {n:'Horn',cat:'Musical Instrument',ab:'Charisma',use:['Play a known tune (DC 10)','Improvise a song (DC 15)'],craft:'',about:'A musical instrument.'},
+ {n:'Lute',cat:'Musical Instrument',ab:'Charisma',use:['Play a known tune (DC 10)','Improvise a song (DC 15)'],craft:'',about:'A musical instrument.'},
+ {n:'Lyre',cat:'Musical Instrument',ab:'Charisma',use:['Play a known tune (DC 10)','Improvise a song (DC 15)'],craft:'',about:'A musical instrument.'},
+ {n:'Pan Flute',cat:'Musical Instrument',ab:'Charisma',use:['Play a known tune (DC 10)','Improvise a song (DC 15)'],craft:'',about:'A musical instrument.'},
+ {n:'Shawm',cat:'Musical Instrument',ab:'Charisma',use:['Play a known tune (DC 10)','Improvise a song (DC 15)'],craft:'',about:'A musical instrument (an early kind of oboe).'},
+ {n:'Viol',cat:'Musical Instrument',ab:'Charisma',use:['Play a known tune (DC 10)','Improvise a song (DC 15)'],craft:'',about:'A musical instrument played with a bow.'},
+ {n:'Musical Instrument',cat:'Musical Instrument',ab:'Charisma',use:['Play a known tune (DC 10)','Improvise a song (DC 15)'],craft:'',about:'Any musical instrument, such as a lute, flute, drum or lyre.',alias:['musical instruments','instrument','instruments','three musical instruments']},
+ {n:'Land Vehicles',cat:'Vehicles',ab:'Dexterity',use:['Drive or steer the vehicle over difficult ground or through hazards'],craft:'',about:'Carts, wagons, carriages and other vehicles that travel on land.',vehicle:1,alias:['land vehicle','vehicles (land)','vehicle (land)']},
+ {n:'Water Vehicles',cat:'Vehicles',ab:'Dexterity',use:['Sail or row the vessel through rough water or hazards'],craft:'',about:'Boats, ships and other vessels that travel on water.',vehicle:1,alias:['water vehicle','vehicles (water)','vehicle (water)']}
+];
+function p75key(s){ return String(s==null?'':s).replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim().toLowerCase(); }
+function p75tool(name){
+ const k=p75key(name);
+ return P75_TOOLS.find(t=>p75key(t.n)===k||(t.alias||[]).some(a=>p75key(a)===k))||null;
+}
+function p75gear(name){
+ const k=p75key(name);
+ return (DATA.gear||[]).find(g=>p75key(g.n)===k)||null;
+}
+function p75weapon(name){
+ const k=p75key(name);
+ const all=allWeapons();
+ let w=all.find(x=>p75key(x.n)===k);
+ if(w) return w;
+ const singular=k.replace(/^(hand crossbow|heavy crossbow|light crossbow)es$/,'$1').replace(/s$/,'');
+ return all.find(x=>p75key(x.n)===singular)||null;
+}
+function p75list(items){ return '<ul class="pvlist">'+items.map(i=>'<li>'+i+'</li>').join('')+'</ul>'; }
+function p75hasWeaponProf(ch,w){
+ const txt=p75key(weaponProfText(ch));
+ const parts=profWeaponItems(ch).map(p75key);
+ if(w.cat==='S'&&parts.includes('simple weapons')) return true;
+ if(w.cat==='M'&&parts.includes('martial weapons')) return true;
+ const n=p75key(w.n);
+ return parts.some(p=>p===n||p===n+'s'||p.replace(/s$/,'')===n) || txt===n;
+}
+function p75masteryFeature(ch){
+ try{ return (featureList(ch)||[]).some(f=>/weapon mastery/i.test(f.name||'')); }catch(e){ return false; }
+}
+function p75weaponCatSheet(ch,name,martial){
+ const all=DATA.weapons.filter(w=>w.cat===(martial?'M':'S'));
+ const melee=all.filter(w=>w.rg==='M').map(w=>esc(w.n));
+ const ranged=all.filter(w=>w.rg==='R').map(w=>esc(w.n));
+ const has=profWeaponItems(ch).map(p75key).includes(p75key(name));
+ let h=isBeg((martial?'Martial':'Simple')+' weapons are a weapon category. '+(martial?'Martial weapons are heavier, more specialized weapons made for fighting.':'Simple weapons are easy to pick up and use, like clubs, daggers and slings.')+' Being proficient means you add your <b>Proficiency Bonus (+'+profBonus(ch)+')</b> to attack rolls with every weapon in this category.');
+ h+='<div class="pvcalc">You '+(has?'<b>are</b>':'<b>aren’t</b>')+' proficient with '+esc(name)+'.'+(!has?' Without proficiency, you don’t add your Proficiency Bonus to attack rolls with these weapons.':'')+'</div>';
+ h+='<h4 class="pvh4">'+(martial?'Martial':'Simple')+' Melee weapons</h4>'+p75list(melee);
+ h+='<h4 class="pvh4">'+(martial?'Martial':'Simple')+' Ranged weapons</h4>'+p75list(ranged);
+ h+='<h4 class="pvh4">Weapon Mastery</h4><p>Each weapon has a mastery property, but you can use it only if you have a feature that unlocks it, such as the <b>Weapon Mastery</b> feature. Being proficient with the weapon isn’t enough on its own. '+(p75masteryFeature(ch)?'You have Weapon Mastery, and can use the mastery property of the weapons you chose for it.':'You don’t have the Weapon Mastery feature.')+'</p>';
+ h+=isG('Weapon')+isG('Proficiency');
+ return {title:name,sub:'Weapon proficiency',html:h};
+}
+function p75weaponSheet(ch,name){
+ const k=p75key(name);
+ if(k==='simple weapons'||k==='simple weapon') return p75weaponCatSheet(ch,'Simple Weapons',false);
+ if(k==='martial weapons'||k==='martial weapon') return p75weaponCatSheet(ch,'Martial Weapons',true);
+ if(k==='natural weapons'||k==='natural weapon'){
+  return {title:name,sub:'Weapon proficiency',html:isBeg('Natural weapons are a creature’s own body weapons, such as claws, bites, horns or a slam. A creature is always proficient with its natural weapons, so it adds its Proficiency Bonus to attack rolls with them.')};
+ }
+ const w=p75weapon(name);
+ if(!w){
+  return {title:name,sub:'Weapon proficiency',html:isBeg('Being proficient with a weapon means you add your <b>Proficiency Bonus (+'+profBonus(ch)+')</b> to attack rolls you make with it. Without proficiency, you roll the d20 and add only your ability modifier.')+'<p class="mut sm">This is a custom or unusual weapon entry, so its damage, properties and mastery aren’t listed in the app’s weapon table.</p>'+isG('Weapon')};
+ }
+ const prof=p75hasWeaponProf(ch,w);
+ const cat=w.cat==='M'?'Martial':'Simple';
+ const kind=w.rg==='R'?'Ranged':'Melee';
+ let dmg=esc(w.d)+' '+esc(w.t||'');
+ if(w.v) dmg+=' ('+esc(w.v)+' two-handed)';
+ const props=(w.p||[]);
+ const rangeTxt=w.rg==='R'&&w.r?w.r+' ft':(w.thr?'Thrown '+w.thr+' ft':'');
+ let h=isBeg('Being proficient with '+esc(w.n)+' means you add your <b>Proficiency Bonus (+'+profBonus(ch)+')</b> to attack rolls with it. It is a <b>'+cat+' '+kind+'</b> weapon.');
+ h+=pvKV([['Category',cat+' '+kind],['Damage',dmg],['Properties',props.length?props.map(esc).join(', '):'None'],['Mastery',w.m?esc(w.m):'—'],['Range',rangeTxt],['Weight',w.w!=null?w.w+' lb.':''],['Cost',w.c!=null?w.c+' GP':'']]);
+ h+='<div class="pvcalc">You '+(prof?'<b>are</b>':'<b>aren’t</b>')+' proficient with '+esc(w.n)+'.'+(prof?'':' Without proficiency you don’t add your Proficiency Bonus to attack rolls with it.')+'</div>';
+ if(props.length){
+  h+='<h4 class="pvh4">Properties</h4>'+props.map(p=>{ const base=String(p).replace(/\s*\(.*$/,'').replace(/^Range$/,'Range'); return '<p><b>'+esc(p)+'.</b> '+esc(P75_PROPS[base]||'')+'</p>'; }).join('');
+ }
+ if(w.m){
+  const chosen=(ch.masteries||[]).some(m=>p75key(m)===p75key(w.n));
+  h+='<h4 class="pvh4">Mastery: '+esc(w.m)+'</h4><p>'+esc((typeof MASTERY_INFO==='object'&&MASTERY_INFO[w.m])||'')+'</p>';
+  h+='<p class="mut sm">You can use a mastery property only if you have a feature such as Weapon Mastery. '+(p75masteryFeature(ch)?(chosen?'You chose '+esc(w.n)+' for Weapon Mastery.':'You have Weapon Mastery, but '+esc(w.n)+' isn’t one of your chosen mastery weapons.'):'You don’t have the Weapon Mastery feature.')+'</p>';
+ }
+ h+=isG('Weapon');
+ return {title:w.n,sub:'Weapon proficiency',html:h};
+}
+function p75toolSheet(ch,name){
+ const t=p75tool(name);
+ const has=(ch.tools||[]).some(x=>p75key(x)===p75key(name)||(t&&p75tool(x)===t));
+ const pb=profBonus(ch);
+ if(!t){
+  const g=p75gear(name);
+  let h=isBeg('A tool is something you use to do a specific job. If you are proficient with a tool, you add your <b>Proficiency Bonus (+'+pb+')</b> to ability checks you make with it. '+P75_ADV);
+  h+='<div class="pvcalc">You '+(has?'<b>are</b>':'<b>aren’t</b>')+' proficient with '+esc(name)+'.</div>';
+  if(g&&g.tool) h+=pvKV([['Weight',g.w!=null?g.w+' lb.':''],['Cost',g.c!=null?g.c+' GP':'']]);
+  h+='<p class="mut sm">This entry isn’t one of the standard 2024 tools, so its ability, Utilize actions and crafting list aren’t in the app’s tool table. Ask your DM which ability applies.</p>';
+  return {title:name,sub:'Tool proficiency',html:h};
+ }
+ const abk={Strength:'str',Dexterity:'dex',Intelligence:'int',Wisdom:'wis',Charisma:'cha'}[t.ab];
+ const mod=abk?abMod(ch,abk):0;
+ let h=isBeg(esc(t.about)+' '+(t.vehicle?'Being proficient with these vehicles lets you add your Proficiency Bonus to ability checks you make to control them in difficult circumstances.':'If you are proficient with '+esc(t.n)+', you add your <b>Proficiency Bonus (+'+pb+')</b> to ability checks you make with it. '+P75_ADV));
+ const g=p75gear(t.n)||p75gear(name);
+ h+=pvKV([['Type',t.cat],['Ability',t.ab],['Weight',g&&g.w!=null?g.w+' lb.':''],['Cost',g&&g.c!=null?g.c+' GP':'']]);
+ h+='<div class="pvcalc">You '+(has?'<b>are</b>':'<b>aren’t</b>')+' proficient with '+esc(t.n)+'.'+(has?' A '+esc(t.ab)+' check with it: d20 '+sgn(mod)+' ('+esc(t.ab)+') + '+pb+' (Proficiency Bonus) = <b>d20 '+sgn(mod+pb)+'</b>.':' Without proficiency, a '+esc(t.ab)+' check with it is d20 '+sgn(mod)+' ('+esc(t.ab)+' modifier only).')+'</div>';
+ if(t.use&&t.use.length){ h+='<h4 class="pvh4">Utilize</h4><p class="mut sm">Things you can do with it using the Utilize action, with the usual DC:</p>'+p75list(t.use.map(esc)); }
+ if(t.craft){ h+='<h4 class="pvh4">Craft</h4><p>'+esc(t.craft)+'.</p><p class="mut sm">'+P75_CRAFT+'</p>'; }
+ return {title:t.n,sub:'Tool proficiency',html:h};
+}
+const P75_prevInfo=PVK.info;
+PVK.info=function(key){
+ const s=String(key);
+ if(s.startsWith('wprof:')||s.startsWith('tool:')){
+  const ch=cur(); const name=s.slice(s.indexOf(':')+1);
+  if(!ch) return {title:name,sub:'',html:''};
+  return s.startsWith('wprof:')?p75weaponSheet(ch,name):p75toolSheet(ch,name);
+ }
+ return P75_prevInfo.apply(this,arguments);
+};
+window.P75={tools:P75_TOOLS,tool:p75tool,weapon:p75weapon};
 })();
 </script></body></html>
