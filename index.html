@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.73"><meta name="build-id" content="abbdfd8b73">
+<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="v21.74"><meta name="build-id" content="d49e0839ab">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="D&D Sheet">
@@ -29020,5 +29020,292 @@ const mo=new MutationObserver(muts=>{
 mo.observe(document.body,{childList:true,subtree:true});
 window.V68={run,views,groupsOf,mergeOrder};
 run();
+})();
+
+/* ===== HP card polish: health bar moods, temporary HP shield, damage-type flashes, character flavor =====
+   Visual only. Never writes character data and never changes HP math or controls.
+   Motion is skipped for prefers-reduced-motion and the in-app Reduce motion setting. */
+(function(){
+'use strict';
+const CSS = `
+/* --- moods --- */
+.card.hp .hpbar > i.hpc-mood{background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,0) 55%),linear-gradient(90deg,var(--hpc-a),var(--hpc-b) 60%,var(--hpc-c))!important;box-shadow:0 0 12px var(--hpc-g)!important}
+.card.hp .hpbar > i{transition:width .6s cubic-bezier(.2,.9,.3,1)}
+.card.hp .hpbar > i.hpc-beat{animation:hpcbeat 1.5s ease-in-out infinite}
+@keyframes hpcbeat{0%,100%{filter:brightness(1)}9%{filter:brightness(1.32)}18%{filter:brightness(1.02)}30%{filter:brightness(1.2)}42%{filter:brightness(1)}}
+.card.hp .hpbar > i.hpc-fade::before{content:'';position:absolute;inset:0;border-radius:inherit;background:var(--hpc-prev);animation:hpcmoodfade .65s ease-in-out forwards;pointer-events:none}
+@keyframes hpcmoodfade{0%{opacity:1}100%{opacity:0}}
+/* --- shield --- */
+.card.hp .hpbar.hpc-has-shield{overflow:visible}
+.card.hp .hpc-shield{position:absolute;inset:-5px;border-radius:14px;pointer-events:none;z-index:2;
+ border:1.5px solid rgba(147,197,253,.9);
+ background:linear-gradient(180deg,rgba(191,219,254,.26),rgba(59,130,246,.10) 45%,rgba(29,78,216,.20));
+ box-shadow:0 0 0 1px rgba(30,64,175,.45),0 0 14px rgba(59,130,246,.55),inset 0 0 10px rgba(147,197,253,.45);
+ overflow:hidden;
+ -webkit-mask-image:var(--hpc-mask,none);mask-image:var(--hpc-mask,none);
+ transition:opacity .45s ease}
+.card.hp .hpc-shield::before{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.55) 48%,rgba(219,234,254,.25) 54%,transparent 70%);background-size:260% 100%;animation:hpcshim 3.6s ease-in-out infinite}
+@keyframes hpcshim{0%{background-position:140% 0}60%,100%{background-position:-120% 0}}
+.card.hp .hpc-shield .hpc-cracks span{position:absolute;top:-1px;bottom:-1px;width:14px;display:block}
+.card.hp .hpc-shield .hpc-cracks svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.card.hp .hpc-shield .hpc-cracks span.c1{opacity:0;transition:opacity .4s ease}
+.card.hp .hpc-shield[data-wear="1"] .hpc-cracks span.c1,.card.hp .hpc-shield[data-wear="2"] .hpc-cracks span.c1{opacity:1}
+.card.hp .hpc-shield .hpc-cracks path{fill:none;stroke:rgba(255,255,255,.95);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 1.2px rgba(15,23,42,.95)) drop-shadow(0 0 2px rgba(30,58,138,.8))}
+.card.hp .hpc-shield .hpc-cracks span.c2,.card.hp .hpc-shield .hpc-cracks span.c3{opacity:0;transition:opacity .4s ease}
+.card.hp .hpc-shield[data-wear="1"] .hpc-cracks span.c2,.card.hp .hpc-shield[data-wear="2"] .hpc-cracks span.c2,.card.hp .hpc-shield[data-wear="2"] .hpc-cracks span.c3{opacity:1}
+.card.hp .hpc-shield[data-wear="1"]{opacity:.94;clip-path:polygon(0 0,38% 0,39.5% 24%,41% 0,100% 0,100% 100%,64% 100%,62.5% 76%,61% 100%,0 100%)}
+.card.hp .hpc-shield[data-wear="2"]{opacity:.86;clip-path:polygon(0 0,18% 0,19% 38%,21% 38%,22% 0,38% 0,39.5% 30%,41% 0,58% 0,59% 22%,61% 0,100% 0,100% 100%,72% 100%,71% 62%,69% 62%,68% 100%,50% 100%,49% 74%,47.5% 100%,30% 100%,29% 65%,27.5% 100%,0 100%)}
+.card.hp .hpc-badge{position:absolute;right:-2px;top:50%;transform:translateY(-50%);z-index:3;display:inline-flex;align-items:center;gap:4px;padding:2px 8px 2px 6px;border-radius:999px;
+ font-size:12px;font-weight:800;letter-spacing:.02em;color:#eff6ff;white-space:nowrap;pointer-events:none;
+ background:linear-gradient(180deg,#3b82f6,#1d4ed8);border:1px solid rgba(191,219,254,.9);box-shadow:0 0 10px rgba(59,130,246,.6),0 1px 2px rgba(0,0,0,.5);text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.card.hp .hpc-badge svg{width:12px;height:13px;display:block}
+.card.hp .hpc-shield.hpc-gain{animation:hpcshieldgain .7s ease-out}
+@keyframes hpcshieldgain{0%{filter:brightness(1.8)}100%{filter:brightness(1)}}
+.card.hp .hpc-shield.hpc-chip{animation:hpcchip .55s ease-out}
+@keyframes hpcchip{0%{transform:translateX(0);filter:brightness(1.9)}20%{transform:translateX(-1.5px)}40%{transform:translateX(1.5px)}60%{transform:translateX(-1px)}100%{transform:translateX(0);filter:brightness(1)}}
+.card.hp .hpc-break{position:absolute;inset:-5px;z-index:3;pointer-events:none}
+.card.hp .hpc-break span{position:absolute;top:0;width:50%;height:100%;border:2px solid rgba(191,219,254,.98);background:linear-gradient(180deg,rgba(219,234,254,.92),rgba(96,165,250,.82) 55%,rgba(37,99,235,.78));box-shadow:0 0 14px rgba(96,165,250,.85)}
+.card.hp .hpc-break span.l{left:0;border-radius:14px 0 0 14px;clip-path:polygon(0 0,100% 0,93% 35%,100% 64%,94% 100%,0 100%);animation:hpcbreakl .75s ease-out forwards}
+.card.hp .hpc-break span.r{right:0;border-radius:0 14px 14px 0;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,6% 64%,0 35%,7% 0);animation:hpcbreakr .75s ease-out forwards}
+@keyframes hpcbreakl{0%{opacity:1;transform:none}25%{opacity:1;transform:translate(-5px,-3px) rotate(-3deg)}100%{opacity:0;transform:translate(-22px,14px) rotate(-10deg)}}
+@keyframes hpcbreakr{0%{opacity:1;transform:none}25%{opacity:1;transform:translate(5px,-3px) rotate(3deg)}100%{opacity:0;transform:translate(22px,15px) rotate(9deg)}}
+.card.hp .tmpdelta{z-index:5}
+/* --- damage type flashes --- */
+.card.hp .hpc-fx{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:4;overflow:hidden}
+.card.hp.hpc-hit{animation:hpchit .8s ease-out}
+@keyframes hpchit{0%{box-shadow:0 0 0 2px var(--hpc-fx1),0 0 26px var(--hpc-fx2)}100%{}}
+.card.hp .hpbar.hpc-barhit > i{animation:hpcbarhit .8s ease-out}
+@keyframes hpcbarhit{0%{filter:brightness(1.55) drop-shadow(0 0 8px var(--hpc-fx1))}100%{filter:none}}
+.card.hp[data-hpc-fx=plain],.card.hp[data-hpc-fx=physical]{--hpc-fx1:rgba(244,63,94,.9);--hpc-fx2:rgba(244,63,94,.55)}
+.card.hp[data-hpc-fx=fire]{--hpc-fx1:rgba(251,146,60,.95);--hpc-fx2:rgba(249,115,22,.65)}
+.card.hp[data-hpc-fx=cold]{--hpc-fx1:rgba(186,230,253,.95);--hpc-fx2:rgba(125,211,252,.6)}
+.card.hp[data-hpc-fx=lightning]{--hpc-fx1:rgba(253,224,71,.95);--hpc-fx2:rgba(250,204,21,.65)}
+.card.hp[data-hpc-fx=poison]{--hpc-fx1:rgba(74,222,128,.9);--hpc-fx2:rgba(34,197,94,.55)}
+.card.hp[data-hpc-fx=acid]{--hpc-fx1:rgba(190,242,100,.95);--hpc-fx2:rgba(163,230,53,.6)}
+.card.hp[data-hpc-fx=necrotic]{--hpc-fx1:rgba(126,34,206,.95);--hpc-fx2:rgba(30,10,50,.8)}
+.card.hp[data-hpc-fx=radiant]{--hpc-fx1:rgba(253,224,71,.95);--hpc-fx2:rgba(251,191,36,.6)}
+.card.hp[data-hpc-fx=psychic]{--hpc-fx1:rgba(244,114,182,.95);--hpc-fx2:rgba(236,72,153,.55)}
+.card.hp[data-hpc-fx=thunder]{--hpc-fx1:rgba(129,140,248,.95);--hpc-fx2:rgba(99,102,241,.6)}
+.card.hp[data-hpc-fx=force]{--hpc-fx1:rgba(232,121,249,.95);--hpc-fx2:rgba(217,70,239,.6)}
+.card.hp[data-hpc-fx=heal]{--hpc-fx1:rgba(52,211,153,.7);--hpc-fx2:rgba(52,211,153,.35)}
+.hpc-fx.fire{background:radial-gradient(ellipse at 50% 110%,rgba(249,115,22,.5),rgba(239,68,68,.12) 45%,transparent 70%);box-shadow:inset 0 0 32px rgba(249,115,22,.38);animation:hpcfade .85s ease-out forwards}
+.hpc-fx.fire b{position:absolute;bottom:55%;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle,#fff7cc,#fb923c 55%,rgba(239,68,68,0));box-shadow:0 0 6px #fb923c;animation:hpcember .85s ease-out forwards}
+@keyframes hpcember{0%{opacity:0;transform:translateY(6px) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translateY(-46px) scale(.3)}}
+.hpc-fx.cold{background:
+ radial-gradient(circle at 0 0,rgba(240,249,255,.75),rgba(186,230,253,.35) 18%,transparent 38%),
+ radial-gradient(circle at 100% 0,rgba(240,249,255,.75),rgba(186,230,253,.35) 18%,transparent 38%),
+ radial-gradient(circle at 0 100%,rgba(240,249,255,.7),rgba(186,230,253,.3) 18%,transparent 38%),
+ radial-gradient(circle at 100% 100%,rgba(240,249,255,.7),rgba(186,230,253,.3) 18%,transparent 38%),
+ linear-gradient(180deg,rgba(224,242,254,.28),transparent 22%,transparent 78%,rgba(224,242,254,.28));
+ animation:hpcfrost .95s ease-out forwards}
+@keyframes hpcfrost{0%{opacity:0}18%{opacity:1}70%{opacity:.85}100%{opacity:0}}
+.hpc-fx.lightning{background:rgba(253,224,71,.16);animation:hpclight .8s steps(1,end) forwards}
+.hpc-fx.lightning svg{position:absolute;inset:0;width:100%;height:100%}
+.hpc-fx.lightning path{fill:none;stroke:#fde047;stroke-width:2;stroke-linejoin:miter;filter:drop-shadow(0 0 4px #facc15) drop-shadow(0 0 9px #eab308);vector-effect:non-scaling-stroke}
+@keyframes hpclight{0%{opacity:0}8%{opacity:1}16%{opacity:.25}26%{opacity:1}38%{opacity:.4}50%{opacity:.95}100%{opacity:0}}
+.hpc-fx.poison{background:radial-gradient(ellipse at 50% 60%,rgba(34,197,94,.34),rgba(21,128,61,.16) 50%,transparent 75%);animation:hpcfade .9s ease-out forwards}
+.hpc-fx.acid{background:radial-gradient(ellipse at 50% 0%,rgba(190,242,100,.42),rgba(132,204,22,.16) 45%,transparent 72%);animation:hpcacid .9s ease-out forwards}
+@keyframes hpcacid{0%{opacity:0;transform:translateY(-8px)}20%{opacity:1}100%{opacity:0;transform:translateY(6px)}}
+.hpc-fx.necrotic{background:radial-gradient(ellipse at 50% 50%,rgba(10,4,20,.55),rgba(88,28,135,.42) 55%,rgba(59,7,100,.25) 80%);animation:hpcfade .95s ease-out forwards}
+.hpc-fx.radiant{background:radial-gradient(circle at 50% 30%,rgba(255,251,235,.6),rgba(251,191,36,.32) 40%,transparent 72%);animation:hpcfade .9s ease-out forwards}
+.hpc-fx.psychic{background:radial-gradient(ellipse at 50% 50%,transparent 30%,rgba(244,114,182,.36) 60%,rgba(236,72,153,.18));animation:hpcpsychic .9s ease-out forwards}
+@keyframes hpcpsychic{0%{opacity:0;transform:scale(1.04)}25%{opacity:1}100%{opacity:0;transform:scale(1)}}
+.hpc-fx.thunder::before,.hpc-fx.thunder::after{content:'';position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:2px solid rgba(165,180,252,.9);box-shadow:0 0 14px rgba(99,102,241,.7);animation:hpcripple .85s ease-out forwards}
+.hpc-fx.thunder::after{animation-delay:.14s}
+@keyframes hpcripple{0%{opacity:.95;transform:scale(.3)}100%{opacity:0;transform:scale(9)}}
+.hpc-fx.force{background:radial-gradient(circle at 50% 50%,rgba(240,171,252,.45),rgba(217,70,239,.22) 45%,transparent 70%);animation:hpcfade .8s ease-out forwards}
+.hpc-fx.physical,.hpc-fx.plain{background:radial-gradient(ellipse at 50% 50%,rgba(244,63,94,.22),transparent 70%);animation:hpcfade .7s ease-out forwards}
+.hpc-fx.heal{background:linear-gradient(105deg,transparent 25%,rgba(167,243,208,.38) 45%,rgba(236,253,245,.45) 50%,rgba(167,243,208,.38) 55%,transparent 75%);background-size:260% 100%;animation:hpcheal 1s ease-out forwards}
+@keyframes hpcheal{0%{opacity:0;background-position:130% 0}25%{opacity:1}100%{opacity:0;background-position:-90% 0}}
+@keyframes hpcfade{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
+/* --- character flavor (subtle) --- */
+.card.hp.hpc-flavored::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;overflow:hidden}
+.card.hp.hpc-flavored > :not(.hpc-fx){position:relative;z-index:1}
+.card.hp[data-hpc-flavor=harbinger]{border-color:rgba(251,146,60,.38)}
+.card.hp[data-hpc-flavor=harbinger]::before{background:radial-gradient(ellipse 70% 55% at 100% 100%,rgba(249,115,22,.22),transparent 70%),radial-gradient(ellipse 45% 40% at 0% 100%,rgba(234,88,12,.14),transparent 70%);box-shadow:inset 0 0 22px rgba(234,88,12,.14)}
+.card.hp[data-hpc-flavor=harbinger]::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;background:radial-gradient(circle 2px at 86% 96%,rgba(253,186,116,.85),transparent 70%),radial-gradient(circle 1.6px at 78% 92%,rgba(251,146,60,.7),transparent 70%),radial-gradient(circle 2px at 91% 88%,rgba(254,215,170,.65),transparent 70%);animation:hpcfember 5.5s ease-in-out infinite}
+@keyframes hpcfember{0%{opacity:0;transform:translateY(4px)}25%{opacity:.75}100%{opacity:0;transform:translateY(-34px)}}
+.card.hp[data-hpc-flavor=shade]{border-color:rgba(100,116,139,.45)}
+.card.hp[data-hpc-flavor=shade]::before{box-shadow:inset 0 0 26px 8px rgba(2,6,23,.62),inset 0 0 60px rgba(30,27,46,.35);background:radial-gradient(ellipse 60% 50% at 0% 0%,rgba(15,23,42,.45),transparent 70%),radial-gradient(ellipse 50% 40% at 100% 100%,rgba(51,65,85,.28),transparent 70%)}
+.card.hp[data-hpc-flavor=sebastian]{border-color:rgba(251,191,36,.42)}
+.card.hp[data-hpc-flavor=sebastian]::before{background:radial-gradient(ellipse 80% 45% at 50% 0%,rgba(253,224,71,.20),rgba(251,191,36,.07) 50%,transparent 75%);box-shadow:inset 0 0 24px rgba(251,191,36,.14),inset 0 1px 0 rgba(254,243,199,.35)}
+.card.hp[data-hpc-flavor=darth]{border-color:rgba(139,92,246,.42)}
+.card.hp[data-hpc-flavor=darth]::before{background:radial-gradient(ellipse 55% 50% at 100% 0%,rgba(167,139,250,.22),transparent 70%),radial-gradient(ellipse 50% 45% at 0% 100%,rgba(99,102,241,.16),transparent 70%),radial-gradient(ellipse 40% 30% at 85% 100%,rgba(191,219,254,.08),transparent 70%);box-shadow:inset 0 0 24px rgba(109,40,217,.16)}
+.card.hp[data-hpc-flavor=default]::before{box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+/* --- reduced motion --- */
+@media (prefers-reduced-motion: reduce){
+ .card.hp .hpbar > i.hpc-beat,.card.hp .hpc-shield::before,.card.hp[data-hpc-flavor=harbinger]::after{animation:none!important}
+ .card.hp .hpc-fx,.card.hp .hpc-break{display:none!important}
+ .card.hp.hpc-hit,.card.hp .hpbar.hpc-barhit > i,.card.hp .hpc-shield,.card.hp .hpbar > i.hpc-fade::before{animation:none!important}
+}
+body.rm .card.hp .hpc-shield,body.rm .card.hp .hpbar > i.hpc-fade::before,body.rm .card.hp .hpbar > i.hpc-beat,body.rm .card.hp .hpc-shield::before,body.rm .card.hp[data-hpc-flavor=harbinger]::after{animation:none!important}
+body.rm .card.hp .hpc-fx,body.rm .card.hp .hpc-break{display:none!important}
+body.rm .card.hp.hpc-hit,body.rm .card.hp .hpbar.hpc-barhit > i{animation:none!important}
+`;
+function addCSS(){ if(document.getElementById('hpc-css')) return; const s=document.createElement('style'); s.id='hpc-css'; s.textContent=CSS; document.head.appendChild(s); }
+
+function reduced(){ try{ return !!((window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)||(typeof S!=='undefined'&&S&&((S.ui&&S.ui.reduceMotion)||(S.settings&&S.settings.reduceMotion)))); }catch(e){ return false; } }
+const KEYS=['harbinger','darth','shade','sebastian'];
+const norm=x=>typeof x==='string'?x.trim().toLowerCase():'';
+function flavorFor(card){
+ if(card.closest('.cmp49-sheet')) return 'default';
+ let ch=null; try{ ch=cur(); }catch(e){}
+ if(!ch) return 'default';
+ if(ch.headerBanner===false||ch.headerBanner==='none') return 'default';
+ const custom=norm(ch.headerBanner); if(KEYS.includes(custom)) return custom;
+ const name=norm(ch.name); return KEYS.includes(name)?name:'default';
+}
+function hex(h){ h=h.replace('#',''); return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]; }
+function mix(a,b,t){ const A=hex(a),B=hex(b); return 'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')+')'; }
+const GREEN=['#059669','#10b981','#6ee7b7'], AMBER=['#d97706','#f59e0b','#fcd34d'], RED=['#be123c','#f43f5e','#fda4af'];
+function moodColors(pct){
+ let from,to,t;
+ if(pct>=25){ from=GREEN; to=AMBER; t=(50-pct)/25; } else { from=AMBER; to=RED; t=(25-pct)/25; }
+ t=Math.max(0,Math.min(1,t));
+ return [mix(from[0],to[0],t),mix(from[1],to[1],t),mix(from[2],to[2],t),mix(from[1],to[1],t)];
+}
+const SHIELD_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3z"/></svg>';
+const CRACK='<svg viewBox="0 0 14 26" aria-hidden="true"><path d="M8 0L4 8l5 5-6 6 4 7"/></svg>';
+const CRACKS='<span class="hpc-cracks" aria-hidden="true">'
+ +'<span class="c1" style="left:24%">'+CRACK+'</span>'
+ +'<span class="c2" style="left:47%">'+CRACK+'</span><span class="c2" style="left:70%">'+CRACK+'</span>'
+ +'<span class="c3" style="left:12%">'+CRACK+'</span><span class="c3" style="left:60%">'+CRACK+'</span><span class="c3 chipx" style="left:88%">'+CRACK+'</span></span>';
+const MASKS={
+ 1:'radial-gradient(circle 5px at 100% 0,transparent 98%,#000 100%)',
+ 2:'radial-gradient(circle 6px at 100% 0,transparent 98%,#000 100%),radial-gradient(circle 6px at 0 100%,transparent 98%,#000 100%),radial-gradient(circle 4px at 100% 100%,transparent 98%,#000 100%)'
+};
+function wearOf(temp,tmax){ const r=tmax>0?temp/tmax:1; return r>=0.999?0:(r>0.5?1:2); }
+
+const TYPES={fire:'fire',cold:'cold',lightning:'lightning',poison:'poison',acid:'acid',necrotic:'necrotic',radiant:'radiant',psychic:'psychic',thunder:'thunder',force:'force',bludgeoning:'physical',piercing:'physical',slashing:'physical'};
+let pending=null;
+const prev=new Map();
+
+function cardKey(card){
+ const sheet=card.closest('.cmp49-sheet');
+ if(sheet){ const n=sheet.querySelector('.nm'); return 'cmp:'+(n?n.textContent.trim():''); }
+ let ch=null; try{ ch=cur(); }catch(e){}
+ return 'ch:'+(ch?ch.id:'');
+}
+function readTemp(card){
+ const tb=card.querySelector('.tmpbar');
+ if(tb){ const t=+tb.getAttribute('aria-valuenow')||0, m=+tb.getAttribute('aria-valuemax')||t; return {temp:t,tmax:Math.max(t,m),tb}; }
+ return {temp:0,tmax:0,tb:null};
+}
+function hpPct(card){
+ const big=card.querySelector('.hpn .big'), of=card.querySelector('.hpn .of');
+ const hp=parseFloat(big&&(big.dataset.final||big.textContent)), max=parseFloat(of&&of.textContent.replace(/[^\d.]/g,''));
+ if(!isFinite(hp)||!isFinite(max)||max<=0) return 100;
+ return Math.max(0,Math.min(100,hp/max*100));
+}
+
+function decorate(card){
+ const fl=flavorFor(card);
+ card.dataset.hpcFlavor=fl; card.classList.add('hpc-flavored');
+
+ const fill=card.querySelector('.hpbar > i');
+ if(fill){
+  const pct=hpPct(card);
+  if(pct<50){ const c=moodColors(pct); fill.classList.add('hpc-mood'); fill.style.setProperty('--hpc-a',c[0]); fill.style.setProperty('--hpc-b',c[1]); fill.style.setProperty('--hpc-c',c[2]); fill.style.setProperty('--hpc-g',c[3].replace('rgb(','rgba(').replace(')',',.5)')); }
+  else { fill.classList.remove('hpc-mood'); ['--hpc-a','--hpc-b','--hpc-c','--hpc-g'].forEach(k=>fill.style.removeProperty(k)); }
+  fill.classList.toggle('hpc-beat', pct<25);
+ }
+
+ const bar=card.querySelector('.hpbar');
+ const t=readTemp(card);
+ const key=cardKey(card);
+ const before=prev.get(key);
+ const pctNow=hpPct(card);
+ if(fill&&bar&&before&&before.bg&&before.pct!==pctNow&&(before.pct<50||pctNow<50)&&!reduced()){
+  fill.style.setProperty('--hpc-prev',before.bg); fill.classList.add('hpc-fade');
+  setTimeout(()=>{fill.classList.remove('hpc-fade'); fill.style.removeProperty('--hpc-prev');},700);
+ }
+ const currentBg=fill?getComputedStyle(fill).backgroundImage:'';
+ if(bar){
+  const existing=bar.querySelector(':scope > .hpc-shield');
+  const keep=existing&&existing.dataset.value===String(t.temp)+'/'+String(t.tmax);
+  if(!keep) bar.querySelectorAll(':scope > .hpc-shield, :scope > .hpc-badge').forEach(e=>e.remove());
+  if(keep){
+   /* Keep running shimmer and chip animations across repeated renders. */
+  } else if(t.temp>0){
+   const wear=wearOf(t.temp,t.tmax);
+   const sh=document.createElement('span'); sh.className='hpc-shield'; sh.setAttribute('aria-hidden','true'); sh.dataset.wear=String(wear); sh.dataset.value=String(t.temp)+'/'+String(t.tmax);
+   if(MASKS[wear]) sh.style.setProperty('--hpc-mask',MASKS[wear]);
+   sh.innerHTML=CRACKS;
+   const badge=document.createElement('span'); badge.className='hpc-badge'; badge.setAttribute('role','meter'); badge.setAttribute('aria-valuenow',String(t.temp)); badge.setAttribute('aria-valuemin','0'); badge.setAttribute('aria-valuemax',String(t.tmax)); badge.setAttribute('aria-label','Temporary Hit Points '+t.temp+' of '+t.tmax);
+   badge.innerHTML=SHIELD_ICON+'<b>'+t.temp+' / '+t.tmax+'</b>';
+   bar.appendChild(sh); bar.appendChild(badge); bar.classList.add('hpc-has-shield');
+   if(t.tb){ t.tb.classList.add('hpc-src'); t.tb.setAttribute('aria-hidden','true'); t.tb.style.cssText='position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;margin:0;padding:0;border:0'; }
+   if(before&&!reduced()){
+    if(t.temp>before.temp) sh.classList.add('hpc-gain');
+    else if(t.temp<before.temp) sh.classList.add('hpc-chip');
+   }
+  } else {
+   bar.classList.remove('hpc-has-shield');
+   if(before&&before.temp>0&&!reduced()){
+    bar.querySelectorAll(':scope > .hpc-break').forEach(e=>e.remove());
+    const br=document.createElement('span'); br.className='hpc-break'; br.setAttribute('aria-hidden','true'); br.innerHTML='<span class="l"></span><span class="r"></span>';
+    bar.appendChild(br); setTimeout(()=>br.remove(),850);
+   }
+  }
+ }
+ prev.set(key,{temp:t.temp,tmax:t.tmax,pct:pctNow,bg:currentBg});
+
+ const isCmp=!!card.closest('.cmp49-sheet');
+ if(pending && performance.now()-pending.at<1500 && !!pending.cmp===isCmp){
+  const p=pending; pending=null;
+  if(!reduced()) applyFx(card,p);
+ } else if(pending && performance.now()-pending.at>=1500) pending=null;
+}
+function applyFx(card,p){
+ const fx=p.kind==='heal'?'heal':(TYPES[norm(p.type)]||'plain');
+ card.querySelectorAll(':scope > .hpc-fx').forEach(e=>e.remove());
+ if(p.kind==='dmg'){
+  if(fx!=='plain') card.classList.remove('hpflash');
+  card.dataset.hpcFx=fx; card.classList.remove('hpc-hit'); void card.offsetWidth; card.classList.add('hpc-hit');
+  const bar=card.querySelector('.hpbar'); if(bar){ bar.classList.remove('hpc-barhit'); void bar.offsetWidth; bar.classList.add('hpc-barhit'); }
+ } else { card.dataset.hpcFx='heal'; }
+ const o=document.createElement('span'); o.className='hpc-fx '+fx; o.setAttribute('aria-hidden','true');
+ if(fx==='fire'){ let h=''; for(let i=0;i<7;i++) h+='<b style="left:'+(8+i*13)+'%;animation-delay:'+(i%3*0.08)+'s"></b>'; o.innerHTML=h; }
+ if(fx==='lightning') o.innerHTML='<svg viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true"><path d="M40 0l14 38-18 22 26 30-12 40 20 30"/><path d="M250 0l-16 34 20 26-22 34 14 36-10 40"/><path d="M120 200l10-30-14-20"/></svg>';
+ card.appendChild(o);
+ setTimeout(()=>{ const active=o.parentNode===card; o.remove(); if(!active) return; card.classList.remove('hpc-hit'); const bar=card.querySelector('.hpbar'); if(bar) bar.classList.remove('hpc-barhit'); },1100);
+}
+function run(){
+ addCSS();
+ document.querySelectorAll('.card.hp').forEach(card=>{ try{ decorate(card); }catch(e){ console.error('hp card polish',e); } });
+}
+{ const ar=window.afterRender; window.afterRender=function(){ const r=typeof ar==='function'?ar.apply(this,arguments):undefined; run(); return r; }; }
+/* Companion sheets are drawn by cmpOpen, which does not call afterRender. */
+if(typeof cmpOpen==='function'){ const co=cmpOpen; cmpOpen=function(){ const r=co.apply(this,arguments); try{ run(); }catch(e){ console.error('hp card polish companion',e); } return r; }; }
+
+if(typeof runEvent==='function'){
+ const _re=runEvent;
+ runEvent=function(ev,o){ const r=_re.apply(this,arguments); try{ if(ev&&(!r||r.ok!==false)){ if(ev.type==='damage') pending={kind:'dmg',type:ev.damageType||ev.type2||'',at:performance.now()}; else if(ev.type==='heal') pending={kind:'heal',at:performance.now()}; } }catch(e){} return r; };
+}
+function cmpWrap(name,kind,typeFrom){
+ const old=ACT[name]; if(typeof old!=='function') return;
+ ACT[name]=function(el){
+  let ty='', before=null;
+  try{
+   ty=typeFrom?typeFrom():'';
+   const c=typeof cmp49Target==='function'?cmp49Target(el):null;
+   if(c) before={id:c.id,hp:c.hp,temp:c.tempHp};
+  }catch(e){}
+  const k=typeof kind==='function'?kind(el):kind;
+  const r=old.apply(this,arguments);
+  try{
+   if(before&&!reduced()){
+    const c=cmpFind(before.id);
+    const card=document.querySelector('#modal .cmp49-sheet .card.hp');
+    if(c&&card&&(c.hp!==before.hp||c.tempHp!==before.temp)) applyFx(card,{kind:k,type:ty,cmp:true});
+   }
+  }catch(e){}
+  return r;
+ };
+}
+cmpWrap('cmp49hpdmg','dmg',()=>{ const s=document.getElementById('cmp49_dtype'); return s?s.value:''; });
+cmpWrap('cmp49hpheal','heal');
+cmpWrap('cmp49hpq',el=>+el.dataset.v<0?'dmg':'heal');
+window.hpcardPolish={run, moodColors};
 })();
 </script></body></html>
